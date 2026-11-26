@@ -1,0 +1,1144 @@
+<title>rmink Studio</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access"]}</script>
+<style>
+/* Layout: a drafting table. Board of sheets on the left (rows = pictures, columns = recipes),
+   the close-up with its controls on the right, the notebook being filled along the bottom. */
+:root {
+  --bg: #eceeed; --panel: #f7f8f7; --line: #d3d8d6; --fg: #17201f; --muted: #5d6b69;
+  --accent: #1d5fd1; --accent-fg: #ffffff; --pick: #dbe7fb; --warn: #a2540a; --bad: #b3261e;
+  --paper: #fbfbf7; --ink: #111413;
+  --font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --display: "Space Grotesk", "Inter", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121615; --panel: #1a201f; --line: #2e3836; --fg: #e6ecea; --muted: #95a3a0;
+  --accent: #7aa7ff; --accent-fg: #0b1220; --pick: #1d2c47; --warn: #f0b060; --bad: #ff8a80;
+  color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #121615; --panel: #1a201f; --line: #2e3836; --fg: #e6ecea; --muted: #95a3a0;
+  --accent: #7aa7ff; --accent-fg: #0b1220; --pick: #1d2c47; --warn: #f0b060; --bad: #ff8a80;
+  color-scheme: dark }
+html, body { height: 100%; }
+body { background: var(--bg); color: var(--fg); font: 14px/1.45 var(--font); display: flex; flex-direction: column; }
+button, select, input { font: inherit; color: inherit; }
+button { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 5px 11px; cursor: pointer; }
+button:hover:not(:disabled) { border-color: var(--accent); }
+button:disabled { opacity: .5; cursor: default; }
+button.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+button.quiet { background: none; border-color: transparent; color: var(--muted); padding: 2px 6px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+select, input[type=text] { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; min-width: 0; }
+h1 { font: 600 17px var(--display); margin: 0; letter-spacing: -.01em; }
+h2 { font: 600 13px var(--display); margin: 0; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding-block: 9px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  border-bottom: 1px solid var(--line); background: var(--panel); }
+.bar .grow { flex: 1; }
+.status { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 13px; min-width: 0; }
+.dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); flex: none; }
+.dot.on { background: #2e9b5b; } .dot.off { background: var(--bad); } .dot.wait { background: var(--warn); }
+.note { padding-block: 8px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  background: var(--pick); border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+.note.bad { color: var(--bad); }
+.note code { font-size: 12.5px; user-select: all; }
+
+main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(420px, 56%); }
+.board { overflow: auto; padding: 14px 16px 20px; min-width: 0; }
+.grid { display: grid; gap: 10px; align-items: start; width: max-content; }
+.colhead { display: flex; align-items: center; gap: 4px; font: 600 13px var(--display); min-width: 0; }
+.colhead span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+.rowhead { display: flex; flex-direction: column; gap: 6px; width: 120px; font-size: 12px; color: var(--muted); }
+.rowhead img { width: 120px; border-radius: 3px; border: 1px solid var(--line); }
+.rowhead .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cell { width: 168px; padding: 0; border: 2px solid transparent; border-radius: 4px; background: none; display: block; position: relative; }
+.cell canvas { display: block; width: 100%; border-radius: 2px; box-shadow: 0 1px 3px rgb(0 0 0 / .22); background: var(--paper); }
+.cell.sel { border-color: var(--accent); }
+.cell .tag { position: absolute; left: 6px; bottom: 6px; font-size: 11px; background: rgb(17 20 19 / .78); color: #fff; padding: 1px 6px; border-radius: 3px; font-variant-numeric: tabular-nums; }
+.cell .mark { position: absolute; right: 6px; top: 6px; font-size: 11px; background: var(--accent); color: var(--accent-fg); padding: 1px 6px; border-radius: 3px; }
+.cell.err canvas { opacity: .35; }
+.empty { border: 2px dashed var(--line); border-radius: 8px; padding: 28px; text-align: center; color: var(--muted); max-width: 520px; }
+.empty b { color: var(--fg); display: block; font: 600 15px var(--display); margin-bottom: 4px; }
+
+.close { border-left: 1px solid var(--line); background: var(--panel); min-height: 0; min-width: 0; display: grid;
+  grid-template-columns: minmax(0, 1fr) 236px; grid-template-rows: auto minmax(0, 1fr) auto auto;
+  grid-template-areas: "head head" "view knobs" "viewbar knobs" "acts acts"; }
+.close header { grid-area: head; } .view { grid-area: view; } .viewbar { grid-area: viewbar; } .knobs { grid-area: knobs; } .acts { grid-area: acts; }
+.close header { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+.close header .t { flex: 1; min-width: 0; font: 600 14px var(--display); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.view { min-height: 200px; overflow: auto; padding: 14px; background: var(--bg); text-align: center; }
+.view canvas { box-shadow: 0 2px 10px rgb(0 0 0 / .25); background: var(--paper); }
+.viewbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 7px 14px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--muted); }
+.viewbar label { display: flex; align-items: center; gap: 6px; }
+.viewbar .nums { margin-left: auto; font-variant-numeric: tabular-nums; }
+.knobs { overflow: auto; padding: 12px 14px; display: flex; flex-direction: column; gap: 11px; border-left: 1px solid var(--line); }
+.knob { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; font-size: 12.5px; align-items: center; }
+.knob label { color: var(--muted); }
+.knob output { font-variant-numeric: tabular-nums; }
+.knob input[type=range], .knob select { grid-column: 1 / -1; width: 100%; }
+.knob.changed label { color: var(--accent); font-weight: 600; }
+.acts { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 14px; border-top: 1px solid var(--line); }
+.acts input[type=text] { flex: 1 1 130px; }
+
+.tray { border-top: 1px solid var(--line); background: var(--panel); display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding-block: 9px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.tray .pages { display: flex; gap: 6px; flex: 1 1 200px; min-width: 0; overflow-x: auto; align-items: center; color: var(--muted); font-size: 13px; }
+.chip { display: flex; align-items: center; gap: 4px; border: 1px solid var(--line); border-radius: 5px; padding: 2px 4px 2px 8px; white-space: nowrap; color: var(--fg); background: var(--bg); }
+.tray input[type=text] { width: 170px; }
+.say { font-size: 13px; color: var(--muted); flex-basis: 100%; }
+.say.bad { color: var(--bad); }
+
+.tabs { display: flex; gap: 2px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 2px; }
+.tabs button { border: 0; background: none; padding: 4px 13px; border-radius: 6px; font: 600 13px var(--display); color: var(--muted); }
+.tabs button[aria-selected="true"] { background: var(--panel); color: var(--fg); box-shadow: 0 1px 2px rgb(0 0 0 / .18); }
+.tab { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.lib { flex: 1; min-height: 0; overflow: auto; padding-block: 16px 28px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.lib > * { max-width: 1100px; margin-inline: auto; }
+.tools { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-bottom: 6px; }
+.tools input[type=text] { flex: 1 1 200px; max-width: 340px; }
+.tools .count { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.lead { color: var(--muted); margin: 0 auto 14px; font-size: 13px; }
+.lib h3 { font: 600 15px var(--display); margin: 22px auto 8px; }
+.lib h3 small { font: 400 12.5px var(--font); color: var(--muted); margin-left: 8px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; min-width: 0; }
+.card h4 { font: 600 14px var(--display); margin: 0 0 2px; }
+.card p { margin: 0 0 8px; color: var(--muted); font-size: 12.5px; }
+.card code { font-size: 11.5px; color: var(--muted); }
+.topics { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; }
+.topics li { border-top: 1px solid var(--line); padding: 6px 0; }
+.topics summary { display: flex; gap: 8px; cursor: pointer; list-style: none; align-items: baseline; }
+.topics summary::-webkit-details-marker { display: none; }
+.topics summary span:first-child { flex: 1; min-width: 0; }
+.grade { font-size: 11.5px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.topics details p { margin: 6px 0 2px; white-space: pre-line; }
+.syms { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.sym { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px; font-size: 12px; color: var(--muted); min-width: 0; }
+.sym svg { width: 64px; height: 64px; color: var(--fg); display: block; margin-bottom: 6px; }
+.sym b { display: block; color: var(--fg); font: 600 13px var(--display); }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 12.5px; }
+th, td { text-align: left; padding: 5px 10px 5px 0; border-top: 1px solid var(--line); vertical-align: top; }
+th { color: var(--muted); font-weight: 500; border-top: 0; white-space: nowrap; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.layers { margin: 6px 0 10px; padding-left: 18px; font-size: 12.5px; }
+.pill { font-size: 11px; border: 1px solid var(--line); border-radius: 10px; padding: 0 7px; white-space: nowrap; }
+.pill.fel { color: var(--bad); border-color: var(--bad); } .pill.fraga { color: var(--warn); border-color: var(--warn); }
+.rules { display: flex; flex-direction: column; }
+.rules > div { border-top: 1px solid var(--line); padding: 7px 0; display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; font-size: 13px; }
+.rules small { grid-column: 2; color: var(--muted); }
+
+.varv { flex: 1; min-height: 0; display: grid; grid-template-columns: 300px minmax(0, 1fr); }
+.tree { overflow: auto; border-right: 1px solid var(--line); background: var(--panel); padding: 10px 8px 20px; font-size: 13px; min-width: 0; }
+.tree .top { display: flex; align-items: center; gap: 8px; padding: 0 6px 8px; color: var(--muted); font-size: 12.5px; }
+.tree .top span { flex: 1; }
+.tree .row { display: flex; width: 100%; text-align: left; border: 0; background: none; padding: 3px 6px; border-radius: 5px; gap: 6px; align-items: baseline; }
+.tree .row:hover { background: var(--bg); } .tree .row.sel { background: var(--pick); }
+.tree .row .n { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tree .row .a { width: 10px; color: var(--muted); flex: none; }
+.tree .row.folder .n { font-weight: 600; }
+.tree .kids { margin-left: 14px; }
+.tree .dim { color: var(--muted); padding: 3px 6px 3px 22px; }
+.tree .dim.bad { color: var(--bad); }
+.doc { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.doc header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 9px 14px; border-bottom: 1px solid var(--line); background: var(--panel); }
+.doc header .t { flex: 1 1 160px; min-width: 0; font: 600 14px var(--display); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.doc header label { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); }
+.revs { display: flex; gap: 6px; overflow-x: auto; padding: 8px 14px; border-bottom: 1px solid var(--line); background: var(--panel); }
+.revs:empty { display: none; }
+.rev { white-space: nowrap; font-variant-numeric: tabular-nums; flex: none; }
+.rev small { color: var(--muted); margin-left: 5px; }
+.rev[aria-pressed="true"] { background: var(--pick); border-color: var(--accent); }
+.sheets { flex: 1; min-height: 0; overflow: auto; padding: 16px; display: flex; gap: 16px; justify-content: center; align-items: flex-start; }
+.sheetcol { display: flex; flex-direction: column; gap: 12px; align-items: center; min-width: 0; }
+.sheetcol h3 { font: 600 13px var(--display); margin: 0; color: var(--muted); }
+.sheetcol canvas { box-shadow: 0 2px 10px rgb(0 0 0 / .25); background: var(--paper); }
+.sheetcol .dim { color: var(--muted); font-size: 13px; } .sheetcol .dim.bad { color: var(--bad); }
+
+@media (max-width: 860px) {
+  .varv { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(120px, 34vh) minmax(0, 1fr); }
+  .tree { border-right: 0; border-bottom: 1px solid var(--line); }
+  main { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; overflow: auto; }
+  .close { border-left: 0; border-top: 1px solid var(--line); grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto; grid-template-areas: "head" "view" "viewbar" "knobs" "acts"; }
+  .view { max-height: 70vh; } .knobs { border-left: 0; border-top: 1px solid var(--line); }
+  .cell { width: 150px; } .rowhead, .rowhead img { width: 84px; }
+}
+@media (prefers-reduced-motion: no-preference) { .dot.wait { animation: pulse 1s infinite alternate; } }
+@keyframes pulse { to { opacity: .35; } }
+</style>
+
+<div class="bar">
+  <h1>rmink Studio</h1>
+  <div class="tabs" role="tablist" aria-label="Delar">
+    <button role="tab" id="tabbtn-bilder" aria-selected="true" aria-controls="tab-bilder">Bilder</button>
+    <button role="tab" id="tabbtn-varv" aria-selected="false" aria-controls="tab-varv">Varv</button>
+    <button role="tab" id="tabbtn-skola" aria-selected="false" aria-controls="tab-skola">Skola</button>
+    <button role="tab" id="tabbtn-bygg" aria-selected="false" aria-controls="tab-bygg">Bygg</button>
+  </div>
+  <div class="status"><span class="dot" id="dot"></span><span id="engineText">Letar efter motorn …</span></div>
+  <span class="grow"></span>
+  <label class="status" id="deviceWrap">Platta <select id="device"></select></label>
+  <button id="addBtn">Lägg till bilder</button>
+  <input type="file" id="files" accept="image/*" multiple hidden>
+  <button id="engineBtn" class="quiet" title="Inställningar för motorn">Motor …</button>
+</div>
+<div class="note" id="note" hidden></div>
+<div class="note" id="enginePanel" hidden>
+  <label for="engineCmd">Kommando som startar motorn</label>
+  <input type="text" id="engineCmd" style="flex:1 1 300px" spellcheck="false">
+  <button id="engineStart" class="primary">Starta om</button>
+</div>
+
+<div class="tab" id="tab-bilder" role="tabpanel" aria-labelledby="tabbtn-bilder">
+<main>
+  <section class="board" id="board" aria-label="Bräda"></section>
+  <section class="close" aria-label="Närbild">
+    <header><span class="t" id="closeTitle">Närbild</span>
+      <button id="suggestBtn" title="Låt Claude titta på bilden och föreslå recept" hidden>Föreslå recept</button></header>
+    <div class="view" id="view"><canvas id="big"></canvas></div>
+    <div class="viewbar">
+      <label>Foto under <input type="range" id="photoAlpha" min="0" max="100" value="0" style="width:90px"></label>
+      <label><input type="checkbox" id="oneToOne"> Plattans pixlar 1:1</label>
+      <span class="nums" id="nums"></span>
+    </div>
+    <div class="knobs" id="knobs"></div>
+    <div class="acts">
+      <button id="toBook" class="primary">Lägg i anteckningsboken</button>
+      <input type="text" id="recipeTitle" placeholder="Namn på nytt recept">
+      <button id="saveRecipe">Spara som recept</button>
+      <button id="resetKnobs" class="quiet">Återställ</button>
+    </div>
+  </section>
+</main>
+
+<div class="tray">
+  <h2>Anteckningsbok</h2>
+  <div class="pages" id="pages"></div>
+  <input type="text" id="bookName" placeholder="Namn på plattan" value="Bilder">
+  <button id="saveBook">Spara .rmdoc</button>
+  <button id="sendBook" class="primary">Skicka till plattan</button>
+  <div class="say" id="say" hidden></div>
+</div>
+</div>
+
+<div class="tab" id="tab-varv" role="tabpanel" aria-labelledby="tabbtn-varv" hidden>
+  <div class="varv">
+    <nav class="tree" aria-label="Mappen rmink på plattan">
+      <div class="top"><span id="varvFrom">Mappen rmink på plattan</span><button id="varvReload" class="quiet" title="Läs mapparna från plattan igen">Läs om</button></div>
+      <div id="varvTree"></div>
+    </nav>
+    <section class="doc" aria-label="Anteckningsbok">
+      <header>
+        <span class="t" id="varvTitle">Varv</span>
+        <button id="varvPrev" title="Föregående varv" aria-label="Föregående varv" disabled>‹</button>
+        <button id="varvNext" title="Nästa varv" aria-label="Nästa varv" disabled>›</button>
+        <label><input type="checkbox" id="varvCompare"> Förra varvet bredvid</label>
+        <button id="varvFresh" class="quiet" title="Hämta anteckningsboken från plattan igen, till exempel när du har skrivit i den" disabled>Hämta igen</button>
+      </header>
+      <div class="revs" id="varvRevs"></div>
+      <div class="sheets" id="varvSheets"></div>
+    </section>
+  </div>
+</div>
+
+<div class="tab" id="tab-skola" role="tabpanel" aria-labelledby="tabbtn-skola" hidden>
+  <div class="lib">
+    <div class="tools">
+      <label class="status">Årskurs <select id="grade"><option value="">Alla</option></select></label>
+      <input type="text" id="skolaSearch" placeholder="Sök ämne, till exempel bråk eller klockan">
+      <span class="count" id="skolaCount"></span>
+    </div>
+    <p class="lead">Läxkatalogen som rmink utgår från när en arbetsbok skapas. Tryck på ett ämne för att se vad Claude får veta om det. Att skapa och rätta arbetsböcker här i appen är nästa steg; i dag görs det med rmink i terminalen eller i Claude.</p>
+    <div id="skolaList"></div>
+  </div>
+</div>
+
+<div class="tab" id="tab-bygg" role="tabpanel" aria-labelledby="tabbtn-bygg" hidden>
+  <div class="lib">
+    <div class="tools">
+      <input type="text" id="byggSearch" placeholder="Sök symbol, uppbyggnad, material eller regel">
+      <span class="count" id="byggCount"></span>
+    </div>
+    <p class="lead">Kunskapsbasen som rmink använder när en skiss blir en ritning: symbolerna som ritas, väggar och bjälklag med sina alternativ, material och reglerna som frågorna bygger på. Här går den bara att läsa än så länge.</p>
+    <div id="byggList"></div>
+  </div>
+</div>
+
+<script type="module">
+const $ = (id) => document.getElementById(id);
+const el = (tag, props = {}, ...kids) => {
+  const n = Object.assign(document.createElement(tag), props);
+  for (const k of kids) n.append(k);
+  return n;
+};
+const store = {
+  get(k, d) { try { const v = localStorage.getItem("rmink.studio." + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem("rmink.studio." + k, JSON.stringify(v)); } catch { /* private window */ } },
+};
+
+const SV = { lines: "Linjer", pencil: "Blyerts", hatch: "Skraffering", crosshatch: "Korsskraffering", stipple: "Prickar", bold: "Tusch" };
+const WORDS = {
+  auto: "Automatiskt", vector: "Vektor", centerline: "Mittlinjer", outline: "Konturer",
+  fineliner: "Fineliner", ballpoint: "Kulspets", marker: "Tusch", pencil: "Blyerts",
+  hatch: "Skraffering", none: "Ingen", stipple: "Prickar", halftone: "Raster", crosshatch: "Korsskraffering",
+  page: "Hela sidan", width: "Sidans bredd",
+};
+const FIT_WORDS = { none: "Verklig storlek" };
+const KNOBS = [
+  { key: "shading", label: "Skuggning", choice: "shading" },
+  { key: "shade_density", label: "Täthet", min: 0.4, max: 2.5, step: 0.1 },
+  { key: "shade_contrast", label: "Kontrast", min: 0.5, max: 2, step: 0.1 },
+  { key: "pen", label: "Penna", choice: "pen" },
+  { key: "width", label: "Tjocklek", min: 1, max: 10, step: 0.5, unit: " px" },
+  { key: "threshold", label: "Tröskel för bläck", min: 55, max: 230, step: 5, auto: true },
+  { key: "simplify", label: "Förenkling", min: 0, max: 3, step: 0.1, unit: " px" },
+  { key: "mode", label: "Läge", choice: "mode" },
+  { key: "fill", label: "Fyllda ytor", choice: "fill" },
+  { key: "thick_px", label: "Tjockt bläck från", min: 3, max: 24, step: 1, unit: " px" },
+  { key: "fit", label: "Passning", choice: "fit" },
+  { key: "margin_mm", label: "Marginal", min: 0, max: 25, step: 1, unit: " mm" },
+];
+const DEFAULT_CMD = "$HOME/rmink/.venv/bin/rmink studio";
+const BOOK_FOLDER = "/rmink/Bilder";
+
+const state = {
+  hello: null, demo: null, live: false, library: null,
+  device: store.get("device", "rm2"),
+  images: [],            // {id, name, path, thumb, photo(Image)}
+  columns: store.get("columns", ["lines", "pencil", "hatch", "stipple"]),
+  extra: {},             // suggested recipes not saved yet: id -> {id,title,options}
+  cells: new Map(),      // "img|col" -> {page?, error?, busy?}
+  lines: new Map(),      // lines_key -> strokes
+  sel: null,             // {img, col}
+  draft: null,           // options being edited in the close-up
+  draftPage: null,
+  book: [],              // {img, title, options}
+};
+
+/* ---------- engine: a child process that answers one JSON line per request ---------- */
+let desktop = null, proc = null, seq = 0, buffer = "";
+const waiting = new Map();
+
+function engineStatus(kind, text) {
+  $("dot").className = "dot " + kind;
+  $("engineText").textContent = text;
+}
+function call(op, args = {}) {
+  if (!proc) return Promise.reject(new Error("Motorn är inte igång"));
+  const id = ++seq;
+  return new Promise((resolve, reject) => {
+    waiting.set(id, { resolve, reject });
+    proc.stdin.write(JSON.stringify({ id, op, ...args }) + "\n").catch((e) => { waiting.delete(id); reject(e); });
+  });
+}
+function onData(chunk) {
+  buffer += chunk;
+  let at;
+  while ((at = buffer.indexOf("\n")) >= 0) {
+    const line = buffer.slice(0, at); buffer = buffer.slice(at + 1);
+    if (!line.trim()) continue;
+    let reply;
+    try { reply = JSON.parse(line); } catch { continue; }
+    const w = waiting.get(reply.id); if (!w) continue;
+    waiting.delete(reply.id);
+    reply.ok ? w.resolve(reply) : w.reject(new Error(reply.error || "Okänt fel"));
+  }
+}
+function engineGone(why) {
+  proc = null; state.live = false;
+  for (const w of waiting.values()) w.reject(new Error("Motorn stannade"));
+  waiting.clear();
+  engineStatus("off", "Motorn är inte igång");
+  showNote(why, true);
+  $("enginePanel").hidden = false;
+}
+async function startEngine() {
+  if (!desktop?.childProcess) return;
+  if (proc) { try { await proc.kill(); } catch { /* already gone */ } proc = null; }
+  const cmd = $("engineCmd").value.trim() || DEFAULT_CMD;
+  store.set("cmd", cmd);
+  engineStatus("wait", "Startar motorn …");
+  let errText = "";
+  const child = desktop.childProcess.spawn("/bin/zsh", ["-lc", "exec " + cmd]);
+  proc = child; buffer = "";
+  child.stdout.on("data", onData);
+  child.stderr.on("data", (c) => { errText = (errText + c).slice(-600); });
+  child.on("error", (e) => { if (proc === child) engineGone("Motorn gick inte att starta: " + e.message); });
+  child.on("exit", (code) => { if (proc === child) engineGone(`Motorn avslutades (kod ${code}). ${errText.trim().split("\n").pop() || ""}`); });
+  try {
+    const hello = await call("hello");
+    state.hello = hello; state.live = true; state.demo = null;
+    hideNote(); $("enginePanel").hidden = true;
+    engineStatus("on", `rmink ${hello.version} · ${hello.transport ? "till plattan via " + hello.transport : "ingen väg till plattan vald"}`);
+    await afterHello();
+  } catch (e) {
+    if (proc === child) engineGone("Motorn svarade inte: " + e.message);
+  }
+}
+
+/* ---------- recipes and options ---------- */
+function recipes() { return [...(state.hello?.recipes || []), ...Object.values(state.extra)]; }
+function recipe(id) { return recipes().find((r) => r.id === id); }
+function title(r) { return r.builtin && SV[r.id] ? SV[r.id] : r.title; }
+function optionsOf(id) { return { ...state.hello.defaults, ...(recipe(id)?.options || {}) }; }
+function deviceInfo() { return state.hello.devices.find((d) => d.key === state.device) || state.hello.devices[0]; }
+function changed(options) {
+  const out = {};
+  for (const [k, v] of Object.entries(options)) if (String(v) !== String(state.hello.defaults[k])) out[k] = v;
+  return out;
+}
+
+/* ---------- drawing strokes ---------- */
+function drawPage(canvas, page, cssWidth, { photo = null, photoAlpha = 0 } = {}) {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const s = cssWidth / page.width;
+  canvas.width = Math.round(cssWidth * dpr);
+  canvas.height = Math.round(page.height * s * dpr);
+  canvas.style.width = cssWidth + "px";
+  canvas.style.height = page.height * s + "px";
+  const ctx = canvas.getContext("2d");
+  ctx.setTransform(dpr * s, 0, 0, dpr * s, 0, 0);
+  ctx.fillStyle = "#fbfbf7"; ctx.fillRect(0, 0, page.width, page.height);
+  if (photo && photoAlpha > 0 && page.image) {
+    ctx.globalAlpha = photoAlpha;
+    ctx.drawImage(photo, page.image.x, page.image.y, page.image.width, page.image.height);
+    ctx.globalAlpha = 1;
+  }
+  const palette = deviceInfo().palette || {};
+  const thin = 0.85 / s;                      // never thinner than a hair on screen
+  ctx.lineCap = "round"; ctx.lineJoin = "round";
+  for (const st of page.strokes) {
+    const p = st.p, n = p.length / 2;
+    const rgb = palette[st.color] || [17, 20, 19];
+    const pencil = st.pen === "PENCIL_2";
+    const base = `${rgb[0]},${rgb[1]},${rgb[2]}`;
+    if (n === 1 || (n === 2 && p[0] === p[2] && p[1] === p[3])) {
+      ctx.fillStyle = `rgb(${base})`;
+      ctx.beginPath(); ctx.arc(p[0], p[1], Math.max(st.w, thin) / 2, 0, 6.2832); ctx.fill();
+      continue;
+    }
+    if (st.ws || st.ps) {
+      for (let i = 1; i < n; i++) {
+        const w = st.ws ? (st.ws[i - 1] + st.ws[i]) / 2 : st.w;
+        const a = st.ps ? (40 + 0.75 * (st.ps[i - 1] + st.ps[i]) / 2) / 255 : (pencil ? 0.7 : 1);
+        ctx.strokeStyle = `rgba(${base},${a.toFixed(2)})`;
+        ctx.lineWidth = Math.max(w, thin);
+        ctx.beginPath(); ctx.moveTo(p[2 * i - 2], p[2 * i - 1]); ctx.lineTo(p[2 * i], p[2 * i + 1]); ctx.stroke();
+      }
+      continue;
+    }
+    ctx.strokeStyle = pencil ? `rgba(${base},0.7)` : `rgb(${base})`;
+    ctx.lineWidth = Math.max(st.w, thin);
+    ctx.beginPath(); ctx.moveTo(p[0], p[1]);
+    for (let i = 1; i < n; i++) ctx.lineTo(p[2 * i], p[2 * i + 1]);
+    ctx.stroke();
+  }
+}
+
+/* ---------- pages from the engine (or the demo) ---------- */
+function assemble(reply) {
+  if (reply.lines) state.lines.set(reply.lines_key, reply.lines);
+  const strokes = reply.strokes || [...(state.lines.get(reply.lines_key) || []), ...(reply.shading || [])];
+  return { width: reply.width, height: reply.height, image: reply.image, strokes,
+    points: reply.points, count: reply.strokes_count, seconds: reply.seconds, reused: reply.reused_lines };
+}
+async function fetchPage(img, options) {
+  if (!state.live) throw new Error("Motorn behövs för egna inställningar");
+  const have = img.lastKey && state.lines.has(img.lastKey) ? img.lastKey : undefined;
+  const reply = await call("page", { path: img.path, options: { ...options, device: state.device }, have });
+  if (reply.lines_key) img.lastKey = reply.lines_key;
+  return assemble(reply);
+}
+function cellKey(img, col) { return img.id + "|" + col; }
+async function loadCell(img, col, node) {
+  const key = cellKey(img, col);
+  const cell = { busy: true };
+  state.cells.set(key, cell);
+  try {
+    cell.page = state.demo ? assemble({ ...state.demo.pages[col] }) : await fetchPage(img, optionsOf(col));
+  } catch (e) { cell.error = e.message; }
+  cell.busy = false;
+  if (state.cells.get(key) === cell) paintCell(img, col, node?.isConnected ? node : undefined);
+}
+
+/* ---------- the board ---------- */
+function renderBoard() {
+  const board = $("board");
+  board.replaceChildren();
+  if (!state.hello) return;
+  if (!state.images.length) {
+    board.append(el("div", { className: "empty" }, el("b", { textContent: "Släpp bilder här" }),
+      "Foton, skisser eller skärmbilder. Varje bild ritas om med varje recept, sida vid sida."));
+    return;
+  }
+  const cols = state.columns.filter((c) => recipe(c));
+  const grid = el("div", { className: "grid" });
+  board.append(grid);
+  grid.style.gridTemplateColumns = `auto repeat(${cols.length + 1}, auto)`;
+  grid.append(el("span"));
+  for (const c of cols) {
+    const head = el("div", { className: "colhead" }, el("span", { textContent: title(recipe(c)), title: title(recipe(c)) }));
+    if (cols.length > 1 && !state.demo) {
+      const x = el("button", { className: "quiet", textContent: "×", title: "Ta bort kolumnen" });
+      x.setAttribute("aria-label", "Ta bort kolumnen " + title(recipe(c)));
+      x.onclick = () => { state.columns = state.columns.filter((k) => k !== c); store.set("columns", state.columns); renderBoard(); };
+      head.append(x);
+    }
+    grid.append(head);
+  }
+  const rest = recipes().filter((r) => !cols.includes(r.id));
+  const add = el("select", { id: "addColumn", title: "Lägg till ett recept som kolumn" }, el("option", { value: "", textContent: "+ Recept" }));
+  add.setAttribute("aria-label", "Lägg till recept");
+  for (const r of rest) add.append(el("option", { value: r.id, textContent: title(r) }));
+  add.onchange = () => { if (add.value) { state.columns.push(add.value); store.set("columns", state.columns); renderBoard(); } };
+  add.disabled = !rest.length || !!state.demo;
+  grid.append(add);
+
+  for (const img of state.images) {
+    const head = el("div", { className: "rowhead" }, el("img", { src: img.thumb, alt: "" }), el("span", { className: "name", textContent: img.name, title: img.name }));
+    if (!state.demo) {
+      const x = el("button", { className: "quiet", textContent: "Ta bort", style: "text-align:left" });
+      x.onclick = () => removeImage(img);
+      head.append(x);
+    }
+    grid.append(head);
+    for (const c of cols) {
+      const b = el("button", { className: "cell", id: "cell-" + cellKey(img, c).replace(/[^\w-]/g, "_") }, el("canvas"));
+      b.setAttribute("aria-label", `${img.name}, ${title(recipe(c))}`);
+      b.onclick = () => select(img, c);
+      grid.append(b);
+      if (state.cells.has(cellKey(img, c))) paintCell(img, c, b); else { paintCell(img, c, b); loadCell(img, c, b); }
+    }
+    grid.append(el("span"));
+  }
+}
+function paintCell(img, col, node) {
+  node = node || document.getElementById("cell-" + cellKey(img, col).replace(/[^\w-]/g, "_"));
+  if (!node) return;
+  const cell = state.cells.get(cellKey(img, col));
+  const canvas = node.querySelector("canvas");
+  node.querySelectorAll(".tag,.mark").forEach((n) => n.remove());
+  node.classList.toggle("sel", !!state.sel && state.sel.img === img && state.sel.col === col);
+  node.classList.toggle("err", !!cell?.error);
+  const width = node.clientWidth - 4 || 164;
+  if (cell?.page) {
+    drawPage(canvas, cell.page, width);
+    node.append(el("span", { className: "tag", textContent: `${cell.page.count} streck` }));
+  } else {
+    const d = deviceInfo();
+    drawPage(canvas, { width: d.width, height: d.height, strokes: [] }, width);
+    node.append(el("span", { className: "tag", textContent: cell?.error ? "Gick inte" : "Ritar …" }));
+    if (cell?.error) node.title = cell.error;
+  }
+  if (state.book.some((b) => b.img === img && b.col === col)) node.append(el("span", { className: "mark", textContent: "I boken" }));
+}
+
+/* ---------- the close-up ---------- */
+function select(img, col) {
+  const before = state.sel;
+  state.sel = { img, col };
+  state.draft = optionsOf(col);
+  state.draftPage = state.cells.get(cellKey(img, col))?.page || null;
+  if (before) paintCell(before.img, before.col);
+  paintCell(img, col);
+  renderKnobs(); paintBig();
+}
+function paintBig() {
+  const sel = state.sel, page = state.draftPage;
+  $("closeTitle").textContent = sel ? `${sel.img.name} · ${title(recipe(sel.col))}` : "Närbild";
+  $("suggestBtn").hidden = !(sel && state.live && sampler);
+  const canvas = $("big");
+  if (!page) { $("nums").textContent = ""; return; }
+  const one = $("oneToOne").checked;
+  const width = one ? page.width / Math.min(window.devicePixelRatio || 1, 2) : Math.max(200, Math.min($("view").clientWidth - 28, ($("view").clientHeight - 28) * page.width / page.height));
+  drawPage(canvas, page, Math.round(width), { photo: sel.img.photo, photoAlpha: $("photoAlpha").value / 100 });
+  const secs = page.seconds != null ? ` · ${page.seconds.toFixed(2)} s${page.reused ? " (linjer återanvända)" : ""}` : "";
+  $("nums").textContent = `${page.count} streck · ${page.points.toLocaleString("sv-SE")} punkter${secs}`;
+}
+function renderKnobs() {
+  const box = $("knobs");
+  box.replaceChildren();
+  if (!state.draft) return;
+  const base = optionsOf(state.sel.col);
+  for (const k of KNOBS) {
+    const id = "knob-" + k.key;
+    const wrap = el("div", { className: "knob" });
+    const out = el("output");
+    wrap.append(el("label", { htmlFor: id, textContent: k.label }), out);
+    let input;
+    if (k.choice) {
+      input = el("select", { id });
+      for (const v of state.hello.choices[k.choice]) input.append(el("option", { value: v, textContent: (k.key === "fit" && FIT_WORDS[v]) || WORDS[v] || v }));
+      input.value = state.draft[k.key];
+      input.onchange = () => { state.draft[k.key] = input.value; mark(); redraw(); };
+    } else {
+      input = el("input", { id, type: "range", min: k.auto ? k.min - k.step : k.min, max: k.max, step: k.step });
+      const isAuto = () => k.auto && Number(input.value) < k.min;
+      input.value = k.auto && state.draft[k.key] === "auto" ? k.min - k.step : state.draft[k.key];
+      const show = () => { out.textContent = isAuto() ? "auto" : Number(input.value).toLocaleString("sv-SE") + (k.unit || ""); };
+      input.oninput = () => { state.draft[k.key] = isAuto() ? "auto" : (k.auto ? String(input.value) : Number(input.value)); show(); mark(); redraw(); };
+      show();
+    }
+    const mark = () => wrap.classList.toggle("changed", String(state.draft[k.key]) !== String(base[k.key]));
+    input.disabled = !state.live;
+    mark();
+    wrap.append(input);
+    box.append(wrap);
+  }
+}
+let drawing = false, again = false;
+async function redraw() {
+  if (!state.sel || !state.live) return;
+  if (drawing) { again = true; return; }
+  drawing = true;
+  const sel = state.sel;
+  try {
+    const page = await fetchPage(sel.img, state.draft);
+    if (state.sel === sel) { state.draftPage = page; paintBig(); }
+  } catch (e) { say(e.message, true); }
+  drawing = false;
+  if (again) { again = false; redraw(); }
+}
+
+/* ---------- pictures in ---------- */
+async function shrink(file) {
+  const bmp = await createImageBitmap(file);
+  const scale = Math.min(1, 3200 / Math.max(bmp.width, bmp.height));
+  const canvas = el("canvas", { width: Math.round(bmp.width * scale), height: Math.round(bmp.height * scale) });
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(bmp, 0, 0, canvas.width, canvas.height);
+  const full = canvas.toDataURL("image/jpeg", 0.92);
+  const t = Math.min(1, 240 / canvas.width);
+  const small = el("canvas", { width: Math.round(canvas.width * t), height: Math.round(canvas.height * t) });
+  small.getContext("2d").drawImage(canvas, 0, 0, small.width, small.height);
+  return { base64: full.split(",")[1], thumb: small.toDataURL("image/jpeg", 0.8), full };
+}
+function loadPhoto(src) { return new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; }); }
+async function addFiles(files) {
+  if (!state.live) { say("Egna bilder kräver motorn. Installera sidan som app i Claude för datorn.", true); return; }
+  const dir = state.hello.workdir + "/in";
+  await desktop.fs.mkdir(dir, { recursive: true });
+  for (const file of files) {
+    if (!file.type.startsWith("image/")) continue;
+    try {
+      const { base64, thumb, full } = await shrink(file);
+      const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      const path = `${dir}/${id}.jpg`;
+      await desktop.fs.writeFile(path, base64, "base64");
+      state.images.push({ id, name: file.name, path, thumb, photo: await loadPhoto(full) });
+    } catch (e) { say(`${file.name}: ${e.message}`, true); }
+  }
+  saveImages(); renderBoard();
+  if (!state.sel && state.images.length) select(state.images[0], state.columns.find((c) => recipe(c)));
+}
+function saveImages() { store.set("images", state.images.map(({ id, name, path, thumb }) => ({ id, name, path, thumb }))); }
+function removeImage(img) {
+  state.images = state.images.filter((i) => i !== img);
+  state.book = state.book.filter((b) => b.img !== img);
+  if (state.sel?.img === img) { state.sel = null; state.draft = null; state.draftPage = null; renderKnobs(); paintBig(); }
+  saveImages(); renderBoard(); renderBook();
+}
+async function restoreImages() {
+  for (const saved of store.get("images", [])) {
+    try {
+      if (!(await desktop.fs.exists(saved.path))) continue;
+      const b64 = await desktop.fs.readFile(saved.path, "base64");
+      state.images.push({ ...saved, photo: await loadPhoto("data:image/jpeg;base64," + b64) });
+    } catch { /* the file is gone: leave it out */ }
+  }
+}
+
+/* ---------- the notebook ---------- */
+function renderBook() {
+  const box = $("pages");
+  box.replaceChildren();
+  if (!state.book.length) box.textContent = "Tom. Välj en ruta och lägg den i boken.";
+  state.book.forEach((b, i) => {
+    const x = el("button", { className: "quiet", textContent: "×" });
+    x.setAttribute("aria-label", "Ta bort sidan");
+    x.onclick = () => { state.book.splice(i, 1); renderBook(); paintCell(b.img, b.col); };
+    box.append(el("span", { className: "chip" }, `${i + 1}. ${b.img.name} · ${b.title}`, x));
+  });
+  $("saveBook").disabled = $("sendBook").disabled = !state.book.length || !state.live;
+}
+async function build(send) {
+  const name = $("bookName").value.trim() || "Bilder";
+  say(send ? "Skickar …" : "Sparar …");
+  try {
+    const reply = await call("build", {
+      name, send, folder: BOOK_FOLDER,
+      pages: state.book.map((b) => ({ path: b.img.path, options: { ...b.options, device: state.device } })),
+    });
+    if (send) say(`”${reply.sent_as}” ligger i ${reply.folder} på plattan (via ${reply.via}), ${reply.pages.length} sidor.`);
+    else {
+      say(`Sparad: ${reply.path}`);
+      desktop.shell.showItemInFolder(reply.path).catch(() => {});
+    }
+  } catch (e) { say(e.message, true); }
+}
+
+/* ---------- Claude suggests recipes ---------- */
+let sampler = null;
+async function suggest() {
+  const sel = state.sel; if (!sel || !sampler) return;
+  const btn = $("suggestBtn");
+  btn.disabled = true; btn.textContent = "Claude tittar …";
+  try {
+    const bytes = await desktop.fs.readFile(sel.img.path);
+    const c = state.hello.choices;
+    const prompt = `Bilden ska ritas om som pennstreck på en e-pappersplatta (reMarkable). Föreslå tre olika recept som passar just det här motivet.
+Svara med enbart en JSON-lista av objekt: {"title": kort svenskt namn, "why": en mening på svenska, "options": {...}}.
+Tillåtna nycklar i options och deras värden:
+shading: ${c.shading.join(" | ")} (gråtoner; none för rena linjer)
+shade_density: 0.4-2.5, shade_contrast: 0.5-2
+pen: ${c.pen.join(" | ")}, width: 1-10 (px)
+threshold: "auto" eller "60"-"230" (lägre = bara det mörkaste blir bläck)
+simplify: 0-3 (högre = färre punkter, lugnare linjer)
+mode: ${c.mode.filter((m) => m !== "vector").join(" | ")}, fill: ${c.fill.join(" | ")}
+Ta bara med nycklar som ska avvika från standard: ${JSON.stringify(state.hello.defaults)}`;
+    const list = await sampler.json(prompt, { images: [new Blob([bytes], { type: "image/jpeg" })] });
+    let added = 0;
+    for (const item of Array.isArray(list) ? list.slice(0, 4) : []) {
+      const options = {};
+      for (const k of KNOBS) if (item?.options && k.key in item.options) options[k.key] = k.key === "threshold" ? String(item.options[k.key]) : item.options[k.key];
+      const id = "forslag-" + Date.now().toString(36) + added;
+      state.extra[id] = { id, title: String(item?.title || "Förslag").slice(0, 40), options, why: String(item?.why || "") };
+      state.columns.push(id); added++;
+    }
+    say(added ? "Claude lade till " + added + " förslag som kolumner: " + Object.values(state.extra).slice(-added).map((r) => `${r.title} – ${r.why}`).join(" · ") : "Claude gav inga förslag.", !added);
+    renderBoard();
+  } catch (e) {
+    say(e.code === "not_granted" ? "Förslag kräver att sidan får fråga Claude." : "Förslaget gick inte: " + (e.message || e.code), true);
+  }
+  btn.disabled = false; btn.textContent = "Föreslå recept";
+}
+
+/* ---------- Skola and Bygg: what there is to browse ---------- */
+const fold = (t) => String(t ?? "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+const hit = (q, ...texts) => !q || texts.some((t) => fold(t).includes(q));
+function grades(list) {
+  if (!list?.length) return "";
+  const lo = Math.min(...list), hi = Math.max(...list);
+  return lo === hi ? `åk ${lo}` : `åk ${lo}–${hi}`;
+}
+function renderSkola() {
+  const box = $("skolaList");
+  box.replaceChildren();
+  const groups = state.library?.skola;
+  if (!groups) { box.textContent = "Katalogen är inte inläst än."; return; }
+  const grade = Number($("grade").value) || 0, q = fold($("skolaSearch").value.trim());
+  let shown = 0, shownGroups = 0;
+  const folders = new Map();
+  for (const g of groups) {
+    const topics = g.topics.filter((t) => (!grade || t.grades.includes(grade)) && hit(q, t.title, t.brief, g.title, g.area));
+    if (!topics.length) continue;
+    shown += topics.length; shownGroups++;
+    const card = el("div", { className: "card" }, el("h4", { textContent: g.title }), el("p", { textContent: g.description }),
+      el("code", { textContent: "rmink/Skola/" + g.path }));
+    const list = el("ul", { className: "topics" });
+    for (const t of topics) {
+      const d = el("details", {}, el("summary", {}, el("span", { textContent: t.title }), el("span", { className: "grade", textContent: grades(t.grades) })),
+        el("p", { textContent: t.brief || "Ingen beskrivning." }));
+      list.append(el("li", {}, d));
+    }
+    card.append(list);
+    const key = g.folder || g.area || "Övrigt";
+    if (!folders.has(key)) folders.set(key, []);
+    folders.get(key).push(card);
+  }
+  for (const [name, cards] of folders) box.append(el("h3", { textContent: name }), el("div", { className: "cards" }, ...cards));
+  if (!shown) box.append(el("p", { className: "lead", textContent: "Inget ämne passar sökningen." }));
+  $("skolaCount").textContent = `${shownGroups} grupper · ${shown} ämnen`;
+}
+function symbolSvg(paths) {
+  const NS = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("viewBox", "-0.68 -0.68 1.36 1.36");
+  svg.setAttribute("aria-hidden", "true");
+  for (const path of paths) {
+    const line = document.createElementNS(NS, "polyline");
+    line.setAttribute("points", path.map((p) => `${Number(p[0])},${Number(p[1])}`).join(" "));
+    line.setAttribute("fill", "none"); line.setAttribute("stroke", "currentColor");
+    line.setAttribute("stroke-width", "0.045"); line.setAttribute("stroke-linecap", "round"); line.setAttribute("stroke-linejoin", "round");
+    svg.append(line);
+  }
+  return svg;
+}
+const num = (v, digits = 0) => v == null || v === "" ? "–" : Number(v).toLocaleString("sv-SE", { maximumFractionDigits: digits });
+function renderBygg() {
+  const box = $("byggList");
+  box.replaceChildren();
+  const b = state.library?.bygg;
+  if (!b) { box.textContent = "Kunskapsbasen är inte inläst än."; return; }
+  const q = fold($("byggSearch").value.trim());
+  const head = (text, n, version) => el("h3", { textContent: text }, el("small", { textContent: `${n} st${version ? " · version " + version : ""}` }));
+
+  const syms = b.symbols.filter((s) => hit(q, s.name, s.meaning, s.id));
+  if (syms.length) box.append(head("Symboler", syms.length, b.versions.symbols), el("div", { className: "syms" },
+    ...syms.map((s) => el("div", { className: "sym" }, symbolSvg(s.paths), el("b", { textContent: s.name }), s.meaning))));
+
+  const asm = b.assemblies.filter((a) => hit(q, a.name, a.code, ...a.variants.map((v) => v.name), ...a.layers.map((l) => l.material)));
+  if (asm.length) {
+    const cards = asm.map((a) => {
+      const card = el("div", { className: "card" }, el("h4", { textContent: `${a.code} · ${a.name}` }),
+        el("p", { textContent: a.typical_thickness_mm ? `Typisk tjocklek ${num(a.typical_thickness_mm)} mm` : "" }));
+      card.append(el("ol", { className: "layers" }, ...a.layers.map((l) => el("li", { textContent: `${l.material}${l.thickness_mm ? ", " + num(l.thickness_mm) + " mm" : ""}` }))));
+      if (a.variants.length) {
+        const table = el("table", {}, el("tr", {}, el("th", { textContent: "Alt." }), el("th", { textContent: "Uppbyggnad" }),
+          el("th", { className: "num", textContent: "mm" }), el("th", { className: "num", textContent: "kg/m²" }),
+          el("th", { className: "num", textContent: "U ≈" }), el("th", { textContent: "Kostnad" })));
+        for (const v of a.variants) table.append(el("tr", { title: v.when || "" }, el("td", { textContent: v.key }), el("td", { textContent: v.name }),
+          el("td", { className: "num", textContent: num(v.thickness_mm) }), el("td", { className: "num", textContent: num(v.weight_kg_m2) }),
+          el("td", { className: "num", textContent: num(v.u_estimate, 3) }), el("td", { textContent: v.cost || "–" })));
+        card.append(el("div", { className: "scroll" }, table));
+      }
+      return card;
+    });
+    box.append(head("Uppbyggnader", asm.length, b.versions.assemblies), el("div", { className: "cards" }, ...cards));
+  }
+
+  const mats = b.materials.filter((m) => hit(q, m.name, m.group, m.example));
+  if (mats.length) {
+    const table = el("table", {}, el("tr", {}, el("th", { textContent: "Material" }), el("th", { textContent: "Exempel på beteckning" }),
+      el("th", { className: "num", textContent: "kg/m³" }), el("th", { className: "num", textContent: "λ W/mK" }), el("th", { textContent: "Skraffering" })));
+    for (const m of mats) table.append(el("tr", {}, el("td", { textContent: m.name }), el("td", { textContent: m.example || "" }),
+      el("td", { className: "num", textContent: num(m.density) }), el("td", { className: "num", textContent: num(m.lambda, 3) }), el("td", { textContent: m.hatch || "" })));
+    box.append(head("Material", mats.length, b.versions.materials), el("div", { className: "card scroll" }, table));
+  }
+
+  const rules = b.rules.filter((r) => hit(q, r.title, r.source, r.message_sv, r.id));
+  if (rules.length) {
+    const words = { fel: "Fel", "fråga": "Fråga", info: "Info" };
+    box.append(head("Regler", rules.length, b.versions.rules), el("div", { className: "card rules" }, ...rules.map((r) =>
+      el("div", {}, el("span", { className: "pill " + fold(r.severity), textContent: words[r.severity] || r.severity }),
+        el("span", { textContent: r.title || r.id }),
+        el("small", { textContent: `${r.source}${r.verified === false ? " · praxis, inte kontrollerad mot källa" : ""} · ${r.message_sv || ""}` })))));
+  }
+  const total = syms.length + asm.length + mats.length + rules.length;
+  if (!total) box.append(el("p", { className: "lead", textContent: "Inget passar sökningen." }));
+  $("byggCount").textContent = `${total} träffar`;
+}
+/* ---------- rounds: the rmink folder on the tablet ---------- */
+const TABS = ["bilder", "varv", "skola", "bygg"];
+const varv = {
+  lists: new Map(),      // folder path -> entries
+  stale: new Set(),      // folders to read from the tablet again
+  pages: new Map(),      // "path#index" -> page
+  open: new Set(store.get("varvOpen", ["/rmink"])),
+  sel: null,             // the notebook shown: {name, path, base?, round?, note?}
+  revs: [],              // its rounds, oldest first
+  run: 0,
+};
+const parentOf = (path) => path.slice(0, path.lastIndexOf("/")) || "/";
+const revLabel = (e) => e.round == null ? e.name : "r" + String(e.round).padStart(2, "0");
+async function varvList(path) {
+  const fresh = varv.stale.delete(path);
+  if (!fresh && varv.lists.has(path)) return varv.lists.get(path);
+  let entries;
+  if (state.demo) entries = state.demo.varv?.tree?.[path] || [];
+  else entries = (await call("tree", { path, fresh })).entries;
+  varv.lists.set(path, entries);
+  return entries;
+}
+async function varvPage(path, index, fresh = false) {
+  const key = path + "#" + index;
+  if (!fresh && varv.pages.has(key)) return varv.pages.get(key);
+  let page;
+  if (state.demo) page = state.demo.varv?.notebooks?.[path]?.[index];
+  else page = await call("notebook", { path, index, fresh, device: state.device });
+  if (!page) throw new Error("Anteckningsboken finns inte med i exemplet");
+  varv.pages.set(key, page);
+  return page;
+}
+function treeFolder(path, name, box) {
+  const open = varv.open.has(path);
+  const row = el("button", { className: "row folder" }, el("span", { className: "a", textContent: open ? "▾" : "▸" }), el("span", { className: "n", textContent: name }));
+  row.setAttribute("aria-expanded", String(open));
+  const kids = el("div", { className: "kids" });
+  row.onclick = () => {
+    varv.open.has(path) ? varv.open.delete(path) : varv.open.add(path);
+    store.set("varvOpen", [...varv.open]);
+    const now = varv.open.has(path);
+    row.firstChild.textContent = now ? "▾" : "▸"; row.setAttribute("aria-expanded", String(now));
+    now ? fillFolder(path, kids) : kids.replaceChildren();
+  };
+  box.append(row, kids);
+  if (open) fillFolder(path, kids);
+}
+async function fillFolder(path, kids) {
+  if (!varv.lists.has(path) || varv.stale.has(path)) kids.replaceChildren(el("div", { className: "dim", textContent: "Läser från plattan …" }));
+  let entries;
+  try { entries = await varvList(path); }
+  catch (e) { kids.replaceChildren(el("div", { className: "dim bad", textContent: e.message })); return; }
+  if (!varv.open.has(path)) return;
+  kids.replaceChildren();
+  if (!entries.length) kids.append(el("div", { className: "dim", textContent: "Tom mapp" }));
+  for (const e of entries) {
+    if (e.folder) { treeFolder(e.path, e.name, kids); continue; }
+    const row = el("button", { className: "row book" + (varv.sel?.path === e.path ? " sel" : "") }, el("span", { className: "a" }), el("span", { className: "n", textContent: e.name }));
+    row.dataset.path = e.path;
+    row.onclick = () => openBook(e);
+    kids.append(row);
+  }
+}
+function renderTree() {
+  const box = $("varvTree");
+  box.replaceChildren();
+  if (!state.hello) return;
+  $("varvFrom").textContent = state.demo ? "Exempel: Garage, fyra av varven" :
+    state.hello.transport ? `Mappen rmink på plattan, via ${state.hello.transport}` : "Ingen väg till plattan är vald";
+  $("varvReload").hidden = !!state.demo;
+  if (!state.demo && !state.hello.transport) {
+    box.append(el("div", { className: "dim", textContent: "Välj väg i terminalen: rmink transport use usb (eller cloud)." }));
+    return;
+  }
+  varv.open.add("/rmink");
+  treeFolder("/rmink", "rmink", box);
+}
+async function openBook(entry) {
+  varv.sel = entry;
+  for (const r of $("varvTree").querySelectorAll(".book")) r.classList.toggle("sel", r.dataset.path === entry.path);
+  varv.revs = [entry];
+  renderDoc();
+  if (entry.base == null) return;
+  // Its other rounds lie beside it, or in "Tidigare" under the drawing's folder.
+  let folder = parentOf(entry.path);
+  if (folder.endsWith("/Tidigare")) folder = parentOf(folder);
+  try {
+    const all = [...await varvList(folder)];
+    if (all.some((e) => e.folder && e.name === "Tidigare")) all.push(...await varvList(folder + "/Tidigare"));
+    if (varv.sel !== entry) return;
+    varv.revs = all.filter((e) => !e.folder && e.base === entry.base)
+      .sort((a, b) => a.round - b.round || a.name.localeCompare(b.name, "sv"));
+    if (!varv.revs.some((e) => e.path === entry.path)) varv.revs.push(entry);
+    renderRevs();
+    if ($("varvCompare").checked) renderDoc();
+  } catch { /* the notebook itself still shows */ }
+}
+function renderRevs() {
+  const at = varv.revs.findIndex((e) => e.path === varv.sel?.path);
+  $("varvRevs").replaceChildren(...(varv.revs.length > 1 ? varv.revs.map((e) => {
+    const b = el("button", { className: "rev", title: e.name }, revLabel(e), el("small", { textContent: e.note || "" }));
+    b.setAttribute("aria-pressed", String(e.path === varv.sel.path));
+    b.onclick = () => openRev(e);
+    return b;
+  }) : []));
+  $("varvRevs").querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  $("varvPrev").disabled = at <= 0;
+  $("varvNext").disabled = at < 0 || at >= varv.revs.length - 1;
+  $("varvCompare").disabled = at <= 0;
+}
+function openRev(entry) {
+  varv.sel = entry;
+  for (const r of $("varvTree").querySelectorAll(".book")) r.classList.toggle("sel", r.dataset.path === entry.path);
+  renderDoc();
+}
+async function fillSheets(col, entry, width, run, fresh) {
+  const wait = el("div", { className: "dim", textContent: state.demo ? "Ritar …" : "Hämtar från plattan …" });
+  col.append(wait);
+  try {
+    let count = 1;
+    for (let i = 0; i < count; i++) {
+      const page = await varvPage(entry.path, i, fresh && i === 0);
+      if (run !== varv.run) return;
+      wait.remove();
+      if (!page.pages) { col.append(el("div", { className: "dim", textContent: "Anteckningsboken har inga sidor." })); return; }
+      count = page.pages;
+      const canvas = el("canvas");
+      canvas.setAttribute("role", "img");
+      canvas.setAttribute("aria-label", `${entry.name}, sida ${i + 1} av ${count}`);
+      drawPage(canvas, page, width);
+      col.append(canvas);
+    }
+  } catch (e) {
+    if (run !== varv.run) return;
+    wait.remove();
+    col.append(el("div", { className: "dim bad", textContent: e.message }));
+  }
+}
+async function renderDoc(fresh = false) {
+  const run = ++varv.run, box = $("varvSheets"), entry = varv.sel;
+  box.replaceChildren();
+  $("varvFresh").disabled = !entry || !!state.demo;
+  if (!entry) {
+    $("varvTitle").textContent = "Varv";
+    $("varvRevs").replaceChildren();
+    box.append(el("div", { className: "empty" }, el("b", { textContent: "Välj en anteckningsbok till vänster" }),
+      "Här visas det som ligger i mappen rmink på plattan, sida för sida. En ritning eller arbetsbok med flera varv (r01, r02 …) får en rad att bläddra i. Att köra nästa varv härifrån är inte byggt än."));
+    return;
+  }
+  $("varvTitle").textContent = entry.name;
+  renderRevs();
+  const at = varv.revs.findIndex((e) => e.path === entry.path);
+  const before = $("varvCompare").checked && at > 0 ? varv.revs[at - 1] : null;
+  const room = Math.max(260, box.clientWidth - 32 - (before ? 16 : 0));
+  const width = Math.round(Math.min(before ? room / 2 : room, 760));
+  const cols = (before ? [before, entry] : [entry]).map((e) => {
+    const col = el("div", { className: "sheetcol" });
+    if (before) col.append(el("h3", { textContent: e.name }));
+    box.append(col);
+    return [col, e];
+  });
+  // One after the other: the engine answers one request at a time.
+  for (const [col, e] of cols) await fillSheets(col, e, width, run, fresh && e === entry);
+}
+function stepRev(by) {
+  const at = varv.revs.findIndex((e) => e.path === varv.sel?.path);
+  const next = varv.revs[at + by];
+  if (at >= 0 && next) openRev(next);
+}
+function varvStart() {
+  varv.lists.clear(); varv.pages.clear();
+  if (state.demo) {
+    for (const path of Object.keys(state.demo.varv?.tree || {})) varv.open.add(path);
+    const books = Object.values(state.demo.varv?.tree || {}).flat().filter((e) => !e.folder);
+    varv.sel = books.sort((a, b) => (b.round ?? -1) - (a.round ?? -1))[0] || null;
+  }
+  renderTree();
+  if (varv.sel) openBook(varv.sel); else renderDoc();
+}
+
+async function loadLibrary() {
+  try { state.library = state.demo ? state.demo.library : await call("library"); }
+  catch (e) { say("Katalogerna gick inte att läsa: " + e.message, true); }
+  renderSkola(); renderBygg();
+}
+function showTab(name) {
+  for (const t of TABS) {
+    $("tab-" + t).hidden = t !== name;
+    $("tabbtn-" + t).setAttribute("aria-selected", String(t === name));
+  }
+  $("deviceWrap").hidden = $("addBtn").hidden = name !== "bilder";
+  store.set("tab", name);
+  if (name === "bilder") paintBig();
+  if (name === "varv" && varv.sel && !$("varvSheets").childElementCount) renderDoc();
+}
+
+/* ---------- small things ---------- */
+function say(text, bad = false) { const n = $("say"); n.hidden = !text; n.textContent = text; n.classList.toggle("bad", bad); }
+function showNote(text, bad = false) { const n = $("note"); n.hidden = false; n.classList.toggle("bad", bad); n.replaceChildren(text); }
+function hideNote() { $("note").hidden = true; }
+function fillDevices() {
+  const sel = $("device");
+  sel.replaceChildren(...state.hello.devices.map((d) => el("option", { value: d.key, textContent: d.name + (d.verified ? "" : " (beta)") })));
+  if (!state.hello.devices.some((d) => d.key === state.device)) state.device = state.hello.devices[0].key;
+  sel.value = state.device;
+}
+async function afterHello() {
+  fillDevices();
+  state.cells.clear(); state.lines.clear();
+  if (!state.images.length) await restoreImages();
+  renderBoard(); renderBook(); loadLibrary(); varvStart();
+  const first = state.images[0], col = state.columns.find((c) => recipe(c));
+  if (first && col) select(first, col); else { renderKnobs(); paintBig(); }
+}
+function drawIcon() {
+  const c = el("canvas", { width: 256, height: 256 }), x = c.getContext("2d");
+  x.fillStyle = "#1d5fd1"; x.beginPath(); x.roundRect(0, 0, 256, 256, 56); x.fill();
+  x.fillStyle = "#fbfbf7"; x.beginPath(); x.roundRect(62, 40, 132, 176, 10); x.fill();
+  x.strokeStyle = "#111413"; x.lineWidth = 9; x.lineCap = "round"; x.lineJoin = "round";
+  x.beginPath(); x.moveTo(86, 150); x.bezierCurveTo(104, 84, 128, 190, 146, 118); x.bezierCurveTo(154, 92, 164, 110, 172, 96); x.stroke();
+  x.lineWidth = 5; x.beginPath(); x.moveTo(86, 182); x.lineTo(150, 182); x.stroke();
+  return c.toDataURL("image/png");
+}
+
+/* ---------- wiring ---------- */
+$("engineCmd").value = store.get("cmd", DEFAULT_CMD);
+$("engineBtn").onclick = () => { $("enginePanel").hidden = !$("enginePanel").hidden; };
+$("engineStart").onclick = startEngine;
+$("addBtn").onclick = () => $("files").click();
+$("files").onchange = (e) => { addFiles([...e.target.files]); e.target.value = ""; };
+$("device").onchange = (e) => { state.device = e.target.value; store.set("device", state.device); state.cells.clear(); state.lines.clear(); for (const i of state.images) i.lastKey = null; renderBoard(); redraw(); };
+$("photoAlpha").oninput = paintBig;
+$("oneToOne").onchange = paintBig;
+$("resetKnobs").onclick = () => { if (state.sel) { state.draft = optionsOf(state.sel.col); renderKnobs(); redraw(); } };
+$("toBook").onclick = () => {
+  if (!state.sel || !state.draft) return;
+  const r = recipe(state.sel.col), edited = JSON.stringify(state.draft) !== JSON.stringify(optionsOf(state.sel.col));
+  state.book.push({ img: state.sel.img, col: state.sel.col, title: title(r) + (edited ? " (ändrad)" : ""), options: { ...state.draft } });
+  renderBook(); paintCell(state.sel.img, state.sel.col);
+};
+$("saveRecipe").onclick = async () => {
+  const name = $("recipeTitle").value.trim();
+  if (!name) { say("Ge receptet ett namn först.", true); $("recipeTitle").focus(); return; }
+  try {
+    const reply = await call("recipe_save", { title: name, options: changed(state.draft) });
+    state.hello.recipes = reply.recipes;
+    if (!state.columns.includes(reply.recipe.id)) state.columns.push(reply.recipe.id);
+    for (const k of state.cells.keys()) if (k.endsWith("|" + reply.recipe.id)) state.cells.delete(k);
+    store.set("columns", state.columns);
+    $("recipeTitle").value = "";
+    say(`Receptet ”${name}” är sparat och finns även för rmink convert --recipe ${reply.recipe.id}.`);
+    renderBoard();
+  } catch (e) { say(e.message, true); }
+};
+$("saveBook").onclick = () => build(false);
+$("sendBook").onclick = () => build(true);
+$("suggestBtn").onclick = suggest;
+for (const t of TABS) $("tabbtn-" + t).onclick = () => showTab(t);
+$("varvPrev").onclick = () => stepRev(-1);
+$("varvNext").onclick = () => stepRev(1);
+$("varvCompare").onchange = () => renderDoc();
+$("varvFresh").onclick = () => renderDoc(true);
+$("varvReload").onclick = () => { for (const path of varv.lists.keys()) varv.stale.add(path); renderTree(); };
+$("tab-varv").addEventListener("keydown", (e) => {
+  if (e.target.closest("input, select, textarea")) return;
+  if (e.key === "ArrowLeft") stepRev(-1); else if (e.key === "ArrowRight") stepRev(1);
+});
+for (let g = 1; g <= 9; g++) $("grade").append(el("option", { value: g, textContent: "Åk " + g }));
+$("grade").onchange = renderSkola;
+$("skolaSearch").oninput = renderSkola;
+$("byggSearch").oninput = renderBygg;
+showTab(TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : store.get("tab", "bilder"));
+const board = $("board");
+board.addEventListener("dragover", (e) => e.preventDefault());
+board.addEventListener("drop", (e) => { e.preventDefault(); addFiles([...e.dataTransfer.files]); });
+let resizeTimer;
+window.addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { paintBig(); if (!$("tab-varv").hidden && varv.sel) renderDoc(); }, 120); });
+
+async function demo(reason, canInstall) {
+  engineStatus("off", "Exempel – ingen motor här");
+  const note = [reason];
+  if (canInstall) {
+    const b = el("button", { className: "primary", textContent: "Installera som app" });
+    b.onclick = () => desktop.install.request().catch(() => {});
+    note.push(b);
+  }
+  showNote(el("span", {}, ...note));
+  try {
+    const data = await (await fetch("demo.json")).json();
+    state.demo = data; state.hello = { ...data.hello, recipes: data.hello.recipes };
+    for (const [k, v] of Object.entries(data.lines)) state.lines.set(k, v);
+    state.columns = data.columns; state.device = "rm2";
+    state.images = [{ id: "demo", name: data.name + " (exempel)", thumb: data.photo, photo: await loadPhoto(data.photo) }];
+    fillDevices(); $("device").disabled = true; $("addBtn").disabled = true;
+    renderBoard(); renderBook(); loadLibrary(); varvStart();
+    select(state.images[0], state.columns[1]);
+  } catch { showNote("Exemplet gick inte att läsa in.", true); }
+}
+
+desktop = await window.claude?.use("desktop") ?? null;
+window.claude?.use("sample").then((s) => { sampler = s; if (state.sel) paintBig(); });
+renderBook();
+if (desktop?.fs) {
+  desktop.app.dock.setIcon(drawIcon()).catch(() => {});
+  desktop.window.setOptions({ width: 1360, height: 900, minWidth: 720, minHeight: 520 }).catch(() => {});
+  const granted = await desktop.permissions.state("full-access").catch(() => "prompt");
+  if (granted === "granted") startEngine();
+  else {
+    engineStatus("wait", "Väntar på tillstånd");
+    const b = el("button", { className: "primary", textContent: "Starta motorn" });
+    b.onclick = startEngine;
+    showNote(el("span", {}, "Appen startar din lokala rmink och läser bilderna du lägger in. Det kräver ditt tillstånd en gång. ", b));
+  }
+} else {
+  const can = (await desktop?.install.state().catch(() => "unavailable")) === "available";
+  demo(can ? "Här visas ett exempel. Installera sidan som app för att använda egna bilder och skicka till plattan." :
+    "Här visas ett exempel. Egna bilder och att skicka till plattan fungerar i skrivbordsappen, som installeras från Claude för datorn.", can);
+}
+</script>

@@ -38,6 +38,35 @@ class Stroke:
     def __len__(self) -> int:
         return len(self.points)
 
+    def to_json(self) -> dict:
+        """Plain data for a front end to draw: ``p`` is x0, y0, x1, y1, ... in
+        device px; ``ws`` and ``ps`` the per-point widths and pressures."""
+        data: dict = {
+            "p": np.round(self.points.astype(np.float64), 1).ravel().tolist(),
+            "w": round(float(self.width), 2),
+            "pen": self.pen.name,
+            "color": self.color.name,
+        }
+        if self.widths is not None:
+            data["ws"] = np.round(self.widths.astype(np.float64), 2).tolist()
+        if self.pressures is not None:
+            data["ps"] = np.round(self.pressures).astype(int).tolist()
+        if self.layer != "Layer 1":
+            data["layer"] = self.layer
+        return data
+
+    @classmethod
+    def from_json(cls, data: dict) -> Stroke:
+        return cls(
+            np.asarray(data["p"], dtype=np.float32).reshape(-1, 2),
+            width=data.get("w", 2.0),
+            widths=data.get("ws"),
+            pen=Pen[data.get("pen", "FINELINER_2")],
+            color=PenColor[data.get("color", "BLACK")],
+            pressures=data.get("ps"),
+            layer=data.get("layer", "Layer 1"),
+        )
+
 
 @dataclass
 class Page:

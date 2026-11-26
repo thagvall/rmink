@@ -15,3 +15,6 @@ dist/
 
 # Local secrets (API keys); never commit.
 .env
+
+# Built by app/rm/build_demo.py for the published page.
+app/rm/demo.json

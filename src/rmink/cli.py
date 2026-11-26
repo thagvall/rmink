@@ -71,6 +71,14 @@ def _options(**kw) -> ConvertOptions:
     return ConvertOptions(**{k: v for k, v in kw.items() if v is not None})
 
 
+def _with_recipe(opts: ConvertOptions, key: str) -> ConvertOptions:
+    """``opts`` with the recipe's settings where the command line left the default."""
+    from rmink import recipes
+
+    given = opts.model_dump(exclude_defaults=True)
+    return ConvertOptions(**{**opts.model_dump(), **recipes.get(key).options, **given})
+
+
 @app.command()
 def convert(
     inputs: Inputs,
@@ -92,6 +100,12 @@ def convert(
     thick_px: ThickPx = 9.0,
     max_points: MaxPoints = 150_000,
     pages: Pages = None,
+    recipe: Annotated[
+        str | None,
+        typer.Option(
+            help="A named set of settings (see `rmink recipes`); the options you give beside it win"
+        ),
+    ] = None,  # fmt: skip
     preview: Annotated[Path | None, typer.Option(help="Also write a PNG preview")] = None,
     compress: Annotated[bool, typer.Option(help="Deflate the archive")] = False,
     seed: Seed = None,
@@ -105,6 +119,12 @@ def convert(
         threshold=threshold, simplify=simplify, thick_px=thick_px,
         max_points=max_points, pages=pages, name=name, compress=compress, seed=seed,
     )  # fmt: skip
+    if recipe:
+        try:
+            opts = _with_recipe(opts, recipe)
+        except ValueError as e:
+            typer.secho(str(e), fg="red", err=True)
+            raise typer.Exit(1) from e
     try:
         result = api.convert(inputs, output, opts, preview=preview)
     except (ValueError, FileNotFoundError, RuntimeError) as e:
@@ -1028,6 +1048,31 @@ def plugins_check(
     if problems:
         raise typer.Exit(1)
     typer.echo(f"{folder}: ok")
+
+
+@app.command("recipes")
+def recipes_list() -> None:
+    """List the recipes: named sets of settings for `convert --recipe`."""
+    from rmink import recipes
+
+    try:
+        found = recipes.load()
+    except ValueError as e:
+        typer.secho(str(e), fg="red", err=True)
+        raise typer.Exit(1) from e
+    for r in found:
+        settings = ", ".join(f"{k}={v}" for k, v in r.options.items()) or "the defaults"
+        typer.echo(f"{r.id:<14} {r.title:<18} {settings}")
+    typer.echo(f"Your own go in {recipes.path()}")
+
+
+@app.command()
+def studio() -> None:
+    """Run the converter for a front end: one JSON request per line on stdin,
+    one answer per line on stdout, with the strokes as data."""
+    from rmink.studio import serve
+
+    serve()
 
 
 @app.command()

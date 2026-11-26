@@ -33,8 +33,8 @@ log = logging.getLogger(__name__)
 class LineCache:
     """Raster line extraction results, the bulk of a conversion's time.
 
-    Shading style, density and contrast are not part of the key, so changing
-    them reuses the lines and only redraws the shading. Thread safe; a second
+    Shading style, density and contrast and the pen are not part of the key, so
+    changing them reuses the lines and only redraws the shading. Thread safe; a second
     caller asking for lines that are being extracted waits for them instead of
     extracting them again.
     """
@@ -50,9 +50,10 @@ class LineCache:
     @staticmethod
     def key(src: RasterSource, device: DeviceProfile, opts: ConvertOptions) -> str:
         h = hashlib.sha1(src.image.tobytes())
+        # The pen is only a label on the strokes; callers set it on what they get back.
         fields = opts.model_dump(
             exclude={"shading", "shade_density", "shade_contrast", "max_points", "pages", "name",
-                     "compress", "seed"}
+                     "compress", "seed", "pen"}
         )  # fmt: skip
         h.update(repr((src.image.shape, src.dpi, device.key, fields)).encode())
         return h.hexdigest()
@@ -145,6 +146,13 @@ def _raster_placement(src: RasterSource, device: DeviceProfile, opts: ConvertOpt
     return place(w, h, device, opts.fit, opts.margin_mm, physical_px_per_unit=true_size)
 
 
+def _line_options(opts: ConvertOptions) -> ConvertOptions:
+    if opts.shading != Shading.none and opts.fill == FillMode.hatch:
+        # Shading draws the dark areas; even hatching would hide it.
+        return opts.model_copy(update={"fill": FillMode.outline})
+    return opts
+
+
 def _raster_lines(
     src: RasterSource,
     placement: Placement,
@@ -156,16 +164,47 @@ def _raster_lines(
     # Photographed black ink reads as grey; gray is only offered when it is
     # an exact source colour (vectors).
     raster_palette = tuple(e for e in palette if e.name != "gray") or palette
-    if opts.shading != Shading.none and opts.fill == FillMode.hatch:
-        # Shading draws the dark areas; even hatching would hide it.
-        opts = opts.model_copy(update={"fill": FillMode.outline})
+    opts = _line_options(opts)
 
     def extract() -> list[Stroke]:
         return extract_raster(src, placement, device, raster_palette, clusters, opts)
 
     if cache is None:
         return extract()
-    return cache.lines(LineCache.key(src, device, opts), extract)
+    strokes = cache.lines(LineCache.key(src, device, opts), extract)
+    for s in strokes:
+        s.pen = opts.pen.pen
+    return strokes
+
+
+@dataclass
+class RasterParts:
+    """A raster page before its lines and shading are put together."""
+
+    placement: Placement
+    lines_key: str  # the same for every option that leaves the lines as they are
+    lines: list[Stroke]
+    shading: list[Stroke]
+
+
+def raster_parts(
+    src: RasterSource, device: DeviceProfile, opts: ConvertOptions, cache: LineCache | None = None
+) -> RasterParts:
+    """The lines and the shading of ``src`` apart, for front ends that keep the
+    lines while the shading changes. :func:`join_parts` makes the page."""
+    placement = _raster_placement(src, device, opts)
+    lines = _raster_lines(src, placement, device, opts, cache)
+    budget = opts.max_points - sum(len(s) for s in lines)
+    shading = shade_strokes(src, placement, opts, max(budget, 0))
+    key = LineCache.key(src, device, _line_options(opts))
+    return RasterParts(placement, key, lines, shading)
+
+
+def join_parts(parts: RasterParts, device: DeviceProfile, opts: ConvertOptions) -> Page:
+    strokes = enforce_budget(
+        reading_order(parts.lines + parts.shading), opts.max_points, opts.simplify
+    )
+    return Page(device.width, parts.placement.page_height, strokes)
 
 
 def source_to_page(
@@ -183,10 +222,7 @@ def source_to_page(
         )
         strokes = extract_vector(src, placement, device, palette, opts)
     else:
-        placement = _raster_placement(src, device, opts)
-        strokes = _raster_lines(src, placement, device, opts, cache)
-        budget = opts.max_points - sum(len(s) for s in strokes)
-        strokes += shade_strokes(src, placement, opts, max(budget, 0))
+        return join_parts(raster_parts(src, device, opts, cache), device, opts)
 
     strokes = enforce_budget(reading_order(strokes), opts.max_points, opts.simplify)
     return Page(device.width, placement.page_height, strokes)
