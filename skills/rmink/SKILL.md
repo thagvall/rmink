@@ -115,6 +115,25 @@ Colour: on `pro`/`move` categories keep their colours (electrical red, plumbing
 blue, changes green, remarks magenta); on `rm2`/`pure` they become black/grey
 with dashed, dotted and dash-dot lines and different widths.
 
+## Forms for interviews (rmink konsult)
+
+Pages to answer with the pen where the place of a mark is the answer: a cross on
+a scale is today, a ring is where to be; lines place things in a matrix and on a
+time line. Read without a model, except handwriting.
+
+1. `create_form(output_path, kind="catalogue")` for Metodkatalogen, or
+   `kind="client", client=..., area=...` for an ai-doctor client's interview form.
+2. After the interview: `read_form(notebook_or_client)` returns the values, what
+   was unclear (ask the user; it changed nothing) and one image per handwritten
+   field. Read each image exactly as written.
+3. `save_form_answers(notebook, output_folder, texts={id: text}, send=True)` writes
+   the next revision with the answers as charts. Set `save_to_ai_doctor=True` only
+   when the user asks for the answers in ai-doctor.
+
+A form with a client never goes through the reMarkable Cloud: the transport must
+be `usb` or a folder. Over USB the user makes `rmink/Konsult/<client>` on the
+tablet first.
+
 ## Notes
 
 - Paper Pro / Move / Pure profiles are marked beta until their scale is

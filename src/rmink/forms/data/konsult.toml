@@ -1,0 +1,319 @@
+# rmink konsult: the scales, lists and method texts of the forms.
+# The texts are shown on the tablet and are in Swedish. Nothing here comes
+# from a client or from anyone's method material: it is general wording.
+
+initiatives = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L"]
+
+branches = [
+  "Bank och finans", "Bostad", "Dagligvaruhandel", "Energi", "Fordon och mobilitet",
+  "Försäkring", "Hotell och besöksnäring", "Läkemedel", "Offentlig sektor",
+  "Professionella tjänster", "Retail och e-handel", "Telekom", "Tillverkande industri",
+  "Transport och logistik",
+]
+turnover = ["under 50 Mkr", "50-250 Mkr", "250 Mkr-1 mdr", "1-5 mdr", "över 5 mdr"]
+staff = ["under 50", "50-249", "250-999", "1 000-4 999", "5 000 eller fler"]
+model = ["Företag (B2B)", "Konsument (B2C)", "Båda"]
+influence = ["Låg", "Medel", "Hög"]
+attitude = ["Skeptisk", "Neutral", "Positiv", "Drivande"]
+certainty = ["G", "U", "M"]
+certainty_help = "G = gissning, U = uppskattning, M = uppmätt."
+duration = ["dgr", "v", "mån", "kv", "år"]
+yes_no = ["Ja", "Nej", "Vet ej"]
+heat = ["1", "2", "3"]
+load = ["¼", "½", "1", "2"]
+sorting = ["Måste", "Bör", "Kan", "Inte nu"]
+heat_help = "1 = fungerar, 2 = skaver, 3 = brinner. Ju mörkare ruta, desto varmare."
+
+levels = [
+  "1 Görs olika från gång till gång. Inget mäts.",
+  "2 Ett arbetssätt finns men följs inte av alla.",
+  "3 Gemensamt arbetssätt med systemstöd. Mäts ibland.",
+  "4 Mäts löpande och styrs på tal.",
+  "5 Förbättras löpande, med automation där den ger värde.",
+]
+
+qualification = [
+  "Finns en uttalad ägare för frågan?",
+  "Finns pengar avsatta i år?",
+  "Finns mätetal som följs upp?",
+  "Går data att få fram för analys?",
+  "Finns beslut om att agera inom 12 månader?",
+]
+
+coming = [
+  "Parvis jämförelse", "Risk: sannolikhet mot konsekvens", "Intressentkarta",
+  "Kalkylblad med återbetalningstid", "Tidsfördelning i dag och önskad",
+  "Processteg med tid och väntetid",
+]
+
+[[area]]
+id = "forsaljning"
+label = "Försäljning"
+[[area]]
+id = "digital-marknadsforing"
+label = "Marknadsföring"
+[[area]]
+id = "cpq"
+label = "Offert och pris"
+[[area]]
+id = "field-service"
+label = "Fältservice"
+[[area]]
+id = "kundservice"
+label = "Kundservice"
+
+[[side]]
+id = "arbetssatt"
+label = "Arbetssätt"
+[[side]]
+id = "data"
+label = "Data"
+[[side]]
+id = "system"
+label = "Systemstöd"
+[[side]]
+id = "kompetens"
+label = "Kompetens"
+
+[scale.niva]
+ticks = [1, 2, 3, 4, 5]
+snap = 0.5
+
+[scale.pengar]
+kind = "log"
+ticks = [10000, 100000, 1000000, 10000000, 100000000]
+labels = ["10 tkr", "100 tkr", "1 Mkr", "10 Mkr", "100 Mkr"]
+unit = "kr"
+
+[scale.tid]
+kind = "steps"
+ticks = [0, 1, 3, 6, 12, 24, 36]
+labels = ["0", "1", "3", "6", "12", "24", "36 mån"]
+unit = "mån"
+snap = 1
+
+[scale.resurser]
+kind = "steps"
+ticks = [0, 0.5, 1, 2, 5, 10, 20]
+labels = ["0", "½", "1", "2", "5", "10", "20 heltid"]
+unit = "heltid"
+snap = 0.25
+
+[scale.horisont]
+kind = "steps"
+ticks = [0, 3, 6, 12, 24, 36]
+labels = ["nu", "3", "6", "12", "24", "36 mån"]
+unit = "mån"
+snap = 1
+
+[scale.procent]
+ticks = [0, 25, 50, 75, 100]
+unit = "%"
+snap = 1
+
+# The methods, in the order of the catalogue. `example` holds values for the
+# filled-in copy, by the ids the block gives its values.
+
+[[method]]
+id = "kund"
+title = "Kundkort"
+text = "Vem kunden är. Skriv på raderna och kryssa en ruta i varje grupp. Det skrivna läses som text, kryssen läses direkt."
+[method.example]
+"namn" = "Nordviken AB"
+"bransch" = "Energi"
+"omsattning" = "250 Mkr-1 mdr"
+"anstallda" = "250-999"
+"modell" = "Båda"
+
+[[method]]
+id = "kontakt"
+title = "Kontaktkort"
+text = "En person hos kunden: vem, vilken roll, hur stort inflytande och vilken inställning."
+[method.example]
+"namn" = "Ingrid Solbacken"
+"roll" = "Försäljningschef"
+"inflytande" = "Hög"
+"installning" = "Positiv"
+
+[[method]]
+id = "init"
+title = "Initiativkort"
+text = "Ge varje initiativ en bokstav. Bokstaven används på sidorna som följer, och namnet visas där när det är läst. Ett nytt initiativ tar nästa lediga bokstav: skriv namnet här, eller på den prickade linjen bredvid bokstaven på vilken sida som helst. Nästa varv har det på alla sidor, med nya lediga bokstäver efter."
+[method.example]
+"A" = "Nytt kundregister"
+"B" = "Prognos per vecka"
+"C" = "Självbetjäning för offert"
+"D" = "Ny webbutik"
+
+[[method]]
+id = "steg"
+title = "Stegskala"
+text = "Ett kryss per rad. Bra när svaret ska gå fort och jämföras mellan rader."
+[method.example]
+"1:niva" = "2"
+"2:niva" = "4"
+"3:niva" = "3"
+
+[[method]]
+id = "lage"
+title = "Nuläge och önskat läge"
+text = "Sätt ett kryss där ni är i dag och en ring där ni vill vara. Märket får sitta var som helst på linjen. Gapet räknas ut."
+[method.example]
+"1:nu" = 2.0
+"1:mal" = 4.0
+"2:nu" = 3.5
+"2:mal" = 4.5
+
+[[method]]
+id = "jamfor"
+title = "Jämfört med branschen"
+text = "Trianglarna visar branschens lågpresterande (L), median (M) och toppkvartil (T). Sätt ett kryss där ni är och en ring där ni vill vara."
+[method.example]
+"1:nu" = 78
+"1:mal" = 90
+"2:nu" = 22
+"2:mal" = 35
+
+[[method]]
+id = "storlek"
+title = "Pengar, tid och resurser"
+text = "Ett kryss på varje skala. Pengaskalan är logaritmisk: mitt emellan 100 tkr och 1 Mkr är ungefär 300 tkr."
+[method.example]
+"kostnad" = 350000
+"tid" = 9
+"resurser" = 1.5
+
+[[method]]
+id = "prio"
+title = "Betydelse, värde och tid"
+text = "Tre kryss per rad: hur viktigt det är, hur stort värdet är och hur lång tid det tar."
+[method.example]
+"A:betydelse" = "4"
+"A:varde" = "5"
+"A:tid" = "mån"
+"B:betydelse" = "3"
+"B:varde" = "2"
+"B:tid" = "v"
+
+[[method]]
+id = "poang"
+title = "Fördela 100 poäng"
+text = "Kryssa så många rutor per rad som raden är värd. Tio rutor ska kryssas sammanlagt. Det tvingar fram en prioritering."
+[method.example]
+"A" = 40
+"B" = 30
+"C" = 20
+"D" = 10
+
+[[method]]
+id = "sortera"
+title = "Måste, bör, kan, inte nu"
+text = "Ett kryss per initiativ. Måste = utan det faller målet. Bör = viktigt men går att vänta med. Kan = bra om det blir tid över. Inte nu = uttalat bortvalt den här gången. Nästa varv står initiativen samlade under sitt val."
+[method.example]
+"A:val" = "Måste"
+"B:val" = "Bör"
+"C:val" = "Måste"
+"D:val" = "Inte nu"
+
+[[method]]
+id = "matris"
+title = "Värde mot insats"
+text = "Dra ett streck från bokstavens prick till platsen i rutan där initiativet hör hemma. Strecket får vara krokigt."
+[method.example]
+"A" = [2.5, 8.0]
+"B" = [7.0, 8.5]
+"C" = [3.0, 3.0]
+"D" = [8.0, 2.5]
+
+[[method]]
+id = "radar"
+title = "Radar"
+text = "Sätt ett kryss för nuläget och en ring för önskat läge på varje axel. Ytan mellan linjerna är gapet."
+[method.example]
+"forsaljning:nu" = 2.0
+"forsaljning:mal" = 4.0
+"digital-marknadsforing:nu" = 3.0
+"digital-marknadsforing:mal" = 4.0
+"cpq:nu" = 1.5
+"cpq:mal" = 3.0
+"field-service:nu" = 3.0
+"field-service:mal" = 3.5
+"kundservice:nu" = 2.5
+"kundservice:mal" = 4.5
+
+[[method]]
+id = "trappa"
+title = "Mognadstrappa"
+text = "Sätt ett kryss på trappsteget där ni står i dag och en ring på steget ni vill nå. Märket får sitta var som helst på steget."
+[method.example]
+"1:nu" = 2
+"1:mal" = 4
+
+[[method]]
+id = "varme"
+title = "Värmekarta"
+text = "Ett kryss per ruta: hur mycket det skaver i varje område, sett till arbetssätt, data, systemstöd och kompetens. Nästa varv är rutorna tonade, så att det syns var det är varmast."
+[method.example]
+"forsaljning:arbetssatt" = "2"
+"forsaljning:data" = "3"
+"forsaljning:system" = "1"
+"forsaljning:kompetens" = "2"
+"digital-marknadsforing:arbetssatt" = "1"
+"digital-marknadsforing:data" = "2"
+"digital-marknadsforing:system" = "2"
+"digital-marknadsforing:kompetens" = "1"
+"cpq:arbetssatt" = "3"
+"cpq:data" = "3"
+"cpq:system" = "3"
+"cpq:kompetens" = "2"
+"field-service:arbetssatt" = "1"
+"field-service:data" = "2"
+"field-service:system" = "1"
+"field-service:kompetens" = "1"
+"kundservice:arbetssatt" = "2"
+"kundservice:data" = "3"
+"kundservice:system" = "2"
+"kundservice:kompetens" = "1"
+
+[[method]]
+id = "horisont"
+title = "Tidshorisont"
+text = "Dra ett streck per rad från start till slut. Det läses till hela månader."
+[method.example]
+"A" = [0, 6]
+"B" = [3, 12]
+"C" = [12, 24]
+
+[[method]]
+id = "belaggning"
+title = "Beläggning per kvartal"
+text = "Ett kryss per initiativ och kvartal: hur många heltider det tar de fyra kommande kvartalen. Ingen ruta kryssad betyder ingen. Nästa varv står summan per kvartal under kolumnerna."
+[method.example]
+"A:k1" = "1"
+"A:k2" = "2"
+"A:k3" = "1"
+"B:k1" = "½"
+"B:k2" = "½"
+"B:k3" = "1"
+"B:k4" = "1"
+"C:k3" = "¼"
+"C:k4" = "2"
+
+[[method]]
+id = "kval"
+title = "Ja, nej, vet ej"
+text = "Ett kryss per rad. Bra för att kvalificera innan man går på djupet."
+[method.example]
+"1:svar" = "Ja"
+"2:svar" = "Nej"
+"3:svar" = "Vet ej"
+
+[[method]]
+id = "kpi"
+title = "KPI-tabell"
+text = "Skriv nyckeltalet, värdet i dag och målet, och kryssa hur säker siffran är."
+[method.example]
+"1:kpi" = "Vunna affärer"
+"1:nu" = "22 %"
+"1:mal" = "30 %"
+"1:sakerhet" = "U"

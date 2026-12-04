@@ -162,6 +162,20 @@ The tablet pages lie as the sheets do, so a landscape drawing fills the turned t
 
 The PDF stays an ordinary PDF. Ink, layers, comments, status, measurements and counts open in [Open PDF Studio](https://github.com/OpenAEC-Foundation/open-pdf-studio) (tried on 2026.45.0), which can take the sheet on to DXF. Only the rm2 is tried on a device. Reading the crosses needs no model; the handwriting needs someone to read it.
 
+## Forms for interviews (rmink konsult)
+
+A form is a linked PDF where the place of a mark is the answer: a cross on a scale is where things stand today, a ring is where they should be. Scales for money, time and resources, a value-against-effort matrix, a radar and a time line are read back as numbers without a model; only handwriting needs someone to read it. The next revision shows the answers as charts to confirm or correct.
+
+```bash
+rmink form selftest                    # draws known values as ink and reads them back
+rmink form catalog --send              # Metodkatalogen: every way to ask, with an example and a copy to try
+rmink --via usb form new KUND saljpipeline --ai-doctor ~/ai-doctor --send
+rmink --via usb form read KUND -o las/ # values, images of the handwriting, and r02
+rmink form save las/ --ai-doctor ~/ai-doctor
+```
+
+A client's form takes its questions and its branch's reference values from an [ai-doctor](docs/forms.md#ai-doctor) folder and writes the answers back there as files. It is never sent through the reMarkable Cloud: only over the cable or to a folder. Read with drawn ink in tests; not yet tried on a tablet. See [docs/forms.md](docs/forms.md) (Swedish).
+
 ## Without reMarkable Cloud, and plugins
 
 The rounds above (drawings, workbooks, sheets) need somewhere to leave a notebook and
