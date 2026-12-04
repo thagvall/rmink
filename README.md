@@ -174,7 +174,20 @@ rmink --via usb form read KUND -o las/ # values, images of the handwriting, and 
 rmink form save las/ --ai-doctor ~/ai-doctor
 ```
 
-A client's form takes its questions and its branch's reference values from an [ai-doctor](docs/forms.md#ai-doctor) folder and writes the answers back there as files. It is never sent through the reMarkable Cloud: only over the cable or to a folder. Read with drawn ink in tests; not yet tried on a tablet. See [docs/forms.md](docs/forms.md) (Swedish).
+A client's form takes its questions and its branch's reference values from an [ai-doctor](docs/forms.md#ai-doctor) folder and writes the answers back there as files. It is never sent through the reMarkable Cloud: only over the cable or to a folder. Metodkatalogen is tried on an rm2 over the cable; a whole client round is not. See [docs/forms.md](docs/forms.md) (Swedish).
+
+## A planner to write in (rmink kalender)
+
+A year, month, week and day page for the months you ask for, linked to each other: back, forward and up along the top, and tabs for the neighbours down the right edge. Write a booking on a day's hour row and it is printed in the next revision; a line down the narrow lane beside the hours gives its length. Tasks have a box to cross when they are done, and a straight line through printed text removes it. Crosses, lengths and removals are read without a model; only handwriting needs someone to read it. Ink that is not read stays on its page.
+
+```bash
+rmink planner selftest
+rmink --via usb planner new --from 2026-12 --to 2027-02 --send   # 108 pages
+rmink --via usb planner read -o las/                             # marks, and images of the handwriting
+rmink --via usb planner read -o las/ --texts texter.json --send  # the next revision, and kalender.json
+```
+
+Tried on an rm2 over the cable, except removing by a line and the week's line. Syncing with other calendars is not built. See [docs/planner.md](docs/planner.md) (Swedish).
 
 ## Without reMarkable Cloud, and plugins
 

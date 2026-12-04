@@ -830,6 +830,143 @@ def form_selftest(device: Device = "rm2") -> None:
         raise typer.Exit(1)
 
 
+planner_app = typer.Typer(
+    help="Planner: year, month, week and day pages to book and tick off with the pen.",
+    no_args_is_help=True,
+)
+app.add_typer(planner_app, name="planner")
+
+Via = Annotated[
+    str | None,
+    typer.Option("--via", help="usb, cloud or folder:PATH; else the transport in use"),
+]
+
+
+@planner_app.command("new")
+def planner_new(
+    first: Annotated[str, typer.Option("--from", help="First month or day: 2026-12")],
+    last: Annotated[str, typer.Option("--to", help="Last month or day: 2027-02")],
+    name: Annotated[str, typer.Option(help="The planner's name on the tablet")] = "Kalender",
+    output: Annotated[Path | None, typer.Option("--output", "-o", help="Output .rmdoc")] = None,
+    device: Device = "rm2",
+    send: Annotated[bool, typer.Option(help="Send to rmink/Kalender/ on the tablet")] = False,
+    via: Via = None,
+) -> None:
+    """A planner for the months given: a page per year, month, week and day, linked to
+    each other along the top and down the right edge."""
+    from rmink.devices import get_device
+    from rmink.planner import workflow
+
+    try:
+        planner = workflow.new(first, last, name)
+        out = output or Path(f"{workflow.revision_title(planner)}.rmdoc")
+        path = workflow.build_revision(planner, out, get_device(device))
+        typer.echo(f"{path} ({len(planner.layout.pages)} pages)")
+        if send:
+            sent, left = workflow.send(planner, path, workflow.way(via))
+            typer.echo(f"Sent as {sent!r}")
+            _planner_left(left)
+    except (workflow.PlannerError, _transport_error()) as e:
+        typer.secho(f"error: {e}", fg="red", err=True)
+        raise typer.Exit(1) from e
+
+
+def _planner_left(left: list[str]) -> None:
+    if left:
+        typer.secho(
+            "  earlier revisions still beside it (remove them on the tablet): " + ", ".join(left),
+            fg="yellow",
+        )
+
+
+@planner_app.command("read")
+def planner_read(
+    notebook: Annotated[
+        str,
+        typer.Argument(help="A .rmdoc, the notebook's path on the tablet, or the planner's name"),
+    ] = "Kalender",
+    output: Annotated[
+        Path | None, typer.Option("--output", "-o", help="Folder for the reading")
+    ] = None,
+    texts: Annotated[
+        Path | None,
+        typer.Option(exists=True, help="JSON with the handwriting read: {id: text}"),
+    ] = None,
+    send: Annotated[bool, typer.Option(help="Send the next revision to the tablet")] = False,
+    via: Via = None,
+) -> None:
+    """Read a planner and write its next revision: bookings and tasks printed, lengths and
+    crosses drawn in, and the ink that was not read left where it was.
+
+    Crosses, lengths and lines through printed text are read without a model. Pages with
+    handwriting are saved as images; read them, put the texts in a JSON file by the ids
+    listed and run again with --texts."""
+    import json
+
+    from rmink.planner import workflow
+    from rmink.planner.read import read_planner
+
+    try:
+        local = Path(notebook)
+        if local.is_file():
+            data = local.read_bytes()
+        else:
+            way = workflow.way(via)
+            data = way.get(notebook if "/" in notebook else workflow.latest(way, notebook))
+        reading = read_planner(data)
+        out = output or Path("kalender") / f"r{reading.planner.revision:02d}"
+        given = json.loads(texts.read_text("utf-8")) if texts else None
+        planner, path = workflow.finish(reading, given, out)
+    except (ValueError, workflow.PlannerError, _transport_error()) as e:
+        typer.secho(f"error: {e}", fg="red", err=True)
+        raise typer.Exit(1) from e
+    typer.echo(f"{reading.name or notebook}: r{reading.planner.revision:02d}")
+    for place, done in reading.boxes.items():
+        typer.echo(f"  {place}: {'klar' if done else 'inte klar'}")
+    for row, (start, end) in reading.spans.items():
+        typer.echo(f"  {row}: {start // 60:02d}.{start % 60:02d}-{end // 60:02d}.{end % 60:02d}")
+    for entry in reading.struck:
+        typer.echo(f"  struck: {entry}")
+    for page in reading.pages:
+        typer.echo(f"  written on {page.key} ({page.title}): skrivet-{page.key}.png")
+        for f in page.fields:
+            text = " = " + given[f.id] if given and f.id in given else ""
+            typer.echo(f"    {f.id} ({f.label}){text}")
+    for u in reading.unclear:
+        typer.secho(f"  unclear: {u.id} ({u.what}): {u.why}", fg="yellow")
+    for note in reading.notes:
+        typer.secho(f"  note: {note}", fg="yellow")
+    if reading.added_pages:
+        typer.secho(
+            f"  note: {reading.added_pages} pages added on the tablet are not read", fg="yellow"
+        )
+    typer.echo(f"{out / workflow.READING}")
+    typer.echo(f"{path} ({len(planner.bookings)} bookings, {len(planner.tasks)} tasks)")
+    if send:
+        try:
+            sent, left = workflow.send(planner, path, workflow.way(via))
+            typer.echo(f"Sent as {sent!r}")
+            _planner_left(left)
+        except (workflow.PlannerError, _transport_error()) as e:
+            typer.secho(f"error: {e}", fg="red", err=True)
+            raise typer.Exit(1) from e
+
+
+@planner_app.command("selftest")
+def planner_selftest(device: Device = "rm2") -> None:
+    """Draw on a planner as a hand would and read it back: no tablet needed."""
+    from rmink.planner.selftest import run
+
+    rows = run(device)
+    for what, wanted, got, same in rows:
+        if not same:
+            typer.secho(f"  {what}: wanted {wanted}, read {got}", fg="red")
+    good = sum(same for *_, same in rows)
+    typer.echo(f"{good} of {len(rows)} read back as drawn")
+    if good < len(rows):
+        raise typer.Exit(1)
+
+
 sheet_app = typer.Typer(
     help="PDF sheets on the tablet: send one, write on it, and pull the ink back onto the PDF."
 )

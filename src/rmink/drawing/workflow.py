@@ -81,7 +81,7 @@ def revision_title(drawing: Drawing) -> str:
 
 
 BYGG = "Bygg"  # the area new drawings are filed under
-AREAS = (BYGG, "Skola", "Konsult")  # folders under rmink that hold areas, not a drawing
+AREAS = (BYGG, "Skola", "Konsult", "Kalender")  # folders under rmink that hold areas, not a drawing
 
 
 def new_area(sketch: str) -> str:

@@ -69,6 +69,12 @@ server = MCPServer(
         "the answers as charts, and on request the answers into ai-doctor). A client's form "
         "never goes through the reMarkable Cloud."
         "\n\n"
+        "A planner (rmink kalender): `create_planner` makes year, month, week and day pages "
+        "that link to each other. After the user has written, `read_planner` gives the "
+        "crosses, lengths and removals read without a model and an image per page with new "
+        "handwriting for you to read, and `save_planner` writes the next revision with the "
+        "bookings and tasks printed."
+        "\n\n"
         "Without reMarkable Cloud: the user picks another transport with `rmink transport "
         "use usb` (the tablet on its cable; it cannot make folders, so the user makes the one "
         "an error names on the tablet) or `rmink transport use folder:PATH` (or one from a "
@@ -1039,6 +1045,147 @@ def save_form_answers(
     if save_to_ai_doctor:
         root = forms.ai_doctor_root(Path(ai_doctor_path) if ai_doctor_path else None)
         result["ai_doctor_files"] = [str(f) for f in aidoctor.save(root, form, replace)]
+    return result
+
+
+def _planner_notebook(notebook: str, via: str | None) -> bytes:
+    from rmink.planner import workflow as planner
+
+    if Path(notebook).is_file():
+        return Path(notebook).read_bytes()
+    way = planner.way(via)
+    return way.get(notebook if "/" in notebook else planner.latest(way, notebook))
+
+
+@server.tool()
+def create_planner(
+    output_path: str,
+    first: str,
+    last: str,
+    name: str = "Kalender",
+    device: str = "rm2",
+    send: bool = False,
+    via: str | None = None,
+) -> dict:
+    """Write a planner to book and tick off with the pen: a page per year, month, week
+    and day, linked to each other along the top and down the right edge.
+
+    A day has a row with no time, a tall row for 00 to 07, an hour row for 07.00 to 19.00
+    and a tall row for 20 to 24 to write bookings on, a narrow lane beside the hours where
+    a line gives a booking's length, and six tasks with a box each. A week shows its
+    days' bookings, has a line per day for a new booking ("15 Tandläkare") and six tasks
+    of its own.
+
+    Args:
+        output_path: Where to write the .rmdoc.
+        first: The first month or day, 2026-12 or 2026-12-01.
+        last: The last month or day.
+        name: The planner's name on the tablet.
+        device: rm2, pure or pro.
+        send: Send to rmink/Kalender/ on the tablet.
+        via: usb, cloud or folder:PATH; else the transport in use.
+    """
+    from rmink.planner import workflow as planner
+
+    made = planner.new(first, last, name)
+    path = planner.build_revision(made, Path(output_path), get_device(device))
+    result = {
+        "path": str(path),
+        "name": planner.revision_title(made),
+        "pages": len(made.layout.pages),
+    }
+    if send:
+        result["sent_as"], result["earlier_revisions_left"] = planner.send(
+            made, path, planner.way(via)
+        )
+    return result
+
+
+@server.tool()
+def read_planner(notebook: str = "Kalender", via: str | None = None) -> list:
+    """Read a planner from `create_planner`.
+
+    Read without a model: a cross in a task's box (done; a filled box takes it back), a
+    line down the lane beside the hours (the length of the booking on the row it starts
+    at, rounded to half hours) and a straight line through printed text (remove it).
+    Returns those, what was unclear and notes as JSON, then one image per page with new
+    handwriting, in the order of `written`. Each entry of `written` lists the places on
+    its page that were written in, with id and label (an hour, "Hela dagen", a task, a
+    week's line for a new booking). Read each place exactly as written and pass the texts
+    by id to `save_planner`; leave out what you cannot read with confidence and say so:
+    its ink stays on the page.
+
+    Args:
+        notebook: A .rmdoc path, the notebook's path on the tablet, or the planner's name
+            (its newest revision in rmink/Kalender/).
+        via: usb, cloud or folder:PATH; else the transport in use.
+    """
+    from rmink.planner.read import read_planner as read
+
+    r = read(_planner_notebook(notebook, via))
+    summary = {
+        "planner": r.planner.name,
+        "revision": r.planner.revision,
+        "done": r.boxes,
+        "lengths": r.spans,
+        "struck": r.struck,
+        "written": [
+            {
+                "page": p.key,
+                "title": p.title,
+                "fields": [{"id": f.id, "label": f.label} for f in p.fields],
+            }
+            for p in r.pages
+        ],
+        "unclear": [{"id": u.id, "what": u.what, "why": u.why} for u in r.unclear],
+        "pages_added_on_tablet": r.added_pages,
+    }
+    images = [Image(data=p.png, format="png") for p in r.pages]
+    return [json.dumps(summary, ensure_ascii=False), *images]
+
+
+@server.tool()
+def save_planner(
+    output_folder: str,
+    notebook: str = "Kalender",
+    texts: dict[str, str] | None = None,
+    send: bool = False,
+    via: str | None = None,
+) -> dict:
+    """Finish a planner round: the next revision, with what was read printed.
+
+    Reads the notebook again, adds `texts` for the handwriting and writes, in
+    `output_folder`, `lasning.json`, `kalender.json` (every booking and task) and the next
+    revision as a notebook. Writing on an hour row is a booking of an hour from that hour,
+    or as long as its line in the lane; on "Hela dagen" and on a week's line a time first
+    in the text ("15-16.30 Tandläkare") places it, and several on a week's line are
+    parted by semicolons. Ink that was not read stays on its page.
+
+    Args:
+        output_folder: Where to write the reading and the next revision.
+        notebook: As for `read_planner`.
+        texts: The handwriting you read, by place id from `read_planner`.
+        send: Send the next revision to rmink/Kalender/ on the tablet.
+        via: usb, cloud or folder:PATH; else the transport in use.
+    """
+    from rmink.planner import workflow as planner
+    from rmink.planner.read import read_planner as read
+
+    reading = read(_planner_notebook(notebook, via))
+    made, path = planner.finish(reading, texts, Path(output_folder))
+    result = {
+        "path": str(path),
+        "reading": str(Path(output_folder) / planner.READING),
+        "name": planner.revision_title(made),
+        "bookings": len(made.bookings),
+        "tasks": len(made.tasks),
+        "unclear": [{"id": u.id, "what": u.what, "why": u.why} for u in reading.unclear],
+        "notes": reading.notes,
+    }
+    if send:
+        result["sent_as"], result["earlier_revisions_left"] = planner.send(
+            made, path, planner.way(via)
+        )
     return result
 
 

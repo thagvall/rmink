@@ -1,0 +1,109 @@
+# Kalender: boka och bocka av med pennan
+
+Status: byggt i 2.28.0 (modulen `rmink.planner`, CLI `rmink planner` och MCP). Provat på en
+rm2 över USB (2026-12-04): handskrift på timrader, längdstreck, kryss i ruta, de höga raderna
+och "Hela dagen" lästes som de skrevs. Inte provat på platta: strykning och veckans rad "Ny:".
+
+## Idé
+
+Ett dokument med en sida per år, månad, vecka och dag, länkade till varandra. Bokningar skrivs
+för hand på dagens timrader och blir text i nästa varv. Uppgifter har en ruta att kryssa när
+de är klara. Allt utom handstilen läses utan AI.
+
+```bash
+rmink planner selftest                                   # ritar bläck och läser tillbaka
+rmink --via usb planner new --from 2026-12 --to 2027-02 --send
+rmink --via usb planner read -o las/                     # kryss, längder, bilder av det skrivna
+rmink --via usb planner read -o las/ --texts texter.json --send   # nästa varv
+```
+
+`--via usb`, `cloud` eller `folder:MAPP` väljer vägen och får stå före eller efter `planner`.
+Över kabeln måste mappen `rmink/Kalender` finnas på plattan först.
+
+## Sidorna
+
+Sidorna ligger i den ordning ett svep framåt ska ta dem: åren, månaderna, och sedan vecka för
+vecka med veckans dagar efter veckosidan. December 2026 till februari 2027 blir 108 sidor.
+
+| Sida | Visar | Går att skriva i |
+|---|---|---|
+| År | tolv små månader; en prick under dagar med bokningar | nej |
+| Månad | veckonummer och en ruta per dag med upp till fyra bokningar | nej |
+| Vecka | sju dagrader med dagens bokningar och antal klara uppgifter | en rad "Ny:" per dag, sex uppgifter för veckan |
+| Dag | "Hela dagen", en hög rad för 00–07, timraderna 07.00–19.00 och en hög rad för 20–24 | varje rad, och sex uppgifter |
+
+Röda dagar och söndagar är tonade i månadsvyn och feta i årsvyn, och helgdagens namn står på
+dagen.
+
+## Navigering
+
+Varje sida har samma två platser att hoppa från. De håller sig fria från plattans verktygsfält
+till vänster och stängknappen uppe till höger.
+
+- **Överst:** pil bakåt och framåt bland sidor av samma sort, rubriken, och knappar uppåt:
+  Vecka, Månad, År.
+- **Högerkanten:** flikar för grannarna (dagens vecka, veckans månad), sedan månaderna, åren
+  och dagen då varvet gjordes, som hopp till "nu". Sidan man står på är mörk.
+
+Ett tryck med pennan på en knapp lämnar en prick. Bläck på knapparna, och prickar under 4 pt
+var som helst, räknas som tryck och läses inte.
+
+## Det pennan gör
+
+| Pennan gör | Blir |
+|---|---|
+| Skriver på en timrad | en bokning den timmen, en timme lång; börjar texten med en tid ("17.00-18.30 Middag") gäller den |
+| Drar ett streck nedåt i den smala kolumnen bredvid klockslagen | bokningens start och slut, rundat till halvtimmar; den hör till raden där strecket börjar |
+| Skriver på "Hela dagen" | en bokning utan tid, som i nästa varv också visas som ett lodrätt streck förbi alla klockslag; börjar texten med ett klockslag gäller det |
+| Skriver på raden 00–07 eller 20–24 | en bokning i den delen av dygnet; börjar texten med ett klockslag ("06.10 Flyg") gäller det |
+| Skriver på veckans rad "Ny:" | en bokning den dagen; "15 Tandläkare" eller "15-16.30 Tandläkare" ger tiden, flera skiljs med semikolon |
+| Skriver på en uppgiftsrad | en uppgift |
+| Kryssar uppgiftens ruta | klar; en ifylld ruta tar tillbaka krysset |
+| Drar ett rakt streck genom tryckt text | bokningen eller uppgiften tas bort |
+| Skriver på en rad som redan har text | läggs till efter texten |
+
+Otydligt ändrar inget och redovisas: två streck från samma timme, ett streck eller ett kryss
+där det inte finns något att ändra, bläck i en ruta som inte går att tolka.
+
+## Varv
+
+Varje läsning ger nästa varv (r02, r03 …).
+
+1. `planner read` läser kryss, längder och strykningar och sparar en bild per sida med ny
+   handskrift (`skrivet-2026-12-07.png`) och `lasning.json`, som listar platserna på sidan med
+   id och etikett.
+2. Någon läser bilderna och ger texterna per id: `{"2026-12-07/h09": "Möte Addcent"}`. Över MCP
+   gör värdmodellen det (`read_planner`, sedan `save_planner`).
+3. `planner read --texts` skriver nästa varv och `kalender.json` med alla bokningar och
+   uppgifter.
+
+Bläcket följer med till nästa varv enligt en regel: det som blev tryck försvinner, allt annat
+ligger kvar på sin sida. Handskrift som ingen läste, ett streck utan bokning och anteckningar
+utanför raderna är alltså fortfarande bläck.
+
+Där vägen kan flytta (moln, mapp) läggs äldre varv i `rmink/Kalender/Tidigare`. Över kabeln går
+det inte: kommandot säger vilka varv som ligger kvar att ta bort på plattan.
+
+## Id:n
+
+En plats är sidans nyckel och platsen på sidan.
+
+| Id | Plats |
+|---|---|
+| `2026-12-07/h09` | dagens rad 09.00 |
+| `2026-12-07/hel` | dagens rad "Hela dagen" |
+| `2026-12-07/tidig`, `2026-12-07/sen` | dagens rader 00–07 och 20–24 |
+| `2026-12-07/t3`, `2026-12-07/t3/klar` | dagens tredje uppgift och dess ruta |
+| `2026-W50/d3` | veckans rad "Ny:" för onsdagen |
+| `2026-W50/u2` | veckans andra uppgift |
+
+Kalendern med sin layout ligger inbäddad i PDF:en som `rmink.planner.json`, så en
+anteckningsbok räcker för att läsa den.
+
+## Inte byggt
+
+- Synk med Google Kalender eller andra kalendrar. `kalender.json` och fälten `kalla` och
+  `externt_id` på en bokning är förberedelsen.
+- Uppgifter som inte blev klara flyttas inte till nästa dag.
+- Återkommande bokningar, halvtimmesrader och liggande sidor.
+- Paper Pro Move: sidan är för smal och kommandot säger det.
