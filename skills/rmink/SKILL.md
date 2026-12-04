@@ -134,6 +134,22 @@ A form with a client never goes through the reMarkable Cloud: the transport must
 be `usb` or a folder. Over USB the user makes `rmink/Konsult/<client>` on the
 tablet first.
 
+## A planner (rmink kalender)
+
+Year, month, week and day pages that link to each other. Bookings are written on a
+day's hour rows, tasks have a box to cross.
+
+1. `create_planner(output_path, first="2026-12", last="2027-02", send=True, via="usb")`.
+2. After the user has written: `read_planner(via="usb")` returns the crosses, lengths
+   and removals read without a model, and one image per page with new handwriting.
+   `written` lists the places on each page by id and label. Read each place exactly
+   as written; leave out what you cannot read with confidence and tell the user.
+3. `save_planner(output_folder, texts={id: text}, send=True, via="usb")` writes the
+   next revision. Ink that was not read stays on its page.
+
+Over USB the user makes `rmink/Kalender` on the tablet first, and removes earlier
+revisions there by hand (`earlier_revisions_left`).
+
 ## Notes
 
 - Paper Pro / Move / Pure profiles are marked beta until their scale is
