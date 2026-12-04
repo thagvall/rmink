@@ -1,5 +1,23 @@
 # Changelog
 
+## 2.28.0 — unreleased
+
+- Forms (rmink konsult): pages to answer with the pen where the place of a mark is the answer. A cross on a scale is where things stand today and a ring where they should be; a line from a thing's dot places it in a value-against-effort matrix; a line on the time line runs from start to end. Scales are linear, logarithmic (money) or stepped (months, people). All of it is read without a model; handwriting is cut out as images for someone to read. Unclear ink changes nothing and is reported.
+- `rmink form catalog` writes Metodkatalogen: eighteen ways to ask, each with a filled-in example and a copy to try. `rmink form selftest` draws known values as ink and reads them back.
+- `rmink form new CLIENT [AREA] --ai-doctor FOLDER` makes a client's interview form from an ai-doctor folder: the branch's reference values as scales with the low, median and top marks printed, and the area's data contract as questions. `rmink form read` writes the values and the next revision with the answers drawn in (radar, matrix, time line); `rmink form save` writes `svar_<omrade>.md` and `platta_<datum>.md` into the client's folder. Nothing from ai-doctor is copied into rmink.
+- A form with a client is never sent or fetched through the reMarkable Cloud, whatever transport is the default: only `usb` or a folder.
+- `rmink form reference --ai-doctor FOLDER` writes Branscher och nyckeltal: every branch's reference values on scales with the numbers and sources, to look things up in. `--part metod` writes Addcents metod: the method files as outlines, each heading with how the passage under it opens. `--part kunder` writes Kunder: the client folders with branch, class, solution areas and what there is on each, counted and never quoted. A form with ai-doctor's material, like one with a client, never goes through the reMarkable Cloud.
+- MCP tools `create_form`, `read_form` and `save_form_answers`. See docs/forms.md.
+- A new initiative takes the next free letter (A to L) and can be named where it is graded: on the dotted line beside its letter on the points and time line pages, or on the initiative card. The next revision shows the name on every page, the card included. The pages grow with the initiatives: four rows on an empty form, then those in use and two free letters after them.
+- Points are shared out afresh, not added to: once there are points the page shows them as they stand and, under them, the same rows empty. Crosses there replace the whole split, and a row left empty gets none; nothing crossed keeps the points.
+- The examples in Metodkatalogen are to look at: nothing drawn on them is read.
+- A heat map in the catalogue (Värmekarta): one cross per cell, area by side of the work (arbetssätt, data, systemstöd, kompetens), 1 to 3. The next revision shades each cell by its cross and names the hottest row. Any grid can be one (`Block.heat`).
+- Måste, bör, kan, inte nu in the catalogue: one cross per initiative, and the next revision lists the initiatives under the box each got (`Block.sorted`).
+- Mognadstrappa in the catalogue: the five levels drawn as stairs, a cross anywhere on the step for today and a ring on the step to reach (a new block kind, `stairs`).
+- Beläggning per kvartal in the catalogue: full-time people per initiative for the four coming quarters, added up per quarter in the next revision (`Block.sums`).
+- Form pages keep clear of the tablet's toolbar on the left, and of its button when the toolbar is hidden: the left margin is 42 pt. A grid with no room for its row names beside the boxes puts each name on a line of its own.
+- Tried on an rm2 over USB with Metodkatalogen: step scales, cross and ring on a scale and on the radar (also a cross inside its ring), points, lines to the matrix and the time line read as drawn. Rings need not close. Not yet tried: names beside the letter, a whole client round, and a mark at the radar's lowest level.
+
 ## 2.27.0 — 2026-11-16
 
 - `usb` is a built-in transport: `rmink --via usb …` or `rmink transport use usb` sends and fetches over the tablet's USB web interface (10.11.99.1), with no reMarkable Cloud subscription. The interface cannot make, move or remove anything, so the rmink folders are made on the tablet by hand, rmink names the one that is missing, and a notebook a round has read stays beside the new revision instead of moving to `Tidigare`. Measured on an rm2: uploads land in the folder listed last and are named from inside the archive.

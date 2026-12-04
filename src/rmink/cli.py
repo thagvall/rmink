@@ -629,6 +629,207 @@ def workbook_round(
     _print_round(r)
 
 
+form_app = typer.Typer(
+    help="Forms to answer with the pen: scales, a matrix, a radar, a time line. "
+    "The place of a mark is the answer."
+)
+app.add_typer(form_app, name="form")
+
+AiDoctor = Annotated[
+    Path | None,
+    typer.Option("--ai-doctor", help="The ai-doctor folder; or $RMINK_AI_DOCTOR, or the config"),
+]
+
+
+def _form_out(form, output: Path | None, device: str, send: bool) -> None:
+    from rmink.devices import get_device
+    from rmink.forms import workflow
+
+    out = output or Path(f"{workflow.revision_title(form)}.rmdoc")
+    try:
+        path = workflow.build_revision(form, out, get_device(device))
+        typer.echo(f"{path} ({len(form.sections)} sections, {len(form.blocks())} blocks)")
+        if send:
+            typer.echo(f"Sent as {workflow.send(form, path, _via())!r}")
+    except (workflow.FormError, _transport_error()) as e:
+        typer.secho(f"error: {e}", fg="red", err=True)
+        raise typer.Exit(1) from e
+
+
+def _transport_error():
+    from rmink.transport import TransportError
+
+    return TransportError
+
+
+@form_app.command("catalog")
+def form_catalog(
+    output: Annotated[Path | None, typer.Option("--output", "-o", help="Output .rmdoc")] = None,
+    device: Device = "rm2",
+    send: Annotated[bool, typer.Option(help="Send to rmink/Konsult/ on the tablet")] = False,
+) -> None:
+    """Metodkatalogen: every way to ask, each with an example and a copy to try."""
+    from rmink.forms import catalog
+
+    _form_out(catalog.catalogue(), output, device, send)
+
+
+@form_app.command("new")
+def form_new(
+    client: Annotated[str, typer.Argument(help="The client's folder name in ai-doctor")] = "",
+    area: Annotated[
+        str, typer.Argument(help="A diagnostic area to ask about: saljpipeline, kundnojdhet, ...")
+    ] = "",
+    ai_doctor: AiDoctor = None,
+    example: Annotated[bool, typer.Option(help="A made-up client instead")] = False,
+    output: Annotated[Path | None, typer.Option("--output", "-o", help="Output .rmdoc")] = None,
+    device: Device = "rm2",
+    send: Annotated[
+        bool, typer.Option(help="Send to rmink/Konsult/<client>/; never through the cloud")
+    ] = False,
+) -> None:
+    """A client's interview form, with the branch's reference values and the
+    area's questions from ai-doctor."""
+    from rmink.forms import aidoctor, catalog, workflow
+
+    try:
+        if example:
+            form = catalog.example()
+        elif client:
+            form = aidoctor.interview(workflow.ai_doctor_root(ai_doctor), client, area)
+        else:
+            raise workflow.FormError("Ange en kund, eller --example för en påhittad.")
+    except workflow.FormError as e:
+        typer.secho(f"error: {e}", fg="red", err=True)
+        raise typer.Exit(1) from e
+    _form_out(form, output, device, send)
+
+
+@form_app.command("reference")
+def form_reference(
+    part: Annotated[str, typer.Option(help="branscher, metod or kunder")] = "branscher",
+    ai_doctor: AiDoctor = None,
+    output: Annotated[Path | None, typer.Option("--output", "-o", help="Output .rmdoc")] = None,
+    device: Device = "rm2",
+    send: Annotated[
+        bool, typer.Option(help="Send to rmink/Konsult/; never through the cloud")
+    ] = False,
+) -> None:
+    """ai-doctor's material to look things up in: the branches' reference values on scales
+    (branscher), the method files as outlines (metod), or the client folders counted (kunder)."""
+    from rmink.forms import aidoctor, workflow
+
+    try:
+        parts = {
+            "branscher": aidoctor.reference,
+            "metod": aidoctor.method,
+            "kunder": aidoctor.clients,
+        }
+        if part not in parts:
+            raise workflow.FormError("--part är branscher, metod eller kunder.")
+        form = parts[part](workflow.ai_doctor_root(ai_doctor))
+    except workflow.FormError as e:
+        typer.secho(f"error: {e}", fg="red", err=True)
+        raise typer.Exit(1) from e
+    _form_out(form, output, device, send)
+
+
+@form_app.command("read")
+def form_read(
+    notebook: Annotated[
+        str,
+        typer.Argument(help="A .rmdoc, the notebook's path on the tablet, or a client's name"),
+    ],
+    output: Annotated[
+        Path | None, typer.Option("--output", "-o", help="Folder for the reading")
+    ] = None,
+    texts: Annotated[
+        Path | None,
+        typer.Option(exists=True, help="JSON with the handwriting read: {id: text}"),
+    ] = None,
+    send: Annotated[bool, typer.Option(help="Send the next revision to the tablet")] = False,
+) -> None:
+    """Read what was marked on a form and write its next revision, with the answers drawn in.
+
+    Marks are read without a model. What was written by hand is saved as images; read
+    them, put the texts in a JSON file and run again with --texts."""
+    import json
+
+    from rmink.forms import workflow
+    from rmink.forms.read import read_form
+
+    try:
+        local = Path(notebook)
+        if not local.is_file() and "/" not in notebook:
+            notebook = workflow.latest(_via(), notebook)
+        reading = read_form(_notebook(notebook))
+        out = output or Path("konsult") / reading.form.name
+        given = json.loads(texts.read_text("utf-8")) if texts else None
+        form, path = workflow.finish(reading, given, out)
+    except (ValueError, workflow.FormError, _transport_error()) as e:
+        typer.secho(f"error: {e}", fg="red", err=True)
+        raise typer.Exit(1) from e
+    typer.echo(f"{reading.name or notebook}: {len(reading.values)} values read")
+    labels = reading.form.labels()
+    for key, value in reading.values.items():
+        base = key.removesuffix(":nu").removesuffix(":mal")
+        typer.echo(f"  {key} = {value}  ({labels.get(key) or labels.get(base, '')})")
+    for w in reading.written:
+        typer.echo(
+            f"  written: {w.id} ({w.what})"
+            + (" = " + given[w.id] if given and w.id in given else "")
+        )
+    for u in reading.unclear:
+        typer.secho(f"  unclear: {u.id} ({u.what}): {u.why}", fg="yellow")
+    for note in reading.notes:
+        typer.secho(f"  note: {note}", fg="yellow")
+    if reading.added_pages:
+        typer.secho(
+            f"  note: {reading.added_pages} pages added on the tablet are not read", fg="yellow"
+        )
+    typer.echo(f"{out / workflow.READING}")
+    typer.echo(f"{path}")
+    if send:
+        try:
+            typer.echo(f"Sent as {workflow.send(form, path, _via())!r}")
+        except (workflow.FormError, _transport_error()) as e:
+            typer.secho(f"error: {e}", fg="red", err=True)
+            raise typer.Exit(1) from e
+
+
+@form_app.command("save")
+def form_save(
+    reading: Annotated[Path, typer.Argument(help="The folder or lasning.json from form read")],
+    ai_doctor: AiDoctor = None,
+    replace: Annotated[bool, typer.Option(help="Write over an existing svar_<omrade>.md")] = False,
+) -> None:
+    """Write a form's answers into the client's folder in ai-doctor."""
+    from rmink.forms import aidoctor, workflow
+
+    try:
+        form = workflow.saved_form(reading)
+        files = aidoctor.save(workflow.ai_doctor_root(ai_doctor), form, replace)
+    except workflow.FormError as e:
+        typer.secho(f"error: {e}", fg="red", err=True)
+        raise typer.Exit(1) from e
+    for f in files:
+        typer.echo(str(f))
+
+
+@form_app.command("selftest")
+def form_selftest(device: Device = "rm2") -> None:
+    """Draw known values as ink on the catalogue and read them back, without a tablet."""
+    from rmink.forms.selftest import run
+
+    rows = run(device)
+    wrong = [r for r in rows if not r[3]]
+    for key, drawn, read, _ in wrong:
+        typer.secho(f"  {key}: drew {drawn}, read {read}", fg="red")
+    typer.echo(f"{len(rows) - len(wrong)} of {len(rows)} values read back as drawn")
+    if wrong:
+        raise typer.Exit(1)
+
+
 sheet_app = typer.Typer(
     help="PDF sheets on the tablet: send one, write on it, and pull the ink back onto the PDF."
 )

@@ -62,6 +62,13 @@ server = MCPServer(
         "results page. For school (rmink skola), `list_school_topics` gives groups such as "
         "'Bråk och division' with topics and briefs; pass the group to `create_workbook`."
         "\n\n"
+        "Forms (rmink konsult): pages to answer with the pen where the place of a mark is "
+        "the answer, for interviews: `create_form` (the method catalogue, or an ai-doctor "
+        "client's interview form), then `read_form` (values read without a model, plus images "
+        "of the handwriting for you to read) and `save_form_answers` (the next revision with "
+        "the answers as charts, and on request the answers into ai-doctor). A client's form "
+        "never goes through the reMarkable Cloud."
+        "\n\n"
         "Without reMarkable Cloud: the user picks another transport with `rmink transport "
         "use usb` (the tablet on its cable; it cannot make folders, so the user makes the one "
         "an error names on the tablet) or `rmink transport use folder:PATH` (or one from a "
@@ -874,6 +881,165 @@ def export_drawing(drawing: dict, output_path: str, format: str = "svg") -> dict
 
     Path(output_path).write_bytes(export(workflow.drawing_from_json(drawing), format))
     return {"path": output_path, "format": format}
+
+
+@server.tool()
+def create_form(
+    output_path: str,
+    kind: str = "catalogue",
+    client: str = "",
+    area: str = "",
+    ai_doctor_path: str | None = None,
+    device: str = "rm2",
+    send: bool = False,
+) -> dict:
+    """Write a form to answer with the pen, where the place of a mark is the answer.
+
+    `catalogue` is Metodkatalogen: every way to ask (cards, step scales, scales for today
+    and where to be, comparison with a branch, money/time/resources, points to share,
+    value against effort, radar, time line), each with an example and a copy to try.
+    `client` is the interview form of an ai-doctor client, with the branch's reference
+    values and the questions of a diagnostic area. `example` is a made-up client.
+    `reference` is Branscher och nyckeltal: ai-doctor's reference values per branch on
+    scales, to look things up in; nothing on it is read. `method` is Addcents metod: the
+    method files as outlines. `clients` is Kunder: ai-doctor's client folders with branch,
+    class and solution areas, and what there is on each, counted.
+
+    A form with a client, or with ai-doctor's material, is never sent through the reMarkable
+    Cloud: only over the cable
+    (`rmink transport use usb`) or to a folder.
+
+    Args:
+        output_path: Where to write the .rmdoc.
+        kind: catalogue, client, example, reference, method or clients.
+        client: The client's folder name in ai-doctor, for kind client.
+        area: A diagnostic area in ai-doctor (saljpipeline, kundnojdhet, ...), or none.
+        ai_doctor_path: The ai-doctor folder; else $RMINK_AI_DOCTOR or rmink's config.
+        device: rm2, pure, pro or move.
+        send: Send to rmink/Konsult/ on the tablet, in the client's folder if it has one.
+    """
+    from rmink.forms import aidoctor, catalog
+    from rmink.forms import workflow as forms
+
+    if kind == "catalogue":
+        form = catalog.catalogue()
+    elif kind == "example":
+        form = catalog.example()
+    elif kind == "client":
+        root = forms.ai_doctor_root(Path(ai_doctor_path) if ai_doctor_path else None)
+        form = aidoctor.interview(root, client, area)
+    elif kind == "reference":
+        root = forms.ai_doctor_root(Path(ai_doctor_path) if ai_doctor_path else None)
+        form = aidoctor.reference(root)
+    elif kind == "method":
+        root = forms.ai_doctor_root(Path(ai_doctor_path) if ai_doctor_path else None)
+        form = aidoctor.method(root)
+    elif kind == "clients":
+        root = forms.ai_doctor_root(Path(ai_doctor_path) if ai_doctor_path else None)
+        form = aidoctor.clients(root)
+    else:
+        raise ValueError("kind is catalogue, client, example, reference, method or clients")
+    path = forms.build_revision(form, Path(output_path), get_device(device))
+    result = {
+        "path": str(path),
+        "name": forms.revision_title(form),
+        "sections": [s.title for s in form.sections],
+    }
+    if send:
+        result["sent_as"] = forms.send(form, path, _via())
+    return result
+
+
+def _form_notebook(notebook: str) -> bytes:
+    from rmink.forms import workflow as forms
+
+    if not Path(notebook).is_file() and "/" not in notebook:
+        notebook = forms.latest(_via(), notebook)
+    return _notebook(notebook)
+
+
+@server.tool()
+def read_form(notebook: str) -> list:
+    """Read what was marked and written on a form from `create_form`.
+
+    Marks are read without a model: crosses in boxes, a cross (today) and a ring (where to
+    be) on scales and radar axes, lines to the matrix and on the time line. Returns the
+    values, what was unclear (it changes nothing; ask the user) and notes as JSON, then one
+    image per field that was written in by hand, in the order of `written`. Read each
+    image exactly as written and pass the texts to `save_form_answers`; leave out what you
+    cannot read with confidence and say so.
+
+    Args:
+        notebook: A .rmdoc path, the notebook's path on the tablet, or a client's name
+            (its newest revision in rmink/Konsult/<client>/).
+    """
+    from rmink.forms.read import read_form as read
+
+    r = read(_form_notebook(notebook))
+    labels = r.form.labels()
+
+    def what(key: str) -> str:
+        return labels.get(key) or labels.get(key.rpartition(":")[0], "")
+
+    summary = {
+        "form": r.form.name,
+        "revision": r.form.revision,
+        "values": [{"id": k, "what": what(k), "value": v} for k, v in r.values.items()],
+        "written": [{"id": w.id, "what": w.what} for w in r.written],
+        "unclear": [{"id": u.id, "what": u.what, "why": u.why} for u in r.unclear],
+        "notes": r.notes,
+        "pages_added_on_tablet": r.added_pages,
+    }
+    images = [Image(data=w.png, format="png") for w in r.written]
+    return [json.dumps(summary, ensure_ascii=False), *images]
+
+
+@server.tool()
+def save_form_answers(
+    notebook: str,
+    output_folder: str,
+    texts: dict[str, str] | None = None,
+    send: bool = False,
+    save_to_ai_doctor: bool = False,
+    ai_doctor_path: str | None = None,
+    replace: bool = False,
+) -> dict:
+    """Finish a form round: the next revision with the answers drawn in, to confirm or correct.
+
+    Reads the notebook again, adds `texts` for the handwriting and writes, in
+    `output_folder`, `lasning.json` (the values and the form) and the next revision as a
+    notebook: the radar with both lines, the things placed in the matrix, the bars on the
+    time line. With `save_to_ai_doctor` the answers are also written into the client's
+    folder in ai-doctor: `svar_<omrade>.md` and `platta_<datum>.md`/`.json`.
+
+    Args:
+        notebook: As for `read_form`.
+        output_folder: Where to write the reading and the next revision.
+        texts: The handwriting you read, by field id from `read_form`.
+        send: Send the next revision to the tablet (never through the cloud for a client).
+        save_to_ai_doctor: Write the answers into ai-doctor; only when the user asks.
+        ai_doctor_path: The ai-doctor folder; else $RMINK_AI_DOCTOR or rmink's config.
+        replace: Write over an existing svar_<omrade>.md in ai-doctor.
+    """
+    from rmink.forms import aidoctor
+    from rmink.forms import workflow as forms
+    from rmink.forms.read import read_form as read
+
+    reading = read(_form_notebook(notebook))
+    form, path = forms.finish(reading, texts, Path(output_folder))
+    result = {
+        "path": str(path),
+        "reading": str(Path(output_folder) / forms.READING),
+        "name": forms.revision_title(form),
+        "values": len(form.values),
+        "unclear": [{"id": u.id, "what": u.what, "why": u.why} for u in reading.unclear],
+    }
+    if send:
+        result["sent_as"] = forms.send(form, path, _via())
+    if save_to_ai_doctor:
+        root = forms.ai_doctor_root(Path(ai_doctor_path) if ai_doctor_path else None)
+        result["ai_doctor_files"] = [str(f) for f in aidoctor.save(root, form, replace)]
+    return result
 
 
 def _plugin_tools() -> list[str]:
