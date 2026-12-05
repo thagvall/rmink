@@ -391,8 +391,12 @@ def round_(
     device: Device = "rm2",
     effort: Annotated[str, typer.Option(help="low | medium | high | xhigh | max")] = "medium",
     send: Annotated[bool, typer.Option("--send/--no-send", help="Upload the revision")] = True,
+    note: Annotated[
+        str, typer.Option(help="An instruction for the round, as if typed on the tablet")
+    ] = "",
 ) -> None:
-    """Run one revision round with Claude (needs ANTHROPIC_API_KEY and rmink[rounds])."""
+    """Run one revision round with Claude (needs ANTHROPIC_API_KEY and rmink[rounds]).
+    Text typed or dictated in the notebook, or in a note beside it, is read as instructions."""
     try:
         from rmink.drawing.agent import RoundError, run_round
     except ImportError as e:
@@ -401,7 +405,7 @@ def round_(
     from rmink.drawing.store import default_store
 
     try:
-        r = run_round(document, device, default_store(), effort=effort, send=send)
+        r = run_round(document, device, default_store(), effort=effort, send=send, note=note)
     except RoundError as e:
         typer.secho(f"error: {e}", fg="red", err=True)
         raise typer.Exit(1) from e
@@ -927,6 +931,8 @@ def planner_read(
         typer.echo(f"  {row}: {start // 60:02d}.{start % 60:02d}-{end // 60:02d}.{end % 60:02d}")
     for entry in reading.struck:
         typer.echo(f"  struck: {entry}")
+    for entry in reading.confirmed:
+        typer.echo(f"  confirmed: {entry}")
     for page in reading.pages:
         typer.echo(f"  written on {page.key} ({page.title}): skrivet-{page.key}.png")
         for f in page.fields:

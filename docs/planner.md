@@ -2,7 +2,8 @@
 
 Status: byggt i 2.28.0 (modulen `rmink.planner`, CLI `rmink planner` och MCP). Provat på en
 rm2 över USB (2026-12-04): handskrift på timrader, längdstreck, kryss i ruta, de höga raderna
-och "Hela dagen" lästes som de skrevs. Inte provat på platta: strykning och veckans rad "Ny:".
+och "Hela dagen" lästes som de skrevs. Inte provat på platta: strykning, veckans rad "Ny:" och
+dagens ramar med status (byggda 2026-12-05).
 
 ## Idé
 
@@ -32,6 +33,21 @@ vecka med veckans dagar efter veckosidan. December 2026 till februari 2027 blir 
 | Vecka | sju dagrader med dagens bokningar och antal klara uppgifter | en rad "Ny:" per dag, sex uppgifter för veckan |
 | Dag | "Hela dagen", en hög rad för 00–07, timraderna 07.00–19.00 och en hög rad för 20–24 | varje rad, och sex uppgifter |
 
+### Dagens timmar
+
+Timraderna är delade. Till vänster står bokningarna som ramar med rundade hörn, lika höga som
+de är långa. De som ligger samtidigt delar på bredden och står sida vid sida. Till höger är
+raden alltid fri att skriva på, också när timmen redan har bokningar. Mellan dem ligger den
+smala kolumnen för längdstreck.
+
+| Status | Ram | Kant till vänster | Som textrad (vecka, månad, höga rader) |
+|---|---|---|---|
+| Bekräftad | hel linje | fylld | texten som den är |
+| Preliminär | streckad linje, med en ruta att kryssa | rastrerad | "?" före texten |
+| Tackat nej | tunn grå linje, överstruken text, med en ruta | ingen | grå och överstruken på dagen; visas inte i vecka och månad |
+
+Det som skrivs för hand är bekräftat om inte texten börjar med ett frågetecken.
+
 Röda dagar och söndagar är tonade i månadsvyn och feta i årsvyn, och helgdagens namn står på
 dagen.
 
@@ -52,24 +68,28 @@ var som helst, räknas som tryck och läses inte.
 
 | Pennan gör | Blir |
 |---|---|
-| Skriver på en timrad | en bokning den timmen, en timme lång; börjar texten med en tid ("17.00-18.30 Middag") gäller den |
-| Drar ett streck nedåt i den smala kolumnen bredvid klockslagen | bokningens start och slut, rundat till halvtimmar; den hör till raden där strecket börjar |
+| Skriver på en timrad | en bokning den timmen, en timme lång, också bredvid dem som redan finns; börjar texten med en tid ("17.00-18.30 Middag") gäller den |
+| Börjar texten med "?" ("? Kundmöte") | bokningen är preliminär |
+| Kryssar rutan i en bokningsram | bokningen är bekräftad |
+| Drar ett streck nedåt i den smala kolumnen mellan ramarna och skrivraden | start och slut, rundat till halvtimmar, för det som skrivs på raden där strecket börjar (står både start och slut i texten går de före strecket); skrivs inget där gäller det timmens enda bokning |
 | Skriver på "Hela dagen" | en bokning utan tid, som i nästa varv också visas som ett lodrätt streck förbi alla klockslag; börjar texten med ett klockslag gäller det |
 | Skriver på raden 00–07 eller 20–24 | en bokning i den delen av dygnet; börjar texten med ett klockslag ("06.10 Flyg") gäller det |
 | Skriver på veckans rad "Ny:" | en bokning den dagen; "15 Tandläkare" eller "15-16.30 Tandläkare" ger tiden, flera skiljs med semikolon |
 | Skriver på en uppgiftsrad | en uppgift |
 | Kryssar uppgiftens ruta | klar; en ifylld ruta tar tillbaka krysset |
-| Drar ett rakt streck genom tryckt text | bokningen eller uppgiften tas bort |
-| Skriver på en rad som redan har text | läggs till efter texten |
+| Drar ett rakt streck genom en bokning | tackat nej; ett streck genom en som redan är tackad nej tar bort den |
+| Drar ett rakt streck genom en uppgift | uppgiften tas bort |
+| Skriver på en uppgiftsrad som redan har text | läggs till efter texten |
 
-Otydligt ändrar inget och redovisas: två streck från samma timme, ett streck eller ett kryss
+Otydligt ändrar inget och redovisas: två streck från samma timme, ett ensamt streck vid en
+timme med flera bokningar, ett streck eller ett kryss
 där det inte finns något att ändra, bläck i en ruta som inte går att tolka.
 
 ## Varv
 
 Varje läsning ger nästa varv (r02, r03 …).
 
-1. `planner read` läser kryss, längder och strykningar och sparar en bild per sida med ny
+1. `planner read` läser kryss, längder, strykningar och bekräftelser och sparar en bild per sida med ny
    handskrift (`skrivet-2026-12-07.png`) och `lasning.json`, som listar platserna på sidan med
    id och etikett.
 2. Någon läser bilderna och ger texterna per id: `{"2026-12-07/h09": "Möte Addcent"}`. Över MCP

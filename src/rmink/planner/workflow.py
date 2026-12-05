@@ -159,6 +159,8 @@ def calendar(planner: Planner) -> dict:
                 "start": dates.clock(b.start) if b.start is not None else None,
                 "slut": dates.clock(b.end) if b.end is not None else None,
                 "text": b.text,
+                "status": {"confirmed": "bekräftad", "tentative": "preliminär",
+                           "declined": "tackat nej"}[b.status],
                 "kalla": b.source,
                 "externt_id": b.external_id,
             }
@@ -213,6 +215,7 @@ def finish(
                     row: [dates.clock(a), dates.clock(b)] for row, (a, b) in reading.spans.items()
                 },
                 "strukna": reading.struck,
+                "bekräftade": reading.confirmed,
                 "skrivet": pages,
                 "otydligt": [{"id": u.id, "vad": u.what, "varfor": u.why} for u in reading.unclear],
                 "noteringar": reading.notes,

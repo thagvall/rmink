@@ -187,7 +187,7 @@ rmink --via usb planner read -o las/                             # marks, and im
 rmink --via usb planner read -o las/ --texts texter.json --send  # the next revision, and kalender.json
 ```
 
-Tried on an rm2 over the cable, except removing by a line and the week's line. Syncing with other calendars is not built. See [docs/planner.md](docs/planner.md) (Swedish).
+Bookings at the same time stand side by side as frames on the day: whole when confirmed, dashed when tentative, pale when declined. Tried on an rm2 over the cable, except those frames, a line through a booking and the week's line. Syncing with other calendars is not built. See [docs/planner.md](docs/planner.md) (Swedish).
 
 ## Without reMarkable Cloud, and plugins
 
