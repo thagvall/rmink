@@ -816,3 +816,68 @@ def test_remark_badges_stay_on_the_page():
     page = render_drawing(workflow.fit_to_page(d, RM2), RM2)
     xs = np.concatenate([s.points[:, 0] for s in page.strokes])
     assert xs.min() >= 10 and xs.max() <= RM2.width - 10
+
+
+def _typed(tmp_path, text):
+    """A notebook with typed text and no strokes, as reMarkable's phone app writes one."""
+    import io
+
+    from rmscene import simple_text_document, write_blocks
+
+    buf = io.BytesIO()
+    write_blocks(buf, simple_text_document(text))
+    uu = UuidFactory(9)
+    path = tmp_path / "note.rmdoc"
+    write_rmdoc(path, "Notebook 7", [RmdocPage(buf.getvalue())], [str(uu())], uu(), RM2, str(uu()))
+    return path.read_bytes()
+
+
+def test_a_note_with_typed_text_beside_the_drawing_is_instructions_for_the_round(
+    sketch, tmp_path, monkeypatch
+):
+    from rmink.ingest.rm import typed_text
+
+    fake = FakeCloud(monkeypatch, {"/": {"rmink"}, "/rmink": {"Altan"}},
+                     {"/rmink/Altan": sketch.read_bytes()})  # fmt: skip
+    store = FileStore(tmp_path / "drawings")
+    r = run_round("/rmink/Altan", "rm2", store, client=FakeClient(_turns()))
+    assert r.notes == [] and typed_text(fake.documents[r.sent_as]) == ""
+
+    # Nothing is drawn on the revision: the dictated note alone makes a round.
+    folder = "/rmink/Bygg/Altan"
+    fake.folders[folder].add("Notebook 7")
+    fake.documents[f"{folder}/Notebook 7"] = _typed(tmp_path, "Flytta dörren 30 cm åt höger")
+    client = FakeClient(_turns())
+    r2 = run_round("Altan", "rm2", store, client=client)
+    intro = client.requests[0]["messages"][0]["content"][0]["text"]
+    assert '- "Flytta dörren 30 cm åt höger"' in intro and "no new marks" in intro
+    assert r2.notes == ["Flytta dörren 30 cm åt höger"] and r2.notes_left == []
+    # The note is put away, so the next round does not read it again.
+    assert fake.folders[folder] == {"Altan r02", "Tidigare"}
+    assert "Notebook 7 (läst r02)" in fake.folders[f"{folder}/Tidigare"]
+    with pytest.raises(RoundError, match="Inga nya markeringar"):
+        run_round("Altan", "rm2", store, client=FakeClient(_turns()))
+
+
+def test_text_typed_in_the_notebook_itself_and_a_note_given_with_the_round_are_read(
+    sketch, tmp_path, monkeypatch
+):
+    from rmink.drawing.agent import typed_notes
+
+    store = FileStore(tmp_path / "drawings")
+    own = tmp_path / "USB-test r05.rmdoc"
+    own.write_bytes(_typed(tmp_path, "ta bort den vi gjorde"))
+    assert [(n.path, n.text) for n in typed_notes(str(own), store)] == [
+        (str(own), "ta bort den vi gjorde")
+    ]
+    assert typed_notes(str(sketch), store) == []
+
+    fake = FakeCloud(monkeypatch, {"/": {"rmink"}, "/rmink": {"Altan"}},
+                     {"/rmink/Altan": sketch.read_bytes()})  # fmt: skip
+    run_round("/rmink/Altan", "rm2", store, client=FakeClient(_turns()))
+    client = FakeClient(_turns())
+    r = run_round("Altan", "rm2", store, client=client, note="Ändra bredden till fem meter")
+    intro = client.requests[0]["messages"][0]["content"][0]["text"]
+    assert '- "Ändra bredden till fem meter"' in intro
+    assert r.notes == ["Ändra bredden till fem meter"] and r.notes_left == []
+    assert fake.folders["/rmink/Bygg/Altan"] == {"Altan r02", "Tidigare"}

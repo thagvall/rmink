@@ -1,10 +1,11 @@
 """Read a planner notebook from the tablet.
 
-Without a model: a cross in a task's box, a line down the lane beside the
-hours (a booking's length) and a straight line through printed text (remove
-it). What is written by hand comes out as one image per page with new ink,
-with the places on it that were written in; a reader gives the texts back by
-id and :func:`apply` makes them bookings and tasks.
+Without a model: a cross in a task's box or in the box of a booking's frame
+(it is confirmed), a line down the lane beside the hours (a booking's length)
+and a straight line through a booking or a task (decline or remove it). What
+is written by hand comes out as one image per page with new ink, with the
+places on it that were written in; a reader gives the texts back by id and
+:func:`apply` makes them bookings and tasks.
 
 Ink on the buttons is a tap on a link and is dropped. Other ink that is not
 read stays on its page in the next revision.
@@ -39,11 +40,12 @@ from rmink.planner.model import (
     Planner,
     Task,
 )
-from rmink.workbook.read import DOT, _bounds_pt, read_choices, read_ink
+from rmink.workbook.read import DOT, FILLED, _bounds_pt, coverage, read_choices, read_ink
 
 SNAP = 30  # minutes a length is rounded to
 MIN_LINE = 10.0  # pt: a shorter stroke in the lane is no length
-STRIKE_HIGH = 8.0  # pt: a line through printed text is flatter than this
+STRIKE_HIGH = 8.0  # pt: a line through printed text is flatter than this,
+SLANT = 0.12  # or, when it is long, than this share of its length
 SMALL = 6.0  # pt: a smaller stroke is a dot or an accent of the writing beside it
 
 
@@ -69,14 +71,16 @@ class Reading:
     name: str = ""  # the notebook's name on the tablet
     boxes: dict[str, bool] = field(default_factory=dict)  # a task's place: done or taken back
     spans: dict[str, tuple[int, int]] = field(default_factory=dict)  # an hour row: start, end
-    struck: list[str] = field(default_factory=list)  # ids of bookings and tasks to remove
+    struck: list[str] = field(default_factory=list)  # ids of bookings and tasks with a line through
+    confirmed: list[str] = field(default_factory=list)  # ids of bookings crossed in their frame
     pages: list[PageImage] = field(default_factory=list)
     unclear: list[Unclear] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
     added_pages: int = 0
     # The ink, by what it is. Marks and writing that become print leave the page.
     written: dict[str, list[Stroke]] = field(default_factory=dict)  # by place written in
-    marks: dict[str, list[Stroke]] = field(default_factory=dict)  # "<place>/klar", "<row>/span"
+    # "<place>/klar", "<row>/span", "<page>/<booking>/ok"
+    marks: dict[str, list[Stroke]] = field(default_factory=dict)
     loose: dict[str, list[Stroke]] = field(default_factory=dict)  # by page key: it stays
 
     def fields(self) -> list[Field]:
@@ -127,7 +131,7 @@ def _strikes(r: Reading, key: str, strokes: list[Stroke], device) -> list[Stroke
     for s in strokes:
         x0, y0, x1, y1 = _bounds_pt(s, device)
         hit = None
-        if y1 - y0 <= STRIKE_HIGH and _straight(s) is not None:
+        if y1 - y0 <= max(STRIKE_HIGH, SLANT * (x1 - x0)) and _straight(s) is not None:
             for shown in r.planner.layout.shown.get(key, []):
                 wide = shown.rect[2] - shown.rect[0]
                 through = _inside(((x0 + x1) / 2, (y0 + y1) / 2), shown.rect, 3.0)
@@ -141,6 +145,24 @@ def _strikes(r: Reading, key: str, strokes: list[Stroke], device) -> list[Stroke
     return rest
 
 
+def _confirms(r: Reading, key: str, strokes: list[Stroke], device) -> list[Stroke]:
+    """Crosses in the boxes of the bookings' frames; returns the other strokes."""
+    rest = list(strokes)
+    for box in r.planner.layout.confirm.get(key, []):
+        ink = [s for s in rest if _inside(_centre(s, device), box.rect, 2.0)]
+        if not ink or all(_size(s, device) < DOT for s in ink):
+            continue
+        # The box is small, so a cross covers much of it: any mark that does not fill it counts.
+        if coverage(ink, box.rect, device) >= FILLED:
+            r.unclear.append(Unclear(f"{key}/{box.id}", key, "rutan i ramen är ifylld"))
+            continue
+        if box.id not in r.confirmed:
+            r.confirmed.append(box.id)
+        r.marks[f"{key}/{box.id}/ok"] = ink
+        rest = [s for s in rest if not any(s is i for i in ink)]
+    return rest
+
+
 def _lengths(r: Reading, key: str, strokes: list[Stroke], device) -> list[Stroke]:
     """Lines down the lane beside the hours; returns the other strokes."""
     lane = r.planner.layout.lane
@@ -149,7 +171,8 @@ def _lengths(r: Reading, key: str, strokes: list[Stroke], device) -> list[Stroke
     rest, found = [], {}
     for s in strokes:
         x0, y0, x1, y1 = _bounds_pt(s, device)
-        beside = lane.x0 - 4 <= (x0 + x1) / 2 <= lane.x1 + 4
+        # Not past its right edge: a "1" that starts the writing beside it is no length.
+        beside = lane.x0 - 4 <= (x0 + x1) / 2 <= lane.x1 + 1
         if not (beside and y1 - y0 >= MIN_LINE and x1 - x0 <= 18 and y1 > lane.y0 and y0 < lane.y1):
             rest.append(s)
             continue
@@ -262,6 +285,7 @@ def read_planner(notebook: bytes) -> Reading:
         zones = layout.zones.get(ref.kind, [])
         strokes = _strikes(r, ref.key, strokes, device)
         if ref.kind == "day":
+            strokes = _confirms(r, ref.key, strokes, device)
             strokes = _lengths(r, ref.key, strokes, device)
         strokes = _boxes(r, ref, n, zones, strokes, device)
         before = set(r.written)
@@ -326,36 +350,53 @@ def apply(
         ]  # fmt: skip
 
     def book(day: dt.date, start: int | None, end: int | None, text: str, part: str = "") -> None:
+        tentative = text.startswith("?")  # "? Kundmöte" is not settled yet
         p.bookings.append(
-            Booking(id=number("b"), day=day, start=start, end=end, text=text, part=part)
-        )
+            Booking(id=number("b"), day=day, start=start, end=end, text=text.lstrip("? "),
+                    part=part, status="tentative" if tentative else "confirmed")
+        )  # fmt: skip
 
-    p.bookings = [b for b in p.bookings if b.id not in reading.struck]
+    def entry(text: str) -> tuple[int | None, int | None, str]:
+        """:func:`parse_entry`, with a "?" first kept first: "? 10 Möte" is 10.00 "? Möte"."""
+        mark = "? " if text.startswith("?") else ""
+        start, end, body = parse_entry(text.lstrip("? "))
+        return start, end, mark + body
+
+    # A line through a booking declines it; through a declined one, or a task, removes it.
+    gone = {b.id for b in p.bookings if b.id in reading.struck and b.status == "declined"}
+    for b in p.bookings:
+        if b.id in reading.struck:
+            b.status = "declined"
+        elif b.id in reading.confirmed:
+            b.status = "confirmed"
+            used.update(m for m in reading.marks if m.endswith(f"/{b.id}/ok"))
+    p.bookings = [b for b in p.bookings if b.id not in gone]
     p.tasks = [t for t in p.tasks if t.id not in reading.struck]
 
     for place, text in texts.items():
         key, _, row = place.partition("/")
         used.add(place)
         if row in ("hel", EARLY, LATE):
-            start, end, body = parse_entry(text)
+            start, end, body = entry(text)
             part = row if start is None and row != "hel" else ""
             book(dt.date.fromisoformat(key), start, end, body, part)
         elif row.startswith("h"):
             hour = int(row[1:])
+            # What is written is a booking of its own, also beside those already there.
+            # A start and an end written first in the text are the booking's own: digits
+            # say more than a line drawn by eye. Else a line in the lane gives them.
             span = reading.spans.get(place)
-            there = in_row(key, hour)
-            if there:
-                there[0].text = f"{there[0].text} {text}"
-            else:
-                # A time written first in the text is the booking's own, unless a line gives it.
-                start, end, body = parse_entry(text)
-                if span or start is None:
-                    start, end = span or (hour * 60, hour * 60 + 60)
-                book(dt.date.fromisoformat(key), start, end, body)
+            start, end, body = entry(text)
+            whole = (m := _TIME.match(text.lstrip("? "))) is not None and m.group(3) is not None
+            if start is None or (span and not whole):
+                start, end = span or (hour * 60, hour * 60 + 60)
+            book(dt.date.fromisoformat(key), start, end, body)
+            if span:
+                used.add(f"{place}/span")
         elif row.startswith("d"):
             day = dates.week_monday(key) + (int(row[1:]) - 1) * DAY
             for part in filter(None, (t.strip() for t in text.split(";"))):
-                book(day, *parse_entry(part))
+                book(day, *entry(part))
         else:
             task = p.task(key, int(row[1:]))
             if task:
@@ -363,13 +404,17 @@ def apply(
             else:
                 p.tasks.append(Task(id=number("t"), key=key, slot=int(row[1:]), text=text))
 
-    for row, (start, end) in reading.spans.items():
+    for row, (start, end) in reading.spans.items():  # a line alone: the length of the one there
         key = row.partition("/")[0]
-        there = in_row(key, int(row[-2:]))
-        if there:
+        if row in reading.written:  # it is the length of what was written, read or not
+            continue
+        there = [b for b in in_row(key, int(row[-2:])) if b.status != "declined"]
+        if len(there) == 1:
             there[0].start, there[0].end = start, end
             used.add(f"{row}/span")
-        elif row not in reading.written:
+        elif there:
+            notes.append(f"{key} {clock(start)}: ett streck vid flera bokningar ändrar inget")
+        else:
             notes.append(f"{key} {clock(start)}: ett streck utan bokning ändrar inget")
     for place, done in reading.boxes.items():
         key, _, row = place.partition("/")
@@ -383,6 +428,7 @@ def apply(
     p.log.append(
         f"r{p.revision:02d}: {len(texts)} texter, {len(reading.boxes)} rutor, "
         f"{len(reading.spans)} längder, {len(reading.struck)} strukna, "
+        f"{len(reading.confirmed)} bekräftade, "
         f"{len(reading.unclear)} otydliga"
     )
     p.revision += 1

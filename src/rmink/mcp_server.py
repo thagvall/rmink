@@ -71,7 +71,8 @@ server = MCPServer(
         "\n\n"
         "A planner (rmink kalender): `create_planner` makes year, month, week and day pages "
         "that link to each other. After the user has written, `read_planner` gives the "
-        "crosses, lengths and removals read without a model and an image per page with new "
+        "crosses, lengths, confirmations and lines through read without a model and an image "
+        "per page with new "
         "handwriting for you to read, and `save_planner` writes the next revision with the "
         "bookings and tasks printed."
         "\n\n"
@@ -1107,7 +1108,9 @@ def read_planner(notebook: str = "Kalender", via: str | None = None) -> list:
 
     Read without a model: a cross in a task's box (done; a filled box takes it back), a
     line down the lane beside the hours (the length of the booking on the row it starts
-    at, rounded to half hours) and a straight line through printed text (remove it).
+    at, rounded to half hours), a cross in the box of a booking's frame (it is confirmed)
+    and a straight line through a booking (declined; through a declined one, removed) or
+    a task (removed). A text that starts with "?" is a tentative booking: keep the "?".
     Returns those, what was unclear and notes as JSON, then one image per page with new
     handwriting, in the order of `written`. Each entry of `written` lists the places on
     its page that were written in, with id and label (an hour, "Hela dagen", a task, a
@@ -1129,6 +1132,7 @@ def read_planner(notebook: str = "Kalender", via: str | None = None) -> list:
         "done": r.boxes,
         "lengths": r.spans,
         "struck": r.struck,
+        "confirmed": r.confirmed,
         "written": [
             {
                 "page": p.key,

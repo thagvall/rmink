@@ -10,6 +10,9 @@ time, ``2026-12-07/tidig`` and ``2026-12-07/sen`` the rows before and after the
 hours, ``2026-12-07/t3`` the third task and ``2026-12-07/t3/klar`` its box,
 ``2026-W50/d3`` the line for a new booking on the week's Wednesday and
 ``2026-W50/u2`` the week's second task.
+
+A booking is confirmed, tentative or declined. On a day's hours it is a frame
+as tall as it is long; those at the same time stand side by side.
 """
 
 from __future__ import annotations
@@ -28,6 +31,7 @@ FIRST_HOUR, LAST_HOUR = 7, 19  # the hour rows of a day
 EARLY, LATE = "tidig", "sen"  # the tall rows before and after them
 
 Kind = Literal["year", "month", "week", "day"]
+Status = Literal["confirmed", "tentative", "declined"]
 
 
 class Booking(BaseModel):
@@ -36,6 +40,7 @@ class Booking(BaseModel):
     start: int | None = None  # minutes from midnight; none: it has no time
     end: int | None = None
     text: str
+    status: Status = "confirmed"
     part: str = ""  # with no time: "tidig" or "sen" if it was written in that row
     source: str = "platta"  # where it came from; a calendar to sync with later
     external_id: str = ""  # its id there
@@ -55,7 +60,8 @@ class PageRef(BaseModel):
 
 
 class Shown(BaseModel):
-    """Where a booking or a task is printed on a page: a line through it removes it."""
+    """Where a booking or a task is printed on a page: a line through it declines
+    or removes it. Also the box in a booking's frame: a cross there confirms it."""
 
     id: str
     rect: Rect
@@ -80,6 +86,7 @@ class Layout(BaseModel):
     nav: list[Rect] = []  # the buttons along the top and the right edge: ink there is a tap
     lane: Lane | None = None
     shown: dict[str, list[Shown]] = {}  # by page key
+    confirm: dict[str, list[Shown]] = {}  # by page key: the boxes in the frames
 
 
 class Planner(BaseModel):

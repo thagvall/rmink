@@ -60,6 +60,38 @@ def read_page(rm_bytes: bytes, device: DeviceProfile) -> Page:
     return page
 
 
+def read_text(rm_bytes: bytes) -> str:
+    """What was typed on a page: with a keyboard, or dictated in reMarkable's phone app."""
+    text = read_tree(io.BytesIO(rm_bytes)).root_text
+    if text is None:
+        return ""
+    return "".join(v for v in text.items.values() if isinstance(v, str)).strip()
+
+
+def typed_text(rmdoc: bytes) -> str:
+    """The typed text of a notebook, page after page; "" when nothing was typed in it."""
+    with zipfile.ZipFile(io.BytesIO(rmdoc)) as zf:
+        names = zf.namelist()
+        content_name = next((n for n in names if n.endswith(".content")), None)
+        if content_name is None:
+            return ""
+        doc_id = content_name.removesuffix(".content")
+        content = json.loads(zf.read(content_name))
+        if content.get("fileType") not in (None, "", "notebook"):
+            return ""
+        entries = content.get("cPages", {}).get("pages") or [
+            {"id": pid} for pid in content.get("pages", [])
+        ]
+        entries = [e for e in entries if "deleted" not in e]
+        entries.sort(key=lambda e: (e.get("idx") or {}).get("value", ""))
+        pages = [
+            read_text(zf.read(rm_name))
+            for e in entries
+            if (rm_name := f"{doc_id}/{e['id']}.rm") in names
+        ]
+    return "\n\n".join(p for p in pages if p)
+
+
 def read_rmdoc(source: Path | bytes, device: DeviceProfile) -> Document:
     """All pages of a ``.rmdoc`` (or the one page of a ``.rm`` file), in page order."""
     if isinstance(source, Path) and source.suffix.lower() == ".rm":

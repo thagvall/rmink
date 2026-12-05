@@ -4,6 +4,9 @@ The round reads the notebook from the reMarkable Cloud before calling Claude:
 the saved drawing (if any), the stroke groups and a picture of the page with
 the groups numbered. On the first round the groups are the whole sketch; on
 later rounds only the strokes the user added since rmink wrote the page.
+Typed text is read too (dictated in reMarkable's phone app, say): what is typed
+in the notebook itself, and in notes beside it. It is instructions for the
+round, and a note that was read is put away when the round is saved.
 Claude then has three tools: ``render_preview`` to check a drawing,
 ``lookup_knowledge`` for building terms, materials and rules (rmink.knowledge),
 and ``save_revision`` to write the next revision and send it to the tablet.
@@ -19,21 +22,27 @@ import base64
 import datetime
 import io
 import json
+import logging
 import os
+import re
 import tempfile
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from rmink import calc, knowledge, transport
+from rmink import calc, cloud, knowledge, transport
 from rmink.devices import get_device
 from rmink.drawing import workflow
 from rmink.drawing.model import Drawing
 from rmink.drawing.render import render_alternatives, render_drawing
 from rmink.drawing.store import Store, guess_drawing_name
 from rmink.drawing.symbols import symbols
+from rmink.ingest.rm import typed_text
 from rmink.render.preview import render_lines
+from rmink.transport.errors import TransportError
 from rmink.writer.rm_v6 import page_lines
+
+log = logging.getLogger(__name__)
 
 MODEL = "claude-opus-5-5"
 # Per million tokens, for the cost shown after a round.
@@ -147,6 +156,8 @@ class RoundResult:
     preview_png: bytes | None
     seconds: float
     usage: dict = field(default_factory=dict)
+    notes: list[str] = field(default_factory=list)  # typed instructions that were read
+    notes_left: list[str] = field(default_factory=list)  # their notebooks that could not be moved
 
     def to_json(self) -> dict:
         return {
@@ -160,6 +171,8 @@ class RoundResult:
             else None,
             "seconds": round(self.seconds, 1),
             "usage": self.usage,
+            "notes": self.notes,
+            "notes_left": self.notes_left,
         }
 
 
@@ -194,6 +207,73 @@ def _png(img, max_side: int = 1100) -> bytes:
     buf = io.BytesIO()
     img.save(buf, "PNG", optimize=True)
     return buf.getvalue()
+
+
+NOTES = 6  # at most this many notebooks beside a drawing are looked in for typed text
+_OWN = re.compile(r" r\d\d( · .*)?(_\d+)?$| skiss(_\d+)?$")  # a revision or a sketch, by name
+
+
+@dataclass
+class Note:
+    path: str
+    text: str
+
+
+def typed_notes(document: str, store: Store) -> list[Note]:
+    """What the user typed or dictated about the drawing: in the notebook
+    ``document`` itself, and in the notebooks beside it that are no revision or
+    sketch."""
+    local = Path(document).expanduser()
+    try:
+        own = typed_text(local.read_bytes() if local.is_file() else transport.fetch(document))
+    except (cloud.CloudError, TransportError, OSError, ValueError, KeyError):
+        own = ""
+    mine = [Note(document, own)] if own else []
+    if local.is_file() or (via := transport.default()) is None:
+        return mine
+    return mine + _beside(document, store, via)
+
+
+def _beside(document: str, store: Store, via) -> list[Note]:
+    folder = document.rpartition("/")[0]
+    try:
+        entries = via.ls(folder or "/")
+    except (cloud.CloudError, TransportError):
+        return []
+    notes = []
+    others = [
+        f"{folder}/{e.name}" for e in entries
+        if not e.folder and not _OWN.search(e.name)
+    ]  # fmt: skip
+    for path in [p for p in others if p != document and store.linked(p) is None][:NOTES]:
+        try:
+            text = typed_text(via.get(path))
+        except (cloud.CloudError, TransportError, OSError, ValueError, KeyError):
+            continue
+        if text:
+            notes.append(Note(path, text))
+    return notes
+
+
+def _put_away(notes: list[Note], sent_as: str, revision: int, read: str) -> list[str]:
+    """Move the notes that were read to the drawing's Tidigare, so the next round
+    does not read them again; returns those that could not be moved."""
+    via = transport.default()
+    folder = sent_as.rpartition("/")[0]
+    archive = f"{folder}/{workflow.ARCHIVE}"
+    left = []
+    for note in notes:
+        base = note.path.rpartition("/")[2]
+        if note.path in ("", read):  # given with the round, or typed in the notebook the
+            continue  # round read, which is filed as a revision
+        try:
+            if not any(e.folder and e.name == workflow.ARCHIVE for e in via.ls(folder)):
+                via.mkdir(archive)
+            workflow._move_into(via, note.path, archive, f"{base} (läst r{revision:02d})")
+        except (cloud.CloudError, TransportError) as e:  # over the cable nothing moves
+            log.warning("Could not move %s to %s: %s", note.path, archive, e)
+            left.append(note.path)
+    return left
 
 
 def _resolve(document: str, store: Store) -> str:
@@ -284,6 +364,7 @@ def run_round(
     client=None,
     effort: str | None = None,
     send: bool = True,
+    note: str = "",
 ) -> RoundResult:
     """Run one round on ``document``: a cloud path like "/rmink/Altan/Altan r02",
     a local .rmdoc, or the name of a saved drawing, which means the notebook
@@ -300,7 +381,10 @@ def run_round(
     previous = store.load(name)
 
     sketch = workflow.read_sketch(document, 1, device, previous)
-    if previous is not None and not sketch.groups:
+    notes = typed_notes(document, store)
+    if note.strip():  # said to whoever runs the round, not written on the tablet
+        notes.append(Note("", note.strip()))
+    if previous is not None and not sketch.groups and not notes:
         raise RoundError("Inga nya markeringar sedan förra revisionen. Har plattan hunnit synka?")
 
     if previous is None:
@@ -323,6 +407,16 @@ def run_round(
                     "picture shows that page below the drawing, so writing there answers them"
                 )
         saved = previous.model_dump_json()
+    if notes:
+        intro += (
+            "\nTyped instructions from the user, typed in the notebook or in a note beside "
+            "it (often dictated, so read past mis-heard words). Carry them out like marks "
+            "on the page, and take them as the answer to an open remark where they are "
+            "one; where one does not say which element it means, ask in a remark:\n"
+            + "\n".join(f"- {json.dumps(n.text, ensure_ascii=False)}" for n in notes)
+        )
+        if previous is not None and not sketch.groups:
+            intro += "\nThere are no new marks on the page this round, only these instructions."
     messages: list[dict] = [
         {
             "role": "user",
@@ -415,6 +509,8 @@ def run_round(
                 "summary": str(args.get("summary") or ""),
             }
             state["preview"] = rev.preview_png
+            if sent_as and notes:
+                state["notes_left"] = _put_away(notes, sent_as, d.revision, document)
             return json.dumps({"sent_as": sent_as, "revision": d.revision}), False
         return f"Unknown tool {tool_name}", True
 
@@ -468,6 +564,8 @@ def run_round(
         + usage["output_tokens"] * PRICE_OUT
     ) / 1e6
     return RoundResult(
+        notes=[n.text for n in notes],
+        notes_left=state.get("notes_left", []),
         sent_as=saved["sent_as"],
         drawing=d.name,
         revision=d.revision,

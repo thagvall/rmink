@@ -49,6 +49,9 @@ TOP = 45.0  # pt, where a page's content starts
 ROW = 24.0  # pt, an hour of a day
 TASK = 27.0  # pt, a task's row
 WEEK_ROW = 60.0  # pt, a day of a week
+FRAMES = 150.0  # pt, the width the frames of a day's bookings share
+TICK = 10.0  # pt, the box in a frame: a cross there confirms the booking
+SHORTEST = 30  # minutes: a shorter booking is drawn this long
 NARROWEST = 400.0  # pt: a narrower page has no room for a day
 SHADE = (0.92, 0.92, 0.92)
 DARK = (0.25, 0.25, 0.25)
@@ -80,6 +83,41 @@ def booking_text(b: Booking, short: bool = False) -> str:
     if short or b.end is None:
         return f"{clock(b.start)} {b.text}"
     return f"{clock(b.start)}–{clock(b.end)} {b.text}"
+
+
+def _fit(text: str, size: float, width: float) -> str:
+    text = plain(text)
+    while blocks._width(text, size) > width and len(text) > 4:
+        text = text[:-4] + "..."
+    return text
+
+
+def _hatch(page, rect, color, step: float = 2.5) -> None:
+    """Slanting lines over ``rect``."""
+    x0, y0, x1, y1 = rect
+    k = x0 + y0 + step
+    while k < x1 + y1:
+        a = (k - y1, y1) if k - y1 >= x0 else (x0, k - x0)
+        b = (k - y0, y0) if k - y0 <= x1 else (x1, k - x1)
+        page.draw_line(a, b, color=color, width=0.5)
+        k += step
+
+
+def side_by_side(spans: list[tuple[int, int]]) -> list[tuple[int, int]]:
+    """For spans of time in order of start: each one's column, and how many
+    columns those it overlaps with share."""
+    out: list[tuple[int, int]] = []
+    ends: list[int] = []  # where the last span in each column of the group stops
+    group = 0  # the first span of the group
+    for start, end in spans:
+        if ends and start >= max(ends):
+            out[group:] = [(c, len(ends)) for c, _ in out[group:]]
+            group, ends = len(out), []
+        column = next((n for n, e in enumerate(ends) if start >= e), len(ends))
+        ends[column : column + 1] = [end]
+        out.append((column, 0))
+    out[group:] = [(c, len(ends)) for c, _ in out[group:]]
+    return out
 
 
 class _Draw:
@@ -176,14 +214,60 @@ class _Draw:
             now = [(f"{self.p.built.day}/{self.p.built.month}", key, key == here)]
         return [months, years, now]
 
-    def typed(self, page, key: str, entry: str, x, y, text, size, width, color=ANSWER) -> None:
+    def typed(self, page, key: str, entry: str, x, y, text, size, width, color=ANSWER,
+              struck: bool = False) -> None:  # fmt: skip
         """Print a booking or a task, and note where: a line through it removes it."""
-        text = plain(text)
-        while blocks._width(text, size) > width and len(text) > 4:
-            text = text[:-4] + "..."
+        text = _fit(text, size, width)
         blocks._label(page, x, y, text, size, color=color)
-        rect = (x, y - size + 1, x + blocks._width(text, size), y + 2)
+        wide = blocks._width(text, size)
+        if struck:
+            page.draw_line((x, y - size * 0.3), (x + wide, y - size * 0.3), color=color, width=0.6)
+        rect = (x, y - size + 1, x + wide, y + 2)
         self.p.layout.shown.setdefault(key, []).append(Shown(id=entry, rect=rect))
+
+    def booking(self, page, key: str, b: Booking, x, y, text, size, width) -> None:
+        """A booking as a line of print: "?" before a tentative one, a declined one struck."""
+        declined = b.status == "declined"
+        text = f"? {text}" if b.status == "tentative" else text
+        self.typed(page, key, b.id, x, y, text, size, width, GREY if declined else ANSWER,
+                   struck=declined)  # fmt: skip
+
+    def frame(self, page, key: str, b: Booking, rect) -> None:
+        """A booking as a frame over its hours: whole when confirmed, dashed with
+        a hatched edge and a box to cross when tentative, pale and struck when declined."""
+        r = pymupdf.Rect(rect)
+        declined, tentative = b.status == "declined", b.status == "tentative"
+        color = GREY if declined else ANSWER
+        page.draw_rect(
+            r, color=color, fill=WHITE, width=0.5 if declined else 0.9,
+            dashes="[3 2] 0" if tentative else None, radius=min(0.3, 4 / min(r.width, r.height)),
+        )  # fmt: skip
+        edge = pymupdf.Rect(r.x0 + 1.5, r.y0 + 2.5, r.x0 + 5, r.y1 - 2.5)
+        if b.status == "confirmed":
+            page.draw_rect(edge, color=None, fill=ANSWER)
+        elif tentative:
+            _hatch(page, edge, ANSWER)
+        right = r.x1 - 2
+        if b.status != "confirmed" and r.width > 3 * TICK:
+            side = min(TICK, r.height - 2)
+            box = pymupdf.Rect(r.x1 - side - 1.5, r.y0 + 1, r.x1 - 1.5, r.y0 + 1 + side)
+            page.draw_rect(box, color=BLACK, fill=WHITE, width=0.6)
+            self.p.layout.confirm.setdefault(key, []).append(Shown(id=b.id, rect=tuple(box)))
+            right = box.x0 - 1
+        x, room = r.x0 + 8, right - r.x0 - 8
+        if r.height >= 19:
+            when = f"{clock(b.start)}-{clock(b.end or b.start + 60)}"
+            when = when if blocks._width(when, 6) <= room else clock(b.start)
+            blocks._label(page, x, r.y0 + 8, when, 6, color=color)
+            text, base, size = _fit(b.text, 8, room), r.y0 + 17, 8
+        else:
+            text, base, size = _fit(f"{clock(b.start)} {b.text}", 6.5, room), r.y0 + 8, 6.5
+        blocks._label(page, x, base, text, size, color=color)
+        if declined:
+            wide = blocks._width(text, size)
+            page.draw_line((x, base - size * 0.3), (x + wide, base - size * 0.3), color=color,
+                           width=0.6)  # fmt: skip
+        self.p.layout.shown.setdefault(key, []).append(Shown(id=b.id, rect=tuple(r)))
 
     def tasks(self, page, key: str, zones: list[Zone], top: float, rows: int, prefix: str) -> None:
         """Two columns of rows to write a task on, each with a box to cross when done."""
@@ -236,6 +320,9 @@ def _day(d: _Draw, page: pymupdf.Page, day: dt.date) -> list[Zone]:
 
     x0, x1 = d.x0, d.x1
     text_x = x0 + 50
+    frames = (x0 + 32, x0 + 32 + FRAMES)  # where the hours' bookings are drawn
+    lane_x = (frames[1] + 2, frames[1] + 16)
+    write_x = lane_x[1] + 4  # the rest of an hour's row is always free to write on
     zones: list[Zone] = []
     hours = range(FIRST_HOUR, LAST_HOUR + 1)
     # The rows: no time, the early hours as one tall row, an hour each, and the late ones.
@@ -252,14 +339,15 @@ def _day(d: _Draw, page: pymupdf.Page, day: dt.date) -> list[Zone]:
         for i, label in enumerate(labels):
             blocks._label(page, x0, y + (10 if small else 11) + i * 9, label,
                           7.5 if small else 8.5, color=GREY)  # fmt: skip
+        left = write_x if row.startswith("h") and row != "hel" else text_x
         zones.append(
-            Zone(id=row, what=what, kind="write", rect=(text_x - 2, y + 1, x1, y + high - 1))
+            Zone(id=row, what=what, kind="write", rect=(left - 2, y + 1, x1, y + high - 1))
         )
         y += high
     bottom = y
     page.draw_line((x0, bottom), (x1, bottom), color=LIGHT, width=0.4)
 
-    lane = Lane(x0=x0 + 32, x1=x0 + 46, y0=tops[f"h{FIRST_HOUR:02d}"], y1=tops[LATE],
+    lane = Lane(x0=lane_x[0], x1=lane_x[1], y0=tops[f"h{FIRST_HOUR:02d}"], y1=tops[LATE],
                 first=FIRST_HOUR * 60, per_hour=ROW)  # fmt: skip
     d.p.layout.lane = lane
     page.draw_rect((lane.x0, lane.y0, lane.x1, lane.y1), color=LIGHT, width=0.4,
@@ -272,33 +360,35 @@ def _day(d: _Draw, page: pymupdf.Page, day: dt.date) -> list[Zone]:
                            color=LIGHT, width=0.4)  # fmt: skip
 
     booked: dict[str, list[Booking]] = {}
-    ends = [0, 0]  # where the last bar in each half of the lane stops
+    timed: list[tuple[Booking, int, int]] = []  # those on the hours, with where they are drawn
     first, after = FIRST_HOUR * 60, (LAST_HOUR + 1) * 60
     for b in d.p.on(day):
         if b.start is None:
             booked.setdefault(b.part or "hel", []).append(b)
-            continue
-        if not first <= b.start < after:
+        elif not first <= b.start < after:
             booked.setdefault(EARLY if b.start < first else LATE, []).append(b)
-            continue
-        booked.setdefault(f"h{b.start // 60:02d}", []).append(b)
-        end = min(b.end or b.start + 60, after)
-        half = 0 if b.start >= ends[0] else 1
-        ends[half] = end
-        bx = lane.x0 + 2 + half * 6
-        page.draw_rect(
-            (bx, lane.y0 + (b.start - lane.first) / 60 * ROW + 1, bx + 4,
-             lane.y0 + (end - lane.first) / 60 * ROW - 1),
-            color=None, fill=ANSWER,
-        )  # fmt: skip
-    if "hel" in booked:  # the whole day: a line down past every hour
+        else:
+            end = min(max(b.end or b.start + 60, b.start + SHORTEST), after)
+            timed.append((b, b.start, end))
+    # Of those that start together, the longest first.
+    timed.sort(key=lambda t: (t[1], -t[2], t[0].id))
+    for (b, start, end), (column, of) in zip(
+        timed, side_by_side([(s, e) for _, s, e in timed]), strict=True
+    ):
+        wide = (frames[1] - frames[0]) / of
+        d.frame(page, key, b, (
+            frames[0] + column * wide + 1, lane.y0 + (start - first) / 60 * ROW + 1,
+            frames[0] + (column + 1) * wide - 1, lane.y0 + (end - first) / 60 * ROW - 1,
+        ))  # fmt: skip
+    if any(b.status != "declined" for b in booked.get("hel", [])):
+        # the whole day: a line down past every hour
         page.draw_rect((x0 + 26, tops[EARLY] + 1, x0 + 29, bottom - 1), color=None, fill=ANSWER)
     for row, items in booked.items():
         room = 4 if row in (EARLY, LATE) else 2  # lines of print in the row
         for i, b in enumerate(items[:room]):
             more = f"  (+{len(items) - room} till)" if i == room - 1 and len(items) > room else ""
-            d.typed(page, key, b.id, text_x, tops[row] + 10 + i * 11, booking_text(b) + more, 9,
-                    x1 - text_x)  # fmt: skip
+            d.booking(page, key, b, text_x, tops[row] + 10 + i * 11, booking_text(b) + more, 9,
+                      x1 - text_x)  # fmt: skip
 
     blocks._label(page, x0, bottom + 14, "Uppgifter", 10, bold=True)
     d.tasks(page, key, zones, bottom + 19, 3, "t")
@@ -342,13 +432,13 @@ def _week(d: _Draw, page: pymupdf.Page, monday: dt.date) -> list[Zone]:
         if not within:
             continue
         d.link(page, (x0, top + 2, x0 + 46, top + WEEK_ROW - 2), day.isoformat())
-        booked = d.p.on(day)
+        booked = [b for b in d.p.on(day) if b.status != "declined"]
         for i, b in enumerate(booked[:3]):
             if i == 2 and len(booked) > 3:
                 blocks._label(page, text_x, top + 30, f"+{len(booked) - 2} till", 8.5, color=GREY)
                 break
-            d.typed(page, key, b.id, text_x, top + 10 + i * 10, booking_text(b, short=True), 8.5,
-                    x1 - text_x - 50)  # fmt: skip
+            d.booking(page, key, b, text_x, top + 10 + i * 10, booking_text(b, short=True), 8.5,
+                      x1 - text_x - 50)  # fmt: skip
         todo = d.p.tasks_on(day.isoformat())
         if todo:
             done = sum(t.done for t in todo)
@@ -408,13 +498,13 @@ def _month(d: _Draw, page: pymupdf.Page, first: dt.date) -> list[Zone]:
                 continue
             blocks._label(page, x + 19, y + 11, d.special.get(day, ""), 5.5, color=GREY,
                           width=cell_w - 21)  # fmt: skip
-            booked = d.p.on(day)
+            booked = [b for b in d.p.on(day) if b.status != "declined"]
             for i, b in enumerate(booked[:4]):
                 if i == 3 and len(booked) > 4:
                     blocks._label(page, x + 3, y + 51, f"+{len(booked) - 3} till", 6.5, color=GREY)
                     break
                 hour = f"{b.start // 60:02d} " if b.start is not None else ""
-                d.typed(page, key, b.id, x + 3, y + 24 + i * 9, hour + b.text, 6.5, cell_w - 6)
+                d.booking(page, key, b, x + 3, y + 24 + i * 9, hour + b.text, 6.5, cell_w - 6)
             todo = d.p.tasks_on(day.isoformat())
             if todo:
                 done = sum(t.done for t in todo)
@@ -436,7 +526,7 @@ def _year(d: _Draw, page: pymupdf.Page, year: int) -> list[Zone]:
     wide = (d.x1 - d.x0) / 3
     high = (d.h - 18 - top) / 4
     cell_w, cell_h = (wide - 12) / 7, (high - 34) / 6
-    booked = {b.day for b in d.p.bookings}
+    booked = {b.day for b in d.p.bookings if b.status != "declined"}
     for m in range(1, 13):
         x = d.x0 + (m - 1) % 3 * wide
         y = top + (m - 1) // 3 * high

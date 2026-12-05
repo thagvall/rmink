@@ -14,7 +14,7 @@ from rmink.forms.build import CLOSE, LEFT
 from rmink.forms.selftest import cross, line
 from rmink.model import Stroke
 from rmink.planner import dates, workflow
-from rmink.planner.build import TOP, build_pdf, page_plan
+from rmink.planner.build import TOP, build_pdf, page_plan, side_by_side
 from rmink.planner.model import Booking, Planner, Task
 from rmink.planner.read import apply, embedded, parse_entry, read_planner
 from rmink.planner.selftest import length, notebook, run, scribble, zone
@@ -172,8 +172,9 @@ def test_writing_on_an_hour_is_a_booking_and_a_line_in_the_lane_its_length(tmp_p
     after, _ = apply(reading, texts, TODAY)
     booked = {(b.start, b.end, b.text) for b in after.on(dt.date(2026, 12, 7))}
     assert booked == {(780, 930, "Workshop"), (960, 1020, "Ring Stefan"), (435, 495, "Flyg")}
-    # A time written first on an hour row is the booking's own; a line in the lane wins.
-    timed, _ = apply(reading, {f"{DAY}/h16": "16.30-18 Middag", f"{DAY}/h13": "13-14 Möte"}, TODAY)
+    # A time written first on an hour row is the booking's own; with a start alone,
+    # a line in the lane gives the length.
+    timed, _ = apply(reading, {f"{DAY}/h16": "16.30-18 Middag", f"{DAY}/h13": "13 Möte"}, TODAY)
     assert {(b.start, b.end, b.text) for b in timed.bookings} == {
         (990, 1080, "Middag"),
         (780, 930, "Möte"),
@@ -236,7 +237,7 @@ def test_a_line_on_the_week_page_lands_on_its_day_and_hour(tmp_path):
     assert wednesday == [(None, None, "Lämna bilen"), (900, 990, "Tandläkare")]
 
 
-def test_a_line_through_printed_text_removes_it(tmp_path):
+def test_a_line_through_a_booking_declines_it_and_through_a_task_removes_it(tmp_path):
     planner = a_week(
         bookings=[
             Booking(id="b1", day=dt.date(2026, 12, 7), start=540, end=600, text="Möte Addcent"),
@@ -256,7 +257,12 @@ def test_a_line_through_printed_text_removes_it(tmp_path):
     reading = round_trip(tmp_path, planner, ink)
     assert reading.struck == ["b1", "t3"] and not reading.fields()
     after, _ = apply(reading, None, TODAY)
-    assert [b.id for b in after.bookings] == ["b2"] and not after.tasks
+    assert [(b.id, b.status) for b in after.bookings] == [("b1", "declined"), ("b2", "confirmed")]
+    assert not after.tasks
+    # A line through the declined one takes it away.
+    again = round_trip(tmp_path, after, {DAY: ink[DAY][:1]})
+    last, _ = apply(again, None, TODAY)
+    assert [b.id for b in last.bookings] == ["b2"]
 
 
 def test_taps_on_the_buttons_are_no_ink(tmp_path):
@@ -289,7 +295,7 @@ def test_the_next_revision_prints_what_was_read_and_keeps_the_ink_that_was_not(t
     assert path.name == "Kalender r02.rmdoc"
     doc = pdf_of(path)
     page = {ref.key: n for n, ref in enumerate(after.layout.pages)}
-    assert "09.00-10.00 Möte Addcent" in doc[page[DAY]].get_text()  # printed plain
+    assert "09.00-10.00\nMöte Addcent" in doc[page[DAY]].get_text()  # printed plain
     assert "Ring Stefan" in doc[page[DAY]].get_text()
     assert "09.00 Möte Addcent" in doc[page[WEEK]].get_text()
     assert "0/1 klara" in doc[page[WEEK]].get_text()
@@ -305,12 +311,12 @@ def test_the_next_revision_prints_what_was_read_and_keeps_the_ink_that_was_not(t
     cal = json.loads((tmp_path / "las" / workflow.CALENDAR).read_text("utf-8"))
     assert cal["bokningar"][0] == {
         "id": "b1", "dag": DAY, "start": "09.00", "slut": "10.00", "text": "Möte Addcent",
-        "kalla": "platta", "externt_id": "",
+        "status": "bekräftad", "kalla": "platta", "externt_id": "",
     }  # fmt: skip
     assert (tmp_path / "las" / f"skrivet-{DAY}.png").is_file()
 
 
-def test_writing_on_a_row_with_a_booking_adds_to_it(tmp_path):
+def test_writing_on_a_row_with_a_booking_is_a_booking_beside_it(tmp_path):
     planner = a_week(
         bookings=[Booking(id="b1", day=dt.date(2026, 12, 7), start=540, end=600, text="Möte")],
         counter=1,
@@ -319,8 +325,54 @@ def test_writing_on_a_row_with_a_booking_adds_to_it(tmp_path):
     ink = {DAY: scribble(zone(planner, "day", "h09").rect, K) + length(planner, 540, 660, K)}
     reading = round_trip(tmp_path, planner, ink)
     after, used = apply(reading, {f"{DAY}/h09": "hos Addcent"}, TODAY)
-    assert [(b.start, b.end, b.text) for b in after.bookings] == [(540, 660, "Möte hos Addcent")]
+    assert [(b.start, b.end, b.text) for b in after.bookings] == [
+        (540, 600, "Möte"), (540, 660, "hos Addcent"),
+    ]  # fmt: skip
     assert used == {f"{DAY}/h09", f"{DAY}/h09/span"}
+
+
+def test_bookings_at_the_same_time_stand_side_by_side(tmp_path):
+    assert side_by_side([(540, 600), (570, 630), (600, 660), (840, 900)]) == [
+        (0, 2), (1, 2), (0, 2), (0, 1),
+    ]  # fmt: skip
+    day = dt.date(2026, 12, 7)
+    planner = a_week(
+        bookings=[
+            Booking(id="b1", day=day, start=840, end=960, text="ARB Beslut"),
+            Booking(id="b2", day=day, start=840, end=900, text="Säljmöte", status="tentative"),
+            Booking(id="b3", day=day, start=900, end=930, text="Avstämning", status="declined"),
+            Booking(id="b4", day=day, start=1020, end=1110, text="Middag"),
+        ]
+    )
+    workflow.build_revision(planner, tmp_path / "layout", RM2, seed=1)
+    frame = {s.id: pymupdf.Rect(s.rect) for s in planner.layout.shown[DAY]}
+    rows = {z.id: z.rect for z in planner.layout.zones["day"]}
+    assert frame["b1"].x1 <= frame["b2"].x0 and frame["b1"].x1 <= frame["b3"].x0  # two columns
+    assert abs(frame["b1"].height - 2 * frame["b2"].height) < 3  # as tall as it is long
+    assert frame["b4"].width > 1.9 * frame["b1"].width  # alone, it has the whole width
+    assert not any(f.intersects(g) for f in frame.values() for g in frame.values() if f is not g)
+    # The frames leave the rows free to write on, and only the unsettled have a box.
+    assert all(f.x1 < rows["h14"][0] for f in frame.values())
+    assert {s.id for s in planner.layout.confirm[DAY]} == {"b2", "b3"}
+
+
+def test_a_question_mark_makes_a_booking_tentative_and_a_cross_in_its_frame_confirms_it(tmp_path):
+    planner = a_week()
+    workflow.build_revision(planner, tmp_path / "layout", RM2, seed=1)
+    ink = {DAY: scribble(zone(planner, "day", "h10").rect, K)}
+    reading = round_trip(tmp_path, planner, ink)
+    after, _ = apply(reading, {f"{DAY}/h10": "? 10.30-11.30 Kundmöte"}, TODAY)
+    assert [(b.start, b.end, b.text, b.status) for b in after.bookings] == [
+        (630, 690, "Kundmöte", "tentative")
+    ]
+    workflow.build_revision(after, tmp_path / "layout2", RM2, seed=1)
+    (box,) = after.layout.confirm[DAY]
+    reading = round_trip(tmp_path, after, {DAY: cross(middle(box.rect), K, r=3.0)})
+    assert reading.confirmed == [box.id] and not reading.unclear and not reading.fields()
+    last, used = apply(reading, None, TODAY)
+    assert last.bookings[0].status == "confirmed" and used == {f"{DAY}/{box.id}/ok"}
+    workflow.build_revision(last, tmp_path / "layout3", RM2, seed=1)
+    assert DAY not in last.layout.confirm  # confirmed: no box to cross
 
 
 def test_revisions_go_to_the_folder_and_earlier_ones_are_put_away(tmp_path):
@@ -388,3 +440,50 @@ def test_a_booking_for_the_whole_day_is_a_line_past_every_hour():
     timed = Booking(id="b2", day=dt.date(2026, 12, 7), start=540, end=600, text="Möte")
     assert len(tall_bars(a_week(bookings=[whole, timed]))) == 1
     assert not tall_bars(a_week(bookings=[timed]))
+
+
+def test_a_one_that_starts_the_writing_beside_the_lane_is_no_length(tmp_path):
+    planner = a_week(
+        bookings=[Booking(id="b1", day=dt.date(2026, 12, 7), start=840, end=960, text="ARB")],
+        counter=1,
+    )
+    workflow.build_revision(planner, tmp_path / "layout", RM2, seed=1)
+    row = zone(planner, "day", "h14").rect
+    one = line((row[0] + 1, row[1] + 4), (row[0] + 2, row[3] - 4), K)  # the "1" of "14.00"
+    reading = round_trip(tmp_path, planner, {DAY: one + scribble(row, K)})
+    assert not reading.spans and len(reading.written[f"{DAY}/h14"]) == 2
+
+
+def test_a_start_and_an_end_in_the_text_go_before_a_line_in_the_lane(tmp_path):
+    planner = a_week()
+    workflow.build_revision(planner, tmp_path / "layout", RM2, seed=1)
+    ink = {DAY: scribble(zone(planner, "day", "h14").rect, K) + length(planner, 840, 900, K)}
+    reading = round_trip(tmp_path, planner, ink)
+    assert reading.spans == {f"{DAY}/h14": (840, 900)}
+    after, used = apply(reading, {f"{DAY}/h14": "14.00-14.30 Avstämning"}, TODAY)
+    assert [(b.start, b.end, b.text) for b in after.bookings] == [(840, 870, "Avstämning")]
+    assert f"{DAY}/h14/span" in used  # the line is read: it leaves the page
+
+
+def test_a_big_cross_in_the_small_box_and_a_slanting_line_are_read_as_on_the_tablet(tmp_path):
+    day = dt.date(2026, 12, 7)
+    planner = a_week(
+        bookings=[
+            Booking(id="b1", day=day, start=720, end=780, text="Lunch", status="tentative"),
+            Booking(id="b2", day=day, start=1020, end=1110, text="Middag"),
+        ]
+    )
+    workflow.build_revision(planner, tmp_path / "layout", RM2, seed=1)
+    (box,) = planner.layout.confirm[DAY]
+    x0, y0, x1, y1 = next(s.rect for s in planner.layout.shown[DAY] if s.id == "b2")
+    # A cross as wide as the box, and a line that drops 11 pt on its way through the frame.
+    ink = {
+        DAY: cross(middle(box.rect), K, r=5.0)
+        + line((x0, (y0 + y1) / 2 - 5), (x1 + 18, (y0 + y1) / 2 + 6), K)
+    }
+    reading = round_trip(tmp_path, planner, ink)
+    assert reading.confirmed == ["b1"] and reading.struck == ["b2"] and not reading.unclear
+    after, _ = apply(reading, None, TODAY)
+    assert [(b.id, b.status) for b in after.bookings] == [("b1", "confirmed"), ("b2", "declined")]
+    kept = workflow.finish(reading, None, tmp_path / "las", TODAY)[1]
+    assert not read_ink(kept.read_bytes(), RM2).pages  # the marks became print

@@ -111,6 +111,10 @@ then marks that up in rounds. MCP tools: `read_sketch`, `drawing_reference`, `lo
    questions as `annotations` with status "open", resolve old ones
    ("accepted"/"rejected"), bump `revision`, append a `log` line, save again.
 
+`rmink round <name>` runs a whole round with Claude through the API. It also reads
+text typed or dictated (reMarkable's phone app) in the notebook or in a note beside
+it, as instructions; `--note "..."` gives one with the command.
+
 Colour: on `pro`/`move` categories keep their colours (electrical red, plumbing
 blue, changes green, remarks magenta); on `rm2`/`pure` they become black/grey
 with dashed, dotted and dash-dot lines and different widths.
@@ -137,11 +141,13 @@ tablet first.
 ## A planner (rmink kalender)
 
 Year, month, week and day pages that link to each other. Bookings are written on a
-day's hour rows, tasks have a box to cross.
+day's hour rows, tasks have a box to cross. On a day the bookings are frames, side by
+side when they overlap: confirmed, tentative (dashed) or declined (pale).
 
 1. `create_planner(output_path, first="2026-12", last="2027-02", send=True, via="usb")`.
-2. After the user has written: `read_planner(via="usb")` returns the crosses, lengths
-   and removals read without a model, and one image per page with new handwriting.
+2. After the user has written: `read_planner(via="usb")` returns the crosses, lengths,
+   confirmations and lines through read without a model, and one image per page with new
+   handwriting. Keep a "?" written first in a text: it makes the booking tentative.
    `written` lists the places on each page by id and label. Read each place exactly
    as written; leave out what you cannot read with confidence and tell the user.
 3. `save_planner(output_folder, texts={id: text}, send=True, via="usb")` writes the
