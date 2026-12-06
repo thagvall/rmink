@@ -79,6 +79,7 @@ class Reading:
     notes: list[str] = field(default_factory=list)
     added_pages: int = 0
     taken: Taken | None = None  # what came from another calendar, when the reading was finished
+    taken_all: list[Taken] = field(default_factory=list)  # and from each, when there are several
     # The ink, by what it is. Marks and writing that become print leave the page.
     written: dict[str, list[Stroke]] = field(default_factory=dict)  # by place written in
     # "<place>/klar", "<row>/span", "<page>/<booking>/ok"

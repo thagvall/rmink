@@ -142,6 +142,37 @@ rmink pratar inte själv med någon kalender, så det går i två steg.
 
 Bara nya bokningar lämnas. Ändringar och strykningar på plattan skrivs inte till kalendern.
 
+## Från mobilen: webbappens kalendersida
+
+`/kalender` i webbappen gör ett varv utan dator. Sidan är bara för ägaren, bakom samma nyckel
+som varven (`RMINK_ROUNDS_SECRET`), och finns när varven är påslagna.
+
+1. **Läs plattan** hämtar senaste varvet ur `rmink/Kalender` genom reMarkable Cloud. Kryss,
+   längder och strykningar läses som vanligt; handskriften läses av Claude
+   (`rmink.planner.hand`), en fråga per sida med ny handskrift.
+2. Sidan visar bilden av varje sida med det lästa i ett fält per plats. Rätta det som blev fel;
+   ett tomt fält läses inte och bläcket ligger kvar.
+3. **Spara och skicka** hämtar de andra kalendrarna, skriver nästa varv och skickar det till
+   plattan.
+
+De andra kalendrarna läses från sina iCal-adresser (`rmink.planner.ics`). I Google Kalender:
+kalenderns inställningar, "Hemlig adress i iCal-format". De står i `RMINK_CALENDAR_ICAL` på
+servern som `källa=adress`, flera åtskilda med mellanslag eller ny rad:
+
+```
+google=https://calendar.google.com/calendar/ical/.../basic.ics
+google:x-bowlers=https://calendar.google.com/calendar/ical/.../basic.ics
+```
+
+En adress är en hemlighet: den som har den kan läsa kalendern. Den stannar på servern och
+skickas aldrig till sidan. Återkommande händelser räknas ut för kalenderns period (dagliga,
+veckovisa, månatliga och årliga regler, med undantag och flyttade tillfällen); en regel som inte
+kan följas hoppas över och redovisas. Id:n blir desamma som Google Kalenders egna, så en bokning
+som hämtats på ett sätt känns igen på det andra.
+
+Kalendern går här genom reMarkable Cloud, och bilderna av det skrivna skickas till Anthropics
+API. Inget skrivs till de andra kalendrarna från sidan.
+
 ## Id:n
 
 En plats är sidans nyckel och platsen på sidan.

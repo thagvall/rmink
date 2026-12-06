@@ -599,3 +599,125 @@ def test_bookings_written_on_the_tablet_are_listed_for_a_calendar_until_they_are
     assert [w["booking"] for w in left] == ["b2"]
     with pytest.raises(workflow.PlannerError):
         workflow.finish(reading, None, tmp_path / "las", TODAY, linked={"ids": {"b9": "g"}})
+
+
+FEED = """BEGIN:VCALENDAR
+X-WR-CALNAME:me@example.com
+BEGIN:VEVENT
+DTSTART;TZID=Europe/Stockholm:20240903T181500
+DTEND;TZID=Europe/Stockholm:20240903T201500
+RRULE:FREQ=WEEKLY;BYDAY=TU
+EXDATE;TZID=Europe/Stockholm:20261215T181500
+UID:bowl@google.com
+SUMMARY:Bowling
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=Europe/Stockholm:20261223T190000
+DTEND;TZID=Europe/Stockholm:20261223T210000
+RECURRENCE-ID;TZID=Europe/Stockholm:20261222T181500
+UID:bowl@google.com
+SUMMARY:Bowling, flyttad
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20261210
+DTEND;VALUE=DATE:20261212
+UID:conf@google.com
+SUMMARY:Anne konferens
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20261209T071500Z
+DTEND:20261209T090000Z
+UID:last@google.com
+SUMMARY:Sista dag\\, RB och en lång rubrik som viks över
+  två rader
+ATTENDEE;PARTSTAT=NEEDS-ACTION;CN=x:mailto:me@example.com
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=Europe/Stockholm:20260105T100000
+DTEND;TZID=Europe/Stockholm:20260105T110000
+RRULE:FREQ=MONTHLY;BYDAY=2MO;UNTIL=20261231T000000Z
+UID:month@google.com
+SUMMARY:Månadsmöte
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20261211T100000Z
+RRULE:FREQ=HOURLY
+UID:odd@google.com
+SUMMARY:Varje timme
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20261211T100000Z
+STATUS:CANCELLED
+UID:gone@google.com
+SUMMARY:Inställd
+END:VEVENT
+END:VCALENDAR"""
+
+
+def test_an_ical_feed_gives_each_time_of_a_repeating_event_with_the_id_google_gives_it():
+    from rmink.planner import ics
+
+    found = ics.events(FEED, dt.date(2026, 12, 7), dt.date(2026, 12, 27))
+    got = [(e["id"], e["start"], e.get("end"), e["status"]) for e in found["events"]]
+    assert got == [
+        ("bowl_20261208T171500Z", "2026-12-08T18:15:00", "2026-12-08T20:15:00", "confirmed"),
+        ("last", "2026-12-09T08:15:00", "2026-12-09T10:00:00", "tentative"),
+        ("conf", "2026-12-10", "2026-12-12", "confirmed"),
+        ("month_20261214T090000Z", "2026-12-14T10:00:00", "2026-12-14T11:00:00", "confirmed"),
+        # 15 Dec is left out; 22 Dec is moved to the day after
+        ("bowl_20261222T171500Z", "2026-12-23T19:00:00", "2026-12-23T21:00:00", "confirmed"),
+    ]
+    assert found["events"][1]["text"] == "Sista dag, RB och en lång rubrik som viks över två rader"
+    assert found["skipped"] == ["Varje timme: regeln FREQ=HOURLY läses inte"]
+
+
+def test_the_web_page_reads_the_tablet_takes_in_the_feeds_and_sends_the_next_revision(
+    tmp_path, monkeypatch
+):
+    pytest.importorskip("fastapi")
+    from fastapi.testclient import TestClient
+
+    from rmink.planner import hand
+    from rmink.web import calendar
+    from rmink.web.app import Limits, create_app
+
+    monkeypatch.setenv("RMINK_ROUNDS_SECRET", "s3cret")
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-test")
+    monkeypatch.setenv("RMINK_CLOUD_TOKEN", "tok.en-1")
+    monkeypatch.setenv("RMINK_CALENDAR_ICAL", "google=https://example.com/a.ics http://no/b.ics")
+    planner = a_week()
+    path = workflow.build_revision(planner, tmp_path / "r1", RM2, seed=1)
+    ink = {DAY: scribble(zone(planner, "day", "h13").rect, K)}
+    shelf = FolderTransport(tmp_path / "platta")
+    workflow.make_folders(shelf, workflow.FOLDER)
+    written = tmp_path / "Kalender r01.rmdoc"
+    written.write_bytes(notebook(path, planner, ink, RM2))
+    shelf.put(written, folder=workflow.FOLDER, name="Kalender r01")
+    monkeypatch.setattr(workflow, "way", lambda via: shelf)
+    monkeypatch.setattr(hand, "read_pages", lambda reading: ({f"{DAY}/h13": "Lunsch"}, 0.01))
+    asked = []
+    monkeypatch.setattr(calendar, "_fetch", lambda url: asked.append(url) or FEED)
+
+    client = TestClient(create_app(Limits(2_000_000, 3, 5, 60, 1)))
+    assert client.get("/kalender").status_code == 200
+    assert client.post("/api/calendar/read").status_code == 401
+    auth = {"X-Rmink-Secret": "s3cret"}
+    read = client.post("/api/calendar/read", headers=auth).json()
+    assert (read["revision"], read["feeds"]) == (1, ["google"])
+    assert read["pages"][0]["fields"] == [{"id": f"{DAY}/h13", "label": "13.00", "text": "Lunsch"}]
+    assert "example.com" not in json.dumps(read)  # an address never reaches the page
+
+    stale = client.post("/api/calendar/save", headers=auth, json={"revision": 3, "texts": {}})
+    assert stale.status_code == 422
+    saved = client.post(
+        "/api/calendar/save", headers=auth,
+        json={"revision": 1, "texts": {f"{DAY}/h13": "Lunch"}},
+    ).json()  # fmt: skip
+    assert asked == ["https://example.com/a.ics"]
+    assert saved["sent_as"] == "/rmink/Kalender/Kalender r02"
+    assert saved["taken"][0] | {"skipped": []} == {
+        "source": "google", "new": 4, "changed": 0, "removed": 0, "same": 0, "skipped": [],
+    }  # fmt: skip
+    assert [w["summary"] for w in saved["waiting"]] == ["Lunch"]
+    after = embedded(shelf.get("/rmink/Kalender/Kalender r02"))
+    assert {b.text for b in after.bookings} >= {"Lunch", "Bowling", "Anne konferens"}

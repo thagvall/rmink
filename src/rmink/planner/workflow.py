@@ -186,7 +186,8 @@ def finish(
     """Save a reading in the folder ``out``: the pages with handwriting as
     images, ``lasning.json``, ``kalender.json`` and the next revision as a
     notebook, with the ink that was not read still on it. ``events`` are
-    another calendar's, taken in after the reading (:mod:`rmink.planner.sync`).
+    another calendar's, taken in after the reading (:mod:`rmink.planner.sync`);
+    a list of such objects is several calendars, each with its own source.
     ``linked`` says which bookings were made in a calendar since: ``{"source":
     "google", "ids": {booking: id there}}``. ``till_kalender.json`` lists the
     bookings no calendar has yet."""
@@ -196,7 +197,10 @@ def finish(
         planner, used = apply(reading, texts, today)
         if linked:
             sync.link(planner, linked.get("ids", {}), linked.get("source") or "google")
-        taken = sync.merge(planner, events) if events is not None else None
+        several = isinstance(events, list) and any("events" in e for e in events)
+        feeds = events if several else [] if events is None else [events]
+        reading.taken_all = [sync.merge(planner, feed) for feed in feeds]
+        taken = reading.taken_all[0] if feeds else None
     except ValueError as e:
         raise PlannerError(str(e)) from e
     reading.taken = taken

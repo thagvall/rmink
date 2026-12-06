@@ -421,5 +421,8 @@ def create_app(limits: Limits | None = None) -> FastAPI:
     # Revision rounds for drawings: owner-only, and only when configured.
     if rounds.enabled():
         app.include_router(rounds.router())
+        from rmink.web import calendar
+
+        app.include_router(calendar.router())
 
     return app
