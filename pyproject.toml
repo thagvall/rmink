@@ -26,6 +26,7 @@ dependencies = [
     "svgelements>=1.9",
     "pydantic>=2.5",
     "typer>=0.12",
+    "tzdata; platform_system == 'Windows'",
 ]
 
 [project.urls]
