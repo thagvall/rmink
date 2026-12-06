@@ -1155,6 +1155,8 @@ def save_planner(
     texts: dict[str, str] | None = None,
     send: bool = False,
     via: str | None = None,
+    events: dict | list | None = None,
+    linked: dict | None = None,
 ) -> dict:
     """Finish a planner round: the next revision, with what was read printed.
 
@@ -1171,12 +1173,26 @@ def save_planner(
         texts: The handwriting you read, by place id from `read_planner`.
         send: Send the next revision to rmink/Kalender/ on the tablet.
         via: usb, cloud or folder:PATH; else the transport in use.
+        events: Another calendar's events to take in, one way: a list, or
+            {"source", "from", "to", "events"} where the days given let a booking that
+            is no longer there be removed. An event has id, start, end (a time, or a date
+            for a whole day), text and status (confirmed, tentative, declined); Google
+            Calendar's own events are taken as they are.
+        linked: The bookings you made in a calendar since the last call:
+            {"source": "google", "ids": {booking id: the event's id there}}. The result's
+            `to_calendar` lists the bookings written on the tablet that no calendar has;
+            make them only when the user asks, then call again with `linked`.
     """
+    import dataclasses
+
+    from rmink.planner import sync
     from rmink.planner import workflow as planner
     from rmink.planner.read import read_planner as read
 
     reading = read(_planner_notebook(notebook, via))
-    made, path = planner.finish(reading, texts, Path(output_folder))
+    made, path = planner.finish(
+        reading, texts, Path(output_folder), events=events, linked=linked
+    )
     result = {
         "path": str(path),
         "reading": str(Path(output_folder) / planner.READING),
@@ -1185,7 +1201,10 @@ def save_planner(
         "tasks": len(made.tasks),
         "unclear": [{"id": u.id, "what": u.what, "why": u.why} for u in reading.unclear],
         "notes": reading.notes,
+        "to_calendar": sync.outgoing(made),
     }
+    if reading.taken:
+        result["taken"] = dataclasses.asdict(reading.taken)
     if send:
         result["sent_as"], result["earlier_revisions_left"] = planner.send(
             made, path, planner.way(via)

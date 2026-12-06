@@ -151,7 +151,8 @@ side when they overlap: confirmed, tentative (dashed) or declined (pale).
    `written` lists the places on each page by id and label. Read each place exactly
    as written; leave out what you cannot read with confidence and tell the user.
 3. `save_planner(output_folder, texts={id: text}, send=True, via="usb")` writes the
-   next revision. Ink that was not read stays on its page.
+   next revision. Ink that was not read stays on its page. `events=` takes in another
+   calendar's events (Google Calendar's own JSON works), one way.
 
 Over USB the user makes `rmink/Kalender` on the tablet first, and removes earlier
 revisions there by hand (`earlier_revisions_left`).

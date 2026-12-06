@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.29.0 — unreleased
+
+- A planner takes in another calendar's events, one way: `rmink planner read --events FILE` (and `events` in `save_planner`) books new ones, changes those taken before where they are, and removes those no longer there in the days the file covers. Google Calendar's own event JSON is taken as it is; an accepted event is confirmed, one not answered is tentative. What was written on the tablet is never touched. `rmink.planner.sync`.
+- And gives its own new bookings to a calendar: each reading writes `till_kalender.json` with the bookings written on the tablet that no calendar has; once they are made there, `rmink planner read --linked FILE` (and `linked` in `save_planner`) notes the ids they got, so the next fetch knows them. Changes and lines through are not sent.
+- A start written alone on an hour row stands when there is a line in the lane too: the line gives the end. A row whose writing goes on from the row above is given the text "-".
+
 ## 2.28.0 — 2026-12-06
 
 - A planner to write in (rmink kalender): `rmink planner new --from 2026-12 --to 2027-02` makes a page per year, month, week and day, linked to each other along the top (back, forward, up) and down the right edge (tabs for the neighbours, the months, the years and the day of the revision). A day has a row with no time, a tall row for what is before 07.00, the hours 07.00 to 19.00, a tall row for 20 to 24, and six tasks with a box each; a week shows its days' bookings and has a line per day for a new one. Swedish weeks and public holidays.

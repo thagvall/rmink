@@ -791,6 +791,13 @@ def form_read(
         typer.secho(
             f"  note: {reading.added_pages} pages added on the tablet are not read", fg="yellow"
         )
+    if t := reading.taken:
+        typer.echo(
+            f"  from {t.source}: {t.new} new, {t.changed} changed, {t.same} as before, "
+            f"{t.removed} removed, {t.outside} outside the planner's days"
+        )
+        for why in t.skipped:
+            typer.secho(f"  not taken: {why}", fg="yellow")
     typer.echo(f"{out / workflow.READING}")
     typer.echo(f"{path}")
     if send:
@@ -896,11 +903,27 @@ def planner_read(
         Path | None,
         typer.Option(exists=True, help="JSON with the handwriting read: {id: text}"),
     ] = None,
+    events: Annotated[
+        Path | None,
+        typer.Option(exists=True, help="JSON with another calendar's events to take in"),
+    ] = None,
+    linked: Annotated[
+        Path | None,
+        typer.Option(
+            exists=True,
+            help='JSON with bookings made in a calendar: {"source": "google", "ids": {b12: id}}',
+        ),
+    ] = None,
     send: Annotated[bool, typer.Option(help="Send the next revision to the tablet")] = False,
     via: Via = None,
 ) -> None:
     """Read a planner and write its next revision: bookings and tasks printed, lengths and
     crosses drawn in, and the ink that was not read left where it was.
+
+    --events takes in another calendar's events (Google Calendar's own JSON, or the format
+    in docs/planner.md): new ones are booked, those taken before are changed where they are.
+    till_kalender.json lists the bookings written on the tablet that no calendar has; once
+    they are made there, run again with --linked and the ids they got.
 
     Crosses, lengths and lines through printed text are read without a model. Pages with
     handwriting are saved as images; read them, put the texts in a JSON file by the ids
@@ -920,7 +943,9 @@ def planner_read(
         reading = read_planner(data)
         out = output or Path("kalender") / f"r{reading.planner.revision:02d}"
         given = json.loads(texts.read_text("utf-8")) if texts else None
-        planner, path = workflow.finish(reading, given, out)
+        others = json.loads(events.read_text("utf-8")) if events else None
+        made = json.loads(linked.read_text("utf-8")) if linked else None
+        planner, path = workflow.finish(reading, given, out, events=others, linked=made)
     except (ValueError, workflow.PlannerError, _transport_error()) as e:
         typer.secho(f"error: {e}", fg="red", err=True)
         raise typer.Exit(1) from e
@@ -946,7 +971,17 @@ def planner_read(
         typer.secho(
             f"  note: {reading.added_pages} pages added on the tablet are not read", fg="yellow"
         )
+    if t := reading.taken:
+        typer.echo(
+            f"  from {t.source}: {t.new} new, {t.changed} changed, {t.same} as before, "
+            f"{t.removed} removed, {t.outside} outside the planner's days"
+        )
+        for why in t.skipped:
+            typer.secho(f"  not taken: {why}", fg="yellow")
     typer.echo(f"{out / workflow.READING}")
+    waiting = json.loads((out / workflow.OUTGOING).read_text("utf-8"))
+    if waiting:
+        typer.echo(f"  in no calendar yet: {len(waiting)} ({out / workflow.OUTGOING})")
     typer.echo(f"{path} ({len(planner.bookings)} bookings, {len(planner.tasks)} tasks)")
     if send:
         try:
