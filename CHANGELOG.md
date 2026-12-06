@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.29.0 — unreleased
+## 2.29.0 — 2026-12-06
 
 - The planner from a phone: the web app's `/kalender` page (owner-only, with the rounds) reads the newest revision through the reMarkable Cloud, shows the handwriting as Claude read it to correct, takes in the calendars and sends the next revision. Calendars are read from their secret iCal addresses in `RMINK_CALENDAR_ICAL` on the server (`source=address`); repeating events are worked out for the planner's days. `rmink.planner.ics`, `rmink.planner.hand`, `rmink.web.calendar`.
 - A planner takes in another calendar's events, one way: `rmink planner read --events FILE` (and `events` in `save_planner`) books new ones, changes those taken before where they are, and removes those no longer there in the days the file covers. Google Calendar's own event JSON is taken as it is; an accepted event is confirmed, one not answered is tentative. What was written on the tablet is never touched. `rmink.planner.sync`.
