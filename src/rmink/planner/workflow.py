@@ -11,6 +11,7 @@ are drawn in, and the ink that was not read stays on its page.
 
 from __future__ import annotations
 
+import dataclasses
 import datetime as dt
 import json
 import re
@@ -21,7 +22,7 @@ from rmink.devices import DeviceProfile, get_device
 from rmink.drawing.workflow import ARCHIVE, RMINK_FOLDER, _move_into, make_folders, safe_name
 from rmink.model import Page, Stroke
 from rmink.package.rmdoc import RmdocPage, UuidFactory, write_rmdoc
-from rmink.planner import dates
+from rmink.planner import dates, sync
 from rmink.planner.build import build_pdf
 from rmink.planner.model import AREA, Planner
 from rmink.planner.read import Reading, apply, kept_ink
@@ -31,6 +32,7 @@ from rmink.writer.rm_v6 import write_page
 _REVISION = re.compile(r" r(\d\d)\b")
 READING = "lasning.json"
 CALENDAR = "kalender.json"
+OUTGOING = "till_kalender.json"
 FOLDER = f"{RMINK_FOLDER}/{AREA}"
 
 
@@ -174,17 +176,30 @@ def calendar(planner: Planner) -> dict:
 
 
 def finish(
-    reading: Reading, texts: dict[str, str] | None, out: Path, today: dt.date | None = None
+    reading: Reading,
+    texts: dict[str, str] | None,
+    out: Path,
+    today: dt.date | None = None,
+    events: dict | list | None = None,
+    linked: dict | None = None,
 ) -> tuple[Planner, Path]:
     """Save a reading in the folder ``out``: the pages with handwriting as
     images, ``lasning.json``, ``kalender.json`` and the next revision as a
-    notebook, with the ink that was not read still on it."""
+    notebook, with the ink that was not read still on it. ``events`` are
+    another calendar's, taken in after the reading (:mod:`rmink.planner.sync`).
+    ``linked`` says which bookings were made in a calendar since: ``{"source":
+    "google", "ids": {booking: id there}}``. ``till_kalender.json`` lists the
+    bookings no calendar has yet."""
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
     try:
         planner, used = apply(reading, texts, today)
+        if linked:
+            sync.link(planner, linked.get("ids", {}), linked.get("source") or "google")
+        taken = sync.merge(planner, events) if events is not None else None
     except ValueError as e:
         raise PlannerError(str(e)) from e
+    reading.taken = taken
     given = texts or {}
     pages = []
     for page in reading.pages:
@@ -219,6 +234,7 @@ def finish(
                 "skrivet": pages,
                 "otydligt": [{"id": u.id, "vad": u.what, "varfor": u.why} for u in reading.unclear],
                 "noteringar": reading.notes,
+                "hämtat": dataclasses.asdict(taken) if taken else None,
                 "planner": json.loads(planner.model_dump_json()),
             },
             ensure_ascii=False,
@@ -228,5 +244,8 @@ def finish(
     )
     (out / CALENDAR).write_text(
         json.dumps(calendar(planner), ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+    (out / OUTGOING).write_text(
+        json.dumps(sync.outgoing(planner), ensure_ascii=False, indent=2), encoding="utf-8"
     )
     return planner, path

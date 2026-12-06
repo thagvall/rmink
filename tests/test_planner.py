@@ -465,6 +465,24 @@ def test_a_start_and_an_end_in_the_text_go_before_a_line_in_the_lane(tmp_path):
     assert f"{DAY}/h14/span" in used  # the line is read: it leaves the page
 
 
+def test_a_start_alone_stands_and_the_line_ends_it_and_a_row_can_go_on_from_the_one_above(tmp_path):
+    planner = a_week()
+    workflow.build_revision(planner, tmp_path / "layout", RM2, seed=1)
+    ink = {
+        DAY: scribble(zone(planner, "day", "h15").rect, K)
+        + scribble(zone(planner, "day", "h16").rect, K)
+        + length(planner, 930, 1080, K)
+    }
+    reading = round_trip(tmp_path, planner, ink)
+    assert reading.spans == {f"{DAY}/h15": (930, 1080)}
+    texts = {f"{DAY}/h15": "15.00 Konsert Riddarholmen", f"{DAY}/h16": "-"}
+    after, used = apply(reading, texts, TODAY)
+    assert [(b.start, b.end, b.text) for b in after.bookings] == [
+        (900, 1080, "Konsert Riddarholmen")
+    ]
+    assert f"{DAY}/h16" in used  # the second row's ink leaves the page with the first's
+
+
 def test_a_big_cross_in_the_small_box_and_a_slanting_line_are_read_as_on_the_tablet(tmp_path):
     day = dt.date(2026, 12, 7)
     planner = a_week(
@@ -487,3 +505,97 @@ def test_a_big_cross_in_the_small_box_and_a_slanting_line_are_read_as_on_the_tab
     assert [(b.id, b.status) for b in after.bookings] == [("b1", "confirmed"), ("b2", "declined")]
     kept = workflow.finish(reading, None, tmp_path / "las", TODAY)[1]
     assert not read_ink(kept.read_bytes(), RM2).pages  # the marks became print
+
+
+# --- another calendar --------------------------------------------------------
+
+
+def test_events_from_another_calendar_are_booked_changed_and_removed(tmp_path):
+    planner = a_week()
+    events = {
+        "source": "google", "from": "2026-12-07", "to": "2026-12-13",
+        "events": [
+            {"id": "a", "summary": "STD UP", "start": {"dateTime": "2026-12-07T08:30:00Z"},
+             "end": {"dateTime": "2026-12-07T09:30:00Z"},
+             "attendees": [{"self": True, "responseStatus": "needsAction"}]},
+            {"id": "b", "text": "Kundmöte", "start": "2026-12-07T10:00:00+01:00",
+             "end": "2026-12-07T11:00:00+01:00", "status": "declined"},
+            {"id": "c", "summary": "Mässa", "start": {"date": "2026-12-08"},
+             "end": {"date": "2026-12-10"}},
+            {"id": "d", "summary": "Struken", "status": "cancelled",
+             "start": {"date": "2026-12-08"}},
+            {"id": "e", "summary": "Januari", "start": {"date": "2027-01-08"}},
+            {"summary": "Utan id", "start": {"date": "2026-12-08"}},
+        ],
+    }  # fmt: skip
+    workflow.build_revision(planner, tmp_path / "layout", RM2, seed=1)
+    reading = round_trip(tmp_path, planner, {DAY: scribble(zone(planner, "day", "h13").rect, K)})
+    after, path = workflow.finish(
+        reading, {f"{DAY}/h13": "Lunch"}, tmp_path / "las", TODAY, events=events
+    )
+    taken = reading.taken
+    assert (taken.new, taken.outside, len(taken.skipped)) == (4, 1, 1)
+    by = {b.external_id: b for b in after.bookings if b.source == "google"}
+    assert (by["a"].start, by["a"].end, by["a"].status) == (570, 630, "tentative")  # Swedish time
+    assert by["b"].status == "declined"
+    assert {by[k].day.day for k in ("c/2026-12-08", "c/2026-12-09")} == {8, 9}
+    assert by["c/2026-12-08"].start is None
+    assert "STD UP" in pdf_of(path)[
+        next(n for n, ref in enumerate(after.layout.pages) if ref.key == DAY)
+    ].get_text()
+
+    # The next time: one moved and accepted, one gone, what the pen wrote untouched.
+    events["events"] = [
+        {"id": "a", "summary": "STD UP", "start": {"dateTime": "2026-12-07T09:00:00+01:00"},
+         "end": {"dateTime": "2026-12-07T09:30:00+01:00"},
+         "attendees": [{"self": True, "responseStatus": "accepted"}]},
+        events["events"][2],
+    ]  # fmt: skip
+    reading = round_trip(tmp_path, after, {})
+    last, _ = workflow.finish(reading, None, tmp_path / "las2", TODAY, events=events)
+    taken = reading.taken
+    assert (taken.new, taken.changed, taken.same, taken.removed) == (0, 1, 2, 1)
+    a = next(b for b in last.bookings if b.external_id == "a")
+    assert (a.id, a.start, a.end, a.status) == (by["a"].id, 540, 570, "confirmed")
+    assert [b.text for b in last.bookings if b.source == "platta"] == ["Lunch"]
+    saved = json.loads((tmp_path / "las2" / "kalender.json").read_text("utf-8"))
+    assert {b["kalla"] for b in saved["bokningar"]} == {"google", "platta"}
+
+
+def test_bookings_written_on_the_tablet_are_listed_for_a_calendar_until_they_are_linked(tmp_path):
+    planner = a_week(
+        bookings=[
+            Booking(id="b1", day=dt.date(2026, 12, 7), start=540, end=630, text="Möte"),
+            Booking(id="b2", day=dt.date(2026, 12, 8), text="Resdag", status="tentative"),
+            Booking(id="b3", day=dt.date(2026, 12, 8), start=600, end=660, text="Nej",
+                    status="declined"),
+            Booking(id="b4", day=dt.date(2026, 12, 9), start=600, end=660, text="Bowling",
+                    source="google", external_id="x"),
+        ],
+        counter=4,
+    )  # fmt: skip
+    reading = round_trip(tmp_path, planner, {})
+    workflow.finish(reading, None, tmp_path / "las", TODAY)
+    waiting = json.loads((tmp_path / "las" / workflow.OUTGOING).read_text("utf-8"))
+    assert waiting == [
+        {"booking": "b1", "summary": "Möte", "all_day": False,
+         "start": "2026-12-07T09:00:00", "end": "2026-12-07T10:30:00"},
+        {"booking": "b2", "summary": "? Resdag", "all_day": True,
+         "start": "2026-12-08", "end": "2026-12-09"},
+    ]  # fmt: skip
+    # Made there: the same reading again with the ids, and the calendar's own answer after.
+    events = {"source": "google", "from": "2026-12-07", "to": "2026-12-13", "events": [
+        {"id": "g1", "summary": "Möte", "start": {"dateTime": "2026-12-07T09:00:00+01:00"},
+         "end": {"dateTime": "2026-12-07T10:30:00+01:00"}},
+        {"id": "x", "summary": "Bowling", "start": {"dateTime": "2026-12-09T10:00:00+01:00"},
+         "end": {"dateTime": "2026-12-09T11:00:00+01:00"}},
+    ]}  # fmt: skip
+    after, _ = workflow.finish(
+        reading, None, tmp_path / "las", TODAY, events=events, linked={"ids": {"b1": "g1"}}
+    )
+    assert (reading.taken.new, reading.taken.same) == (0, 2)  # no second "Möte"
+    assert [b.id for b in after.bookings] == ["b1", "b2", "b3", "b4"]
+    left = json.loads((tmp_path / "las" / workflow.OUTGOING).read_text("utf-8"))
+    assert [w["booking"] for w in left] == ["b2"]
+    with pytest.raises(workflow.PlannerError):
+        workflow.finish(reading, None, tmp_path / "las", TODAY, linked={"ids": {"b9": "g"}})

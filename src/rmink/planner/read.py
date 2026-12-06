@@ -40,6 +40,7 @@ from rmink.planner.model import (
     Planner,
     Task,
 )
+from rmink.planner.sync import Taken
 from rmink.workbook.read import DOT, FILLED, _bounds_pt, coverage, read_choices, read_ink
 
 SNAP = 30  # minutes a length is rounded to
@@ -77,6 +78,7 @@ class Reading:
     unclear: list[Unclear] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
     added_pages: int = 0
+    taken: Taken | None = None  # what came from another calendar, when the reading was finished
     # The ink, by what it is. Marks and writing that become print leave the page.
     written: dict[str, list[Stroke]] = field(default_factory=dict)  # by place written in
     # "<place>/klar", "<row>/span", "<page>/<booking>/ok"
@@ -376,6 +378,8 @@ def apply(
     for place, text in texts.items():
         key, _, row = place.partition("/")
         used.add(place)
+        if text == "-":  # read, and part of what is written in the row above
+            continue
         if row in ("hel", EARLY, LATE):
             start, end, body = entry(text)
             part = row if start is None and row != "hel" else ""
@@ -388,8 +392,10 @@ def apply(
             span = reading.spans.get(place)
             start, end, body = entry(text)
             whole = (m := _TIME.match(text.lstrip("? "))) is not None and m.group(3) is not None
-            if start is None or (span and not whole):
+            if start is None:
                 start, end = span or (hour * 60, hour * 60 + 60)
+            elif span and not whole:  # a start alone: it stands, and the line ends it
+                end = span[1] if span[1] > start else start + span[1] - span[0]
             book(dt.date.fromisoformat(key), start, end, body)
             if span:
                 used.add(f"{place}/span")

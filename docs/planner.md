@@ -71,7 +71,7 @@ var som helst, räknas som tryck och läses inte.
 | Skriver på en timrad | en bokning den timmen, en timme lång, också bredvid dem som redan finns; börjar texten med en tid ("17.00-18.30 Middag") gäller den |
 | Börjar texten med "?" ("? Kundmöte") | bokningen är preliminär |
 | Kryssar rutan i en bokningsram | bokningen är bekräftad |
-| Drar ett streck nedåt i den smala kolumnen mellan ramarna och skrivraden | start och slut, rundat till halvtimmar, för det som skrivs på raden där strecket börjar (står både start och slut i texten går de före strecket); skrivs inget där gäller det timmens enda bokning |
+| Drar ett streck nedåt i den smala kolumnen mellan ramarna och skrivraden | start och slut, rundat till halvtimmar, för det som skrivs på raden där strecket börjar (står både start och slut i texten går de före strecket; står bara starten gäller den, och strecket ger slutet); skrivs inget där gäller det timmens enda bokning |
 | Skriver på "Hela dagen" | en bokning utan tid, som i nästa varv också visas som ett lodrätt streck förbi alla klockslag; börjar texten med ett klockslag gäller det |
 | Skriver på raden 00–07 eller 20–24 | en bokning i den delen av dygnet; börjar texten med ett klockslag ("06.10 Flyg") gäller det |
 | Skriver på veckans rad "Ny:" | en bokning den dagen; "15 Tandläkare" eller "15-16.30 Tandläkare" ger tiden, flera skiljs med semikolon |
@@ -92,7 +92,8 @@ Varje läsning ger nästa varv (r02, r03 …).
 1. `planner read` läser kryss, längder, strykningar och bekräftelser och sparar en bild per sida med ny
    handskrift (`skrivet-2026-12-07.png`) och `lasning.json`, som listar platserna på sidan med
    id och etikett.
-2. Någon läser bilderna och ger texterna per id: `{"2026-12-07/h09": "Möte Addcent"}`. Över MCP
+2. Någon läser bilderna och ger texterna per id: `{"2026-12-07/h09": "Möte Addcent"}`. En rad
+   som fortsätter texten på raden ovanför får texten `"-"`: den är läst men ingen egen bokning. Över MCP
    gör värdmodellen det (`read_planner`, sedan `save_planner`).
 3. `planner read --texts` skriver nästa varv och `kalender.json` med alla bokningar och
    uppgifter.
@@ -103,6 +104,43 @@ utanför raderna är alltså fortfarande bläck.
 
 Där vägen kan flytta (moln, mapp) läggs äldre varv i `rmink/Kalender/Tidigare`. Över kabeln går
 det inte: kommandot säger vilka varv som ligger kvar att ta bort på plattan.
+
+## Hämta från en annan kalender
+
+`planner read --events FIL` tar in en annan kalenders bokningar i samma varv som läsningen. Det
+går åt ett håll: inget skrivs tillbaka till den andra kalendern.
+
+```json
+{"source": "google", "from": "2026-12-07", "to": "2026-12-20",
+ "events": [{"id": "abc", "start": "2026-12-07T09:30:00+01:00",
+             "end": "2026-12-07T10:30:00+01:00", "text": "STD UP", "status": "tentative"}]}
+```
+
+- `start` och `slut` är en tid eller, för en hel dag, ett datum. Tider räknas om till svensk tid.
+  Flera hela dagar blir en bokning per dag.
+- `status` är `confirmed`, `tentative` eller `declined`. Google Kalenders egna händelser tas som
+  de är (`summary`, `start.dateTime`, ditt svar bland `attendees`): accepterad är bekräftad,
+  obesvarad och kanske är preliminär.
+- En händelse som hämtats förut känns igen på sitt id och ändras där den står. Med `from` och
+  `to` tas en bokning från samma källa bort om den inte längre finns bland händelserna de dagarna.
+- Det som skrivits på plattan rörs aldrig. Den andra kalendern vinner över sina egna bokningar:
+  en hämtad bokning som strukits på plattan kommer tillbaka vid nästa hämtning om den finns kvar där.
+
+Över MCP ger värdmodellen händelserna till `save_planner(events=...)`.
+
+## Lämna till en annan kalender
+
+rmink pratar inte själv med någon kalender, så det går i två steg.
+
+1. Varje läsning skriver `till_kalender.json`: de bokningar som skrivits på plattan och som ingen
+   kalender har än, med rubrik, start och slut. En preliminär har "?" först i rubriken; en som
+   tackats nej till är inte med.
+2. Någon skapar dem i kalendern (i en session med Google Kalender-kopplingen gör modellen det,
+   när användaren bett om det) och kör läsningen igen med `--linked FIL`:
+   `{"source": "google", "ids": {"b12": "<händelsens id>"}}`. Bokningen hör sedan till den
+   kalendern, och nästa hämtning känner igen den i stället för att dubblera den.
+
+Bara nya bokningar lämnas. Ändringar och strykningar på plattan skrivs inte till kalendern.
 
 ## Id:n
 
@@ -122,8 +160,8 @@ anteckningsbok räcker för att läsa den.
 
 ## Inte byggt
 
-- Synk med Google Kalender eller andra kalendrar. `kalender.json` och fälten `kalla` och
-  `externt_id` på en bokning är förberedelsen.
+- Att skriva ändringar och strykningar tillbaka till Google Kalender eller andra kalendrar.
+  Nya bokningar lämnas, se ovan.
 - Uppgifter som inte blev klara flyttas inte till nästa dag.
 - Återkommande bokningar, halvtimmesrader och liggande sidor.
 - Paper Pro Move: sidan är för smal och kommandot säger det.
