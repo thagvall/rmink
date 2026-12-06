@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.28.0 — unreleased
+## 2.28.0 — 2026-12-06
 
 - A planner to write in (rmink kalender): `rmink planner new --from 2026-12 --to 2027-02` makes a page per year, month, week and day, linked to each other along the top (back, forward, up) and down the right edge (tabs for the neighbours, the months, the years and the day of the revision). A day has a row with no time, a tall row for what is before 07.00, the hours 07.00 to 19.00, a tall row for 20 to 24, and six tasks with a box each; a week shows its days' bookings and has a line per day for a new one. Swedish weeks and public holidays.
 - `rmink planner read` reads a planner back and writes its next revision. Read without a model: a cross in a task's box, a line down the lane beside the hours (a booking's length, to the half hour) and a straight line through printed text (remove it). Handwriting comes out as one image per page with the places written in listed by id; with the texts the bookings and tasks are printed. Ink that was not read stays on its page. Earlier revisions go to `Tidigare` where the transport can move them. `kalender.json` holds every booking and task. MCP tools `create_planner`, `read_planner` and `save_planner`. See docs/planner.md.
