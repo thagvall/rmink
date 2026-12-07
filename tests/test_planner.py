@@ -13,7 +13,7 @@ from rmink.devices import get_device
 from rmink.forms.build import CLOSE, LEFT
 from rmink.forms.selftest import cross, line
 from rmink.model import Stroke
-from rmink.planner import dates, workflow
+from rmink.planner import dates, sync, workflow
 from rmink.planner.build import TOP, build_pdf, page_plan, side_by_side
 from rmink.planner.model import Booking, Planner, Task
 from rmink.planner.read import apply, embedded, parse_entry, read_planner
@@ -601,6 +601,22 @@ def test_bookings_written_on_the_tablet_are_listed_for_a_calendar_until_they_are
         workflow.finish(reading, None, tmp_path / "las", TODAY, linked={"ids": {"b9": "g"}})
 
 
+def test_a_linked_booking_stays_until_the_calendar_has_shown_it_once():
+    planner = a_week(
+        bookings=[Booking(id="b1", day=dt.date(2026, 12, 7), start=540, end=600, text="Möte")],
+        counter=1,
+    )
+    sync.link(planner, {"b1": "g1"})
+    feed = {"source": "google", "from": "2026-12-07", "to": "2026-12-13", "events": []}
+    behind = sync.merge(planner, feed)  # the feed has not caught up
+    assert (behind.removed, behind.unseen, len(planner.bookings)) == (0, 1, 1)
+    shown = {**feed, "events": [{"id": "g1", "text": "Möte", "start": "2026-12-07T09:00:00",
+                                 "end": "2026-12-07T10:00:00"}]}  # fmt: skip
+    assert (sync.merge(planner, shown).same, planner.bookings[0].unseen) == (1, False)
+    assert sync.merge(planner, feed).removed == 1  # removed there after: removed here
+    assert planner.bookings == []
+
+
 FEED = """BEGIN:VCALENDAR
 X-WR-CALNAME:me@example.com
 BEGIN:VEVENT
@@ -716,7 +732,8 @@ def test_the_web_page_reads_the_tablet_takes_in_the_feeds_and_sends_the_next_rev
     assert asked == ["https://example.com/a.ics"]
     assert saved["sent_as"] == "/rmink/Kalender/Kalender r02"
     assert saved["taken"][0] | {"skipped": []} == {
-        "source": "google", "new": 4, "changed": 0, "removed": 0, "same": 0, "skipped": [],
+        "source": "google", "new": 4, "changed": 0, "removed": 0, "same": 0, "unseen": 0,
+        "skipped": [],
     }  # fmt: skip
     assert [w["summary"] for w in saved["waiting"]] == ["Lunch"]
     after = embedded(shelf.get("/rmink/Kalender/Kalender r02"))

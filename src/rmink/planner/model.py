@@ -44,6 +44,7 @@ class Booking(BaseModel):
     part: str = ""  # with no time: "tidig" or "sen" if it was written in that row
     source: str = "platta"  # where it came from; a calendar to sync with later
     external_id: str = ""  # its id there
+    unseen: bool = False  # made there from here, and that calendar has not shown it yet
 
 
 class Task(BaseModel):
