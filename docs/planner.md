@@ -139,6 +139,8 @@ rmink pratar inte själv med någon kalender, så det går i två steg.
    när användaren bett om det) och kör läsningen igen med `--linked FIL`:
    `{"source": "google", "ids": {"b12": "<händelsens id>"}}`. Bokningen hör sedan till den
    kalendern, och nästa hämtning känner igen den i stället för att dubblera den.
+   Kalenderns adress kan ligga efter: en nyskapad bokning som inte syns i hämtningen än
+   ligger kvar, och tas bort först om den försvinner efter att ha synts där en gång.
 
 Bara nya bokningar lämnas. Ändringar och strykningar på plattan skrivs inte till kalendern.
 

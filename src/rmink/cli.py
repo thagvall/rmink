@@ -795,6 +795,7 @@ def form_read(
         typer.echo(
             f"  from {t.source}: {t.new} new, {t.changed} changed, {t.same} as before, "
             f"{t.removed} removed, {t.outside} outside the planner's days"
+            + (f", {t.unseen} made there and not shown yet" if t.unseen else "")
         )
         for why in t.skipped:
             typer.secho(f"  not taken: {why}", fg="yellow")
@@ -975,6 +976,7 @@ def planner_read(
         typer.echo(
             f"  from {t.source}: {t.new} new, {t.changed} changed, {t.same} as before, "
             f"{t.removed} removed, {t.outside} outside the planner's days"
+            + (f", {t.unseen} made there and not shown yet" if t.unseen else "")
         )
         for why in t.skipped:
             typer.secho(f"  not taken: {why}", fg="yellow")

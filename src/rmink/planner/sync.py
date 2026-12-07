@@ -21,7 +21,9 @@ touched.
 The other way goes in two steps, since rmink does not talk to a calendar
 itself. :func:`outgoing` lists the bookings written on the tablet that no
 calendar has yet; whoever creates them there gives the ids back to
-:func:`link`, and from then on they are that calendar's.
+:func:`link`, and from then on they are that calendar's. A calendar's feed can
+be behind: a booking linked this way is not removed for being absent until the
+calendar has shown it once.
 """
 
 from __future__ import annotations
@@ -55,6 +57,7 @@ class Taken:
     changed: int = 0
     same: int = 0
     removed: int = 0
+    unseen: int = 0  # made there from here and not shown by the calendar yet: left as they are
     outside: int = 0  # events on days the planner does not have
     skipped: list[str] = field(default_factory=list)  # events that could not be read, and why
 
@@ -125,6 +128,7 @@ def merge(planner: Planner, data: dict | list) -> Taken:
             seen.add(key)
             new = {"day": day, "start": start, "end": end, "text": name, "status": status}
             if old := had.get(key):
+                old.unseen = False
                 if all(getattr(old, k) == v for k, v in new.items()):
                     taken.same += 1
                     continue
@@ -140,10 +144,9 @@ def merge(planner: Planner, data: dict | list) -> Taken:
                 taken.new += 1
     if data.get("from") and data.get("to"):
         first, last = dt.date.fromisoformat(data["from"]), dt.date.fromisoformat(data["to"])
-        gone = {
-            b.id for b in had.values()
-            if first <= b.day <= last and b.external_id not in seen
-        }  # fmt: skip
+        absent = [b for b in had.values() if first <= b.day <= last and b.external_id not in seen]
+        gone = {b.id for b in absent if not b.unseen}
+        taken.unseen = len(absent) - len(gone)
         planner.bookings = [b for b in planner.bookings if b.id not in gone]
         taken.removed = len(gone)
     planner.log.append(
@@ -184,5 +187,5 @@ def link(planner: Planner, ids: dict[str, str], source: str = "google") -> int:
         raise ValueError(f"No such booking: {', '.join(unknown)}")
     for b in planner.bookings:
         if b.id in ids:
-            b.source, b.external_id = source, str(ids[b.id])
+            b.source, b.external_id, b.unseen = source, str(ids[b.id]), True
     return len(ids)

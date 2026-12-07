@@ -195,7 +195,8 @@ ul.plain { margin: 0; padding-left: 1.2em; font-size: .95rem; }
       const list = $("#doneList"); list.replaceChildren();
       const add = (t, cls) => list.append(el("li", cls, t));
       add(`${r.bookings} bokningar och ${r.tasks} uppgifter.`);
-      r.taken.forEach((t) => add(`Från ${t.source}: ${t.new} nya, ${t.changed} ändrade, ${t.removed} borttagna.`));
+      r.taken.forEach((t) => add(`Från ${t.source}: ${t.new} nya, ${t.changed} ändrade, ${t.removed} borttagna.`
+        + (t.unseen ? ` ${t.unseen} nyskapade syns inte där än och ligger kvar.` : "")));
       r.failed.forEach((t) => add(`Kunde inte hämta ${t}.`, "error"));
       r.skipped.forEach((t) => add(`Inte hämtad: ${t}`));
       r.notes.forEach((t) => add(t));
