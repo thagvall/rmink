@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.29.1 — 2026-12-07
 
 - A booking made in a calendar from the tablet is no longer removed when that calendar's feed is behind and does not show it yet: it stays until the calendar has shown it once. The count is reported (`unseen`).
 
