@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.30.0 — 2026-12-08
+
+- rmink is a product of Hegwaldr, and its pages say so with the single-colour logo. A workbook's cover and a drawing's title block (the PDF sheet and the page in pen strokes) carry one line: "rmink av" and then the logo. Every page after the first has the small shield in its bottom left corner: workbooks, the planner, status lists, and the remarks and alternatives pages after a drawing. The documentation PDF and the site's footer carry it too. `rmink.brand`.
+- Forms (rmink konsult) carry no logo: they are a consultancy's material. Converted images, sheet packs and what is pulled back from the tablet carry none either, as the user's own content.
+- Everything rmink writes on a tablet page starts 42 pt from the left edge, clear of the tablet's toolbar when it is shown on the left. New workbooks get layout 3, which is layout 2 moved in from the edges; a saved workbook keeps its layout until `rmink workbook relayout` (the button on /rounds is now "Ny layout"). A status list starts 42 pt in. A drawing in pen strokes that lies under the toolbar is fitted again at its next revision, and its title block, remarks and alternatives start clear of it.
+- A workbook's link back to the contents is at the foot of the page, on the left beside the shield, where the toolbar does not cover it when it lies along the top.
+
 ## 2.29.1 — 2026-12-07
 
 - A booking made in a calendar from the tablet is no longer removed when that calendar's feed is behind and does not show it yet: it stays until the calendar has shown it once. The count is reported (`unseen`).
