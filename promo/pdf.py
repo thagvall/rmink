@@ -28,7 +28,7 @@ ROOT = HERE.parent
 OUT = ROOT / "docs" / "bild-till-black.pdf"
 sys.path.insert(0, str(ROOT / "docs" / "diagrams"))
 
-from pdf import chrome, wordmark  # noqa: E402  (docs/diagrams/pdf.py)
+from pdf import BRAND_CSS, chrome, hegwaldr, signed, wordmark  # noqa: E402  (docs/diagrams/pdf.py)
 
 
 @dataclass
@@ -342,7 +342,7 @@ def build(parts: list[Part], frames: dict[float, Path], version: str, meta: Meta
         return f'<div class="hdr">{wm}<span class="crumb">{crumb}</span><a class="home" href="#innehall">☰ Innehåll</a></div>'
 
     def ftr(page: int, nav: str = "") -> str:
-        return f'<div class="ftr"><span>rmink · {meta.name}</span><span class="nav">{nav}</span><span>{page} / {total}</span></div>'
+        return f'<div class="ftr"><span>{hegwaldr()}rmink · {meta.name}</span><span class="nav">{nav}</span><span>{page} / {total}</span></div>'
 
     def pic(s: Step) -> Path:
         return frames[s.t] if s.t is not None else s.images[-1][1]
@@ -353,6 +353,7 @@ def build(parts: list[Part], frames: dict[float, Path], version: str, meta: Meta
       <p class="lede">{meta.lede}</p>
       <div class="chips">{''.join(f'<a class="{p.key}" href="#{p.anchor}">Del {i} · {esc(p.title)}</a>' for i, p in enumerate(parts, 1))}</div></div>
       <div class="hero">{''.join(f'<img src="{h.as_uri()}">' for h in meta.hero)}</div>
+      {signed()}
       <div class="meta">rmink {version} · <a href="https://rmink.vercel.app">rmink.vercel.app</a> · {meta.links} · <a href="https://github.com/thagvall/rmink">github.com/thagvall/rmink</a></div></section>""")
 
     # Contents in three columns, whole chapters only, each column about a third of the rows.
@@ -403,7 +404,7 @@ def build(parts: list[Part], frames: dict[float, Path], version: str, meta: Meta
                     <h2>{esc(s.title)}</h2><p>{esc(s.text)}</p>{stats}{points}
                     <nav class="chips">{chips}</nav></div></div>
                   {ftr(s.page, nav)}</section>""")
-    return f'<!doctype html><html lang="sv"><head><meta charset="utf-8"><title>rmink · {meta.name}</title><style>{CSS}</style></head><body>{"".join(out)}</body></html>'
+    return f'<!doctype html><html lang="sv"><head><meta charset="utf-8"><title>rmink · {meta.name}</title><style>{CSS}{BRAND_CSS}</style></head><body>{"".join(out)}</body></html>'
 
 
 def main() -> None:

@@ -36,6 +36,7 @@ import numpy as np
 import pymupdf
 from rmscene.scene_items import PenColor
 
+from rmink import brand
 from rmink.devices import DeviceProfile
 from rmink.drawing.font import text_paths, text_width
 from rmink.model import Stroke
@@ -74,6 +75,9 @@ METRICS = {
     1: Metrics(line=26.0, box=16.0, min_lines=1, fill=False),
     2: Metrics(
         line=34.0, box=20.0, min_lines=2, fill=True, margin=22.0, indent=0.0, rule_inset=2.0
+    ),
+    3: Metrics(
+        line=34.0, box=20.0, min_lines=2, fill=True, margin=brand.LEFT, indent=0.0, rule_inset=2.0
     ),
 }
 
@@ -393,6 +397,16 @@ def _solution_h(f: AnswerField, w: float, m: Metrics) -> float:
     return len(solution_lines(sol, width)) * SOLUTION_LINE + 4 if sol else 0
 
 
+def _back(page: pymupdf.Page, w: float, h: float, margin: float, row: bool = True) -> None:
+    """The link back to the contents, at the foot of the page on the left: the
+    tablet's toolbar may lie along the top and would cover it there. On a
+    section's page it stands in the row of the "next" link; a page that is
+    filled to the margin has it in the margin below, beside the shield."""
+    x0 = brand.LEFT + brand.width("mark", brand.MINI) + 10  # right of the shield
+    y0, y1 = (h - margin - 24, h - margin) if row else (h - margin + 2, h - 3)
+    _link(page, pymupdf.Rect(x0, y0, x0 + 100, y1), "<< Innehåll", 0)
+
+
 def _sections(
     doc: pymupdf.Document,
     workbook: Workbook,
@@ -411,7 +425,7 @@ def _sections(
     def new_page(section_title: str, cont: bool) -> tuple[pymupdf.Page, float]:
         doc.new_page(width=w, height=h)
         page = doc[-1]
-        _link(page, pymupdf.Rect(w - margin - 100, 24, w - margin, 46), "<< Innehåll", 0)
+        _back(page, w, h, margin)
         if cont:
             page.insert_text((margin, 40), plain(f"{section_title} (forts.)"), fontsize=10)
             return page, 64.0
@@ -536,7 +550,7 @@ def _summary(doc: pymupdf.Document, workbook: Workbook, w: float, h: float) -> i
     margin = metrics(workbook).margin
     doc.new_page(width=w, height=h)
     page = doc[-1]
-    _link(page, pymupdf.Rect(w - margin - 100, 24, w - margin, 46), "<< Innehåll", 0)
+    _back(page, w, h, margin, row=False)
     page.insert_text((margin, 40), "Sverigekartan", fontsize=20, fontname="hebo")
     note = (
         "Skriv in så många landskap du kan. Tänd lagret Facit för att se alla 25."
@@ -597,9 +611,11 @@ def build_pdf(workbook: Workbook, device: DeviceProfile) -> bytes:
     cover.insert_text((margin, y + 14), "Innehåll", fontsize=16, fontname="hebo")
     y += 30
     # Leave room at the bottom for the note about unsure answers.
-    entries = [(f"{n}. {s.title}", s.page) for n, s in enumerate(workbook.sections, 1)] + (
-        [("Sverigekartan", summary)] if summary is not None else []
-    ) + ([("Resultat", results)] if results is not None else [])
+    entries = (
+        [(f"{n}. {s.title}", s.page) for n, s in enumerate(workbook.sections, 1)]
+        + ([("Sverigekartan", summary)] if summary is not None else [])
+        + ([("Resultat", results)] if results is not None else [])
+    )
     row = max(16.0, min(30.0, (h - margin - 70 - y) / max(len(entries), 1)))
     for label, target in entries:
         r = pymupdf.Rect(margin, y, w - margin, y + row - 6)
@@ -627,6 +643,9 @@ def build_pdf(workbook: Workbook, device: DeviceProfile) -> bytes:
         f" · {workbook.date}" if workbook.date else ""
     )
     cover.insert_text((margin, h - margin), plain(footer), fontsize=8, color=(0.4, 0.4, 0.4))
+    brand.signed(cover, w - margin, h - margin - 10, 16, align="right")
+    for page in doc.pages(1):
+        brand.stamp(page, brand.LEFT, h - 5 - brand.MINI, brand.MINI)
 
     toc = [[1, "Innehåll", 1]] + [[1, plain(s.title), s.page + 1] for s in workbook.sections]
     if summary is not None:
@@ -648,7 +667,7 @@ def _results(doc: pymupdf.Document, workbook: Workbook, w: float, h: float) -> i
     def new_page() -> tuple[pymupdf.Page, float]:
         doc.new_page(width=w, height=h)
         page = doc[-1]
-        _link(page, pymupdf.Rect(w - margin - 100, 24, w - margin, 46), "<< Innehåll", 0)
+        _back(page, w, h, margin, row=False)
         return page, 60.0
 
     page, y = new_page()

@@ -218,7 +218,7 @@ def relayout(workbook: Workbook, via: Transport | str, store: Store) -> str:
     wb.layout = LAYOUT
     wb.revision += 1
     wb.document = wb.sent_as  # moves to Tidigare like a revision a round read
-    wb.log.append(f"r{wb.revision:02d}: ny layout med större svarsrutor")
+    wb.log.append(f"r{wb.revision:02d}: ny layout")
     with tempfile.TemporaryDirectory() as tmp:
         path = build_revision(wb, Path(tmp) / "wb.rmdoc", get_device(wb.device))
         return send_revision(wb, path, via, store)

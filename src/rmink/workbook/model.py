@@ -34,8 +34,9 @@ Kind = Literal["text", "single", "multi"]
 MAX_ATTEMPTS = 3  # attempts at a choice question in practice
 # Layout of new workbooks. A saved workbook keeps the layout it was made with,
 # so a round finds the boxes where the reader wrote: 1 is the first (small
-# boxes), 2 has taller lines, bigger choice boxes and fills each page.
-LAYOUT = 2
+# boxes), 2 has taller lines, bigger choice boxes and fills each page, 3 is 2
+# moved in from the edges, clear of the tablet's toolbar on the left.
+LAYOUT = 3
 
 
 def letter(i: int) -> str:

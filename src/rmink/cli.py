@@ -578,7 +578,7 @@ def workbook_move(
 def workbook_relayout(
     name: Annotated[str, typer.Argument(help="The workbook, e.g. Bråktest")],
 ) -> None:
-    """Send a workbook again in the current layout (bigger answer boxes) as its next
+    """Send a workbook again in the current layout (clear of the tablet's toolbar) as its next
     revision. Run a round first if you have written in it since the last one."""
     from rmink import cloud
     from rmink.drawing.store import default_store

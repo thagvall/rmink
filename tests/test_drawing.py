@@ -161,9 +161,13 @@ def test_remarks_black_and_answers_and_log_gray_on_mono():
     page = render_drawing(d, RM2)
     first_gray = min(float(s.points[:, 1].min()) for s in page.strokes if s.color == PenColor.GRAY)
     above = [s for s in page.strokes if float(s.points[:, 1].max()) < first_gray]
-    below = [s for s in page.strokes if float(s.points[:, 1].min()) >= first_gray]
+    last_gray = max(float(s.points[:, 1].max()) for s in page.strokes if s.color == PenColor.GRAY)
+    below = [s for s in page.strokes if first_gray <= float(s.points[:, 1].min()) <= last_gray]
+    signature = [s for s in page.strokes if float(s.points[:, 1].min()) > last_gray]
     assert above and {s.color for s in above} == {PenColor.BLACK}
     assert below and {s.color for s in below} == {PenColor.GRAY}
+    # The Hegwaldr shield and its line close the title block, in black.
+    assert signature and {s.color for s in signature} == {PenColor.BLACK}
 
 
 def test_rectify_and_dimensions():

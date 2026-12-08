@@ -17,6 +17,7 @@ from dataclasses import dataclass
 import numpy as np
 from rmscene.scene_items import Pen, PenColor
 
+from rmink import brand
 from rmink.calc import format_angle
 from rmink.devices import COLOR_PALETTE, DeviceProfile
 from rmink.drawing.font import text_paths, text_width
@@ -42,7 +43,17 @@ _DASHES: dict[str, tuple[float, ...]] = {
 }
 _ARROW = 16.0  # arrowhead length, px
 _MARGIN = 60.0  # px above and below
-_SIDE = 36.0  # px left and right of the title block
+_SIGN = 56.0  # px, the shield that closes the title block
+_MINI = 52.0  # px, the shield in the corner of the pages after the drawing
+_SIDE = 36.0  # px right of the title block, and left of it where that is enough
+
+
+def clear_left(device: DeviceProfile) -> float:
+    """Px from the left edge that the tablet's toolbar may cover when it is
+    shown there: what rmink writes on a page starts to the right of it."""
+    return max(_SIDE, brand.LEFT * device.dpi / 72)
+
+
 _ANSWER_LINES = 3  # lines to write on under each remark
 _ANSWER_GAP = 66.0  # px between them (about 7.5 mm on an rm2)
 
@@ -405,7 +416,7 @@ def _title_block(
 ) -> None:
     d, dev = pen.drawing, pen.device
     st_text = pen.style("text")
-    x0, x1 = _SIDE, dev.width - _SIDE
+    x0, x1 = clear_left(dev), dev.width - _SIDE
     frame = _Style(st_text.color, st_text.rgb, "solid", 2.0)
     y = top
     pen.paths([np.array([[x0, y], [x1, y]])], frame)
@@ -458,6 +469,26 @@ def _title_block(
             for i, line in enumerate(_wrap(entry, 16, x1 - x0, 2)):
                 y += 30 if i == 0 else 22
                 pen.text(line, (x0 + (0 if i == 0 else 24), y), 16, st_log)
+    y += 36
+    lead = brand.LEAD.upper()
+    pen.text(lead, (x0, y + 36), 16, st_text)
+    x = x0 + text_width(lead, 16) + 14
+    _mark(pen, (x, y), _SIGN)
+    pen.text("HEGWALDR", (x + brand.width("mark", _SIGN) + 12, y + 36), 22, st_text)
+
+
+def _corner_mark(pen: _Pen, bottom: float) -> int:
+    """The small shield in the bottom left corner of a page that follows the
+    drawing, whose content ends at ``bottom``; returns the page's height."""
+    height = max(pen.device.height, int(bottom + _MARGIN + _MINI + 24))
+    _mark(pen, (clear_left(pen.device), height - 24 - _MINI), _MINI)
+    return height
+
+
+def _mark(pen: _Pen, at: tuple[float, float], height: float) -> None:
+    """The Hegwaldr shield, ``height`` px tall with its top left corner at ``at``."""
+    st = pen.style("text")
+    pen.paths(brand.mark_paths(at, height, 1.5), _Style(st.color, st.rgb, "solid", 1.5))
 
 
 def open_remarks(drawing: Drawing) -> list[tuple[int, Annotation]]:
@@ -471,12 +502,12 @@ def render_remarks(drawing: Drawing, device: DeviceProfile) -> Page:
     ``remarks_apart``)."""
     layer = drawing_layer(drawing.revision)
     pen = _Pen(drawing, device, layer)
-    x0, x1 = _SIDE, device.width - _SIDE
+    x0, x1 = clear_left(device), device.width - _SIDE
     st_text = pen.style("text")
     y = _MARGIN + 50
     pen.text(f"{drawing.name.upper()} · REV {drawing.revision}", (x0, y), 26, st_text)
     _remarks(pen, x0, x1, y + 40, open_remarks(drawing))
-    height = max(device.height, int(_content_bottom(pen.strokes) + _MARGIN))
+    height = _corner_mark(pen, _content_bottom(pen.strokes))
     return Page(device.width, height, pen.strokes, layer_names=[layer, COMMENT_LAYER])
 
 
@@ -660,7 +691,7 @@ def render_alternatives(drawing: Drawing, device: DeviceProfile) -> Page | None:
     pen = _Pen(drawing, device, layer)
     st_text = pen.style("text")
     frame = _Style(st_text.color, st_text.rgb, "solid", 2.0)
-    x0, x1 = _MARGIN, device.width - _MARGIN
+    x0, x1 = clear_left(device), device.width - _MARGIN
     y = _MARGIN + 30
     pen.text(f"ALTERNATIV · {drawing.name}", (x0, y), 30, st_text)
     y += 20
@@ -679,7 +710,7 @@ def render_alternatives(drawing: Drawing, device: DeviceProfile) -> Page | None:
             y += 24
             pen.text(line, (x0, y), 16, st_text)
         y += 12
-    height = max(device.height, int(y + _MARGIN))
+    height = _corner_mark(pen, y)
     return Page(device.width, height, pen.strokes, layer_names=[layer, COMMENT_LAYER])
 
 

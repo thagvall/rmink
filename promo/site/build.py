@@ -19,6 +19,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 PUBLIC = ROOT / "deploy" / "vercel" / "public"
 OUT = ROOT / "promo" / "out"
+BRAND = ROOT / "src" / "rmink" / "brand"
 SITE = "https://rmink.vercel.app"
 GITHUB = "https://github.com/thagvall/rmink"
 SUPPORT = "https://buy.stripe.com/7sY4gy4b1aQo0iI0SB1sQ00"
@@ -262,6 +263,12 @@ def bar(t: dict, lang_link: bool = True) -> str:
 """
 
 
+def hegwaldr() -> str:
+    """The line that signs the site: the single-colour Hegwaldr logo, in the text colour."""
+    svg = (BRAND / "hegwaldr-lockup.svg").read_text().replace("<svg ", '<svg role="img" aria-label="Hegwaldr" ', 1)
+    return f'<p class="by"><span>rmink av</span>{svg}</p>'
+
+
 def footer(t: dict) -> str:
     return f"""<footer><div class="wrap">
   <div class="cols">
@@ -282,6 +289,7 @@ def footer(t: dict) -> str:
   </div>
   <p>{t["devices"]}</p>
   <p>{t["legal"]}</p>
+  {hegwaldr()}
 </div></footer>
 """
 

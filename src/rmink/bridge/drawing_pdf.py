@@ -21,6 +21,7 @@ from dataclasses import dataclass, field
 import numpy as np
 import pymupdf
 
+from rmink import brand
 from rmink.devices import get_device
 from rmink.drawing import workflow
 from rmink.drawing.font import _letters, text_width
@@ -212,6 +213,7 @@ def _title_block(
     line("Skiss renritad av rmink. Skalan är härledd ur skrivna mått.", 8)
     for w in warnings[:2]:
         line(plain(f"OBS: {w}"), 8, (0.76, 0.23, 0.13))
+    brand.signed(page, box.x1 - 8, box.y1 - 32, 24, oc=layer, align="right")
     return box
 
 
