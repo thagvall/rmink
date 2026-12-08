@@ -241,7 +241,7 @@ def test_web_relayout(tmp_path, monkeypatch):
     assert r.json()["sent_as"] == "/rmink/Bråk/Bråk r02"
     assert fake.folders["/rmink/Bråk/Tidigare"] == {"Bråk r01"}
     back = r.json()["store"]
-    assert Workbook.model_validate_json(back["drawings"]["workbook:bråk"]).layout == 2
+    assert Workbook.model_validate_json(back["drawings"]["workbook:bråk"]).layout == 3
     again = app.post("/api/workbook/relayout", json={"name": "Bråk", **back}, headers=auth)
     assert again.status_code == 409
 

@@ -281,13 +281,38 @@ def page(d: Diagram, part: Part, wm: str, total: int, prev: str, nxt: str) -> st
 </section>"""
 
 
+SEA = "#1F4E8C"  # Hegwaldr's havsblå
+BRAND = ROOT / "src" / "rmink" / "brand"
+
+
+def hegwaldr(kind: str = "mark") -> str:
+    """The single-colour Hegwaldr logo as inline SVG: the shield, or the shield with the wordmark."""
+    svg = (BRAND / f"hegwaldr-{kind}.svg").read_text()
+    return svg.replace("<svg ", f'<svg class="hw {kind}" color="{SEA}" ', 1)
+
+
+def signed() -> str:
+    """The cover's signature on one line: "rmink av" and then the whole logo."""
+    return f'<div class="by"><span>rmink av</span>{hegwaldr("lockup")}</div>'
+
+
+BRAND_CSS = """
+.ftr > span:first-child { display: flex; align-items: center; gap: 2mm; }
+.ftr .hw { height: 6.5mm; width: auto; }
+.by { display: flex; align-items: center; gap: 3mm; font-size: 13pt; color: var(--ink); }
+.by .hw { height: 11mm; width: auto; }
+.page.cover .by { position: absolute; bottom: 28mm; left: 0; right: 0; justify-content: center; }
+.pg.cover .by { position: absolute; right: 22mm; bottom: 10mm; }
+"""
+
+
 def header(wm: str, part: Part | None, title: str = "") -> str:
     crumb = f'<span class="crumb"><b>{html.escape(part.title)}</b>{" · " + html.escape(title) if title else ""}</span>' if part else ""
     return f'<div class="hdr">{wm}{crumb}<a class="toc-link" href="#innehall">☰ Innehåll</a></div>'
 
 
 def footer(n: int, total: int, nav: str = "", note: str = "rmink · dokumentation") -> str:
-    return f'<div class="ftr"><span>{note}</span><span class="nav">{nav}</span><span>{n} / {total}</span></div>'
+    return f'<div class="ftr"><span>{hegwaldr()}{note}</span><span class="nav">{nav}</span><span>{n} / {total}</span></div>'
 
 
 def build(parts: list[Part], version: str) -> str:
@@ -311,6 +336,7 @@ def build(parts: list[Part], version: str) -> str:
   <p class="sub">Handskrift, skisser och ritningar på reMarkable</p>
   <div class="rule"></div>
   <div class="chips">{''.join(f'<a class="chip {p.key}" href="#{p.anchor}">{html.escape(p.title)}</a>' for p in parts)}</div>
+  {signed()}
   <div class="meta">Version {version} · {today} · <a href="https://rmink.vercel.app">rmink.vercel.app</a> · <a href="https://github.com/thagvall/rmink">github.com/thagvall/rmink</a></div>
 </section>"""]
 
@@ -349,7 +375,7 @@ def build(parts: list[Part], version: str) -> str:
             nxt = flat[k + 1].anchor if k + 1 < len(flat) else ""
             out.append(page(d, p, wm, total, prev, nxt))
 
-    return f'<!doctype html><html lang="sv"><head><meta charset="utf-8"><title>rmink · dokumentation</title><style>{CSS}</style></head><body>{"".join(out)}</body></html>'
+    return f'<!doctype html><html lang="sv"><head><meta charset="utf-8"><title>rmink · dokumentation</title><style>{CSS}{BRAND_CSS}</style></head><body>{"".join(out)}</body></html>'
 
 
 def chrome() -> str:

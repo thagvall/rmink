@@ -21,6 +21,7 @@ from importlib.metadata import version
 
 import pymupdf
 
+from rmink import brand
 from rmink.devices import DeviceProfile
 from rmink.forms import blocks
 from rmink.forms.blocks import ANSWER, BLACK, BOX, GREY, LIGHT
@@ -591,6 +592,7 @@ def build_pdf(planner: Planner, device: DeviceProfile) -> bytes:
         planner.layout.zones.setdefault(ref.kind, zones)
         blocks._label(page, d.x1, height - 5, f"{planner.name} r{planner.revision:02d}", 7,
                       color=GREY, align="right")  # fmt: skip
+        brand.stamp(page, brand.LEFT, height - 3 - brand.MINI, brand.MINI)
     for number, rect, key in d.links:
         _link(doc[number], rect, d.index[key])
     doc.set_toc(

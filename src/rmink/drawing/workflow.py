@@ -43,6 +43,7 @@ from rmink.drawing.font import text_width
 from rmink.drawing.model import Dimension, Drawing, Element, LegendEntry
 from rmink.drawing.render import (
     _bbox_of,
+    clear_left,
     default_legend,
     open_remarks,
     render_alternatives,
@@ -317,7 +318,7 @@ ANGLE_TOLERANCE = 2.0  # degrees between a written angle and the drawn one
 
 
 FIT_TOP = 110.0  # px, where a fitted drawing starts (under the tablet's toolbar)
-FIT_MARGIN = 50.0  # px left and right, room for dimensions and labels
+FIT_MARGIN = 50.0  # px on the right, and left of the toolbar's room: for dimensions and labels
 FIT_HEIGHT = 0.6  # of the page height at most, so the title block fits below
 FIT_APART = 0.75  # of the page height when the remarks have a page of their own
 FIT_WIDE = 0.9  # remarks get their own page when the drawing would lose more width
@@ -364,7 +365,8 @@ def fit_to_page(
         return drawing
     lo, hi = box
     w, h = max(hi[0] - lo[0], 1.0), max(hi[1] - lo[1], 1.0)
-    width = device.width - 2 * FIT_MARGIN
+    near = clear_left(device) + FIT_MARGIN / 2  # the left edge, clear of the tablet's toolbar
+    width = device.width - near - FIT_MARGIN
     tallest = max_height or device.height * FIT_HEIGHT
     texts = [
         (np.asarray(e.points[0], dtype=float) - lo, text_width(e.text, e.size), e.size)
@@ -428,7 +430,7 @@ def fit_to_page(
         k = a
     left, right, top, bottom = span(1.0)
     off_page = (
-        lo[0] + left < 0
+        lo[0] + left < clear_left(device)  # under the toolbar counts as off the page
         or lo[1] + top < 0
         or lo[0] + right > device.width
         or lo[1] + bottom > device.height
@@ -438,7 +440,7 @@ def fit_to_page(
     if not (k < 0.98 or off_page or k >= FIT_MIN):
         return drawing
     left, right, top, bottom = span(k)
-    origin = np.array([FIT_MARGIN + (width - (right - left)) / 2 - left, FIT_TOP - top])
+    origin = np.array([near + (width - (right - left)) / 2 - left, FIT_TOP - top])
 
     def at(p):
         q = (np.asarray(p, dtype=float) - lo) * k + origin

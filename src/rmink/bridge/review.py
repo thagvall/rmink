@@ -18,6 +18,7 @@ from pathlib import Path
 import pymupdf
 from pydantic import BaseModel
 
+from rmink import brand
 from rmink.bridge.points import STATUSES, Points, point_image
 from rmink.devices import DeviceProfile, get_device
 from rmink.model import Stroke
@@ -29,6 +30,7 @@ from rmink.workbook.read import _bounds_pt, read_choices, read_ink
 FORMAT = "rmink/sheet-status"
 LAYOUT = "rmink.status.json"
 MARGIN = 18.0
+LEFT = brand.LEFT  # pt, the left edge: clear of the tablet's toolbar
 HEADER = 42.0
 ROW = 128.0
 PEOPLE_ROW = 26.0
@@ -94,13 +96,14 @@ def build_status_pdf(
         at = n % per_page
         if at == 0:
             page = out.new_page(width=width, height=height)
-            page.insert_text((MARGIN, 28), plain(f"Status · {points.name}"), fontsize=15)
-            page.insert_text((MARGIN, 40), "Kryssa en ruta per rad", fontsize=9)
+            page.insert_text((LEFT, 28), plain(f"Status · {points.name}"), fontsize=15)
+            page.insert_text((LEFT, 40), "Kryssa en ruta per rad", fontsize=9)
+            brand.stamp(page, LEFT, height - 3 - brand.MINI, brand.MINI)
         top = HEADER + at * row_h
-        page.draw_line((MARGIN, top), (width - MARGIN, top), color=(0.6, 0.6, 0.6), width=0.5)
+        page.draw_line((LEFT, top), (width - MARGIN, top), color=(0.6, 0.6, 0.6), width=0.5)
         number = p.id.removeprefix("P")
-        page.insert_text((MARGIN, top + 18), number, fontsize=15)
-        x = MARGIN + 24
+        page.insert_text((LEFT, top + 18), number, fontsize=15)
+        x = LEFT + 24
         image = pymupdf.Rect(x, top + 6, x + IMAGE[0], top + 6 + IMAGE[1])
         page.insert_image(image, stream=point_image(sheet, p, dpi=90))
         page.draw_rect(image, color=(0.6, 0.6, 0.6), width=0.4)
@@ -126,10 +129,10 @@ def build_status_pdf(
             responsible = _boxes(
                 page,
                 people,
-                MARGIN + 24,
+                LEFT + 24,
                 top + ROW - 4,
                 len(people),
-                (width - 2 * MARGIN - 24) / len(people),
+                (width - LEFT - MARGIN - 24) / len(people),
                 out.page_count - 1,
                 f"{p.id}:responsible",
             )

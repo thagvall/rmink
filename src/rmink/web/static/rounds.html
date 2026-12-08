@@ -144,7 +144,7 @@ details ul { margin: 6px 0 0; padding-left: 1.2em; }
     del: (k) => { try { localStorage.removeItem(k); } catch {} },
   };
   const INBOX = "/rmink";
-  const LAYOUT = 2;  // rmink.workbook.model.LAYOUT: workbooks below it can get bigger boxes
+  const LAYOUT = 3;  // rmink.workbook.model.LAYOUT: workbooks below it can be sent in the new layout
   let secret = store.get("rmink.roundsSecret");
   // Drawings between rounds live in this browser: the server has no memory.
   const local = () => { try { return JSON.parse(store.get("rmink.roundsMemory")) || { drawings: {}, links: {} }; } catch { return { drawings: {}, links: {} }; } };
@@ -377,8 +377,8 @@ details ul { margin: 6px 0 0; padding-left: 1.2em; }
         actions.appendChild(up);
       }
       if (wb && sent && (d.layout || 1) < LAYOUT) {
-        // Made before the bigger answer boxes: send it again in the new layout.
-        const re = el("button", null, "Större svarsrutor"); re.type = "button";
+        // Made in an earlier layout: send it again in the new one.
+        const re = el("button", null, "Ny layout"); re.type = "button";
         re.title = "Skickar arbetsboken igen med den nya layouten. Kör nästa varv först om du har skrivit i den.";
         re.onclick = async () => {
           if (running) return;

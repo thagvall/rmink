@@ -729,7 +729,7 @@ def test_new_workbooks_get_the_current_layout(tmp_path):
 
     store = FileStore(tmp_path / "d")
     start_workbook(Workbook.model_validate(WORKBOOK), "rm2", store, send=False)
-    assert store.load_workbook("Bråk").layout == LAYOUT == 2
+    assert store.load_workbook("Bråk").layout == LAYOUT == 3
 
 
 def test_relayout_sends_the_answers_in_the_new_layout(tmp_path, monkeypatch):
@@ -750,7 +750,7 @@ def test_relayout_sends_the_answers_in_the_new_layout(tmp_path, monkeypatch):
     assert sent_as == "/rmink/Bråk/Bråk r02"
     assert fake.folders["/rmink/Bråk/Tidigare"] == {"Bråk r01"}
     new = store.load_workbook("Bråk")
-    assert (new.layout, new.revision, new.field("s1f1").answer) == (2, 2, "9")
+    assert (new.layout, new.revision, new.field("s1f1").answer) == (3, 2, "9")
     assert new.field("s1f1").rect != old_rect
     assert store.linked(sent_as) == "workbook:Bråk"
     # The next round reads ink in the new boxes.

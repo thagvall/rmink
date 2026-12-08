@@ -585,9 +585,21 @@ def test_a_small_sketch_is_enlarged_to_the_page():
 
 def test_a_drawing_that_fills_the_page_is_left_alone():
     big = Drawing.model_validate(
-        DRAWING | {"elements": [{"id": "V1", "kind": "rect", "points": [[100, 300], [1300, 900]]}]}
+        DRAWING | {"elements": [{"id": "V1", "kind": "rect", "points": [[180, 300], [1330, 900]]}]}
     )
     assert workflow.fit_to_page(big, RM2) == big
+
+
+def test_a_drawing_under_the_toolbar_on_the_left_is_moved_clear_of_it():
+    from rmink.drawing.render import clear_left
+
+    under = Drawing.model_validate(
+        DRAWING | {"elements": [{"id": "V1", "kind": "rect", "points": [[100, 300], [1300, 900]]}]}
+    )
+    moved = workflow.fit_to_page(under, RM2)
+    assert min(x for x, _ in moved.elements[0].points) >= clear_left(RM2)
+    assert clear_left(RM2) == pytest.approx(42 * 226 / 72)
+    assert workflow.fit_to_page(moved, RM2) == moved
 
 
 def test_new_area_follows_the_sketch():
