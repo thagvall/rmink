@@ -43,12 +43,11 @@ as they were.
 
 ## The voice
 
-`voice.json` holds what is said and when. `promo/voice.py` reads it with Alma, a
-Swedish Piper voice, stresses the last word of every sentence and lays the sound
-on the finished videos, picture untouched:
+`voice.json` holds what is said and when.
 
 ```bash
-python promo/voice.py promo/laxa-video/voice.json   # → promo/out/rmink-laxa-sv-*-alma.mp4
+promo/out/assets/voices/venv-klon/bin/python promo/voice_klon.py promo/laxa-video/voice.json tommy   # → …-tommy.mp4
 ```
 
-Alma is by Daniel Nylander, CC BY 4.0: credit the voice where the video is posted.
+`voice_klon.py` reads the lines in a cloned voice on this computer; see its
+docstring. The recording of the voice stays in `promo/out/`, outside the repository.

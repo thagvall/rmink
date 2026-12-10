@@ -550,7 +550,7 @@ def skola() -> str:
         eyebrow="rmink skola", h1=("Skriv för hand.", "rmink rättar."),
         lede="Arbetsböcker på din reMarkable. Claude skriver dem, eleven svarar för hand, och svaren rättas "
              "direkt på plattan. Inga tangentbord, inga skärmar att klicka i.",
-        folder="skola", video="rmink-skola-real-sv-4x5", watch="Se filmen (52 s)",
+        folder="skola", video="rmink-skola-real-sv-4x5", watch="Se filmen (71 s)",
         steps=steps, steps_h="Ett varv i en arbetsbok", body=body, image="/promo/skola/og.jpg",
     )  # fmt: skip
 
