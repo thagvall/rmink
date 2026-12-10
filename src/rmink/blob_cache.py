@@ -52,7 +52,7 @@ def restore(tree: Path, key: str) -> str | None:
         except blob.BlobNotFoundError:
             data = None
         except Exception as e:  # noqa: BLE001 - a missing cache is never fatal
-            log.warning("Could not fetch the rmapi cache from Blob: %s", e)
+            log.warning("Det gick inte att hämta rmapi-cachen från Blob: %s", e)
             data = None
         if data:
             tree.parent.mkdir(parents=True, exist_ok=True)
@@ -76,4 +76,4 @@ def save(tree: Path, key: str, before: str | None) -> None:
             allow_overwrite=True,
         )
     except Exception as e:  # noqa: BLE001
-        log.warning("Could not save the rmapi cache to Blob: %s", e)
+        log.warning("Det gick inte att spara rmapi-cachen till Blob: %s", e)

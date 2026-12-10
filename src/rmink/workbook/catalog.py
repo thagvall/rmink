@@ -56,7 +56,9 @@ def load() -> list[Group]:
         try:
             g = Group.model_validate(data)
         except ValidationError as e:
-            log.warning("workbook group %s in pack %s was skipped: %s", data.get("id"), pack, e)
+            log.warning(
+                "arbetsboksgruppen %s i paketet %s hoppades över: %s", data.get("id"), pack, e
+            )
             continue
         at = next((i for i, old in enumerate(groups) if old.id == g.id), None)
         if at is None:

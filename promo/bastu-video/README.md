@@ -1,39 +1,39 @@
-# rmink bygg video: the sauna
+# rmink bygg-video: bastun
 
-A silent, captioned video (60 s, Swedish). Kim sketches a sauna indoors at the
-cottage, Claude draws it clean and asks two questions, Kim answers on the SVAR
-lines, and r02 goes to a meeting with the carpenter. The carpenter rings the
-sauna door and writes "utåt", and r03 turns it, before the firm builds from r03.
-16:9 and 4:5.
+En tyst, textad video (60 s, svenska). Kim ritar en bastu inomhus i stugan,
+Claude ritar den digitalt och ställer två frågor, Kim svarar på SVAR-raderna,
+och r02 går till ett möte med snickaren. Snickaren ringar in bastudörren och
+skriver "utåt", och r03 vänder den, innan firman bygger efter r03.
+16:9 och 4:5.
 
-Kim, the firm, the sketch and the handwriting are made up. The pages are not
-photos of a tablet, but they are rmink's own output: `pages.py` writes the
-drawing as JSON, as Claude would, and builds r01-r03 with `build_revision`.
-Nothing is sent or saved to the drawings folder. The device is the reMarkable 2
-from `promo/laxa-video/`; its toolbar icons are drawn from a description.
+Kim, firman, handritningen och handstilen är påhittade. Sidorna är inte foton
+av en platta, men de är rminks egna: `pages.py` skriver ritningen som JSON, som
+Claude skulle göra, och bygger r01–r03 med `build_revision`. Inget skickas eller
+sparas i ritningsmappen. Plattan är reMarkable 2 från `promo/laxa-video/`;
+ikonerna i verktygsfältet är ritade efter en beskrivning.
 
 ```bash
-# from the repo root, with the project venv
+# från repots rot, med projektets venv
 python promo/bastu-video/pages.py promo/out/bastu
-python promo/bastu-video/render.py sv wide --stills 9,25,31,47,52   # review sheet
+python promo/bastu-video/render.py sv wide --stills 9,25,31,47,52   # granskningsark
 python promo/bastu-video/render.py sv wide    # promo/out/rmink-bastu-sv-16x9.mp4
 python promo/bastu-video/render.py sv tall    # promo/out/rmink-bastu-sv-4x5.mp4
 ```
 
-Positions on the page are in rm2 screen pixels (1404 x 1872).
+Lägen på sidan anges i rm2:s skärmpixlar (1404 x 1872).
 
-## The brand
+## Varumärket
 
-The video wears Hegwaldr's identity, in the manner of `promo/kalender-video/`:
-night blue for the table and the caption fields, yellow as the accent, Barlow
-Semi Condensed for chapters, titles, rail and tag, Inter for the text. The logo
-fills the first two seconds with "rmink – av Hegwaldr", then lies along the top,
-and closes the light end card. Fonts and logos are in `promo/brand/` (copies from
-the hegwaldr repository). The cottage, the people, the tablet and Claude's window
-keep their own colours.
+Videon bär Hegwaldrs identitet, på samma sätt som `promo/kalender-video/`:
+nattblått för bordet och textfälten, gult som accent, Barlow Semi Condensed
+för kapitel, rubriker, stegrad och etikett, Inter för texten. Logotypen fyller
+de första två sekunderna med "rmink – av Hegwaldr", ligger sedan längs
+överkanten och avslutar det ljusa slutkortet. Typsnitt och logotyper finns i
+`promo/brand/` (kopior från hegwaldr-repot). Stugan, människorna, plattan och
+Claudes fönster behåller sina egna färger.
 
-On the tablet the pages are rebuilt with rmink 2.30, so the title block carries
-"RMINK AV" and the Hegwaldr logo as rmink prints it, and the drawing lies clear
-of the toolbar. The ink laid over the pages (the answers, the ring and "utåt")
-is placed for these pages: run `pages.py` again and check them if rmink's layout
-changes.
+På plattan är sidorna byggda på nytt med rmink 2.30, så namnrutan bär
+"RMINK AV" och Hegwaldr-logotypen som rmink trycker den, och ritningen ligger
+fri från verktygsfältet. Bläcket som läggs över sidorna (svaren, ringen och
+"utåt") är placerat för just de här sidorna: kör `pages.py` igen och
+kontrollera dem om rminks layout ändras.

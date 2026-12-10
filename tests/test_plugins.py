@@ -56,10 +56,10 @@ def test_a_plugin_that_does_not_load_is_skipped(installed, caplog):
     )
     with caplog.at_level(logging.WARNING):
         assert plugins.load("rmink.transports", "trasig") is None
-    assert "did not load" in caplog.text
+    assert "gick inte att ladda" in caplog.text
     broken = [i for i in plugins.listing() if i.error]
     assert [i.name for i in broken] == ["trasig"] and "ModuleNotFoundError" in broken[0].error
-    with pytest.raises(transport.TransportError, match='no transport "trasig"'):
+    with pytest.raises(transport.TransportError, match='ingen väg till plattan som heter "trasig"'):
         transport.open("trasig:x")
     assert plugins.load("rmink.transports", "zip") is not None  # the others still work
 
@@ -157,13 +157,13 @@ def test_a_faulty_pack_entry_is_left_out_and_reported(installed, tmp_path, caplo
     with caplog.at_level(logging.WARNING):
         ids = {s["id"] for s in knowledge.load()["symbols"]["symbol"]}
     assert "halv" not in ids and "utanfor" not in ids and "sauna_heater" in ids
-    assert "missing" in caplog.text
+    assert "saknar" in caplog.text
 
     problems = "\n".join(packs.check(pack))
-    assert "symbols.symbol halv: missing" in problems
-    assert "unknown rule finns-inte" in problems and "outside the unit box" in problems
-    assert "recept.toml: not a file rmink reads" in problems
-    assert packs.check(tmp_path) == [f"{tmp_path / 'pack.toml'} is missing"]
+    assert "symbols.symbol halv: saknar" in problems
+    assert "regel finns inte: finns-inte" in problems and "utanför enhetsrutan" in problems
+    assert "recept.toml: ingen fil som rmink läser" in problems
+    assert packs.check(tmp_path) == [f"{tmp_path / 'pack.toml'} saknas"]
 
 
 def test_an_importer_reads_a_new_file_type(installed, tmp_path):
@@ -193,9 +193,9 @@ def test_an_importer_reads_a_new_file_type(installed, tmp_path):
     assert out.is_file()
 
     (tmp_path / "tom.geojson").write_text('{"type": "FeatureCollection", "features": []}')
-    with pytest.raises(ValueError, match="could not read tom.geojson: no lines"):
+    with pytest.raises(ValueError, match="kunde inte läsa tom.geojson: no lines"):
         ingest.load(tmp_path / "tom.geojson", "auto")
-    with pytest.raises(ValueError, match="Unsupported input type"):
+    with pytest.raises(ValueError, match="Filtypen stöds inte"):
         ingest.load(tmp_path / "x.dwg", "auto")
 
 
@@ -204,7 +204,7 @@ def test_an_exporter_writes_a_new_format(installed, tmp_path):
     data = json.loads(export(drawing, "geojson"))
     assert data["name"] == drawing.name and data["features"]
     assert {f["properties"]["id"] for f in data["features"]} <= {e.id for e in drawing.elements}
-    with pytest.raises(ValueError, match="Choose one of: pdf, svg, geojson"):
+    with pytest.raises(ValueError, match="Välj ett av: pdf, svg, geojson"):
         export(drawing, "dwg")
 
     source = tmp_path / "altan.json"
@@ -221,7 +221,7 @@ def test_a_plugin_adds_a_command_and_an_mcp_tool(installed):
     assert result.exit_code == 0 and "rmink-exempel brings" in result.output
     listed = CliRunner().invoke(cli.app, ["plugins"])
     assert listed.exit_code == 0
-    assert "transports  zip" in listed.output and "pack        exempel" in listed.output
+    assert "transports  zip" in listed.output and "paket       exempel" in listed.output
 
     pytest.importorskip("mcp")
     from rmink import mcp_server
@@ -234,4 +234,4 @@ def test_checking_a_pack_from_the_command_line(installed, tmp_path):
     assert ok.exit_code == 0 and ok.output.strip().endswith("ok")
     (tmp_path / "pack.toml").write_text('description = "utan namn"\n')
     bad = CliRunner().invoke(cli.app, ["plugins", "check", str(tmp_path)])
-    assert bad.exit_code == 1 and "name is missing" in bad.output
+    assert bad.exit_code == 1 and "name saknas" in bad.output

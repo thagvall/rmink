@@ -84,7 +84,7 @@ def build_status_pdf(
 ) -> tuple[bytes, Layout]:
     """Tablet pages with a row per point, and their layout embedded."""
     if not points.points:
-        raise ValueError("There are no points to list")
+        raise ValueError("Det finns inga punkter att lista")
     people = people or []
     width, height = device.width * 72 / device.dpi, device.height * 72 / device.dpi
     row_h = ROW + (PEOPLE_ROW if people else 0)
@@ -187,7 +187,7 @@ def _layout(notebook: bytes) -> Layout:
         name = next((n for n in zf.namelist() if n.endswith(".pdf")), None)
         doc = pymupdf.open(stream=zf.read(name), filetype="pdf") if name else None
     if doc is None or LAYOUT not in doc.embfile_names():
-        raise ValueError("This notebook is no status list from rmink")
+        raise ValueError("Den här anteckningsboken är ingen statuslista från rmink")
     return Layout.model_validate_json(doc.embfile_get(LAYOUT))
 
 
@@ -217,7 +217,9 @@ def read_status(notebook: bytes, points: Points) -> Read:
     """The points with what was crossed on the status list."""
     layout = _layout(notebook)
     if layout.session != points.session:
-        raise ValueError(f'This status list belongs to "{layout.name}", not these points')
+        raise ValueError(
+            f'Den här statuslistan hör till "{layout.name}", inte till de här punkterna'
+        )
     device = get_device(layout.device)
     ink = read_ink(notebook, device)
     result = Read(points.model_copy(deep=True))

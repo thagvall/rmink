@@ -160,7 +160,7 @@ def test_a_status_without_a_state_is_kept_privately():
 def test_an_unknown_status_is_refused():
     sheet, points = filled(word(20, 20))
     points.points[0].status = "Klar"
-    with pytest.raises(ValueError, match="unknown status"):
+    with pytest.raises(ValueError, match="okänd status"):
         write_points(sheet, points)
 
 

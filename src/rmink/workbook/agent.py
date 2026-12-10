@@ -283,12 +283,12 @@ def check_workbook(args: dict) -> Workbook:
     except Exception as e:  # pydantic ValidationError
         raise ValueError(str(e)) from e
     if not wb.sections or not wb.fields():
-        raise ValueError("The workbook needs sections with fields.")
+        raise ValueError("Arbetsboken behöver avsnitt med fält.")
     if wb.group:
         wb.area, wb.group = catalog.AREA, catalog.group_path(wb.group)
     ids = [f.id for f in wb.fields()]
     if len(ids) != len(set(ids)):
-        raise ValueError("Field ids must be unique.")
+        raise ValueError("Fältens id måste vara unika.")
     figures = [x.figure for x in (*wb.sections, *wb.fields()) if x.figure]
     for figure in figures:
         maps.check(figure)
@@ -296,12 +296,12 @@ def check_workbook(args: dict) -> Workbook:
         if not f.is_choice():
             continue
         if not 2 <= len(f.choices) <= 8:
-            raise ValueError(f"Field {f.id}: a choice question has 2 to 8 choices.")
+            raise ValueError(f"Fält {f.id}: en flervalsfråga har 2 till 8 alternativ.")
         right = len(f.correct_choices())
         if f.kind == "single" and right != 1:
-            raise ValueError(f'Field {f.id}: "single" has exactly one right choice.')
+            raise ValueError(f'Fält {f.id}: "single" har exakt ett rätt alternativ.')
         if not right:
-            raise ValueError(f"Field {f.id}: mark the right choices.")
+            raise ValueError(f"Fält {f.id}: markera de rätta alternativen.")
     return wb
 
 
@@ -498,13 +498,14 @@ class OpenRound:
         pending = self.pending()
         for a in args.get("answers") or []:
             if not isinstance(a, dict) or a.get("id") not in pending:
-                raise ValueError(f"Unknown box {a!r}; the boxes are {pending}.")
+                raise ValueError(f"Okänd ruta {a!r}; rutorna är {pending}.")
             f = self.workbook.field(a["id"])
             text = str(a.get("text") or "").strip()
             if f.is_choice():
                 chosen = [ord(c.upper()) - ord("A") for c in re.findall(r"\b[A-Ha-h]\b", text)]
                 if any(i >= len(f.choices) for i in chosen):
-                    raise ValueError(f"Box {f.id}: the choices are A-{letter(len(f.choices) - 1)}.")
+                    last = letter(len(f.choices) - 1)
+                    raise ValueError(f"Ruta {f.id}: alternativen är A-{last}.")
                 answers[a["id"]] = {
                     "text": ", ".join(letter(i) for i in sorted(set(chosen))),
                     "confident": bool(a.get("confident", True)),
@@ -513,13 +514,13 @@ class OpenRound:
                 continue
             verdict = str(a.get("verdict") or "") if f.solution and text else ""
             if verdict not in ("", "correct", "partial", "wrong"):
-                raise ValueError(f"Box {f.id}: verdict is correct, partial, wrong or empty.")
+                raise ValueError(f"Ruta {f.id}: verdict är correct, partial, wrong eller tomt.")
             if f.solution and text and not verdict:
-                raise ValueError(f"Box {f.id} has a solution: grade the answer.")
+                raise ValueError(f"Ruta {f.id} har ett facit: rätta svaret.")
             try:
                 awarded = float(a.get("awarded") or 0)
             except (TypeError, ValueError):
-                raise ValueError(f"Box {f.id}: awarded is a number.") from None
+                raise ValueError(f"Ruta {f.id}: awarded är ett tal.") from None
             if verdict == "correct" and not a.get("awarded"):
                 awarded = f.points
             answers[a["id"]] = {
@@ -530,7 +531,7 @@ class OpenRound:
                 "comment": str(a.get("comment") or "").strip() if verdict else "",
             }
         if missing := set(pending) - set(answers):
-            raise ValueError(f"No entry for {sorted(missing)}.")
+            raise ValueError(f"Svar saknas för {sorted(missing)}.")
         return answers
 
 

@@ -229,7 +229,7 @@ def repair_rmdoc(src: Path, dst: Path) -> Path:
         ]
         contents = [n for n in names if n.endswith(".content")]
         if len(contents) != 1:
-            raise ValueError(f"{src.name}: expected one .content file, found {len(contents)}")
+            raise ValueError(f"{src.name}: väntade en .content-fil, hittade {len(contents)}")
         prefix = contents[0][: contents[0].rfind("/") + 1]
         dst.parent.mkdir(parents=True, exist_ok=True)
         with zipfile.ZipFile(dst, "w", zipfile.ZIP_STORED) as zout:

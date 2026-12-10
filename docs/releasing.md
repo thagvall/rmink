@@ -1,14 +1,14 @@
-# Releasing
+# Släppa en version
 
-Releases are published to PyPI by `.github/workflows/release.yml` using
-[Trusted Publishing](https://docs.pypi.org/trusted-publishers/), so the repo
-holds no tokens.
+Utgåvor publiceras till PyPI av `.github/workflows/release.yml` med
+[Trusted Publishing](https://docs.pypi.org/trusted-publishers/), så repot
+innehåller inga token.
 
-## One-time setup (done on the PyPI websites)
+## Engångsinställning (görs på PyPI:s webbplatser)
 
-Add a **pending publisher** on both sites. This works before the project exists.
+Lägg till en **pending publisher** på båda sajterna. Det går innan projektet finns.
 
-| Field | pypi.org | test.pypi.org |
+| Fält | pypi.org | test.pypi.org |
 |---|---|---|
 | PyPI project name | `rmink` | `rmink` |
 | Owner | `thagvall` | `thagvall` |
@@ -17,43 +17,43 @@ Add a **pending publisher** on both sites. This works before the project exists.
 | Environment name | `pypi` | `testpypi` |
 
 - pypi.org: Account → Publishing → *Add a new pending publisher*
-- test.pypi.org: the same steps, with a separate account on test.pypi.org
+- test.pypi.org: samma steg, med ett eget konto på test.pypi.org
 
-The GitHub environments `pypi` and `testpypi` already exist. `pypi` only
-accepts `v*` tags and waits for a maintainer to approve the deployment.
+GitHub-miljöerna `pypi` och `testpypi` finns redan. `pypi` tar bara emot
+taggar som börjar med `v` och väntar på att en ansvarig godkänner driftsättningen.
 
-## Trying the pipeline (TestPyPI)
+## Prova flödet (TestPyPI)
 
-GitHub → Actions → *Release* → *Run workflow*. The workflow builds the
-package, runs a smoke test and uploads the current version to TestPyPI.
-To check it:
+GitHub → Actions → *Release* → *Run workflow*. Arbetsflödet bygger
+paketet, kör ett röktest och laddar upp den aktuella versionen till TestPyPI.
+Kontrollera så här:
 
 ```bash
-# Take only rmink from TestPyPI. Its copies of scipy etc. are often broken,
-# so dependencies come from the real PyPI.
+# Ta bara rmink från TestPyPI. Dess kopior av scipy med flera är ofta trasiga,
+# så beroendena kommer från riktiga PyPI.
 uvx --from "https://test.pypi.org/packages/.../rmink-<version>-py3-none-any.whl" rmink devices
 ```
 
-The wheel URL is listed at https://test.pypi.org/project/rmink/#files.
+Adressen till wheel-filen står på https://test.pypi.org/project/rmink/#files.
 
-TestPyPI never accepts the same version twice, so bump the `.devN` suffix in
-`pyproject.toml` before each new trial upload.
+TestPyPI tar aldrig emot samma version två gånger, så höj suffixet `.devN` i
+`pyproject.toml` före varje ny provuppladdning.
 
-## Releasing a version
+## Släppa en version
 
-1. Set `version` in `pyproject.toml` (e.g. `2.0.0`) and update `CHANGELOG.md`.
-2. Commit, then tag and push:
+1. Sätt `version` i `pyproject.toml` (t.ex. `2.0.0`) och uppdatera `CHANGELOG.md`.
+2. Checka in, tagga sedan och pusha:
    ```bash
    git tag v2.0.0 && git push origin main v2.0.0
    ```
-3. Approve the `pypi` deployment in the Actions run.
+3. Godkänn driftsättningen `pypi` i Actions-körningen.
 
-The workflow checks that the tag matches the version, builds the package,
-runs the smoke test, publishes to PyPI and creates a GitHub release with the
-files. Tags such as `v2.0.0rc1` are marked as pre-releases.
+Arbetsflödet kontrollerar att taggen stämmer med versionen, bygger paketet,
+kör röktestet, publicerar till PyPI och skapar en GitHub-utgåva med
+filerna. Taggar som `v2.0.0rc1` märks som förhandsutgåvor.
 
-## Known constraint
+## Känd begränsning
 
-rmscene 0.8 pins `packaging<24`. Isolated installs (`uvx`, `pipx`, Docker)
-resolve without problems, but installing rmink into an environment that
-needs a newer `packaging` will conflict.
+rmscene 0.8 låser `packaging<24`. Isolerade installationer (`uvx`, `pipx`, Docker)
+löser sig utan problem, men att installera rmink i en miljö som
+behöver en nyare `packaging` ger en konflikt.

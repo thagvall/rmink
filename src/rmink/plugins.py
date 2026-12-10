@@ -61,7 +61,7 @@ def found(group: str) -> dict[str, metadata.EntryPoint]:
     out: dict[str, metadata.EntryPoint] = {}
     for ep in sorted(_entry_points(group), key=lambda e: (e.name, _package(e)[0])):
         if ep.name in out:
-            log.warning("plugin %s %r from %s is hidden by %s", group, ep.name,
+            log.warning("tillägget %s %r från %s skyms av %s", group, ep.name,
                         _package(ep)[0], _package(out[ep.name])[0])  # fmt: skip
             continue
         out[ep.name] = ep
@@ -78,7 +78,7 @@ def load(group: str, name: str):
         return ep.load()
     except Exception as e:  # a plugin must never stop rmink
         _failed[group, name] = f"{type(e).__name__}: {e}"
-        log.warning("plugin %s %r did not load: %s", group, name, _failed[group, name])
+        log.warning("tillägget %s %r gick inte att ladda: %s", group, name, _failed[group, name])
         return None
 
 

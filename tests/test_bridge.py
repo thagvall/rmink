@@ -327,7 +327,7 @@ def test_a_highlighter_in_a_colour_rmscene_does_not_know_survives():
 def test_the_wrong_sheet_is_refused():
     source = sheet_bytes()
     pack = build_pack(source, RM2, "Plan", "s")
-    with pytest.raises(ValueError, match="not the sheet"):
+    with pytest.raises(ValueError, match="inte ritningen"):
         pull(notebook(pack, {}), sheet_bytes(size=(600, 600)))
 
 
@@ -362,7 +362,7 @@ def test_write_pack_makes_a_notebook_read_ink_accepts(tmp_path):
 
 
 def test_only_a_notebook_from_send_is_accepted():
-    with pytest.raises(ValueError, match="not made by"):
+    with pytest.raises(ValueError, match="inte gjord med"):
         buffer = io.BytesIO()
         with zipfile.ZipFile(buffer, "w") as zf:
             zf.writestr("x.content", "{}")
@@ -383,7 +383,7 @@ def test_cli_sends_and_pulls_with_the_same_files(tmp_path):
     pulled = tmp_path / "ut.pdf"
     done = runner.invoke(app, ["sheet", "pull", str(out), str(src), "-o", str(pulled)])
     assert done.exit_code == 0, done.output
-    assert "0 strokes added" in done.output
+    assert "0 streck tillagda" in done.output
     assert pulled.exists()
     wrong = tmp_path / "Annan.pdf"
     wrong.write_bytes(sheet_bytes(size=(600, 600)))

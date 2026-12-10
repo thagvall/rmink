@@ -30,7 +30,7 @@ class FolderTransport:
         parts = [p for p in path.split("/") if p]
         for p in parts:
             if p in (".", "..") or os.sep in p or (os.altsep and os.altsep in p):
-                raise TransportError(f'"{path}" is not a path inside {self.root}')
+                raise TransportError(f'"{path}" är ingen sökväg inuti {self.root}')
         return self.root.joinpath(*parts)
 
     def _document(self, path: str) -> Path | None:
@@ -48,7 +48,7 @@ class FolderTransport:
         if folder == self.root:
             folder.mkdir(parents=True, exist_ok=True)
         if not folder.is_dir():
-            raise NotFoundError(f'"{path}" does not exist')
+            raise NotFoundError(f'"{path}" finns inte')
         return folder
 
     def ls(self, path: str = "/") -> list:
@@ -67,7 +67,7 @@ class FolderTransport:
     def get(self, path: str) -> bytes:
         file = self._document(path)
         if file is None:
-            raise NotFoundError(f'"{path}" does not exist in {self.root}')
+            raise NotFoundError(f'"{path}" finns inte i {self.root}')
         return file.read_bytes()
 
     def put(
@@ -84,7 +84,7 @@ class FolderTransport:
                 shutil.copyfile(file, partial)
                 os.replace(partial, target / f"{used}.rmdoc")
                 return used
-        raise ExistsError(f'Too many notebooks named "{stem}"; pick another name')
+        raise ExistsError(f'För många anteckningsböcker heter "{stem}"; välj ett annat namn')
 
     def mkdir(self, path: str) -> None:
         folder = self._path(path)
@@ -95,10 +95,10 @@ class FolderTransport:
         document = self._document(src)
         source = document or self._path(src)
         if document is None and (source == self.root or not source.is_dir()):
-            raise NotFoundError(f'"{src}" does not exist')
+            raise NotFoundError(f'"{src}" finns inte')
         target = self._path(dst)
         if not target.parent.is_dir():
-            raise NotFoundError(f'The folder of "{dst}" does not exist')
+            raise NotFoundError(f'Mappen för "{dst}" finns inte')
         if document is not None:
             if self._document(dst) is not None:
                 raise ExistsError(dst)
@@ -110,10 +110,10 @@ class FolderTransport:
     def rmdir(self, path: str) -> None:
         folder = self._folder(path)
         if folder == self.root:
-            raise TransportError("The root folder stays")
+            raise TransportError("Rotmappen tas inte bort")
         left = list(folder.iterdir())
         if any(not f.name.startswith(".") or f.is_dir() for f in left):
-            raise TransportError(f'Could not remove "{path}": it is not empty')
+            raise TransportError(f'Det gick inte att ta bort "{path}": den är inte tom')
         for f in left:  # .DS_Store and the like
             f.unlink()
         folder.rmdir()

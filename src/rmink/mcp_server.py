@@ -29,58 +29,59 @@ log = logging.getLogger(__name__)
 server = MCPServer(
     "rmink",
     instructions=(
-        "Convert images, photos of handwriting, SVGs and PDFs into native, editable "
-        "reMarkable ink (.rmdoc). Typical loop: call `preview_ink` to see the result, "
-        "adjust options (mode, threshold, simplify, colors, pen, width, shading), then "
-        "`convert_to_rmdoc`. For photos and portraits, `shading` turns grey tones into "
-        "dots, halftone, hatching or pencil strokes; compare styles with `preview_ink`. "
-        "Modes: 'auto' (default), 'vector' for PDFs/SVGs, 'centerline' for handwriting and "
-        "sketches, 'outline' for logos and solid shapes. The .rmdoc is transferred by the "
-        "user via the reMarkable USB web interface (http://10.11.99.1) or the desktop app."
+        "Omvandla bilder, foton av handstil, SVG och PDF till riktigt, redigerbart "
+        "reMarkable-bläck (.rmdoc). Vanlig gång: anropa `preview_ink` för att se resultatet, "
+        "justera alternativen (mode, threshold, simplify, colors, pen, width, shading) och "
+        "anropa sedan `convert_to_rmdoc`. För foton och porträtt gör `shading` om gråtoner "
+        "till prickar, raster, skraffering eller blyertsstreck; jämför stilar med "
+        "`preview_ink`. Lägen: 'auto' (standard), 'vector' för PDF/SVG, 'centerline' för "
+        "handstil och handritningar, 'outline' för logotyper och fyllda former. Användaren "
+        "för över .rmdoc-filen via reMarkables USB-gränssnitt (http://10.11.99.1) eller "
+        "datorappen."
         "\n\n"
-        "Sketch to clean drawing (the other direction): the user hand-sketches a 2D drawing "
-        "on the tablet (lines, written measurements, symbols, a legend) and gets a clean, "
-        "interpreted revision back. Loop: `read_sketch` (numbered stroke groups with fitted "
-        "lines/circles/polylines, plus an image) -> build a Drawing JSON from the groups, "
-        "reusing their fitted coordinates (never estimate coordinates from the image) -> "
-        "`render_drawing` to check it and the measurements -> `save_revision` (writes "
-        "'<name> r<NN>', optionally sends it to rmink/<name>/ on the tablet). In the next "
-        "round the user marks up that revision on the tablet (rings, arrows, crosses, notes, "
-        "ideally on the 'Kommentarer' layer, answers on the SVAR line of a remark): "
-        "`get_drawing` + `read_sketch` of its sketch.sent_as with since_drawing returns only "
-        "the new marks; turn them into annotations or edits, bump `revision`, add a `log` "
-        "line and save again. Read `drawing_reference` once for the JSON format, symbols and "
-        "categories."
+        "Från handritning till digital ritning (åt andra hållet): användaren ritar en "
+        "2D-ritning för hand på plattan (linjer, skrivna mått, symboler, en "
+        "teckenförklaring) och får tillbaka en digitalt ritad, tolkad revision. Gång: "
+        "`read_sketch` (numrerade streckgrupper med anpassade linjer/cirklar/polylinjer, "
+        "plus en bild) -> bygg en Drawing-JSON av grupperna och återanvänd deras anpassade "
+        "koordinater (uppskatta aldrig koordinater från bilden) -> `render_drawing` för att "
+        "kontrollera den och måtten -> `save_revision` (skriver '<name> r<NN>', och skickar "
+        "den om så önskas till rmink/<name>/ på plattan). I nästa varv markerar användaren "
+        "i den revisionen på plattan (ringar, pilar, kryss, anteckningar, helst på lagret "
+        "'Kommentarer', svar på SVAR-raden till en anmärkning): `get_drawing` + "
+        "`read_sketch` av dess sketch.sent_as med since_drawing ger bara de nya "
+        "markeringarna; gör om dem till anmärkningar eller ändringar, öka `revision`, lägg "
+        "till en rad i `log` och spara igen. Läs `drawing_reference` en gång för "
+        "JSON-formatet, symbolerna och kategorierna."
         "\n\n"
-        "Workbooks: a linked PDF (table of contents, sections, ruled answer boxes) the user "
-        "writes answers in by hand. Write one with `create_workbook` (see its JSON format) "
-        "and send it to rmink/<name>/. After the user has written and synced, "
-        "`read_workbook` returns a picture of each box with new handwriting; transcribe each "
-        "exactly as written (do not correct it) and pass the answers to "
-        "`save_workbook_answers` with a grade per box that has a solution. The next "
-        "revision has the answers as PDF text, the solutions on a hidden 'Facit' layer and a "
-        "results page. For school (rmink skola), `list_school_topics` gives groups such as "
-        "'Bråk och division' with topics and briefs; pass the group to `create_workbook`."
+        "Arbetsböcker: en länkad PDF (innehållsförteckning, avsnitt, linjerade svarsrutor) "
+        "som användaren skriver svar i för hand. Skriv en med `create_workbook` (se dess "
+        "JSON-format) och skicka den till rmink/<name>/. När användaren har skrivit och "
+        "synkat ger `read_workbook` en bild av varje ruta med ny handstil; skriv av var "
+        "och en exakt som den är skriven (rätta inte) och ge svaren till "
+        "`save_workbook_answers` med en bedömning per ruta som har facit. Nästa revision "
+        "har svaren som PDF-text, facit på ett dolt lager 'Facit' och en resultatsida. För "
+        "skolan (rmink skola) ger `list_school_topics` grupper som 'Bråk och division' med "
+        "moment och beskrivningar; ge gruppen till `create_workbook`."
         "\n\n"
-        "Forms (rmink konsult): pages to answer with the pen where the place of a mark is "
-        "the answer, for interviews: `create_form` (the method catalogue, or an ai-doctor "
-        "client's interview form), then `read_form` (values read without a model, plus images "
-        "of the handwriting for you to read) and `save_form_answers` (the next revision with "
-        "the answers as charts, and on request the answers into ai-doctor). A client's form "
-        "never goes through the reMarkable Cloud."
+        "Formulär (rmink konsult): sidor att besvara med pennan där platsen för en "
+        "markering är svaret, för intervjuer: `create_form` (metodkatalogen, eller "
+        "intervjuformuläret för en kund i ai-doctor), sedan `read_form` (värden lästa utan "
+        "modell, plus bilder av handstilen som du läser) och `save_form_answers` (nästa "
+        "revision med svaren som diagram, och på begäran svaren in i ai-doctor). En kunds "
+        "formulär går aldrig genom reMarkable Cloud."
         "\n\n"
-        "A planner (rmink kalender): `create_planner` makes year, month, week and day pages "
-        "that link to each other. After the user has written, `read_planner` gives the "
-        "crosses, lengths, confirmations and lines through read without a model and an image "
-        "per page with new "
-        "handwriting for you to read, and `save_planner` writes the next revision with the "
-        "bookings and tasks printed."
+        "En kalender (rmink kalender): `create_planner` gör års-, månads-, vecko- och "
+        "dagsidor som länkar till varandra. När användaren har skrivit ger `read_planner` "
+        "kryssen, längderna, bekräftelserna och överstrykningarna lästa utan modell och en "
+        "bild per sida med ny handstil som du läser, och `save_planner` skriver nästa "
+        "revision med bokningarna och uppgifterna tryckta."
         "\n\n"
-        "Without reMarkable Cloud: the user picks another transport with `rmink transport "
-        "use usb` (the tablet on its cable; it cannot make folders, so the user makes the one "
-        "an error names on the tablet) or `rmink transport use folder:PATH` (or one from a "
-        "plugin). Sending and reading then use that tree "
-        "instead, with the same rmink/... paths; `files_list` shows it."
+        "Utan reMarkable Cloud: användaren väljer en annan väg till plattan med `rmink "
+        "transport use usb` (plattan på sin kabel; den kan inte skapa mappar, så användaren "
+        "skapar den mapp som ett fel nämner på plattan) eller `rmink transport use "
+        "folder:PATH` (eller en väg från ett tillägg). Då skickas och läses allt i det "
+        "trädet i stället, med samma rmink/...-sökvägar; `files_list` visar det."
     ),
 )
 
@@ -129,25 +130,25 @@ def convert_to_rmdoc(
     shading: str = "none",
     shade_density: float = 1.0,
 ) -> dict:
-    """Convert files (PDF, SVG, PNG/JPG photos) into one editable reMarkable notebook.
+    """Omvandla filer (PDF, SVG, foton i PNG/JPG) till en redigerbar anteckningsbok för reMarkable.
 
     Args:
-        inputs: Absolute paths of input files; each image / PDF page becomes a page.
-        output_path: Where to write the .rmdoc (default: next to the first input).
-        device: rm2 | pure | pro | move. Colour is only kept on pro and move.
+        inputs: Absoluta sökvägar till filerna; varje bild eller PDF-sida blir en sida.
+        output_path: Var .rmdoc-filen skrivs (annars bredvid den första filen).
+        device: rm2 | pure | pro | move. Färg behålls bara på pro och move.
         mode: auto | vector | centerline | outline.
-        colors: auto | mono | number of colour clusters for raster inputs.
-        fill: hatch | outline | none — how filled areas are drawn.
-        fit: page | width | none (true size).
-        threshold: auto or 0-255 ink threshold for raster inputs.
-        simplify: Simplification tolerance in device pixels (higher = fewer points).
-        pages: PDF page ranges like "1-3,7".
-        name: Notebook name shown on the tablet.
-        pen: fineliner | ballpoint | marker | pencil — the tablet pen for the strokes.
-        width: Pen width for outlines, hatching and shading, in device pixels.
-        shading: none | stipple | halftone | hatch | crosshatch | pencil — grey tones
-            of photos as dots, a dot screen, lines, crossed lines or pencil pressure.
-        shade_density: Shading density, 1 = normal (higher = more dots/lines).
+        colors: auto | mono | antal färggrupper för bilder.
+        fill: hatch | outline | none: hur fyllda ytor ritas.
+        fit: page | width | none (verklig storlek).
+        threshold: auto eller 0-255, gränsen för vad som är bläck i en bild.
+        simplify: Tolerans för förenkling i plattans pixlar (högre = färre punkter).
+        pages: Sidintervall i en PDF, som "1-3,7".
+        name: Anteckningsbokens namn på plattan.
+        pen: fineliner | ballpoint | marker | pencil: plattans penna för strecken.
+        width: Pennbredd för konturer, skraffering och skuggning, i plattans pixlar.
+        shading: none | stipple | halftone | hatch | crosshatch | pencil: fotons gråtoner
+            som prickar, raster, linjer, korsade linjer eller blyertstryck.
+        shade_density: Skuggningens täthet, 1 = normal (högre = fler prickar/linjer).
     """
     opts = _opts(
         device, mode, colors, fill, fit, threshold, simplify, pages,
@@ -173,9 +174,10 @@ def preview_ink(
     shading: str = "none",
     shade_density: float = 1.0,
 ) -> Image:
-    """Render how the converted strokes will look on the tablet (PNG), without writing
-    a notebook. Use this to tune options before calling convert_to_rmdoc. Takes the
-    same options as convert_to_rmdoc (pen, width, shading, shade_density included)."""
+    """Visa hur de omvandlade strecken kommer att se ut på plattan (PNG), utan att skriva
+    en anteckningsbok. Använd det för att ställa in alternativen före convert_to_rmdoc. Tar
+    samma alternativ som convert_to_rmdoc (även pen, width, shading och shade_density).
+    """
     opts = _opts(
         device, mode, colors, fill, fit, threshold, simplify, pages,
         pen, width, shading, shade_density,
@@ -195,13 +197,13 @@ def preview_ink(
 
 @server.tool()
 def inspect_rmdoc(path: str) -> dict:
-    """Summarise a .rmdoc or .rm file: pages, stroke and point counts, pens, colours."""
+    """Sammanfatta en .rmdoc- eller .rm-fil: sidor, antal streck och punkter, pennor, färger."""
     return api.inspect(Path(path))
 
 
 @server.tool()
 def list_devices() -> list[dict]:
-    """List supported reMarkable device profiles."""
+    """Lista de reMarkable-plattor som stöds."""
     return [
         {
             "key": d.key,
@@ -218,24 +220,25 @@ def list_devices() -> list[dict]:
 
 @server.tool()
 def calibration_sheet(device: str, output_path: str) -> str:
-    """Write a ruler/calibration notebook for checking the scale on a real device."""
+    """Skriv en anteckningsbok med linjal för att kontrollera skalan på en riktig platta."""
     return str(api.calibration_sheet(device, Path(output_path)))
 
 
 @server.tool()
 def cloud_connect(code: str) -> str:
-    """Connect rmink to the user's reMarkable Cloud with a one-time code from
-    https://my.remarkable.com/device/browser/connect, and remember the connection."""
+    """Anslut rmink till användarens reMarkable Cloud med en engångskod från
+    https://my.remarkable.com/device/browser/connect, och kom ihåg anslutningen.
+    """
     path = cloud.save_token(cloud.connect(code))
-    return f"Connected; the token is stored in {path}"
+    return f"Ansluten; nyckeln är sparad i {path}"
 
 
 @server.tool()
 def cloud_list(path: str = "/") -> list[dict]:
-    """List documents and folders in the user's reMarkable Cloud (needs cloud_connect)."""
+    """Lista dokument och mappar i användarens reMarkable Cloud (kräver cloud_connect)."""
     token = cloud.load_token()
     if not token:
-        raise cloud.CloudAuthError("Not connected; call cloud_connect with a one-time code")
+        raise cloud.CloudAuthError("Inte ansluten; anropa cloud_connect med en engångskod")
     return [{"name": e.name, "folder": e.folder} for e in cloud.ls(token, path)]
 
 
@@ -243,8 +246,8 @@ def _via() -> transport.Transport:
     via = transport.default()
     if via is None:
         raise cloud.CloudAuthError(
-            "Not connected; call cloud_connect with a one-time code, or the user runs "
-            "`rmink transport use folder:PATH` to work from a folder without the cloud"
+            "Inte ansluten; anropa cloud_connect med en engångskod, eller så kör användaren "
+            "`rmink transport use folder:PATH` för att arbeta från en mapp utan molnet"
         )
     return via
 
@@ -257,10 +260,11 @@ def _notebook(source: str) -> bytes:
 
 @server.tool()
 def files_list(path: str = "/") -> dict:
-    """List notebooks and folders where rmink leaves and fetches them: the user's
-    reMarkable Cloud, or the folder or plugin transport chosen with
-    `rmink transport use` (for users without the cloud). Paths given to the other
-    tools ("the notebook's path in the user's cloud") are paths in this tree."""
+    """Lista anteckningsböcker och mappar där rmink lämnar och hämtar dem: användarens
+    reMarkable Cloud, eller den mapp eller väg från ett tillägg som valts med
+    `rmink transport use` (för den som inte har molnet). Sökvägar som ges till de andra
+    verktygen ("anteckningsbokens sökväg i användarens moln") är sökvägar i det här trädet.
+    """
     via = _via()
     return {
         "transport": repr(via),
@@ -272,20 +276,20 @@ def files_list(path: str = "/") -> dict:
 def read_sketch(
     document: str, page: int = 1, device: str = "rm2", since_drawing: str | None = None
 ) -> list:
-    """Read a hand-drawn page as numbered stroke groups, with fitted shapes.
+    """Läs en handritad sida som numrerade streckgrupper, med anpassade former.
 
     Args:
-        document: Local .rmdoc/.rm path, or a document path in the reMarkable Cloud
-            such as "/Altan".
-        page: 1-based page number.
-        device: rm2 | pure | pro | move — the tablet it was drawn on.
-        since_drawing: Name of a saved drawing; only strokes added after that revision
-            was written are returned (the user's markings on it).
+        document: Lokal sökväg till .rmdoc/.rm, eller ett dokuments sökväg i reMarkable
+            Cloud, som "/Altan".
+        page: Sidnummer, från 1.
+        device: rm2 | pure | pro | move: plattan den ritades på.
+        since_drawing: Namnet på en sparad ritning; bara streck som kommit till efter att
+            den revisionen skrevs returneras (användarens markeringar på den).
 
-    Returns an image with every group boxed and numbered, and JSON: per group its
-    shape (line, polyline, closed, circle, arc, or "mark" for handwriting, arrowheads and
-    small symbols that you should read from the image), bounding box, pen colour,
-    layer and fitted geometry in page pixels.
+    Returnerar en bild där varje grupp har ram och nummer, och JSON: för varje grupp dess
+    form (line, polyline, closed, circle, arc, eller "mark" för handstil, pilspetsar och
+    små symboler som du ska läsa i bilden), omslutande ruta, pennfärg, lager och anpassad
+    geometri i sidans pixlar.
     """
     dev = get_device(device)
     since = workflow.load_drawing(since_drawing) if since_drawing else None
@@ -299,37 +303,38 @@ def read_sketch(
 
 @server.tool()
 def drawing_reference() -> str:
-    """The Drawing JSON format, built-in symbols and line categories, plus a summary
-    of Swedish building knowledge (terms, materials, assemblies, rules)."""
+    """Formatet för Drawing-JSON, inbyggda symboler och linjekategorier, samt en
+    sammanfattning av svensk byggkunskap (termer, material, konstruktioner, regler).
+    """
     return json.dumps(
         {
             "schema": Drawing.model_json_schema(),
             "symbols": {k: v[0] for k, v in symbols().items()},
             "categories": [c.model_dump() for c in Drawing(name="x").categories],
             "notes": [
-                "Coordinates are page pixels of the sketch (origin top-left).",
-                "Set sketch.document/page/device to where the sketch came from.",
-                "sketch.sent_as is set by save_revision(send=True): the notebook to read "
-                "next round. Leave it as it is.",
-                "Dimension text is shown as written; value is the number in unit.",
-                "Legend entries use a symbol kind or 'category:<name>' as key; "
-                "left empty, a legend is made from the symbols and categories used.",
-                "Annotations with status 'open' are drawn as numbered rings and listed "
-                "under ANMÄRKNINGAR, each with a SVAR line for the user's answer; "
-                "accepted/rejected ones are hidden.",
-                "Use 'knowledge' to read Swedish terms and write materials the way a builder "
-                "would; ask in an open annotation when a required class is missing. "
-                "lookup_knowledge gives exact rule values and sources.",
-                "Angles: an AngleDimension in `angles` is drawn as an arc between its legs "
-                "with the degrees; empty text shows the drawn angle. Never work out angles, "
-                "lengths, areas, weights or quantities by hand: use measure_drawing and "
+                "Koordinaterna är handritningens sidpixlar (origo uppe till vänster).",
+                "Sätt sketch.document/page/device till varifrån handritningen kom.",
+                "sketch.sent_as sätts av save_revision(send=True): anteckningsboken som ska "
+                "läsas nästa varv. Låt den vara.",
+                "Måttens text visas som den är skriven; value är talet i unit.",
+                "Poster i teckenförklaringen har en symbolsort eller 'category:<name>' som "
+                "nyckel; lämnas den tom görs en av de symboler och kategorier som används.",
+                "Anmärkningar med status 'open' ritas som numrerade ringar och listas "
+                "under ANMÄRKNINGAR, var och en med en SVAR-rad för användarens svar; "
+                "accepted/rejected visas inte.",
+                "Använd 'knowledge' för att läsa svenska termer och skriva material som en "
+                "byggare skulle; fråga i en öppen anmärkning när en klass som krävs saknas. "
+                "lookup_knowledge ger exakta regelvärden och källor.",
+                "Vinklar: en AngleDimension i `angles` ritas som en båge mellan sina ben "
+                "med gradtalet; tom text visar den ritade vinkeln. Räkna aldrig ut vinklar, "
+                "längder, areor, vikter eller mängder för hand: använd measure_drawing och "
                 "calculate.",
-                "Alternatives: for 'which one / how thick?', put 2-4 options in "
-                "`alternatives` (lookup_knowledge on an assembly lists its variants; a "
-                "variant hit has a ready 'option'; letter them A, B, C … in order), add an "
-                "open annotation asking for the "
-                "key, and they are drawn on a page after the drawing. When the user picks "
-                "one, set `chosen` and draw that option's layers.",
+                "Alternativ: för 'vilken / hur tjock?', lägg 2-4 alternativ i "
+                "`alternatives` (lookup_knowledge på en konstruktion listar dess varianter; "
+                "en variantträff har en färdig 'option'; ge dem bokstäverna A, B, C … i "
+                "ordning), lägg till en öppen anmärkning som frågar efter "
+                "nyckeln, så ritas de på en sida efter ritningen. När användaren väljer "
+                "en, sätt `chosen` och rita det alternativets skikt.",
             ],
             "knowledge": knowledge.reference(),
         },
@@ -339,72 +344,73 @@ def drawing_reference() -> str:
 
 @server.tool()
 def lookup_knowledge(query: str, kind: str | None = None) -> str:
-    """Look up Swedish building knowledge for a drawing.
+    """Slå upp svensk byggkunskap för en ritning.
 
     Args:
-        query: A term, abbreviation or handwritten variant ("gips 13", "imp", "ÖK"),
-            a material, an assembly code ("YV1"), a rule id or a permit question ("altan").
-        kind: Optionally one of material, assembly, rule, action, term, drawing_type,
+        query: En term, förkortning eller handskriven variant ("gips 13", "imp", "ÖK"),
+            ett material, en konstruktionskod ("YV1"), ett regel-id eller en bygglovsfråga
+            ("altan").
+        kind: Valfritt en av material, assembly, rule, action, term, drawing_type,
             role, hatch.
 
-    Returns JSON entries, best match first, with classes, layers, exact values and the
-    legal source of each rule (BFS, PBL/PBF, ElSL) or "praxis" when it is practice only.
+    Returnerar poster som JSON, bästa träff först, med klasser, skikt, exakta värden och
+    varje regels rättskälla (BFS, PBL/PBF, ElSL) eller "praxis" när det bara är praxis.
     """
-    return json.dumps(knowledge.lookup(query, kind) or "No match.", ensure_ascii=False)
+    return json.dumps(knowledge.lookup(query, kind) or "Ingen träff.", ensure_ascii=False)
 
 
 @server.tool()
 def calculate(expression: str) -> str:
-    """Evaluate one arithmetic expression exactly, instead of working it out by hand.
+    """Räkna ut ett aritmetiskt uttryck exakt, i stället för att räkna för hand.
 
     Args:
-        expression: Python-like arithmetic. Trigonometry is in degrees (sin, cos, tan,
-            asin, acos, atan, atan2); also sqrt, hypot, round, floor, ceil, min, max,
-            sum, len; leg(c, a); triangle(a, b, c) -> angles A, B, C and area;
-            slope(rise, run) and pitch(deg) -> degrees, 1:x and percent;
+        expression: Aritmetik som i Python. Trigonometri i grader (sin, cos, tan,
+            asin, acos, atan, atan2); även sqrt, hypot, round, floor, ceil, min, max,
+            sum, len; leg(c, a); triangle(a, b, c) -> vinklarna A, B, C och arean;
+            slope(rise, run) och pitch(deg) -> grader, 1:x och procent;
             area([(x, y), ...]); circle(d); cylinder(d, h); weight(volume_m3, material)
-            in kg from the knowledge base's density; count(length, cc) pieces at c/c
-            spacing, both ends included; pieces(total, length); waste(quantity, percent);
-            sets with |, &, -, ^ and in.
+            i kg med densiteten från kunskapsbasen; count(length, cc) antal vid c/c-avstånd,
+            båda ändar inräknade; pieces(total, length); waste(quantity, percent);
+            mängder med |, &, -, ^ och in.
 
-    Returns the value as JSON, or the reason it could not be evaluated.
+    Returnerar värdet som JSON, eller skälet till att det inte gick att räkna ut.
     """
     try:
         return json.dumps(calc.evaluate(expression), ensure_ascii=False)
     except calc.CalcError as e:
-        return f"Error: {e}"
+        return f"Fel: {e}"
 
 
 @server.tool()
 def measure_drawing(drawing: dict, ids: list[str]) -> str:
-    """Lengths, areas and angles read from a Drawing's geometry.
+    """Längder, areor och vinklar lästa ur geometrin i en Drawing.
 
     Args:
-        drawing: Drawing JSON (see drawing_reference).
-        ids: One element or dimension id for its length (plus area and corner angles
-            when it is closed, or corner angles along a polyline); two line ids for the
-            angle between them.
+        drawing: Drawing-JSON (se drawing_reference).
+        ids: Ett element- eller mått-id för dess längd (plus area och hörnvinklar när
+            det är slutet, eller hörnvinklar längs en polylinje); två linje-id för
+            vinkeln mellan dem.
 
-    Returns JSON. Lengths and areas are in the unit of the written dimensions when they
-    give a scale, else in page pixels. Put the corner angles on the drawing as `angles`
-    (AngleDimension) when the user asks to see them.
+    Returnerar JSON. Längder och areor är i de skrivna måttens enhet när de ger en skala,
+    annars i sidans pixlar. Lägg hörnvinklarna på ritningen som `angles`
+    (AngleDimension) när användaren vill se dem.
     """
     return json.dumps(workflow.measure(workflow.drawing_from_json(drawing), ids))
 
 
 @server.tool()
 def render_drawing_preview(drawing: dict, rectify: bool = True) -> list:
-    """Render a Drawing as it will look on the tablet, and check the measurements.
+    """Visa en Drawing som den kommer att se ut på plattan, och kontrollera måtten.
 
     Args:
-        drawing: Drawing JSON (see drawing_reference).
-        rectify: Square lines within 12° of horizontal/vertical (walls in a hand sketch
-            meet at 90°; a line with an angle dimension at an end keeps its angle unless
-            within 4°), join endpoints that almost meet and close overshooting corners.
+        drawing: Drawing-JSON (se drawing_reference).
+        rectify: Räta upp linjer inom 12° från vågrätt/lodrätt (väggar i en handritning
+            möts i 90°; en linje med ett vinkelmått i en ände behåller sin vinkel om den
+            inte är inom 4°), foga ihop ändar som nästan möts och stäng hörn som går förbi.
 
-    Returns the preview image and JSON with the (rectified) drawing and a measurement
-    check: the common scale and dimensions whose drawn length disagrees with it by more
-    than 10 % (worth asking the user about).
+    Returnerar förhandsbilden och JSON med den (upprätade) ritningen och en kontroll av
+    måtten: den gemensamma skalan och mått vars ritade längd avviker från den med mer än
+    10 % (värt att fråga användaren om).
     """
     d = workflow.drawing_from_json(drawing)
     if rectify:
@@ -436,19 +442,19 @@ def save_revision(
     send: bool = False,
     svg_path: str | None = None,
 ) -> dict:
-    """Write the clean drawing as the notebook "<name> r<NN>" and save the drawing
-    for the next round.
+    """Skriv den digitala ritningen som anteckningsboken "<name> r<NN>" och spara ritningen
+    för nästa varv.
 
     Args:
-        drawing: Drawing JSON (see drawing_reference).
-        output_path: Where to write the .rmdoc (default: ~/.config/rmink/drawings/).
-        rectify: As in render_drawing_preview.
-        include_sketch: Add the sketch page (sketch.document/page) after the clean page.
-        send: Upload the notebook to rmink/<name>/ in the user's reMarkable Cloud (needs
-            cloud_connect). The notebook the round read moves to rmink/<name>/Tidigare/ when
-            it lies in rmink/. A sketch the user put in a folder rmink/<folder>/ belongs to
-            that folder: name the drawing after the folder.
-        svg_path: Also write the clean page as SVG, for sharing.
+        drawing: Drawing-JSON (se drawing_reference).
+        output_path: Var .rmdoc-filen skrivs (annars ~/.config/rmink/drawings/).
+        rectify: Som i render_drawing_preview.
+        include_sketch: Lägg handritningens sida (sketch.document/page) efter den digitala.
+        send: Ladda upp anteckningsboken till rmink/<name>/ i användarens reMarkable Cloud
+            (kräver cloud_connect). Anteckningsboken som varvet läste flyttas till
+            rmink/<name>/Tidigare/ när den ligger i rmink/. En handritning som användaren
+            lagt i en mapp rmink/<mapp>/ hör till den mappen: ge ritningen mappens namn.
+        svg_path: Skriv också den digitala sidan som SVG, för att dela.
     """
     d = workflow.drawing_from_json(drawing)
     if rectify:
@@ -473,7 +479,7 @@ def save_revision(
 
 @server.tool()
 def get_drawing(name: str) -> dict:
-    """The saved Drawing JSON of the latest revision of ``name``."""
+    """Den sparade Drawing-JSON för den senaste revisionen av ``name``."""
     return workflow.load_drawing(name).model_dump(mode="json")
 
 
@@ -502,40 +508,40 @@ def create_workbook(
     output_path: str | None = None,
     group: str | None = None,
 ) -> dict:
-    """Lay out a new workbook as a linked PDF in the tablet's page format: a cover with
-    the table of contents, each section on its own pages with links back and on, and a
-    ruled box per field. Saved for later rounds; ``send`` puts it in rmink/<name>/.
+    """Lägg upp en ny arbetsbok som en länkad PDF i plattans sidformat: ett omslag med
+    innehållsförteckning, varje avsnitt på egna sidor med länkar bakåt och framåt, och en
+    linjerad ruta per fält. Sparas för senare varv; ``send`` lägger den i rmink/<name>/.
 
     Args:
-        workbook: {"name": short folder name, "title", "intro", "mode": "practice"
-            (solutions on a hidden layer from the start) or "test" (solutions and a
-            results page after the first graded round), "sections": [{"id", "title",
-            "text": a short explanation (plain text, about 120 words at most), "fields":
-            [{"id": unique, "prompt": the question, "lines": ruled lines for the answer,
-            2 for a short answer, 4-8 to show working or
-            explain (each box also gets the free space left on its page), "solution":
-            expected answer with the key step (two short lines at most), "points": 1
-            unless several parts}]}]}. A multiple-choice field instead has
-            "kind": "single" (one right) or "multi" (all that apply, "points" = number of
-            right choices) and "choices": [{"text", "correct", "why": one sentence on why it
-            is right or wrong, shown as a hint after a wrong cross, so never naming the
-            right choice}]; rmink reads and grades the crosses, and in practice gives up to
-            three attempts. Latin-1 characters only (3/4, x^2).
-            Geography: a section or a field can have "figure", a map of Sweden printed on
-            the page: {"view": what to frame (landskap, or Götaland, Svealand, Norrland; empty
-            is all of Sweden), "highlight": filled grey, "borders": false for a bare contour,
-            "labels": printed names, "pins": cities, "lakes": Vänern, Vättern, Mälaren,
-            Hjälmaren, Storsjön, Siljan, Torneträsk, "solution_labels" and "solution_pins":
-            names that come with the facit, "height": pt, 210 by default}. It stands beside
-            the choices and above a box to write in. Never print the answer in "labels".
-            "map_summary": true on the workbook closes it with Sweden's outline to fill in,
-            and the facit has all 25 landskap drawn and named on it.
+        workbook: {"name": kort mappnamn, "title", "intro", "mode": "practice"
+            (facit på ett dolt lager från början) eller "test" (facit och en
+            resultatsida efter det första rättade varvet), "sections": [{"id", "title",
+            "text": en kort förklaring (ren text, högst cirka 120 ord), "fields":
+            [{"id": unikt, "prompt": frågan, "lines": linjerade rader för svaret,
+            2 för ett kort svar, 4-8 för att visa uträkning eller
+            förklara (varje ruta får också det som blir över på sidan), "solution":
+            väntat svar med det avgörande steget (högst två korta rader), "points": 1
+            om det inte är flera delar}]}]}. Ett flervalsfält har i stället
+            "kind": "single" (ett rätt) eller "multi" (alla som stämmer, "points" = antal
+            rätta alternativ) och "choices": [{"text", "correct", "why": en mening om
+            varför det är rätt eller fel, visas som ledtråd efter ett felaktigt kryss och
+            nämner därför aldrig det rätta alternativet}]; rmink läser och rättar kryssen,
+            och ger vid övning upp till tre försök. Bara Latin-1-tecken (3/4, x^2).
+            Geografi: ett avsnitt eller ett fält kan ha "figure", en Sverigekarta tryckt på
+            sidan: {"view": vad som ska visas (landskap, eller Götaland, Svealand, Norrland;
+            tomt är hela Sverige), "highlight": fylls med grått, "borders": false för bara
+            konturen, "labels": tryckta namn, "pins": städer, "lakes": Vänern, Vättern,
+            Mälaren, Hjälmaren, Storsjön, Siljan, Torneträsk, "solution_labels" och
+            "solution_pins": namn som kommer med facit, "height": pt, 210 som standard}.
+            Den står bredvid alternativen och ovanför en ruta att skriva i. Tryck aldrig
+            svaret i "labels". "map_summary": true på arbetsboken avslutar den med Sveriges
+            kontur att fylla i, och facit har alla 25 landskap ritade och namngivna.
         device: rm2 | pure | pro | move.
-        send: Upload to the user's reMarkable Cloud (needs cloud_connect).
-        output_path: Where to write the .rmdoc (default when not sending:
+        send: Ladda upp till användarens reMarkable Cloud (kräver cloud_connect).
+        output_path: Var .rmdoc-filen skrivs (när den inte skickas:
             ~/.config/rmink/drawings/workbooks/).
-        group: An rmink skola group id from list_school_topics; the workbook then goes
-            in rmink/Skola/<group>/<name>/. Write it from the topic's brief.
+        group: Ett grupp-id i rmink skola från list_school_topics; arbetsboken hamnar då
+            i rmink/Skola/<grupp>/<name>/. Skriv den utifrån momentets beskrivning.
     """
     from rmink.drawing.store import default_store
     from rmink.workbook import catalog
@@ -552,10 +558,11 @@ def create_workbook(
 
 @server.tool()
 def list_school_topics() -> list:
-    """The rmink skola groups ("Plus och minus", "Bråk och division") and their topics:
-    for each topic its id, title, the school years it suits and a brief of what a
-    workbook on it should practise and which mistakes to catch. Pass the group id to
-    create_workbook."""
+    """Grupperna i rmink skola ("Plus och minus", "Bråk och division") och deras moment:
+    för varje moment dess id, titel, årskurserna det passar och en beskrivning av vad en
+    arbetsbok om det ska öva och vilka misstag den ska fånga. Ge grupp-id:t till
+    create_workbook.
+    """
     from rmink.workbook import catalog
 
     return [g.model_dump() for g in catalog.load()]
@@ -563,11 +570,12 @@ def list_school_topics() -> list:
 
 @server.tool()
 def read_workbook(document: str) -> list:
-    """The answer boxes the user wrote in since the last revision of a workbook: for each,
-    its id, question and earlier answer, and a picture of the box with the new ink.
+    """Svarsrutorna som användaren skrivit i sedan arbetsbokens senaste revision: för varje
+    ruta dess id, fråga och tidigare svar, och en bild av rutan med det nya bläcket.
 
     Args:
-        document: A workbook name (its latest revision), a cloud path or a local .rmdoc.
+        document: En arbetsboks namn (dess senaste revision), en sökväg i molnet eller en
+            lokal .rmdoc.
     """
     from rmink.drawing.store import default_store
     from rmink.workbook.agent import open_round
@@ -575,7 +583,7 @@ def read_workbook(document: str) -> list:
 
     r = open_round(document, None, default_store())
     out: list = [
-        f"Box {i}: rmink read the crosses itself ({', '.join(map(letter, c)) or 'none'})."
+        f"Ruta {i}: rmink läste kryssen själv ({', '.join(map(letter, c)) or 'inga'})."
         for i, c in r.chosen.items()
     ]
     for _, text, png in r.boxes():
@@ -591,30 +599,30 @@ def save_workbook_answers(
     send: bool = False,
     output_path: str | None = None,
 ) -> dict:
-    """Set the transcribed answers as text in the workbook and write the next revision.
+    """Sätt de avskrivna svaren som text i arbetsboken och skriv nästa revision.
 
     Args:
-        document: As given to read_workbook.
-        answers: [{"id": box id, "text": exactly what was written, "confident": false
-            when any part is a guess}], one per box read_workbook returned; an empty text
-            leaves the box's ink as it is. A tick alone in an answered box confirms the
-            earlier answer: give it unchanged with confident true. For a box with a
-            solution (read_workbook shows it), also grade: "verdict" correct, partial or
-            wrong, "awarded" points, and a short "comment" in the workbook's language on
-            what is missing when not correct. Equivalent answers are correct; the right
-            method with an arithmetic slip is partial. For a multiple-choice box, "text" is
-            the chosen letters ("A, C", or "" for none) and rmink grades it; boxes whose
-            crosses rmink read itself need no entry.
-        ink: "remove" drops the handwriting that was read; "keep" moves it to a hidden
-            layer "Handskrift" the user can show again.
-        send: Upload to the workbook's folder; the revision read moves to Tidigare.
-        output_path: Where to write the .rmdoc when not sending.
+        document: Som till read_workbook.
+        answers: [{"id": rutans id, "text": exakt det som skrevs, "confident": false
+            när någon del är en gissning}], en per ruta som read_workbook returnerade; en
+            tom text lämnar rutans bläck som det är. Enbart en bock i en besvarad ruta
+            bekräftar det tidigare svaret: ge det oförändrat med confident true. För en
+            ruta med facit (read_workbook visar det), rätta också: "verdict" correct,
+            partial eller wrong, "awarded" poäng, och en kort "comment" på arbetsbokens
+            språk om vad som saknas när det inte är rätt. Likvärdiga svar är rätt; rätt
+            metod med ett räknefel är partial. För en flervalsruta är "text" de valda
+            bokstäverna ("A, C", eller "" för inga) och rmink rättar den; rutor vars kryss
+            rmink läst själv behöver ingen post.
+        ink: "remove" tar bort handstilen som lästs; "keep" flyttar den till ett dolt
+            lager "Handskrift" som användaren kan visa igen.
+        send: Ladda upp till arbetsbokens mapp; revisionen som lästes flyttas till Tidigare.
+        output_path: Var .rmdoc-filen skrivs när den inte skickas.
     """
     from rmink.drawing.store import default_store
     from rmink.workbook.agent import finish_round, open_round
 
     if ink not in ("remove", "keep"):
-        raise ValueError('ink is "remove" or "keep"')
+        raise ValueError('ink är "remove" eller "keep"')
     store = default_store()
     r = open_round(document, None, store)
     checked = r.check({"answers": answers})
@@ -633,21 +641,22 @@ def send_sheet(
     orientation: str = "auto",
     legend: str = "auto",
 ) -> dict:
-    """Cut a PDF sheet of any size into a notebook of tablet pages.
+    """Dela upp en PDF-ritning av valfri storlek i en anteckningsbok med sidor för plattan.
 
-    The notebook has an overview, then tiles that know their exact place on the sheet, so
-    ink written on them can go back with `pull_sheet`. The pages lie as most sheets do. A
-    legend or title block found in the bottom right corner is pasted beside every tile, or
-    put on a page of its own when it would be too small there to read.
+    Anteckningsboken har en översikt och sedan rutor som vet sin exakta plats på ritningen,
+    så att bläck som skrivs på dem kan föras tillbaka med `pull_sheet`. Sidorna ligger som de
+    flesta ritningar gör. En teckenförklaring eller namnruta som hittas i nedre högra hörnet
+    klistras in bredvid varje ruta, eller läggs på en egen sida när den skulle bli för liten
+    att läsa där.
 
     Args:
-        path: The PDF sheet.
-        output_path: Where to write the .rmdoc.
-        device: rm2, pure, pro or move.
-        zoom: 1 shows the sheet at its printed size; higher means fewer sheet points per page.
-        pages: Sheet pages, e.g. "1-3,7"; all by default.
-        orientation: auto, portrait or landscape.
-        legend: auto, none, or "x0,y0,x1,y1" in mm from the sheet's top left.
+        path: PDF-ritningen.
+        output_path: Var .rmdoc-filen skrivs.
+        device: rm2, pure, pro eller move.
+        zoom: 1 visar ritningen i tryckt storlek; högre ger mindre av ritningen per sida.
+        pages: Ritningens sidor, t.ex. "1-3,7"; alla om inget anges.
+        orientation: auto, portrait eller landscape.
+        legend: auto, none, eller "x0,y0,x1,y1" i mm från ritningens övre vänstra hörn.
     """
     from rmink.bridge.sheet import layout, parse_legend, write_pack
 
@@ -665,15 +674,18 @@ def send_sheet(
 
 @server.tool()
 def pull_sheet(notebook: str, sheet_path: str, output_path: str) -> dict:
-    """Add the ink of a notebook from `send_sheet` to its PDF sheet as annotations.
+    """Lägg bläcket från en anteckningsbok gjord med `send_sheet` på dess PDF-ritning som
+    anteckningar.
 
-    Each stroke becomes one /Ink annotation in a layer named after the notebook, with its pen
-    pressure and tablet id. Pulling the same notebook again adds nothing new; nothing is removed.
+    Varje streck blir en /Ink-anteckning i ett lager med anteckningsbokens namn, med penntryck
+    och plattans id. Att hämta samma anteckningsbok igen lägger inte till något nytt; inget
+    tas bort.
 
     Args:
-        notebook: A .rmdoc path, or the notebook's path in the user's cloud.
-        sheet_path: The PDF the notebook was made from, or an earlier result of this tool.
-        output_path: Where to write the PDF.
+        notebook: En sökväg till .rmdoc, eller anteckningsbokens sökväg i användarens moln.
+        sheet_path: PDF:en som anteckningsboken gjordes från, eller ett tidigare resultat av
+            det här verktyget.
+        output_path: Var PDF:en skrivs.
     """
     from rmink.bridge.ink_pdf import pull
 
@@ -693,17 +705,18 @@ def pull_sheet(notebook: str, sheet_path: str, output_path: str) -> dict:
 
 @server.tool()
 def read_sheet_points(notebook: str, sheet_path: str) -> list:
-    """Group the ink of a notebook from `send_sheet` into numbered points, for a field round.
+    """Gruppera bläcket från en anteckningsbok gjord med `send_sheet` till numrerade punkter,
+    för en runda på plats.
 
-    Returns the points as JSON, then one image per point. Read the handwriting in the images,
-    fill in `text`, set `unsure` on anything you cannot read with confidence, leave a mark
-    without words empty and unsure, and pass the result to `save_sheet_points`. Never guess
-    a responsible person. `status` is one of Ny kommentar, Avvisad, Ska åtgärdas,
-    Har åtgärdats, Ny granskning, Annat forum.
+    Returnerar punkterna som JSON och sedan en bild per punkt. Läs handstilen i bilderna,
+    fyll i `text`, sätt `unsure` på allt du inte kan läsa säkert, lämna en markering utan ord
+    tom och unsure, och ge resultatet till `save_sheet_points`. Gissa aldrig vem som är
+    ansvarig. `status` är en av Ny kommentar, Avvisad, Ska åtgärdas, Har åtgärdats,
+    Ny granskning, Annat forum.
 
     Args:
-        notebook: A .rmdoc path, or the notebook's path in the user's cloud.
-        sheet_path: The PDF from `pull_sheet`.
+        notebook: En sökväg till .rmdoc, eller anteckningsbokens sökväg i användarens moln.
+        sheet_path: PDF:en från `pull_sheet`.
     """
     from rmink.bridge.points import find_points, point_image
 
@@ -716,14 +729,16 @@ def read_sheet_points(notebook: str, sheet_path: str) -> list:
 
 @server.tool()
 def save_sheet_points(points: dict, sheet_path: str, output_path: str) -> dict:
-    """Add points from `read_sheet_points` to the sheet as numbered comments, plus a CSV list.
+    """Lägg punkter från `read_sheet_points` på ritningen som numrerade kommentarer, plus en
+    lista som CSV.
 
-    The ink stays. A point already on the sheet keeps what was done to it since.
+    Bläcket finns kvar. En punkt som redan finns på ritningen behåller det som gjorts med den
+    sedan dess.
 
     Args:
-        points: The JSON from `read_sheet_points` with the text filled in.
-        sheet_path: The PDF from `pull_sheet`.
-        output_path: Where to write the PDF; the CSV goes beside it.
+        points: JSON från `read_sheet_points` med texten ifylld.
+        sheet_path: PDF:en från `pull_sheet`.
+        output_path: Var PDF:en skrivs; CSV-filen läggs bredvid.
     """
     from rmink.bridge.points import Points, points_csv, write_points
 
@@ -744,14 +759,15 @@ def send_status_list(
     people: list[str] | None = None,
     device: str = "rm2",
 ) -> dict:
-    """Write a status list for the tablet: a row per point with boxes to cross.
+    """Skriv en statuslista för plattan: en rad per punkt med rutor att kryssa i.
 
     Args:
-        points: The points from `read_sheet_points`, with their text.
-        sheet_path: The PDF from `save_sheet_points`.
-        output_path: Where to write the .rmdoc.
-        people: Who can be responsible, for a row of boxes per point. Ask the user; never guess.
-        device: rm2, pure, pro or move.
+        points: Punkterna från `read_sheet_points`, med sin text.
+        sheet_path: PDF:en från `save_sheet_points`.
+        output_path: Var .rmdoc-filen skrivs.
+        people: Vilka som kan vara ansvariga, för en rad rutor per punkt. Fråga användaren;
+            gissa aldrig.
+        device: rm2, pure, pro eller move.
     """
     from rmink.bridge.points import Points
     from rmink.bridge.review import write_status_notebook
@@ -764,16 +780,16 @@ def send_status_list(
 
 @server.tool()
 def read_status_list(notebook: str, points: dict, sheet_path: str, output_path: str) -> dict:
-    """Read the crosses on a status list and set status and responsible on the sheet.
+    """Läs kryssen på en statuslista och sätt status och ansvarig på ritningen.
 
-    A row that is unclear, such as two crosses, changes nothing and comes back in `unclear`:
-    ask the user about it. The CSV list goes beside `output_path`.
+    En rad som är otydlig, till exempel med två kryss, ändrar inget och kommer tillbaka i
+    `unclear`: fråga användaren om den. CSV-listan läggs bredvid `output_path`.
 
     Args:
-        notebook: A .rmdoc path, or the notebook's path in the user's cloud.
-        points: The points the list was made from.
-        sheet_path: The PDF with the points.
-        output_path: Where to write the PDF.
+        notebook: En sökväg till .rmdoc, eller anteckningsbokens sökväg i användarens moln.
+        points: Punkterna som listan gjordes från.
+        sheet_path: PDF:en med punkterna.
+        output_path: Var PDF:en skrivs.
     """
     from rmink.bridge.points import Points, points_csv, update_points
     from rmink.bridge.review import read_status
@@ -799,18 +815,18 @@ def read_status_list(notebook: str, points: dict, sheet_path: str, output_path: 
 def measure_sheet(
     notebook: str, sheet_path: str, output_path: str, scale: int | None = None
 ) -> dict:
-    """Lengths and counts from ink on a sheet with a scale, as measurements in the PDF.
+    """Längder och antal från bläck på en ritning med skala, som mätningar i PDF:en.
 
-    A straight stroke is a length, a small cross or ring is one of something; writing is
-    left alone. On a sheet from `save_drawing_pdf` a length along a wall takes the wall's
-    category and a mark on a symbol counts as that symbol. Lengths are as drawn by hand,
-    not taken from the drawing: say so when you report them.
+    Ett rakt streck är en längd, ett litet kryss eller en ring är ett av något; skrift lämnas
+    i fred. På en ritning från `save_drawing_pdf` får en längd utmed en vägg väggens kategori
+    och en markering på en symbol räknas som den symbolen. Längderna är som de ritats för
+    hand, inte tagna ur ritningen: säg det när du redovisar dem.
 
     Args:
-        notebook: A .rmdoc path, or the notebook's path in the user's cloud.
-        sheet_path: The sheet the notebook was made from, or the PDF from `pull_sheet`.
-        output_path: Where to write the PDF; the CSV goes beside it.
-        scale: N in 1:N, only for a sheet that does not store its scale.
+        notebook: En sökväg till .rmdoc, eller anteckningsbokens sökväg i användarens moln.
+        sheet_path: Ritningen som anteckningsboken gjordes från, eller PDF:en från `pull_sheet`.
+        output_path: Var PDF:en skrivs; CSV-filen läggs bredvid.
+        scale: N i 1:N, bara för en ritning som inte har sin skala sparad.
     """
     from rmink.bridge.takeoff import find_quantities, quantities_csv, write_quantities
 
@@ -846,18 +862,18 @@ def save_drawing_pdf(
     scale: int | None = None,
     rectify: bool = True,
 ) -> dict:
-    """Put a Drawing on a PDF sheet at a true scale, for measuring and CAD in a PDF editor.
+    """Lägg en Drawing på ett PDF-blad i verklig skala, för mätning och CAD i ett PDF-program.
 
-    Categories become PDF layers and the scale is stored the standard way. The scale comes
-    from the written dimensions: without any this fails, and a dimension that disagrees is
-    reported in `warnings` and on the sheet. Tell the user about warnings.
+    Kategorier blir PDF-lager och skalan sparas på standardsättet. Skalan kommer från de
+    skrivna måtten: utan några misslyckas det, och ett mått som avviker redovisas i
+    `warnings` och på bladet. Berätta för användaren om varningarna.
 
     Args:
-        drawing: The Drawing JSON, as from `get_drawing`.
-        output_path: Where to write the PDF.
-        paper: a4, a3, a2 or a1.
-        scale: N in 1:N; the largest standard scale that fits by default.
-        rectify: Square up near-straight walls first, as `save_revision` does.
+        drawing: Drawing-JSON, som från `get_drawing`.
+        output_path: Var PDF:en skrivs.
+        paper: a4, a3, a2 eller a1.
+        scale: N i 1:N; annars den största standardskalan som får plats.
+        rectify: Räta först upp nästan raka väggar, som `save_revision` gör.
     """
     from rmink.bridge.drawing_pdf import drawing_pdf
 
@@ -876,13 +892,13 @@ def save_drawing_pdf(
 
 @server.tool()
 def export_drawing(drawing: dict, output_path: str, format: str = "svg") -> dict:
-    """Write a Drawing in another program's format: "pdf", "svg", or one a plugin
-    brings (the error for an unknown format lists them).
+    """Skriv en Drawing i ett annat programs format: "pdf", "svg", eller ett som ett
+    tillägg har med sig (felet för ett okänt format listar dem).
 
     Args:
-        drawing: The Drawing JSON, as from `get_drawing`.
-        output_path: Where to write the file.
-        format: The format's name.
+        drawing: Drawing-JSON, som från `get_drawing`.
+        output_path: Var filen skrivs.
+        format: Formatets namn.
     """
     from rmink.drawing.export import export
 
@@ -900,30 +916,29 @@ def create_form(
     device: str = "rm2",
     send: bool = False,
 ) -> dict:
-    """Write a form to answer with the pen, where the place of a mark is the answer.
+    """Skriv ett formulär att besvara med pennan, där platsen för en markering är svaret.
 
-    `catalogue` is Metodkatalogen: every way to ask (cards, step scales, scales for today
-    and where to be, comparison with a branch, money/time/resources, points to share,
-    value against effort, radar, time line), each with an example and a copy to try.
-    `client` is the interview form of an ai-doctor client, with the branch's reference
-    values and the questions of a diagnostic area. `example` is a made-up client.
-    `reference` is Branscher och nyckeltal: ai-doctor's reference values per branch on
-    scales, to look things up in; nothing on it is read. `method` is Addcents metod: the
-    method files as outlines. `clients` is Kunder: ai-doctor's client folders with branch,
-    class and solution areas, and what there is on each, counted.
+    `catalogue` är Metodkatalogen: alla sätt att fråga (kort, stegskalor, skalor för i dag
+    och dit man vill, jämförelse med en bransch, pengar/tid/resurser, poäng att fördela,
+    värde mot insats, radar, tidslinje), vart och ett med ett exempel och en kopia att prova.
+    `client` är intervjuformuläret för en kund i ai-doctor, med branschens referensvärden
+    och frågorna i ett diagnostikområde. `example` är en påhittad kund.
+    `reference` är Branscher och nyckeltal: ai-doctors referensvärden per bransch på
+    skalor, att slå i; inget på det läses. `method` är Addcents metod: metodfilerna som
+    dispositioner. `clients` är Kunder: ai-doctors kundmappar med bransch, klass och
+    lösningsområden, och vad som finns om var och en, räknat.
 
-    A form with a client, or with ai-doctor's material, is never sent through the reMarkable
-    Cloud: only over the cable
-    (`rmink transport use usb`) or to a folder.
+    Ett formulär med en kund, eller med ai-doctors material, skickas aldrig genom reMarkable
+    Cloud: bara via kabeln (`rmink transport use usb`) eller till en mapp.
 
     Args:
-        output_path: Where to write the .rmdoc.
-        kind: catalogue, client, example, reference, method or clients.
-        client: The client's folder name in ai-doctor, for kind client.
-        area: A diagnostic area in ai-doctor (saljpipeline, kundnojdhet, ...), or none.
-        ai_doctor_path: The ai-doctor folder; else $RMINK_AI_DOCTOR or rmink's config.
-        device: rm2, pure, pro or move.
-        send: Send to rmink/Konsult/ on the tablet, in the client's folder if it has one.
+        output_path: Var .rmdoc-filen skrivs.
+        kind: catalogue, client, example, reference, method eller clients.
+        client: Kundens mappnamn i ai-doctor, för kind client.
+        area: Ett diagnostikområde i ai-doctor (saljpipeline, kundnojdhet, ...), eller inget.
+        ai_doctor_path: ai-doctor-mappen; annars $RMINK_AI_DOCTOR eller rminks inställningar.
+        device: rm2, pure, pro eller move.
+        send: Skicka till rmink/Konsult/ på plattan, i kundens mapp om den har en.
     """
     from rmink.forms import aidoctor, catalog
     from rmink.forms import workflow as forms
@@ -945,7 +960,7 @@ def create_form(
         root = forms.ai_doctor_root(Path(ai_doctor_path) if ai_doctor_path else None)
         form = aidoctor.clients(root)
     else:
-        raise ValueError("kind is catalogue, client, example, reference, method or clients")
+        raise ValueError("kind är catalogue, client, example, reference, method eller clients")
     path = forms.build_revision(form, Path(output_path), get_device(device))
     result = {
         "path": str(path),
@@ -967,18 +982,18 @@ def _form_notebook(notebook: str) -> bytes:
 
 @server.tool()
 def read_form(notebook: str) -> list:
-    """Read what was marked and written on a form from `create_form`.
+    """Läs det som markerats och skrivits på ett formulär från `create_form`.
 
-    Marks are read without a model: crosses in boxes, a cross (today) and a ring (where to
-    be) on scales and radar axes, lines to the matrix and on the time line. Returns the
-    values, what was unclear (it changes nothing; ask the user) and notes as JSON, then one
-    image per field that was written in by hand, in the order of `written`. Read each
-    image exactly as written and pass the texts to `save_form_answers`; leave out what you
-    cannot read with confidence and say so.
+    Markeringar läses utan modell: kryss i rutor, ett kryss (i dag) och en ring (dit man
+    vill) på skalor och radaraxlar, linjer till matrisen och på tidslinjen. Returnerar
+    värdena, det som var otydligt (det ändrar inget; fråga användaren) och noteringar som
+    JSON, sedan en bild per fält som skrivits i för hand, i samma ordning som `written`. Läs
+    varje bild exakt som den är skriven och ge texterna till `save_form_answers`; utelämna
+    det du inte kan läsa säkert och säg det.
 
     Args:
-        notebook: A .rmdoc path, the notebook's path on the tablet, or a client's name
-            (its newest revision in rmink/Konsult/<client>/).
+        notebook: En sökväg till .rmdoc, anteckningsbokens sökväg på plattan, eller en kunds
+            namn (dess senaste revision i rmink/Konsult/<kund>/).
     """
     from rmink.forms.read import read_form as read
 
@@ -1011,22 +1026,22 @@ def save_form_answers(
     ai_doctor_path: str | None = None,
     replace: bool = False,
 ) -> dict:
-    """Finish a form round: the next revision with the answers drawn in, to confirm or correct.
+    """Avsluta ett formulärvarv: nästa revision med svaren inritade, att bekräfta eller rätta.
 
-    Reads the notebook again, adds `texts` for the handwriting and writes, in
-    `output_folder`, `lasning.json` (the values and the form) and the next revision as a
-    notebook: the radar with both lines, the things placed in the matrix, the bars on the
-    time line. With `save_to_ai_doctor` the answers are also written into the client's
-    folder in ai-doctor: `svar_<omrade>.md` and `platta_<datum>.md`/`.json`.
+    Läser anteckningsboken igen, lägger till `texts` för handstilen och skriver, i
+    `output_folder`, `lasning.json` (värdena och formuläret) och nästa revision som en
+    anteckningsbok: radarn med båda linjerna, sakerna placerade i matrisen, staplarna på
+    tidslinjen. Med `save_to_ai_doctor` skrivs svaren också in i kundens mapp i ai-doctor:
+    `svar_<omrade>.md` och `platta_<datum>.md`/`.json`.
 
     Args:
-        notebook: As for `read_form`.
-        output_folder: Where to write the reading and the next revision.
-        texts: The handwriting you read, by field id from `read_form`.
-        send: Send the next revision to the tablet (never through the cloud for a client).
-        save_to_ai_doctor: Write the answers into ai-doctor; only when the user asks.
-        ai_doctor_path: The ai-doctor folder; else $RMINK_AI_DOCTOR or rmink's config.
-        replace: Write over an existing svar_<omrade>.md in ai-doctor.
+        notebook: Som för `read_form`.
+        output_folder: Var läsningen och nästa revision skrivs.
+        texts: Handstilen du läst, per fält-id från `read_form`.
+        send: Skicka nästa revision till plattan (aldrig genom molnet för en kund).
+        save_to_ai_doctor: Skriv in svaren i ai-doctor; bara när användaren ber om det.
+        ai_doctor_path: ai-doctor-mappen; annars $RMINK_AI_DOCTOR eller rminks inställningar.
+        replace: Skriv över en befintlig svar_<omrade>.md i ai-doctor.
     """
     from rmink.forms import aidoctor
     from rmink.forms import workflow as forms
@@ -1068,23 +1083,23 @@ def create_planner(
     send: bool = False,
     via: str | None = None,
 ) -> dict:
-    """Write a planner to book and tick off with the pen: a page per year, month, week
-    and day, linked to each other along the top and down the right edge.
+    """Skriv en kalender att boka och bocka av i med pennan: en sida per år, månad, vecka
+    och dag, länkade till varandra längs överkanten och nedför högerkanten.
 
-    A day has a row with no time, a tall row for 00 to 07, an hour row for 07.00 to 19.00
-    and a tall row for 20 to 24 to write bookings on, a narrow lane beside the hours where
-    a line gives a booking's length, and six tasks with a box each. A week shows its
-    days' bookings, has a line per day for a new booking ("15 Tandläkare") and six tasks
-    of its own.
+    En dag har en rad utan tid, en hög rad för 00 till 07, en timrad för 07.00 till 19.00
+    och en hög rad för 20 till 24 att skriva bokningar på, en smal kolumn bredvid timmarna
+    där ett streck ger en boknings längd, och sex uppgifter med var sin ruta. En vecka visar
+    sina dagars bokningar, har en rad per dag för en ny bokning ("15 Tandläkare") och sex
+    egna uppgifter.
 
     Args:
-        output_path: Where to write the .rmdoc.
-        first: The first month or day, 2026-12 or 2026-12-01.
-        last: The last month or day.
-        name: The planner's name on the tablet.
-        device: rm2, pure or pro.
-        send: Send to rmink/Kalender/ on the tablet.
-        via: usb, cloud or folder:PATH; else the transport in use.
+        output_path: Var .rmdoc-filen skrivs.
+        first: Första månaden eller dagen, 2026-12 eller 2026-12-01.
+        last: Sista månaden eller dagen.
+        name: Kalenderns namn på plattan.
+        device: rm2, pure eller pro.
+        send: Skicka till rmink/Kalender/ på plattan.
+        via: usb, cloud eller folder:PATH; annars den väg som används.
     """
     from rmink.planner import workflow as planner
 
@@ -1104,24 +1119,24 @@ def create_planner(
 
 @server.tool()
 def read_planner(notebook: str = "Kalender", via: str | None = None) -> list:
-    """Read a planner from `create_planner`.
+    """Läs en kalender från `create_planner`.
 
-    Read without a model: a cross in a task's box (done; a filled box takes it back), a
-    line down the lane beside the hours (the length of the booking on the row it starts
-    at, rounded to half hours), a cross in the box of a booking's frame (it is confirmed)
-    and a straight line through a booking (declined; through a declined one, removed) or
-    a task (removed). A text that starts with "?" is a tentative booking: keep the "?".
-    Returns those, what was unclear and notes as JSON, then one image per page with new
-    handwriting, in the order of `written`. Each entry of `written` lists the places on
-    its page that were written in, with id and label (an hour, "Hela dagen", a task, a
-    week's line for a new booking). Read each place exactly as written and pass the texts
-    by id to `save_planner`; leave out what you cannot read with confidence and say so:
-    its ink stays on the page.
+    Läses utan modell: ett kryss i en uppgifts ruta (klar; en ifylld ruta tar tillbaka det),
+    ett streck nedför kolumnen bredvid timmarna (längden på bokningen på raden där det
+    börjar, avrundad till halvtimmar), ett kryss i rutan i en boknings ram (den är
+    bekräftad) och ett rakt streck genom en bokning (avböjd; genom en avböjd, borttagen)
+    eller en uppgift (borttagen). En text som börjar med "?" är en preliminär bokning:
+    behåll "?". Returnerar detta, det som var otydligt och noteringar som JSON, sedan en
+    bild per sida med ny handstil, i samma ordning som `written`. Varje post i `written`
+    listar de platser på sin sida som det skrivits i, med id och etikett (en timme, "Hela
+    dagen", en uppgift, en veckas rad för en ny bokning). Läs varje plats exakt som den är
+    skriven och ge texterna per id till `save_planner`; utelämna det du inte kan läsa
+    säkert och säg det: bläcket står då kvar på sidan.
 
     Args:
-        notebook: A .rmdoc path, the notebook's path on the tablet, or the planner's name
-            (its newest revision in rmink/Kalender/).
-        via: usb, cloud or folder:PATH; else the transport in use.
+        notebook: En sökväg till .rmdoc, anteckningsbokens sökväg på plattan, eller
+            kalenderns namn (dess senaste revision i rmink/Kalender/).
+        via: usb, cloud eller folder:PATH; annars den väg som används.
     """
     from rmink.planner.read import read_planner as read
 
@@ -1158,30 +1173,30 @@ def save_planner(
     events: dict | list | None = None,
     linked: dict | None = None,
 ) -> dict:
-    """Finish a planner round: the next revision, with what was read printed.
+    """Avsluta ett kalendervarv: nästa revision, med det som lästs tryckt.
 
-    Reads the notebook again, adds `texts` for the handwriting and writes, in
-    `output_folder`, `lasning.json`, `kalender.json` (every booking and task) and the next
-    revision as a notebook. Writing on an hour row is a booking of an hour from that hour,
-    or as long as its line in the lane; on "Hela dagen" and on a week's line a time first
-    in the text ("15-16.30 Tandläkare") places it, and several on a week's line are
-    parted by semicolons. Ink that was not read stays on its page.
+    Läser anteckningsboken igen, lägger till `texts` för handstilen och skriver, i
+    `output_folder`, `lasning.json`, `kalender.json` (alla bokningar och uppgifter) och nästa
+    revision som en anteckningsbok. Skrift på en timrad är en bokning på en timme från den
+    timmen, eller så lång som sitt streck i kolumnen; på "Hela dagen" och på en veckas rad
+    placerar en tid först i texten ("15-16.30 Tandläkare") den, och flera på en veckas rad
+    skiljs åt med semikolon. Bläck som inte lästs står kvar på sin sida.
 
     Args:
-        output_folder: Where to write the reading and the next revision.
-        notebook: As for `read_planner`.
-        texts: The handwriting you read, by place id from `read_planner`.
-        send: Send the next revision to rmink/Kalender/ on the tablet.
-        via: usb, cloud or folder:PATH; else the transport in use.
-        events: Another calendar's events to take in, one way: a list, or
-            {"source", "from", "to", "events"} where the days given let a booking that
-            is no longer there be removed. An event has id, start, end (a time, or a date
-            for a whole day), text and status (confirmed, tentative, declined); Google
-            Calendar's own events are taken as they are.
-        linked: The bookings you made in a calendar since the last call:
-            {"source": "google", "ids": {booking id: the event's id there}}. The result's
-            `to_calendar` lists the bookings written on the tablet that no calendar has;
-            make them only when the user asks, then call again with `linked`.
+        output_folder: Var läsningen och nästa revision skrivs.
+        notebook: Som för `read_planner`.
+        texts: Handstilen du läst, per plats-id från `read_planner`.
+        send: Skicka nästa revision till rmink/Kalender/ på plattan.
+        via: usb, cloud eller folder:PATH; annars den väg som används.
+        events: En annan kalenders händelser att ta in, åt ett håll: en lista, eller
+            {"source", "from", "to", "events"} där de angivna dagarna gör att en bokning
+            som inte längre finns kan tas bort. En händelse har id, start, end (en tid,
+            eller ett datum för en hel dag), text och status (confirmed, tentative,
+            declined); Google Kalenders egna händelser tas som de är.
+        linked: Bokningarna du gjort i en kalender sedan förra anropet:
+            {"source": "google", "ids": {bokningens id: händelsens id där}}. Resultatets
+            `to_calendar` listar de bokningar skrivna på plattan som ingen kalender har;
+            gör dem bara när användaren ber om det, och anropa sedan igen med `linked`.
     """
     import dataclasses
 
@@ -1190,9 +1205,7 @@ def save_planner(
     from rmink.planner.read import read_planner as read
 
     reading = read(_planner_notebook(notebook, via))
-    made, path = planner.finish(
-        reading, texts, Path(output_folder), events=events, linked=linked
-    )
+    made, path = planner.finish(reading, texts, Path(output_folder), events=events, linked=linked)
     result = {
         "path": str(path),
         "reading": str(Path(output_folder) / planner.READING),
@@ -1222,7 +1235,7 @@ def _plugin_tools() -> list[str]:
             register(server)
             added.append(name)
         except Exception as e:  # a plugin must never stop the server
-            log.warning("plugin %r could not add its tools: %s", name, e)
+            log.warning("tillägget %r kunde inte lägga till sina verktyg: %s", name, e)
     return added
 
 

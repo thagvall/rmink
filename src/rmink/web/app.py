@@ -115,12 +115,16 @@ def create_app(limits: Limits | None = None) -> FastAPI:
                     with pymupdf.open(p) as doc:
                         count += len(parse_page_ranges(pages, doc.page_count))
                 except Exception as e:
-                    raise HTTPException(422, f"Det gick inte att läsa PDF-filen: {p.name[4:]}") from e
+                    raise HTTPException(
+                        422, f"Det gick inte att läsa PDF-filen: {p.name[4:]}"
+                    ) from e
             else:
                 count += 1
         if count > limits.max_pages:
             raise HTTPException(
-                413, f"{count} sidor begärda; gränsen är {limits.max_pages}. Välj sidor under PDF-sidor."
+                413,
+                f"{count} sidor begärda; gränsen är {limits.max_pages}. "
+                "Välj sidor under PDF-sidor.",
             )
 
     def _options(**kw) -> ConvertOptions:
@@ -201,7 +205,9 @@ def create_app(limits: Limits | None = None) -> FastAPI:
             try:
                 repair_rmdoc(src, dst)
             except (ValueError, zipfile.BadZipFile) as e:
-                raise HTTPException(422, f"Inte ett arkiv med en reMarkable-anteckningsbok: {e}") from e
+                raise HTTPException(
+                    422, f"Inte ett arkiv med en reMarkable-anteckningsbok: {e}"
+                ) from e
         except BaseException:
             shutil.rmtree(tmp, ignore_errors=True)
             raise

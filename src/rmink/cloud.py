@@ -130,9 +130,9 @@ def _message(proc: subprocess.CompletedProcess) -> str:
     # The error is on stderr; stdout only has progress like "uploading: [...]...".
     lines = [ln.strip() for ln in (proc.stderr or proc.stdout).splitlines() if ln.strip()]
     if not lines:
-        return f"rmapi exited with code {proc.returncode}"
+        return f"rmapi avslutades med kod {proc.returncode}"
     if re.search(r"status 429|too many requests", proc.stdout + proc.stderr, re.I):
-        return "reMarkable Cloud is limiting requests right now; wait a few minutes and try again"
+        return "reMarkable Cloud begränsar anropen just nu; vänta några minuter och försök igen"
     # Drop the timestamp rmapi's logger prefixes and our temp paths.
     msg = re.sub(r"^\w+: \d{4}/\d\d/\d\d \d\d:\d\d:\d\d(\.\d+)? ", "", lines[-1])
     return re.sub(r"\[?/\S*/([^/\s\]]+)\]?", r"\1", msg)[:300]

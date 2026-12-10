@@ -42,7 +42,7 @@ def format_angle(deg: float) -> str:
 
 def _number(x) -> float:
     if isinstance(x, bool) or not isinstance(x, (int, float)):
-        raise CalcError(f"expected a number, got {x!r}")
+        raise CalcError(f"väntade ett tal, fick {x!r}")
     return x
 
 
@@ -58,21 +58,21 @@ def _slope(deg: float) -> dict:
 def slope(rise: float, run: float) -> dict:
     """Pitch of a rise over a horizontal run: degrees, 1:x and percent."""
     if _number(run) <= 0:
-        raise CalcError("run must be positive")
+        raise CalcError("run ska vara positivt")
     return _slope(math.degrees(math.atan2(_number(rise), run)))
 
 
 def pitch(deg: float) -> dict:
     """A pitch in degrees as 1:x and percent."""
     if not 0 <= _number(deg) < 90:
-        raise CalcError("pitch must be 0–90°")
+        raise CalcError("pitch ska vara 0–90°")
     return _slope(deg)
 
 
 def leg(c: float, a: float) -> float:
     """The other leg of a right triangle with hypotenuse c and leg a."""
     if _number(a) > _number(c):
-        raise CalcError("a leg cannot be longer than the hypotenuse")
+        raise CalcError("en katet kan inte vara längre än hypotenusan")
     return math.sqrt(c * c - a * a)
 
 
@@ -81,7 +81,7 @@ def triangle(a: float, b: float, c: float) -> dict:
     a, b, c = sides = (_number(a), _number(b), _number(c))
     longest = max(sides)
     if min(sides) <= 0 or longest >= sum(sides) - longest:
-        raise CalcError("these sides do not make a triangle")
+        raise CalcError("de här sidorna bildar ingen triangel")
 
     def angle(opp, x, y):  # law of cosines
         cos = (x * x + y * y - opp * opp) / (2 * x * y)
@@ -100,7 +100,7 @@ def area(points) -> float:
     """Area of a polygon from its corners (shoelace formula)."""
     pts = [(_number(x), _number(y)) for x, y in points]
     if len(pts) < 3:
-        raise CalcError("a polygon needs at least 3 corners")
+        raise CalcError("en polygon behöver minst 3 hörn")
     pairs = zip(pts, pts[1:] + pts[:1], strict=True)
     twice = sum(x0 * y1 - x1 * y0 for (x0, y0), (x1, y1) in pairs)
     return abs(twice) / 2
@@ -125,7 +125,7 @@ def _material(name: str) -> dict:
             return m
     hits = knowledge.lookup(str(name), kind="material", limit=1)
     if not hits:
-        raise CalcError(f"unknown material {name!r}")
+        raise CalcError(f"okänt material {name!r}")
     return hits[0]
 
 
@@ -133,7 +133,7 @@ def density(material: str) -> float:
     """Approximate density in kg/m³ of a material in the knowledge base."""
     m = _material(material)
     if not m.get("density"):
-        raise CalcError(f"no density for {material!r}")
+        raise CalcError(f"ingen densitet för {material!r}")
     return m["density"]
 
 
@@ -172,7 +172,7 @@ def u_value(layers, kind: str = "wall") -> dict:
     bridges at connections and, for "ground", the ground itself are left out,
     so the estimate is not an energy calculation."""
     if kind not in SURFACE_R:
-        raise CalcError(f"kind must be one of {', '.join(SURFACE_R)}")
+        raise CalcError(f"kind ska vara en av {', '.join(SURFACE_R)}")
     rsi, rse = SURFACE_R[kind]
     items = [_layer(x) for x in layers]
     for i in range(len(items) - 1, -1, -1):
@@ -221,14 +221,14 @@ def weight(volume_m3: float, material: str) -> float:
 def count(length: float, cc: float) -> int:
     """Pieces at c/c spacing along a length, both ends included (joists, studs)."""
     if _number(cc) <= 0:
-        raise CalcError("spacing must be positive")
+        raise CalcError("spacing ska vara positivt")
     return math.floor(_number(length) / cc + 1e-9) + 1
 
 
 def pieces(total: float, piece: float) -> int:
     """Whole pieces of one length needed for a total length."""
     if _number(piece) <= 0:
-        raise CalcError("piece length must be positive")
+        raise CalcError("längden på en bit ska vara positiv")
     return math.ceil(_number(total) / piece - 1e-9)
 
 
@@ -317,7 +317,7 @@ def _eval(node: ast.AST):
     if isinstance(node, ast.Name):
         if node.id in CONSTANTS:
             return CONSTANTS[node.id]
-        raise CalcError(f"unknown name {node.id!r}")
+        raise CalcError(f"okänt namn {node.id!r}")
     if isinstance(node, (ast.Tuple, ast.List)):
         return [_eval(x) for x in node.elts]
     if isinstance(node, ast.Set):
@@ -329,17 +329,17 @@ def _eval(node: ast.AST):
         left, right = _eval(node.left), _eval(node.right)
         if isinstance(left, (set, frozenset)) and isinstance(right, (set, frozenset)):
             if type(node.op) not in _SET_OPS:
-                raise CalcError("sets take |, &, - and ^")
+                raise CalcError("mängder tar |, &, - och ^")
             return _SET_OPS[type(node.op)](left, right)
         if type(node.op) not in _ARITH:
-            raise CalcError("unsupported operator")
+            raise CalcError("operatorn stöds inte")
         left, right = _number(left), _number(right)
         if isinstance(node.op, ast.Pow) and (abs(right) > 64 or abs(left) > 1e12):
-            raise CalcError("power too large")
+            raise CalcError("för stor potens")
         try:
             return _ARITH[type(node.op)](left, right)
         except ZeroDivisionError:
-            raise CalcError("division by zero") from None
+            raise CalcError("division med noll") from None
     if isinstance(node, ast.Compare):
         left = _eval(node.left)
         for op, comp in zip(node.ops, node.comparators, strict=True):
@@ -353,11 +353,11 @@ def _eval(node: ast.AST):
         try:
             return value[key]
         except (KeyError, IndexError, TypeError):
-            raise CalcError(f"no item {key!r}") from None
+            raise CalcError(f"inget element {key!r}") from None
     if isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
         f = FUNCTIONS.get(node.func.id)
         if f is None:
-            raise CalcError(f"unknown function {node.func.id!r}")
+            raise CalcError(f"okänd funktion {node.func.id!r}")
         args = [_eval(a) for a in node.args]
         kwargs = {k.arg: _eval(k.value) for k in node.keywords if k.arg}
         try:
@@ -366,13 +366,13 @@ def _eval(node: ast.AST):
             raise
         except (TypeError, ValueError, OverflowError) as e:
             raise CalcError(f"{node.func.id}: {e}") from None
-    raise CalcError(f"not allowed: {ast.dump(node)[:60]}")
+    raise CalcError(f"inte tillåtet: {ast.dump(node)[:60]}")
 
 
 def _clean(value):
     if isinstance(value, float):
         if not math.isfinite(value):
-            raise CalcError("the result is not a finite number")
+            raise CalcError("resultatet är inget ändligt tal")
         value = round(value, 6)
         return 0.0 if value == 0 else value
     if isinstance(value, dict):
@@ -388,9 +388,9 @@ def evaluate(expression: str):
     """The value of ``expression``: a number, bool, list (sets come back
     sorted) or dict. Raises :class:`CalcError` with a readable reason."""
     if len(expression) > MAX_LENGTH:
-        raise CalcError("expression too long")
+        raise CalcError("för långt uttryck")
     try:
         tree = ast.parse(expression.strip(), mode="eval")
     except SyntaxError as e:
-        raise CalcError(f"syntax error: {e.msg}") from None
+        raise CalcError(f"syntaxfel: {e.msg}") from None
     return _clean(_eval(tree))

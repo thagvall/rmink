@@ -184,7 +184,7 @@ def tablet_size(device: DeviceProfile, orientation: str) -> pymupdf.Rect:
 def choose_orientation(src: pymupdf.Document, numbers: list[int], orientation: str) -> str:
     """The tablet pages lie as most of the sheets do; the tablet turns its menus with them."""
     if orientation not in ORIENTATIONS:
-        raise ValueError(f"Orientation is one of {', '.join(ORIENTATIONS)}")
+        raise ValueError(f"Orienteringen är en av {', '.join(ORIENTATIONS)}")
     if orientation != "auto":
         return orientation
     wide = sum(src[n].rect.width > src[n].rect.height for n in numbers)
@@ -401,13 +401,13 @@ def build_pack(
     A legend found goes on every tile beside the sheet, or, when it would be too
     small there to read, on a page of its own that every tile has a button to."""
     if zoom <= 0:
-        raise ValueError("Zoom must be above 0")
+        raise ValueError("Zoom måste vara över 0")
     src = pymupdf.open(stream=source, filetype="pdf")
     if src.needs_pass:
-        raise ValueError("The sheet is password protected")
+        raise ValueError("Ritningen är lösenordsskyddad")
     numbers = parse_page_ranges(pages, src.page_count)
     if not numbers:
-        raise ValueError(f"The sheet has no such pages; it has {src.page_count}")
+        raise ValueError(f"Ritningen har inga sådana sidor; den har {src.page_count}")
     orientation = choose_orientation(src, numbers, orientation)
     tablet = tablet_size(device, orientation)
     out = pymupdf.open()
@@ -428,7 +428,9 @@ def build_pack(
             legends[number] = tuple(found)
         own_page = found is not None and strip is None
         if len(tiles) + len(rects) + 1 + own_page > MAX_PAGES:
-            raise ValueError(f"Over {MAX_PAGES} tablet pages; use a lower zoom or fewer pages")
+            raise ValueError(
+                f"Över {MAX_PAGES} sidor på plattan; välj lägre zoom eller färre sidor"
+            )
         page.set_rotation(0)
 
         fit = min(tablet.width / width, tablet.height / height)
@@ -565,7 +567,9 @@ def parse_legend(value: str) -> str | Box:
     except ValueError:
         x0 = y0 = x1 = y1 = 0.0
     if x1 <= x0 or y1 <= y0:
-        raise ValueError('The legend is "auto", "none" or x0,y0,x1,y1 in mm from the top left')
+        raise ValueError(
+            'Teckenförklaringen är "auto", "none" eller x0,y0,x1,y1 i mm från övre vänstra hörnet'
+        )
     return (x0, y0, x1, y1)
 
 
@@ -578,9 +582,9 @@ def layout(manifest: Manifest) -> list[dict]:
         if legend is None:
             where = None
         elif any(t.kind == "legend" for t in tiles):
-            where = "own page"
+            where = "egen sida"
         else:
-            where = "beside each tile"
+            where = "bredvid varje ruta"
         out.append(
             {
                 "sheet_page": number + 1,

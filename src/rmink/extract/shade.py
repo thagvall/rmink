@@ -60,7 +60,7 @@ def shade(
         return ShadeResult(hatch(tone, to_dev, pen_width, density, budget, cross=True), None)
     if style == Shading.pencil:
         return ShadeResult(pencil(tone, to_dev, pen_width, density, budget), Pen.PENCIL_2)
-    raise ValueError(f"Unknown shading: {style}")
+    raise ValueError(f"Okänd skuggning: {style}")
 
 
 def _dot(x: float, y: float, w: float, to_dev: float) -> ShadePath:

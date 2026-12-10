@@ -54,12 +54,12 @@ def test_it_turns_the_paper_to_fit():
 
 
 def test_a_scale_that_does_not_fit_is_refused():
-    with pytest.raises(ValueError, match="does not fit"):
+    with pytest.raises(ValueError, match="får inte plats"):
         choose_sheet(60000, 40000, "a4", 20)
 
 
 def test_an_unknown_paper_is_refused():
-    with pytest.raises(ValueError, match="Unknown paper"):
+    with pytest.raises(ValueError, match="Okänt pappersformat"):
         choose_sheet(1, 1, "b5")
 
 
@@ -124,7 +124,7 @@ def test_rotated_dimension_text_stays_on_the_sheet():
 def test_no_written_measurements_is_refused():
     d = plan()
     d.dimensions = []
-    with pytest.raises(ValueError, match="no written measurements"):
+    with pytest.raises(ValueError, match="inga skrivna mått"):
         drawing_pdf(d)
 
 

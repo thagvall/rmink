@@ -19,7 +19,7 @@ from rmink.options import ConvertOptions, FillMode, Mode, PenChoice, Shading
 from rmink.support import support_url
 
 app = typer.Typer(
-    help="Convert images, photos, SVGs and PDFs into native, editable reMarkable ink.",
+    help="Omvandla bilder, foton, SVG och PDF till riktigt, redigerbart reMarkable-bläck.",
     no_args_is_help=True,
     add_completion=False,
 )
@@ -31,8 +31,10 @@ def _root(
         str | None,
         typer.Option(
             "--via",
-            help="Where notebooks are left and fetched: cloud, usb, folder:PATH or a plugin's "
-            "NAME:ARG (default: what `rmink transport use` saved, else the cloud)",
+            help=(
+                "Var anteckningsböcker lämnas och hämtas: cloud, usb, folder:PATH eller ett "
+                "tilläggs NAME:ARG (standard: det som `rmink transport use` sparade, annars molnet)"
+            ),
         ),
     ] = None,
 ) -> None:
@@ -40,24 +42,29 @@ def _root(
         os.environ["RMINK_TRANSPORT"] = via
 
 
-Inputs = Annotated[list[Path], typer.Argument(help="PDF, SVG or image files", exists=True)]
+Inputs = Annotated[list[Path], typer.Argument(help="PDF-, SVG- eller bildfiler", exists=True)]
 Device = Annotated[str, typer.Option("--device", "-d", help="rm2 | pure | pro | move")]
-ModeOpt = Annotated[Mode, typer.Option(help="How ink is extracted")]
-Colors = Annotated[str, typer.Option(help="auto | mono | number of colour clusters")]
-PenOpt = Annotated[PenChoice, typer.Option(help="Tablet pen used for the strokes")]
-Width = Annotated[float, typer.Option(help="Outline/hatch pen width in device px")]
-FillOpt = Annotated[FillMode, typer.Option(help="How filled areas are drawn")]
-ShadingOpt = Annotated[Shading, typer.Option(help="Grey tones for photos and images")]
-Density = Annotated[float, typer.Option(help="Shading density (1 = normal)")]
-Contrast = Annotated[float, typer.Option(help="Shading contrast (1 = normal)")]
-FitOpt = Annotated[Fit, typer.Option(help="page: fit page | width: fit width | none: true size")]
-Margin = Annotated[float, typer.Option(help="Page margin in mm")]
-Threshold = Annotated[str, typer.Option(help="auto or a 0-255 ink threshold for rasters")]
-Simplify = Annotated[float, typer.Option(help="Simplification tolerance in device px")]
-ThickPx = Annotated[float, typer.Option(help="Raster ink wider than this is outlined")]
-MaxPoints = Annotated[int, typer.Option(help="Point budget per page")]
-Pages = Annotated[str | None, typer.Option(help="PDF pages, e.g. 1-3,7")]
-Seed = Annotated[int | None, typer.Option(help="Deterministic UUIDs (for tests)")]
+ModeOpt = Annotated[Mode, typer.Option(help="Hur bläcket tas fram")]
+Colors = Annotated[str, typer.Option(help="auto | mono | antal färggrupper")]
+PenOpt = Annotated[PenChoice, typer.Option(help="Plattans penna för strecken")]
+Width = Annotated[float, typer.Option(help="Pennbredd för kontur och skraffering, i plattans px")]
+FillOpt = Annotated[FillMode, typer.Option(help="Hur fyllda ytor ritas")]
+ShadingOpt = Annotated[Shading, typer.Option(help="Gråtoner för foton och bilder")]
+Density = Annotated[float, typer.Option(help="Skuggningens täthet (1 = normal)")]
+Contrast = Annotated[float, typer.Option(help="Skuggningens kontrast (1 = normal)")]
+FitOpt = Annotated[
+    Fit,
+    typer.Option(
+        help=("page: passa in på sidan | width: passa in på bredden | none: verklig storlek")
+    ),
+]
+Margin = Annotated[float, typer.Option(help="Sidmarginal i mm")]
+Threshold = Annotated[str, typer.Option(help="auto eller 0-255, gränsen för bläck i bilder")]
+Simplify = Annotated[float, typer.Option(help="Tolerans för förenkling, i plattans px")]
+ThickPx = Annotated[float, typer.Option(help="Bläck i en bild som är bredare än så får kontur")]
+MaxPoints = Annotated[int, typer.Option(help="Högsta antal punkter per sida")]
+Pages = Annotated[str | None, typer.Option(help="Sidor i en PDF, t.ex. 1-3,7")]
+Seed = Annotated[int | None, typer.Option(help="Förutsägbara UUID:er (för tester)")]
 Verbose = Annotated[bool, typer.Option("--verbose", "-v")]
 
 
@@ -82,8 +89,8 @@ def _with_recipe(opts: ConvertOptions, key: str) -> ConvertOptions:
 @app.command()
 def convert(
     inputs: Inputs,
-    output: Annotated[Path | None, typer.Option("--output", "-o", help="Output .rmdoc")] = None,
-    name: Annotated[str | None, typer.Option(help="Notebook name on the tablet")] = None,
+    output: Annotated[Path | None, typer.Option("--output", "-o", help="Utfil, .rmdoc")] = None,
+    name: Annotated[str | None, typer.Option(help="Anteckningsbokens namn på plattan")] = None,
     device: Device = "rm2",
     mode: ModeOpt = Mode.auto,
     colors: Colors = "auto",
@@ -103,15 +110,20 @@ def convert(
     recipe: Annotated[
         str | None,
         typer.Option(
-            help="A named set of settings (see `rmink recipes`); the options you give beside it win"
+            help=(
+                "En namngiven uppsättning inställningar (se `rmink recipes`); alternativ du anger "
+                "bredvid gäller före"
+            )
         ),
     ] = None,  # fmt: skip
-    preview: Annotated[Path | None, typer.Option(help="Also write a PNG preview")] = None,
-    compress: Annotated[bool, typer.Option(help="Deflate the archive")] = False,
+    preview: Annotated[
+        Path | None, typer.Option(help=("Skriv också en förhandsbild som PNG"))
+    ] = None,
+    compress: Annotated[bool, typer.Option(help="Komprimera arkivet")] = False,
     seed: Seed = None,
     verbose: Verbose = False,
 ) -> None:
-    """Convert inputs into one .rmdoc notebook (one page per image / PDF page)."""
+    """Omvandla filer till en .rmdoc-anteckningsbok (en sida per bild eller PDF-sida)."""
     _setup_logging(verbose)
     opts = _options(
         device=device, mode=mode, colors=colors, pen=pen, width=width, fill=fill, shading=shading,
@@ -128,17 +140,17 @@ def convert(
     try:
         result = api.convert(inputs, output, opts, preview=preview)
     except (ValueError, FileNotFoundError, RuntimeError) as e:
-        typer.secho(f"error: {e}", fg="red", err=True)
+        typer.secho(f"fel: {e}", fg="red", err=True)
         raise typer.Exit(1) from e
     for w in result.warnings:
-        typer.secho(f"warning: {w}", fg="yellow", err=True)
+        typer.secho(f"varning: {w}", fg="yellow", err=True)
     total = sum(p.strokes for p in result.pages)
     typer.echo(
-        f"{result.path}  ({len(result.pages)} pages, {total} strokes, "
+        f"{result.path}  ({len(result.pages)} sidor, {total} streck, "
         f"{result.size_bytes / 1000:.0f} kB, {result.device})"
     )
     if result.preview_path:
-        typer.echo(f"preview: {result.preview_path}")
+        typer.echo(f"förhandsbild: {result.preview_path}")
 
 
 @app.command()
@@ -160,7 +172,7 @@ def preview(
     pages: Pages = None,
     verbose: Verbose = False,
 ) -> None:
-    """Render what the converted ink will look like, without writing a notebook."""
+    """Visa hur det omvandlade bläcket kommer att se ut, utan att skriva en anteckningsbok."""
     _setup_logging(verbose)
     opts = _options(
         device=device, mode=mode, colors=colors, pen=pen, width=width, fill=fill,
@@ -170,22 +182,22 @@ def preview(
     rendered = api.render(inputs, opts)
     api.save_preview(rendered.images, output)
     for w in rendered.warnings:
-        typer.secho(f"warning: {w}", fg="yellow", err=True)
+        typer.secho(f"varning: {w}", fg="yellow", err=True)
     typer.echo(str(output))
 
 
 @app.command()
 def inspect(path: Annotated[Path, typer.Argument(exists=True)]) -> None:
-    """Show pages, strokes, pens and colours of a .rmdoc or .rm file."""
+    """Visa sidor, streck, pennor och färger i en .rmdoc- eller .rm-fil."""
     typer.echo(json.dumps(api.inspect(path), indent=2))
 
 
 @app.command()
 def repair(
-    path: Annotated[Path, typer.Argument(exists=True, help="Broken .rmdoc / .zip")],
+    path: Annotated[Path, typer.Argument(exists=True, help="Trasig .rmdoc / .zip")],
     output: Annotated[Path | None, typer.Option("--output", "-o")] = None,
 ) -> None:
-    """Fix a notebook that was unpacked and re-zipped (e.g. by Safari or Finder on a Mac)."""
+    """Laga en anteckningsbok som packats upp och zippats om (t.ex. av Safari eller Finder)."""
     from rmink.package.rmdoc import repair_rmdoc
 
     stem = path.name.removesuffix(".zip").removesuffix(".rmdoc")
@@ -195,17 +207,17 @@ def repair(
     try:
         repair_rmdoc(path, dst)
     except (ValueError, zipfile.BadZipFile) as e:
-        typer.secho(f"error: {e}", fg="red", err=True)
+        typer.secho(f"fel: {e}", fg="red", err=True)
         raise typer.Exit(1) from e
     typer.echo(str(dst))
 
 
 @app.command()
 def devices() -> None:
-    """List device profiles."""
+    """Lista plattorna som stöds."""
     for d in all_devices().values():
-        status = "verified" if d.verified else "beta"
-        colour = "colour" if d.color else "mono"
+        status = "kontrollerad" if d.verified else "beta"
+        colour = "färg" if d.color else "mono"
         typer.echo(f"{d.key:6} {d.name:28} {d.width}x{d.height} {d.dpi:g} dpi {colour:6} {status}")
 
 
@@ -214,33 +226,33 @@ def calibrate(
     device: Device = "rm2",
     output: Annotated[Path, typer.Option("--output", "-o")] = Path("rmink-calibration.rmdoc"),
 ) -> None:
-    """Write a ruler page; measure it on the tablet to verify the scale."""
+    """Skriv en sida med linjal; mät den på plattan för att kontrollera skalan."""
     path = api.calibration_sheet(device, output)
     typer.echo(
-        f"{path}\nOpen it on the tablet: the long ticks are 10 mm apart and the square is "
-        "50 mm. If they are off, set ink_scale for this device in "
+        f"{path}\nÖppna den på plattan: de långa strecken är 10 mm isär och kvadraten är "
+        "50 mm. Om det inte stämmer, sätt ink_scale för den här plattan i "
         "~/.config/rmink/devices.toml."
     )
 
 
 @app.command()
 def web(
-    host: Annotated[str, typer.Option(help="Interface to bind")] = "127.0.0.1",
+    host: Annotated[str, typer.Option(help="Nätverksgränssnitt att lyssna på")] = "127.0.0.1",
     port: Annotated[int, typer.Option(help="Port")] = 8765,
     open_browser: Annotated[bool, typer.Option("--open/--no-open")] = True,
 ) -> None:
-    """Start the web UI: drop files, preview the ink, download the notebook."""
+    """Starta webbgränssnittet: släpp filer, förhandsgranska bläcket, ladda ner anteckningsboken."""
     try:
         import uvicorn
 
         from rmink.web import create_app
     except ImportError as e:
-        typer.secho("The web UI needs: pip install 'rmink[web]'", fg="red", err=True)
+        typer.secho("Webbgränssnittet kräver: pip install 'rmink[web]'", fg="red", err=True)
         raise typer.Exit(1) from e
     url = f"http://{'localhost' if host in ('127.0.0.1', '0.0.0.0') else host}:{port}"
-    typer.echo(f"rmink web UI on {url}  (Ctrl+C to stop)")
+    typer.echo(f"rminks webbgränssnitt på {url}  (Ctrl+C för att stoppa)")
     if support := support_url():
-        typer.echo(f"rmink is free. If it is useful to you, you can support it: {support}")
+        typer.echo(f"rmink är gratis. Om du har nytta av det kan du stödja det: {support}")
     if open_browser:
         import threading
         import webbrowser
@@ -256,19 +268,21 @@ def _via():
     try:
         via = transport.default()
     except transport.TransportError as e:
-        typer.secho(f"error: {e}", fg="red", err=True)
+        typer.secho(f"fel: {e}", fg="red", err=True)
         raise typer.Exit(1) from e
     if via is None:
         typer.secho(
-            f"error: rmink is not connected to reMarkable Cloud; run: rmink cloud connect CODE "
-            f"({cloud.CONNECT_URL}), or work from a folder: rmink transport use folder:PATH",
+            f"fel: rmink är inte anslutet till reMarkable Cloud; kör: rmink cloud connect KOD "
+            f"({cloud.CONNECT_URL}), eller arbeta från en mapp: rmink transport use folder:PATH",
             fg="red", err=True,
         )  # fmt: skip
         raise typer.Exit(1)
     return via
 
 
-cloud_app = typer.Typer(help="reMarkable Cloud: connect, list, download and upload notebooks.")
+cloud_app = typer.Typer(
+    help=("reMarkable Cloud: anslut, lista, hämta och ladda upp anteckningsböcker.")
+)
 app.add_typer(cloud_app, name="cloud")
 
 
@@ -277,7 +291,7 @@ def _token() -> str:
 
     token = cloud.load_token()
     if not token:
-        typer.secho(f"Not connected; run: rmink cloud connect CODE ({cloud.CONNECT_URL})",
+        typer.secho(f"Inte ansluten; kör: rmink cloud connect KOD ({cloud.CONNECT_URL})",
                     fg="red", err=True)  # fmt: skip
         raise typer.Exit(1)
     return token
@@ -285,17 +299,17 @@ def _token() -> str:
 
 @cloud_app.command("connect")
 def cloud_connect(
-    code: Annotated[str, typer.Argument(help="One-time code from my.remarkable.com")],
+    code: Annotated[str, typer.Argument(help="Engångskod från my.remarkable.com")],
 ) -> None:
-    """Connect to your reMarkable Cloud and remember the connection."""
+    """Anslut till ditt reMarkable Cloud och kom ihåg anslutningen."""
     from rmink import cloud
 
-    typer.echo(f"Connected; token saved in {cloud.save_token(cloud.connect(code))}")
+    typer.echo(f"Ansluten; nyckeln är sparad i {cloud.save_token(cloud.connect(code))}")
 
 
 @cloud_app.command("ls")
 def cloud_ls(path: Annotated[str, typer.Argument()] = "/") -> None:
-    """List documents and folders."""
+    """Lista dokument och mappar."""
     from rmink import cloud
 
     for e in cloud.ls(_token(), path):
@@ -304,10 +318,10 @@ def cloud_ls(path: Annotated[str, typer.Argument()] = "/") -> None:
 
 @cloud_app.command("get")
 def cloud_get(
-    path: Annotated[str, typer.Argument(help='Document path, e.g. "/Altan"')],
+    path: Annotated[str, typer.Argument(help='Dokumentets sökväg, t.ex. "/Altan"')],
     output: Annotated[Path | None, typer.Option("--output", "-o")] = None,
 ) -> None:
-    """Download a notebook as .rmdoc."""
+    """Hämta en anteckningsbok som .rmdoc."""
     from rmink import cloud
 
     dst = output or Path(f"{path.rstrip('/').rsplit('/', 1)[-1]}.rmdoc")
@@ -317,21 +331,25 @@ def cloud_get(
 
 @cloud_app.command("put")
 def cloud_put(path: Annotated[Path, typer.Argument(exists=True)]) -> None:
-    """Upload a .rmdoc to the root of your cloud."""
+    """Ladda upp en .rmdoc till roten av ditt moln."""
     from rmink import cloud
 
-    typer.echo(f"Sent as {cloud.put(path, _token())!r}")
+    typer.echo(f"Skickad som {cloud.put(path, _token())!r}")
 
 
 @app.command()
 def sketch(
-    document: Annotated[str, typer.Argument(help='Local .rmdoc or cloud path like "/Altan"')],
-    page: Annotated[int, typer.Option(help="1-based page")] = 1,
+    document: Annotated[
+        str, typer.Argument(help=('Lokal .rmdoc eller sökväg i molnet som "/Altan"'))
+    ],
+    page: Annotated[int, typer.Option(help="Sidnummer, från 1")] = 1,
     device: Device = "rm2",
-    since: Annotated[str | None, typer.Option(help="Saved drawing: only newer strokes")] = None,
-    overlay: Annotated[Path | None, typer.Option(help="Write the numbered groups as PNG")] = None,
+    since: Annotated[str | None, typer.Option(help="Sparad ritning: bara nyare streck")] = None,
+    overlay: Annotated[
+        Path | None, typer.Option(help=("Skriv de numrerade grupperna som PNG"))
+    ] = None,
 ) -> None:
-    """Read a hand-drawn page as numbered stroke groups with fitted shapes (JSON)."""
+    """Läs en handritad sida som numrerade streckgrupper med anpassade former (JSON)."""
     from rmink.devices import get_device
     from rmink.drawing import workflow
 
@@ -345,14 +363,15 @@ def sketch(
 
 @app.command()
 def draw(
-    drawing: Annotated[Path, typer.Argument(exists=True, help="Drawing JSON")],
+    drawing: Annotated[Path, typer.Argument(exists=True, help="Drawing-JSON")],
     output: Annotated[Path | None, typer.Option("--output", "-o")] = None,
-    svg: Annotated[Path | None, typer.Option(help="Also write the clean page as SVG")] = None,
+    svg: Annotated[Path | None, typer.Option(help="Skriv också den digitala sidan som SVG")] = None,
     rectify: Annotated[bool, typer.Option("--rectify/--no-rectify")] = True,
-    send: Annotated[bool, typer.Option(help="Upload to reMarkable Cloud")] = False,
+    send: Annotated[bool, typer.Option(help="Ladda upp till reMarkable Cloud")] = False,
 ) -> None:
-    """Render a Drawing JSON as a clean revision notebook "<name> r<NN>"; --send puts it
-    in rmink/<name>/ in your cloud."""
+    """Rita en Drawing-JSON som en digital revision, anteckningsboken "<name> r<NN>"; --send
+    lägger den i rmink/<name>/ i ditt moln.
+    """
     from rmink.devices import get_device
     from rmink.drawing import workflow
     from rmink.drawing.render import page_svg, render_drawing
@@ -372,11 +391,11 @@ def draw(
         svg.write_text(page_svg(render_drawing(rev.drawing, dev), dev), encoding="utf-8")
     for row in workflow.check_dimensions(rev.drawing)["dimensions"]:
         if not row["consistent"]:
-            msg = f"{row['id']} {row['text']!r} is drawn {row['deviation_pct']:+}% off scale"
-            typer.secho(f"warning: {msg}", fg="yellow", err=True)
+            msg = f"{row['id']} {row['text']!r} är ritad {row['deviation_pct']:+}% från skalan"
+            typer.secho(f"varning: {msg}", fg="yellow", err=True)
     typer.echo(str(rev.path))
     if send:
-        typer.echo(f"Sent as {workflow.send_revision(rev, _via())!r}")
+        typer.echo(f"Skickad som {workflow.send_revision(rev, _via())!r}")
 
 
 @app.command(name="round")
@@ -384,34 +403,38 @@ def round_(
     document: Annotated[
         str,
         typer.Argument(
-            help='A drawing name ("Altan": its latest revision), a cloud path like '
-            '"/rmink/Garage", or a local .rmdoc'
+            help=(
+                'En ritnings namn ("Altan": dess senaste revision), en sökväg i molnet som '
+                '"/rmink/Garage", eller en lokal .rmdoc'
+            )
         ),
     ],
     device: Device = "rm2",
     effort: Annotated[str, typer.Option(help="low | medium | high | xhigh | max")] = "medium",
-    send: Annotated[bool, typer.Option("--send/--no-send", help="Upload the revision")] = True,
+    send: Annotated[bool, typer.Option("--send/--no-send", help="Ladda upp revisionen")] = True,
     note: Annotated[
-        str, typer.Option(help="An instruction for the round, as if typed on the tablet")
+        str, typer.Option(help="En instruktion för varvet, som om den skrivits på plattan")
     ] = "",
 ) -> None:
-    """Run one revision round with Claude (needs ANTHROPIC_API_KEY and rmink[rounds]).
-    Text typed or dictated in the notebook, or in a note beside it, is read as instructions."""
+    """Kör ett revisionsvarv med Claude (kräver ANTHROPIC_API_KEY och rmink[rounds]).
+    Text som skrivits eller dikterats i anteckningsboken, eller i en anteckning bredvid, läses
+    som instruktioner.
+    """
     try:
         from rmink.drawing.agent import RoundError, run_round
     except ImportError as e:
-        typer.secho("Rounds need: pip install 'rmink[rounds]'", fg="red", err=True)
+        typer.secho("Varv kräver: pip install 'rmink[rounds]'", fg="red", err=True)
         raise typer.Exit(1) from e
     from rmink.drawing.store import default_store
 
     try:
         r = run_round(document, device, default_store(), effort=effort, send=send, note=note)
     except RoundError as e:
-        typer.secho(f"error: {e}", fg="red", err=True)
+        typer.secho(f"fel: {e}", fg="red", err=True)
         raise typer.Exit(1) from e
-    where = f"sent as {r.sent_as!r}" if r.sent_as else "not sent"
+    where = f"skickad som {r.sent_as!r}" if r.sent_as else "inte skickad"
     cost = r.usage["usd"]
-    typer.echo(f"{r.drawing} r{r.revision:02d} ({where}) in {r.seconds:.0f} s, about {cost} USD")
+    typer.echo(f"{r.drawing} r{r.revision:02d} ({where}) på {r.seconds:.0f} s, cirka {cost} USD")
     typer.echo(r.summary)
     for q in r.open_questions:
         typer.echo(f"  ? {q}")
@@ -419,10 +442,11 @@ def round_(
 
 @app.command()
 def upgrade(
-    name: Annotated[str, typer.Argument(help="A saved drawing, e.g. Garage")],
+    name: Annotated[str, typer.Argument(help="En sparad ritning, t.ex. Garage")],
 ) -> None:
-    """Move a drawing made before 2.13 into rmink/Bygg/ and send it again drawn the
-    current way: enlarged to the page, three answer lines per remark."""
+    """Flytta en ritning gjord före 2.13 till rmink/Bygg/ och skicka den igen ritad på
+    dagens sätt: förstorad till sidan, tre svarsrader per anmärkning.
+    """
     from rmink import cloud
     from rmink.drawing import workflow
 
@@ -433,20 +457,21 @@ def upgrade(
     try:
         sent_as = workflow.upgrade(d, _via())
     except cloud.CloudError as e:
-        typer.secho(f"error: {e}", fg="red", err=True)
+        typer.secho(f"fel: {e}", fg="red", err=True)
         raise typer.Exit(1) from e
-    typer.echo(f"{d.name}: sent as {sent_as!r}")
+    typer.echo(f"{d.name}: skickad som {sent_as!r}")
 
 
 @app.command("store-push")
 def store_push(
-    url: Annotated[str, typer.Option(help="The rmink site")] = "https://rmink.vercel.app",
+    url: Annotated[str, typer.Option(help="rminks webbplats")] = "https://rmink.vercel.app",
     secret: Annotated[
         str, typer.Option(prompt=True, hide_input=True, envvar="RMINK_ROUNDS_SECRET")
     ] = "",
 ) -> None:
-    """Copy the drawings and workbooks saved on this computer to the site's database,
-    so /rounds shows them. The site keeps any newer revision it already has."""
+    """Kopiera ritningarna och arbetsböckerna som sparats på den här datorn till webbplatsens
+    databas, så att /rounds visar dem. Webbplatsen behåller en nyare revision den redan har.
+    """
     import httpx
 
     from rmink.drawing.store import FileStore
@@ -460,22 +485,24 @@ def store_push(
         timeout=120,
     )
     if r.status_code != 200:
-        typer.secho(f"error: {r.status_code} {r.text}", fg="red", err=True)
+        typer.secho(f"fel: {r.status_code} {r.text}", fg="red", err=True)
         raise typer.Exit(1)
     added = r.json()["added"]
-    typer.echo(f"Added {len(added)}: {', '.join(added) or '-'} ({len(body['links'])} links sent)")
+    typer.echo(
+        f"Lade till {len(added)}: {', '.join(added) or '-'} ({len(body['links'])} länkar skickade)"
+    )
 
 
 workbook_app = typer.Typer(
-    help="Workbooks: a linked PDF with answer boxes; handwritten answers become text."
+    help="Arbetsböcker: en länkad PDF med svarsrutor; handskrivna svar blir text."
 )
 app.add_typer(workbook_app, name="workbook")
 
 
 def _print_round(r) -> None:
-    where = f"sent as {r.sent_as!r}" if r.sent_as else "not sent"
+    where = f"skickad som {r.sent_as!r}" if r.sent_as else "inte skickad"
     cost = r.usage.get("usd", 0)
-    typer.echo(f"{r.drawing} r{r.revision:02d} ({where}) in {r.seconds:.0f} s, about {cost} USD")
+    typer.echo(f"{r.drawing} r{r.revision:02d} ({where}) på {r.seconds:.0f} s, cirka {cost} USD")
     typer.echo(r.summary)
     for q in r.open_questions:
         typer.echo(f"  ? {q}")
@@ -484,33 +511,35 @@ def _print_round(r) -> None:
 @workbook_app.command("new")
 def workbook_new(
     topic: Annotated[
-        str, typer.Argument(help='What it is about, e.g. "Bråk för åk 5"; with --group, wishes')
+        str,
+        typer.Argument(help=('Vad den handlar om, t.ex. "Bråk för åk 5"; med --group, önskemål')),
     ] = "",
-    name: Annotated[str | None, typer.Option(help="Folder name on the tablet")] = None,
+    name: Annotated[str | None, typer.Option(help="Mappnamn på plattan")] = None,
     group: Annotated[
-        str | None, typer.Option(help="rmink skola group, e.g. brak-division (see: catalog)")
+        str | None, typer.Option(help="Grupp i rmink skola, t.ex. brak-division (se: catalog)")
     ] = None,
     topic_id: Annotated[
-        str | None, typer.Option(help="The group's topic, e.g. forlanga-forkorta")
+        str | None, typer.Option(help="Gruppens moment, t.ex. forlanga-forkorta")
     ] = None,
-    grade: Annotated[int | None, typer.Option(min=1, max=9, help="School year, 1-9")] = None,
+    grade: Annotated[int | None, typer.Option(min=1, max=9, help="Årskurs, 1-9")] = None,
     mode: Annotated[
-        str, typer.Option(help="practice: solutions hidden from the start; test: after grading")
+        str, typer.Option(help="practice: facit dolt från början; test: efter rättning")
     ] = "practice",
     device: Device = "rm2",
     effort: Annotated[str, typer.Option(help="low | medium | high | xhigh | max")] = "medium",
-    send: Annotated[bool, typer.Option("--send/--no-send", help="Upload it")] = True,
+    send: Annotated[bool, typer.Option("--send/--no-send", help="Ladda upp den")] = True,
 ) -> None:
-    """Have Claude write a workbook and put it in rmink/<name>/, or in
-    rmink/Skola/<group>/<name>/ with --group (needs ANTHROPIC_API_KEY)."""
+    """Låt Claude skriva en arbetsbok och lägg den i rmink/<name>/, eller i
+    rmink/Skola/<grupp>/<name>/ med --group (kräver ANTHROPIC_API_KEY).
+    """
     if mode not in ("practice", "test"):
-        raise typer.BadParameter("--mode is practice or test")
+        raise typer.BadParameter("--mode är practice eller test")
     if not group and len(topic.strip()) < 3:
-        raise typer.BadParameter("Say what it is about, or pick a --group")
+        raise typer.BadParameter("Ange vad den handlar om, eller välj en --group")
     try:
         from rmink.workbook.agent import RoundError, create_workbook
     except ImportError as e:
-        typer.secho("Workbooks need: pip install 'rmink[rounds]'", fg="red", err=True)
+        typer.secho("Arbetsböcker kräver: pip install 'rmink[rounds]'", fg="red", err=True)
         raise typer.Exit(1) from e
     from rmink.drawing.store import default_store
 
@@ -528,14 +557,14 @@ def workbook_new(
             grade=grade,
         )
     except RoundError as e:
-        typer.secho(f"error: {e}", fg="red", err=True)
+        typer.secho(f"fel: {e}", fg="red", err=True)
         raise typer.Exit(1) from e
     _print_round(r)
 
 
 @workbook_app.command("catalog")
 def workbook_catalog() -> None:
-    """List the rmink skola groups and topics a workbook can be written for."""
+    """Lista grupperna och momenten i rmink skola som en arbetsbok kan skrivas för."""
     from rmink.workbook import catalog
 
     for g in catalog.load():
@@ -547,12 +576,12 @@ def workbook_catalog() -> None:
 
 @workbook_app.command("move")
 def workbook_move(
-    name: Annotated[str, typer.Argument(help="The workbook, e.g. Bråktest")],
+    name: Annotated[str, typer.Argument(help="Arbetsboken, t.ex. Bråktest")],
     group: Annotated[
-        str, typer.Option(help="rmink skola group, e.g. procent or Matematik/Geometri")
+        str, typer.Option(help="Grupp i rmink skola, t.ex. procent eller Matematik/Geometri")
     ],
 ) -> None:
-    """Move a workbook, with its earlier revisions, into rmink/Skola/<group>/."""
+    """Flytta en arbetsbok, med sina tidigare revisioner, till rmink/Skola/<grupp>/."""
     from rmink import cloud
     from rmink.drawing.store import default_store
     from rmink.workbook import catalog, workflow
@@ -560,7 +589,7 @@ def workbook_move(
     store = default_store()
     wb = store.load_workbook(name)
     if wb is None:
-        raise typer.BadParameter(f'No saved workbook "{name}"')
+        raise typer.BadParameter(f'Det finns ingen sparad arbetsbok "{name}"')
     try:
         title = catalog.group_path(group)
     except ValueError as e:
@@ -569,17 +598,18 @@ def workbook_move(
     try:
         folder = workflow.move_to_group(wb, catalog.AREA, title, via, store)
     except cloud.CloudError as e:
-        typer.secho(f"error: {e}", fg="red", err=True)
+        typer.secho(f"fel: {e}", fg="red", err=True)
         raise typer.Exit(1) from e
-    typer.echo(f"{wb.name} is in {folder}")
+    typer.echo(f"{wb.name} ligger i {folder}")
 
 
 @workbook_app.command("relayout")
 def workbook_relayout(
-    name: Annotated[str, typer.Argument(help="The workbook, e.g. Bråktest")],
+    name: Annotated[str, typer.Argument(help="Arbetsboken, t.ex. Bråktest")],
 ) -> None:
-    """Send a workbook again in the current layout (clear of the tablet's toolbar) as its next
-    revision. Run a round first if you have written in it since the last one."""
+    """Skicka en arbetsbok igen i dagens layout (fri från plattans verktygsfält) som nästa
+    revision. Kör ett varv först om du har skrivit i den sedan det senaste.
+    """
     from rmink import cloud
     from rmink.drawing.store import default_store
     from rmink.workbook import workflow
@@ -588,17 +618,17 @@ def workbook_relayout(
     store = default_store()
     wb = store.load_workbook(name)
     if wb is None:
-        raise typer.BadParameter(f'No saved workbook "{name}"')
+        raise typer.BadParameter(f'Det finns ingen sparad arbetsbok "{name}"')
     if wb.layout >= LAYOUT:
-        typer.echo(f"{wb.name} already has the current layout")
+        typer.echo(f"{wb.name} har redan dagens layout")
         return
     via = _via()
     try:
         sent_as = workflow.relayout(wb, via, store)
     except cloud.CloudError as e:
-        typer.secho(f"error: {e}", fg="red", err=True)
+        typer.secho(f"fel: {e}", fg="red", err=True)
         raise typer.Exit(1) from e
-    typer.echo(f"{wb.name}: sent as {sent_as!r}")
+    typer.echo(f"{wb.name}: skickad som {sent_as!r}")
 
 
 @workbook_app.command("round")
@@ -606,42 +636,49 @@ def workbook_round(
     document: Annotated[
         str,
         typer.Argument(
-            help='A workbook name ("Bråk": its latest revision), a cloud path or a .rmdoc'
+            help=(
+                'En arbetsboks namn ("Bråk": dess senaste revision), en sökväg i molnet eller en '
+                ".rmdoc"
+            )
         ),
     ],
     ink: Annotated[
-        str, typer.Option(help="remove: drop the handwriting read; keep: hide it in a layer")
+        str, typer.Option(help="remove: ta bort den lästa handstilen; keep: göm den i ett lager")
     ] = "remove",
     effort: Annotated[str, typer.Option(help="low | medium | high | xhigh | max")] = "medium",
-    send: Annotated[bool, typer.Option("--send/--no-send", help="Upload the revision")] = True,
+    send: Annotated[bool, typer.Option("--send/--no-send", help="Ladda upp revisionen")] = True,
 ) -> None:
-    """Read the handwritten answers and send the next revision with them as text."""
+    """Läs de handskrivna svaren och skicka nästa revision med dem som text."""
     if ink not in ("remove", "keep"):
-        raise typer.BadParameter("--ink is remove or keep")
+        raise typer.BadParameter("--ink är remove eller keep")
     try:
         from rmink.workbook.agent import RoundError, run_round
     except ImportError as e:
-        typer.secho("Workbooks need: pip install 'rmink[rounds]'", fg="red", err=True)
+        typer.secho("Arbetsböcker kräver: pip install 'rmink[rounds]'", fg="red", err=True)
         raise typer.Exit(1) from e
     from rmink.drawing.store import default_store
 
     try:
         r = run_round(document, None, default_store(), ink=ink, effort=effort, send=send)
     except RoundError as e:
-        typer.secho(f"error: {e}", fg="red", err=True)
+        typer.secho(f"fel: {e}", fg="red", err=True)
         raise typer.Exit(1) from e
     _print_round(r)
 
 
 form_app = typer.Typer(
-    help="Forms to answer with the pen: scales, a matrix, a radar, a time line. "
-    "The place of a mark is the answer."
+    help=(
+        "Formulär att besvara med pennan: skalor, en matris, en radar, en tidslinje. Platsen för en"
+        " markering är svaret."
+    )
 )
 app.add_typer(form_app, name="form")
 
 AiDoctor = Annotated[
     Path | None,
-    typer.Option("--ai-doctor", help="The ai-doctor folder; or $RMINK_AI_DOCTOR, or the config"),
+    typer.Option(
+        "--ai-doctor", help=("ai-doctor-mappen; eller $RMINK_AI_DOCTOR, eller inställningarna")
+    ),
 ]
 
 
@@ -652,11 +689,11 @@ def _form_out(form, output: Path | None, device: str, send: bool) -> None:
     out = output or Path(f"{workflow.revision_title(form)}.rmdoc")
     try:
         path = workflow.build_revision(form, out, get_device(device))
-        typer.echo(f"{path} ({len(form.sections)} sections, {len(form.blocks())} blocks)")
+        typer.echo(f"{path} ({len(form.sections)} avsnitt, {len(form.blocks())} block)")
         if send:
-            typer.echo(f"Sent as {workflow.send(form, path, _via())!r}")
+            typer.echo(f"Skickad som {workflow.send(form, path, _via())!r}")
     except (workflow.FormError, _transport_error()) as e:
-        typer.secho(f"error: {e}", fg="red", err=True)
+        typer.secho(f"fel: {e}", fg="red", err=True)
         raise typer.Exit(1) from e
 
 
@@ -668,11 +705,11 @@ def _transport_error():
 
 @form_app.command("catalog")
 def form_catalog(
-    output: Annotated[Path | None, typer.Option("--output", "-o", help="Output .rmdoc")] = None,
+    output: Annotated[Path | None, typer.Option("--output", "-o", help="Utfil, .rmdoc")] = None,
     device: Device = "rm2",
-    send: Annotated[bool, typer.Option(help="Send to rmink/Konsult/ on the tablet")] = False,
+    send: Annotated[bool, typer.Option(help="Skicka till rmink/Konsult/ på plattan")] = False,
 ) -> None:
-    """Metodkatalogen: every way to ask, each with an example and a copy to try."""
+    """Metodkatalogen: alla sätt att fråga, vart och ett med ett exempel och en kopia att prova."""
     from rmink.forms import catalog
 
     _form_out(catalog.catalogue(), output, device, send)
@@ -680,20 +717,22 @@ def form_catalog(
 
 @form_app.command("new")
 def form_new(
-    client: Annotated[str, typer.Argument(help="The client's folder name in ai-doctor")] = "",
+    client: Annotated[str, typer.Argument(help="Kundens mappnamn i ai-doctor")] = "",
     area: Annotated[
-        str, typer.Argument(help="A diagnostic area to ask about: saljpipeline, kundnojdhet, ...")
+        str,
+        typer.Argument(help=("Ett diagnostikområde att fråga om: saljpipeline, kundnojdhet, ...")),
     ] = "",
     ai_doctor: AiDoctor = None,
-    example: Annotated[bool, typer.Option(help="A made-up client instead")] = False,
-    output: Annotated[Path | None, typer.Option("--output", "-o", help="Output .rmdoc")] = None,
+    example: Annotated[bool, typer.Option(help="En påhittad kund i stället")] = False,
+    output: Annotated[Path | None, typer.Option("--output", "-o", help="Utfil, .rmdoc")] = None,
     device: Device = "rm2",
     send: Annotated[
-        bool, typer.Option(help="Send to rmink/Konsult/<client>/; never through the cloud")
+        bool, typer.Option(help="Skicka till rmink/Konsult/<kund>/; aldrig genom molnet")
     ] = False,
 ) -> None:
-    """A client's interview form, with the branch's reference values and the
-    area's questions from ai-doctor."""
+    """En kunds intervjuformulär, med branschens referensvärden och områdets frågor
+    från ai-doctor.
+    """
     from rmink.forms import aidoctor, catalog, workflow
 
     try:
@@ -704,23 +743,24 @@ def form_new(
         else:
             raise workflow.FormError("Ange en kund, eller --example för en påhittad.")
     except workflow.FormError as e:
-        typer.secho(f"error: {e}", fg="red", err=True)
+        typer.secho(f"fel: {e}", fg="red", err=True)
         raise typer.Exit(1) from e
     _form_out(form, output, device, send)
 
 
 @form_app.command("reference")
 def form_reference(
-    part: Annotated[str, typer.Option(help="branscher, metod or kunder")] = "branscher",
+    part: Annotated[str, typer.Option(help="branscher, metod eller kunder")] = "branscher",
     ai_doctor: AiDoctor = None,
-    output: Annotated[Path | None, typer.Option("--output", "-o", help="Output .rmdoc")] = None,
+    output: Annotated[Path | None, typer.Option("--output", "-o", help="Utfil, .rmdoc")] = None,
     device: Device = "rm2",
     send: Annotated[
-        bool, typer.Option(help="Send to rmink/Konsult/; never through the cloud")
+        bool, typer.Option(help="Skicka till rmink/Konsult/; aldrig genom molnet")
     ] = False,
 ) -> None:
-    """ai-doctor's material to look things up in: the branches' reference values on scales
-    (branscher), the method files as outlines (metod), or the client folders counted (kunder)."""
+    """ai-doctors material att slå i: branschernas referensvärden på skalor (branscher),
+    metodfilerna som dispositioner (metod), eller kundmapparna räknade (kunder).
+    """
     from rmink.forms import aidoctor, workflow
 
     try:
@@ -733,7 +773,7 @@ def form_reference(
             raise workflow.FormError("--part är branscher, metod eller kunder.")
         form = parts[part](workflow.ai_doctor_root(ai_doctor))
     except workflow.FormError as e:
-        typer.secho(f"error: {e}", fg="red", err=True)
+        typer.secho(f"fel: {e}", fg="red", err=True)
         raise typer.Exit(1) from e
     _form_out(form, output, device, send)
 
@@ -742,21 +782,22 @@ def form_reference(
 def form_read(
     notebook: Annotated[
         str,
-        typer.Argument(help="A .rmdoc, the notebook's path on the tablet, or a client's name"),
+        typer.Argument(help="En .rmdoc, anteckningsbokens sökväg på plattan, eller en kunds namn"),
     ],
     output: Annotated[
-        Path | None, typer.Option("--output", "-o", help="Folder for the reading")
+        Path | None, typer.Option("--output", "-o", help="Mapp för läsningen")
     ] = None,
     texts: Annotated[
         Path | None,
-        typer.Option(exists=True, help="JSON with the handwriting read: {id: text}"),
+        typer.Option(exists=True, help="JSON med den lästa handstilen: {id: text}"),
     ] = None,
-    send: Annotated[bool, typer.Option(help="Send the next revision to the tablet")] = False,
+    send: Annotated[bool, typer.Option(help="Skicka nästa revision till plattan")] = False,
 ) -> None:
-    """Read what was marked on a form and write its next revision, with the answers drawn in.
+    """Läs det som markerats på ett formulär och skriv nästa revision, med svaren inritade.
 
-    Marks are read without a model. What was written by hand is saved as images; read
-    them, put the texts in a JSON file and run again with --texts."""
+    Markeringar läses utan modell. Det som skrivits för hand sparas som bilder; läs dem,
+    lägg texterna i en JSON-fil och kör igen med --texts.
+    """
     import json
 
     from rmink.forms import workflow
@@ -771,58 +812,58 @@ def form_read(
         given = json.loads(texts.read_text("utf-8")) if texts else None
         form, path = workflow.finish(reading, given, out)
     except (ValueError, workflow.FormError, _transport_error()) as e:
-        typer.secho(f"error: {e}", fg="red", err=True)
+        typer.secho(f"fel: {e}", fg="red", err=True)
         raise typer.Exit(1) from e
-    typer.echo(f"{reading.name or notebook}: {len(reading.values)} values read")
+    typer.echo(f"{reading.name or notebook}: {len(reading.values)} värden lästa")
     labels = reading.form.labels()
     for key, value in reading.values.items():
         base = key.removesuffix(":nu").removesuffix(":mal")
         typer.echo(f"  {key} = {value}  ({labels.get(key) or labels.get(base, '')})")
     for w in reading.written:
         typer.echo(
-            f"  written: {w.id} ({w.what})"
+            f"  skrivet: {w.id} ({w.what})"
             + (" = " + given[w.id] if given and w.id in given else "")
         )
     for u in reading.unclear:
-        typer.secho(f"  unclear: {u.id} ({u.what}): {u.why}", fg="yellow")
+        typer.secho(f"  otydligt: {u.id} ({u.what}): {u.why}", fg="yellow")
     for note in reading.notes:
-        typer.secho(f"  note: {note}", fg="yellow")
+        typer.secho(f"  obs: {note}", fg="yellow")
     if reading.added_pages:
         typer.secho(
-            f"  note: {reading.added_pages} pages added on the tablet are not read", fg="yellow"
+            f"  obs: {reading.added_pages} sidor som lagts till på plattan läses inte", fg="yellow"
         )
     if t := reading.taken:
         typer.echo(
-            f"  from {t.source}: {t.new} new, {t.changed} changed, {t.same} as before, "
-            f"{t.removed} removed, {t.outside} outside the planner's days"
-            + (f", {t.unseen} made there and not shown yet" if t.unseen else "")
+            f"  från {t.source}: {t.new} nya, {t.changed} ändrade, {t.same} som förut, "
+            f"{t.removed} borttagna, {t.outside} utanför kalenderns dagar"
+            + (f", {t.unseen} gjorda där och ännu inte visade" if t.unseen else "")
         )
         for why in t.skipped:
-            typer.secho(f"  not taken: {why}", fg="yellow")
+            typer.secho(f"  inte intagen: {why}", fg="yellow")
     typer.echo(f"{out / workflow.READING}")
     typer.echo(f"{path}")
     if send:
         try:
-            typer.echo(f"Sent as {workflow.send(form, path, _via())!r}")
+            typer.echo(f"Skickad som {workflow.send(form, path, _via())!r}")
         except (workflow.FormError, _transport_error()) as e:
-            typer.secho(f"error: {e}", fg="red", err=True)
+            typer.secho(f"fel: {e}", fg="red", err=True)
             raise typer.Exit(1) from e
 
 
 @form_app.command("save")
 def form_save(
-    reading: Annotated[Path, typer.Argument(help="The folder or lasning.json from form read")],
+    reading: Annotated[Path, typer.Argument(help="Mappen eller lasning.json från form read")],
     ai_doctor: AiDoctor = None,
-    replace: Annotated[bool, typer.Option(help="Write over an existing svar_<omrade>.md")] = False,
+    replace: Annotated[bool, typer.Option(help="Skriv över en befintlig svar_<omrade>.md")] = False,
 ) -> None:
-    """Write a form's answers into the client's folder in ai-doctor."""
+    """Skriv ett formulärs svar till kundens mapp i ai-doctor."""
     from rmink.forms import aidoctor, workflow
 
     try:
         form = workflow.saved_form(reading)
         files = aidoctor.save(workflow.ai_doctor_root(ai_doctor), form, replace)
     except workflow.FormError as e:
-        typer.secho(f"error: {e}", fg="red", err=True)
+        typer.secho(f"fel: {e}", fg="red", err=True)
         raise typer.Exit(1) from e
     for f in files:
         typer.echo(str(f))
@@ -830,42 +871,43 @@ def form_save(
 
 @form_app.command("selftest")
 def form_selftest(device: Device = "rm2") -> None:
-    """Draw known values as ink on the catalogue and read them back, without a tablet."""
+    """Rita kända värden som bläck på katalogen och läs tillbaka dem, utan platta."""
     from rmink.forms.selftest import run
 
     rows = run(device)
     wrong = [r for r in rows if not r[3]]
     for key, drawn, read, _ in wrong:
-        typer.secho(f"  {key}: drew {drawn}, read {read}", fg="red")
-    typer.echo(f"{len(rows) - len(wrong)} of {len(rows)} values read back as drawn")
+        typer.secho(f"  {key}: ritade {drawn}, läste {read}", fg="red")
+    typer.echo(f"{len(rows) - len(wrong)} av {len(rows)} värden lästes tillbaka som de ritades")
     if wrong:
         raise typer.Exit(1)
 
 
 planner_app = typer.Typer(
-    help="Planner: year, month, week and day pages to book and tick off with the pen.",
+    help="Kalender: års-, månads-, vecko- och dagsidor att boka och bocka av i med pennan.",
     no_args_is_help=True,
 )
 app.add_typer(planner_app, name="planner")
 
 Via = Annotated[
     str | None,
-    typer.Option("--via", help="usb, cloud or folder:PATH; else the transport in use"),
+    typer.Option("--via", help="usb, cloud eller folder:PATH; annars den väg som används"),
 ]
 
 
 @planner_app.command("new")
 def planner_new(
-    first: Annotated[str, typer.Option("--from", help="First month or day: 2026-12")],
-    last: Annotated[str, typer.Option("--to", help="Last month or day: 2027-02")],
-    name: Annotated[str, typer.Option(help="The planner's name on the tablet")] = "Kalender",
-    output: Annotated[Path | None, typer.Option("--output", "-o", help="Output .rmdoc")] = None,
+    first: Annotated[str, typer.Option("--from", help="Första månaden eller dagen: 2026-12")],
+    last: Annotated[str, typer.Option("--to", help="Sista månaden eller dagen: 2027-02")],
+    name: Annotated[str, typer.Option(help="Kalenderns namn på plattan")] = "Kalender",
+    output: Annotated[Path | None, typer.Option("--output", "-o", help="Utfil, .rmdoc")] = None,
     device: Device = "rm2",
-    send: Annotated[bool, typer.Option(help="Send to rmink/Kalender/ on the tablet")] = False,
+    send: Annotated[bool, typer.Option(help="Skicka till rmink/Kalender/ på plattan")] = False,
     via: Via = None,
 ) -> None:
-    """A planner for the months given: a page per year, month, week and day, linked to
-    each other along the top and down the right edge."""
+    """En kalender för de angivna månaderna: en sida per år, månad, vecka och dag, länkade
+    till varandra längs överkanten och nedför högerkanten.
+    """
     from rmink.devices import get_device
     from rmink.planner import workflow
 
@@ -873,20 +915,21 @@ def planner_new(
         planner = workflow.new(first, last, name)
         out = output or Path(f"{workflow.revision_title(planner)}.rmdoc")
         path = workflow.build_revision(planner, out, get_device(device))
-        typer.echo(f"{path} ({len(planner.layout.pages)} pages)")
+        typer.echo(f"{path} ({len(planner.layout.pages)} sidor)")
         if send:
             sent, left = workflow.send(planner, path, workflow.way(via))
-            typer.echo(f"Sent as {sent!r}")
+            typer.echo(f"Skickad som {sent!r}")
             _planner_left(left)
     except (workflow.PlannerError, _transport_error()) as e:
-        typer.secho(f"error: {e}", fg="red", err=True)
+        typer.secho(f"fel: {e}", fg="red", err=True)
         raise typer.Exit(1) from e
 
 
 def _planner_left(left: list[str]) -> None:
     if left:
         typer.secho(
-            "  earlier revisions still beside it (remove them on the tablet): " + ", ".join(left),
+            "  tidigare revisioner ligger kvar bredvid (ta bort dem på plattan): "
+            + ", ".join(left),
             fg="yellow",
         )
 
@@ -895,40 +938,45 @@ def _planner_left(left: list[str]) -> None:
 def planner_read(
     notebook: Annotated[
         str,
-        typer.Argument(help="A .rmdoc, the notebook's path on the tablet, or the planner's name"),
+        typer.Argument(
+            help=("En .rmdoc, anteckningsbokens sökväg på plattan, eller kalenderns namn")
+        ),
     ] = "Kalender",
     output: Annotated[
-        Path | None, typer.Option("--output", "-o", help="Folder for the reading")
+        Path | None, typer.Option("--output", "-o", help="Mapp för läsningen")
     ] = None,
     texts: Annotated[
         Path | None,
-        typer.Option(exists=True, help="JSON with the handwriting read: {id: text}"),
+        typer.Option(exists=True, help="JSON med den lästa handstilen: {id: text}"),
     ] = None,
     events: Annotated[
         Path | None,
-        typer.Option(exists=True, help="JSON with another calendar's events to take in"),
+        typer.Option(exists=True, help="JSON med en annan kalenders händelser att ta in"),
     ] = None,
     linked: Annotated[
         Path | None,
         typer.Option(
             exists=True,
-            help='JSON with bookings made in a calendar: {"source": "google", "ids": {b12: id}}',
+            help=(
+                'JSON med bokningar gjorda i en kalender: {"source": "google", "ids": {b12: id}}'
+            ),
         ),
     ] = None,
-    send: Annotated[bool, typer.Option(help="Send the next revision to the tablet")] = False,
+    send: Annotated[bool, typer.Option(help="Skicka nästa revision till plattan")] = False,
     via: Via = None,
 ) -> None:
-    """Read a planner and write its next revision: bookings and tasks printed, lengths and
-    crosses drawn in, and the ink that was not read left where it was.
+    """Läs en kalender och skriv nästa revision: bokningar och uppgifter tryckta, längder
+    och kryss inritade, och bläcket som inte lästes kvar där det var.
 
-    --events takes in another calendar's events (Google Calendar's own JSON, or the format
-    in docs/planner.md): new ones are booked, those taken before are changed where they are.
-    till_kalender.json lists the bookings written on the tablet that no calendar has; once
-    they are made there, run again with --linked and the ids they got.
+    --events tar in en annan kalenders händelser (Google Kalenders egen JSON, eller formatet
+    i docs/planner.md): nya bokas, de som tagits in tidigare ändras där de står.
+    till_kalender.json listar bokningarna skrivna på plattan som ingen kalender har; när de
+    är gjorda där, kör igen med --linked och de id de fick.
 
-    Crosses, lengths and lines through printed text are read without a model. Pages with
-    handwriting are saved as images; read them, put the texts in a JSON file by the ids
-    listed and run again with --texts."""
+    Kryss, längder och streck genom tryckt text läses utan modell. Sidor med handstil
+    sparas som bilder; läs dem, lägg texterna i en JSON-fil under de id som listas och kör
+    igen med --texts.
+    """
     import json
 
     from rmink.planner import workflow
@@ -948,7 +996,7 @@ def planner_read(
         made = json.loads(linked.read_text("utf-8")) if linked else None
         planner, path = workflow.finish(reading, given, out, events=others, linked=made)
     except (ValueError, workflow.PlannerError, _transport_error()) as e:
-        typer.secho(f"error: {e}", fg="red", err=True)
+        typer.secho(f"fel: {e}", fg="red", err=True)
         raise typer.Exit(1) from e
     typer.echo(f"{reading.name or notebook}: r{reading.planner.revision:02d}")
     for place, done in reading.boxes.items():
@@ -956,62 +1004,62 @@ def planner_read(
     for row, (start, end) in reading.spans.items():
         typer.echo(f"  {row}: {start // 60:02d}.{start % 60:02d}-{end // 60:02d}.{end % 60:02d}")
     for entry in reading.struck:
-        typer.echo(f"  struck: {entry}")
+        typer.echo(f"  struken: {entry}")
     for entry in reading.confirmed:
-        typer.echo(f"  confirmed: {entry}")
+        typer.echo(f"  bekräftad: {entry}")
     for page in reading.pages:
-        typer.echo(f"  written on {page.key} ({page.title}): skrivet-{page.key}.png")
+        typer.echo(f"  skrivet på {page.key} ({page.title}): skrivet-{page.key}.png")
         for f in page.fields:
             text = " = " + given[f.id] if given and f.id in given else ""
             typer.echo(f"    {f.id} ({f.label}){text}")
     for u in reading.unclear:
-        typer.secho(f"  unclear: {u.id} ({u.what}): {u.why}", fg="yellow")
+        typer.secho(f"  otydligt: {u.id} ({u.what}): {u.why}", fg="yellow")
     for note in reading.notes:
-        typer.secho(f"  note: {note}", fg="yellow")
+        typer.secho(f"  obs: {note}", fg="yellow")
     if reading.added_pages:
         typer.secho(
-            f"  note: {reading.added_pages} pages added on the tablet are not read", fg="yellow"
+            f"  obs: {reading.added_pages} sidor som lagts till på plattan läses inte", fg="yellow"
         )
     if t := reading.taken:
         typer.echo(
-            f"  from {t.source}: {t.new} new, {t.changed} changed, {t.same} as before, "
-            f"{t.removed} removed, {t.outside} outside the planner's days"
-            + (f", {t.unseen} made there and not shown yet" if t.unseen else "")
+            f"  från {t.source}: {t.new} nya, {t.changed} ändrade, {t.same} som förut, "
+            f"{t.removed} borttagna, {t.outside} utanför kalenderns dagar"
+            + (f", {t.unseen} gjorda där och ännu inte visade" if t.unseen else "")
         )
         for why in t.skipped:
-            typer.secho(f"  not taken: {why}", fg="yellow")
+            typer.secho(f"  inte intagen: {why}", fg="yellow")
     typer.echo(f"{out / workflow.READING}")
     waiting = json.loads((out / workflow.OUTGOING).read_text("utf-8"))
     if waiting:
-        typer.echo(f"  in no calendar yet: {len(waiting)} ({out / workflow.OUTGOING})")
-    typer.echo(f"{path} ({len(planner.bookings)} bookings, {len(planner.tasks)} tasks)")
+        typer.echo(f"  ännu inte i någon kalender: {len(waiting)} ({out / workflow.OUTGOING})")
+    typer.echo(f"{path} ({len(planner.bookings)} bokningar, {len(planner.tasks)} uppgifter)")
     if send:
         try:
             sent, left = workflow.send(planner, path, workflow.way(via))
-            typer.echo(f"Sent as {sent!r}")
+            typer.echo(f"Skickad som {sent!r}")
             _planner_left(left)
         except (workflow.PlannerError, _transport_error()) as e:
-            typer.secho(f"error: {e}", fg="red", err=True)
+            typer.secho(f"fel: {e}", fg="red", err=True)
             raise typer.Exit(1) from e
 
 
 @planner_app.command("selftest")
 def planner_selftest(device: Device = "rm2") -> None:
-    """Draw on a planner as a hand would and read it back: no tablet needed."""
+    """Rita i en kalender som en hand skulle och läs tillbaka det: ingen platta behövs."""
     from rmink.planner.selftest import run
 
     rows = run(device)
     for what, wanted, got, same in rows:
         if not same:
-            typer.secho(f"  {what}: wanted {wanted}, read {got}", fg="red")
+            typer.secho(f"  {what}: väntade {wanted}, läste {got}", fg="red")
     good = sum(same for *_, same in rows)
-    typer.echo(f"{good} of {len(rows)} read back as drawn")
+    typer.echo(f"{good} av {len(rows)} lästes tillbaka som de ritades")
     if good < len(rows):
         raise typer.Exit(1)
 
 
 sheet_app = typer.Typer(
-    help="PDF sheets on the tablet: send one, write on it, and pull the ink back onto the PDF."
+    help="PDF-ritningar på plattan: skicka en, skriv på den och hämta tillbaka bläcket till PDF:en."
 )
 app.add_typer(sheet_app, name="sheet")
 
@@ -1020,27 +1068,34 @@ SHEET_FOLDER = "rmink/Ark"
 
 @sheet_app.command("send")
 def sheet_send(
-    source: Annotated[Path, typer.Argument(exists=True, help="PDF sheet")],
-    output: Annotated[Path | None, typer.Option("--output", "-o", help="Output .rmdoc")] = None,
+    source: Annotated[Path, typer.Argument(exists=True, help="PDF-ritning")],
+    output: Annotated[Path | None, typer.Option("--output", "-o", help="Utfil, .rmdoc")] = None,
     device: Device = "rm2",
-    zoom: Annotated[float, typer.Option(help="1 shows the sheet at its printed size")] = 1.0,
+    zoom: Annotated[float, typer.Option(help="1 visar ritningen i tryckt storlek")] = 1.0,
     pages: Pages = None,
     orientation: Annotated[
-        str, typer.Option(help="auto turns the pages as most sheets lie; or portrait, landscape")
+        str,
+        typer.Option(
+            help=("auto vänder sidorna som de flesta ritningar ligger; eller portrait, landscape")
+        ),
     ] = "auto",
     legend: Annotated[
         str,
         typer.Option(
-            help="auto finds the legend or title block in the bottom right corner; "
-            "none; or x0,y0,x1,y1 in mm from the sheet's top left"
+            help=(
+                "auto hittar teckenförklaringen eller namnrutan i nedre högra hörnet; none; eller "
+                "x0,y0,x1,y1 i mm från ritningens övre vänstra hörn"
+            )
         ),
     ] = "auto",
-    send: Annotated[bool, typer.Option(help=f"Send to {SHEET_FOLDER}/ on the tablet")] = False,
+    send: Annotated[bool, typer.Option(help=f"Skicka till {SHEET_FOLDER}/ på plattan")] = False,
 ) -> None:
-    """Cut a PDF into tablet pages: an overview, then tiles that know their place on the sheet.
+    """Dela upp en PDF i sidor för plattan: en översikt, sedan rutor som vet sin plats på
+    ritningen.
 
-    Pages lie as the sheets do. A legend found is pasted beside every tile, or put on a
-    page of its own when it would be too small there."""
+    Sidorna ligger som ritningarna gör. En teckenförklaring som hittas klistras in bredvid
+    varje ruta, eller läggs på en egen sida när den skulle bli för liten där.
+    """
     from rmink.bridge.sheet import layout, parse_legend, write_pack
     from rmink.devices import get_device
 
@@ -1051,28 +1106,34 @@ def sheet_send(
             orientation=orientation, legend=parse_legend(legend),
         )  # fmt: skip
     except ValueError as e:
-        typer.secho(f"error: {e}", fg="red", err=True)
+        typer.secho(f"fel: {e}", fg="red", err=True)
         raise typer.Exit(1) from e
-    typer.echo(f"{out} ({len(manifest.tiles)} tablet pages, {manifest.orientation})")
+    typer.echo(f"{out} ({len(manifest.tiles)} sidor på plattan, {manifest.orientation})")
     for row in layout(manifest):
         if row["legend"]:
             x0, y0, x1, y1 = row["legend_mm"]
-            where = f"legend {x0},{y0},{x1},{y1} mm, {row['legend']}"
+            where = f"teckenförklaring {x0},{y0},{x1},{y1} mm, {row['legend']}"
         else:
-            where = "no legend" + (" found; give one with --legend" if legend == "auto" else "")
-        typer.echo(f"  sheet page {row['sheet_page']}: {row['tablet_pages']} pages, {where}")
+            where = "ingen teckenförklaring" + (
+                " hittades; ange en med --legend" if legend == "auto" else ""
+            )
+        typer.echo(f"  ritningens sida {row['sheet_page']}: {row['tablet_pages']} sidor, {where}")
     if send:
         name = _send_sheet(out, manifest.name)
-        typer.echo(f"Sent as {f'/{SHEET_FOLDER}/{name}'!r}")
+        typer.echo(f"Skickad som {f'/{SHEET_FOLDER}/{name}'!r}")
 
 
 @sheet_app.command("pull")
 def sheet_pull(
-    notebook: Annotated[str, typer.Argument(help="A .rmdoc, or the notebook's path on the tablet")],
-    sheet: Annotated[Path, typer.Argument(exists=True, help="The PDF the notebook was made from")],
-    output: Annotated[Path | None, typer.Option("--output", "-o", help="Output PDF")] = None,
+    notebook: Annotated[
+        str, typer.Argument(help=("En .rmdoc, eller anteckningsbokens sökväg på plattan"))
+    ],
+    sheet: Annotated[
+        Path, typer.Argument(exists=True, help=("PDF:en som anteckningsboken gjordes från"))
+    ],
+    output: Annotated[Path | None, typer.Option("--output", "-o", help="Utfil, PDF")] = None,
 ) -> None:
-    """Add a notebook's ink to the sheet as PDF annotations, each stroke one annotation."""
+    """Lägg en anteckningsboks bläck på ritningen som PDF-anteckningar, en per streck."""
     from rmink.bridge.ink_pdf import pull
 
     data = _notebook(notebook)
@@ -1080,19 +1141,19 @@ def sheet_pull(
     try:
         result = pull(data, sheet.read_bytes())
     except ValueError as e:
-        typer.secho(f"error: {e}", fg="red", err=True)
+        typer.secho(f"fel: {e}", fg="red", err=True)
         raise typer.Exit(1) from e
     out.write_bytes(result.pdf)
-    typer.echo(f"{out}: {result.added} strokes added, {result.skipped} already there")
+    typer.echo(f"{out}: {result.added} streck tillagda, {result.skipped} fanns redan")
     if result.added_pages:
-        msg = f"{result.added_pages} pages added on the tablet have no place on the sheet"
-        typer.secho(f"warning: {msg}", fg="yellow", err=True)
+        msg = f"{result.added_pages} sidor som lagts till på plattan har ingen plats på ritningen"
+        typer.secho(f"varning: {msg}", fg="yellow", err=True)
     if result.unread:
-        msg = f"{result.unread} blocks could not be read; some ink may be missing"
-        typer.secho(f"warning: {msg}", fg="yellow", err=True)
+        msg = f"{result.unread} block gick inte att läsa; en del bläck kan saknas"
+        typer.secho(f"varning: {msg}", fg="yellow", err=True)
     if result.on_legend:
-        msg = f"{result.on_legend} strokes on the pasted legend were left out"
-        typer.secho(f"warning: {msg}", fg="yellow", err=True)
+        msg = f"{result.on_legend} streck på den inklistrade teckenförklaringen utelämnades"
+        typer.secho(f"varning: {msg}", fg="yellow", err=True)
 
 
 def _notebook(path: str) -> bytes:
@@ -1109,13 +1170,15 @@ def _send_sheet(file: Path, name: str) -> str:
 
 @sheet_app.command("points")
 def sheet_points(
-    notebook: Annotated[str, typer.Argument(help="A .rmdoc, or the notebook's path on the tablet")],
-    sheet: Annotated[Path, typer.Argument(exists=True, help="The PDF from rmink sheet pull")],
-    output: Annotated[Path, typer.Option("--output", "-o", help="Folder to write to")] = Path(
+    notebook: Annotated[
+        str, typer.Argument(help=("En .rmdoc, eller anteckningsbokens sökväg på plattan"))
+    ],
+    sheet: Annotated[Path, typer.Argument(exists=True, help="PDF:en från rmink sheet pull")],
+    output: Annotated[Path, typer.Option("--output", "-o", help="Mapp att skriva till")] = Path(
         "punkter"
     ),
 ) -> None:
-    """Group the ink into numbered points: points.json to fill in, and an image of each."""
+    """Gruppera bläcket till numrerade punkter: points.json att fylla i, och en bild av varje."""
     from rmink.bridge.points import find_points, point_image
 
     points = find_points(_notebook(notebook))
@@ -1124,16 +1187,16 @@ def sheet_points(
     for p in points.points:
         (output / f"{p.id}.png").write_bytes(point_image(data, p))
     (output / "points.json").write_text(points.model_dump_json(indent=1), encoding="utf-8")
-    typer.echo(f"{output / 'points.json'}: {len(points.points)} points")
+    typer.echo(f"{output / 'points.json'}: {len(points.points)} punkter")
 
 
 @sheet_app.command("punch")
 def sheet_punch(
-    points: Annotated[Path, typer.Argument(exists=True, help="points.json, filled in")],
-    sheet: Annotated[Path, typer.Argument(exists=True, help="The PDF from rmink sheet pull")],
-    output: Annotated[Path | None, typer.Option("--output", "-o", help="Output PDF")] = None,
+    points: Annotated[Path, typer.Argument(exists=True, help="points.json, ifylld")],
+    sheet: Annotated[Path, typer.Argument(exists=True, help="PDF:en från rmink sheet pull")],
+    output: Annotated[Path | None, typer.Option("--output", "-o", help="Utfil, PDF")] = None,
 ) -> None:
-    """Add the points to the sheet as numbered comments, and write the list as CSV."""
+    """Lägg punkterna på ritningen som numrerade kommentarer, och skriv listan som CSV."""
     from rmink.bridge.points import Points, points_csv, write_points
 
     data = Points.model_validate_json(points.read_text(encoding="utf-8"))
@@ -1141,24 +1204,26 @@ def sheet_punch(
     try:
         pdf, added, skipped = write_points(sheet.read_bytes(), data)
     except ValueError as e:
-        typer.secho(f"error: {e}", fg="red", err=True)
+        typer.secho(f"fel: {e}", fg="red", err=True)
         raise typer.Exit(1) from e
     out.write_bytes(pdf)
     table = out.with_suffix(".csv")
     table.write_bytes(points_csv(data).encode("utf-8"))
-    typer.echo(f"{out}: {added} points added, {skipped} already there; list in {table}")
+    typer.echo(f"{out}: {added} punkter tillagda, {skipped} fanns redan; lista i {table}")
 
 
 @sheet_app.command("status-send")
 def sheet_status_send(
     points: Annotated[Path, typer.Argument(exists=True, help="points.json")],
-    sheet: Annotated[Path, typer.Argument(exists=True, help="The PDF with the points")],
-    output: Annotated[Path | None, typer.Option("--output", "-o", help="Output .rmdoc")] = None,
-    people: Annotated[str, typer.Option("--ansvariga", help="Who to cross, e.g. El,VVS,Bygg")] = "",
+    sheet: Annotated[Path, typer.Argument(exists=True, help="PDF:en med punkterna")],
+    output: Annotated[Path | None, typer.Option("--output", "-o", help="Utfil, .rmdoc")] = None,
+    people: Annotated[
+        str, typer.Option("--ansvariga", help=("Vilka som kan kryssas, t.ex. El,VVS,Bygg"))
+    ] = "",
     device: Device = "rm2",
-    send: Annotated[bool, typer.Option(help=f"Send to {SHEET_FOLDER}/ on the tablet")] = False,
+    send: Annotated[bool, typer.Option(help=f"Skicka till {SHEET_FOLDER}/ på plattan")] = False,
 ) -> None:
-    """A status list for the tablet: a row per point, with boxes to cross."""
+    """En statuslista för plattan: en rad per punkt, med rutor att kryssa i."""
     from rmink.bridge.points import Points
     from rmink.bridge.review import write_status_notebook
     from rmink.devices import get_device
@@ -1167,20 +1232,22 @@ def sheet_status_send(
     out = output or points.with_name(f"{data.name} status.rmdoc")
     names = [n.strip() for n in people.split(",") if n.strip()]
     count = write_status_notebook(data, sheet.read_bytes(), out, get_device(device), names)
-    typer.echo(f"{out} ({count} tablet pages)")
+    typer.echo(f"{out} ({count} sidor på plattan)")
     if send:
         name = _send_sheet(out, out.stem)
-        typer.echo(f"Sent as {f'/{SHEET_FOLDER}/{name}'!r}")
+        typer.echo(f"Skickad som {f'/{SHEET_FOLDER}/{name}'!r}")
 
 
 @sheet_app.command("status-pull")
 def sheet_status_pull(
-    notebook: Annotated[str, typer.Argument(help="A .rmdoc, or the notebook's path on the tablet")],
-    points: Annotated[Path, typer.Argument(exists=True, help="points.json; it is updated")],
-    sheet: Annotated[Path, typer.Argument(exists=True, help="The PDF with the points")],
-    output: Annotated[Path | None, typer.Option("--output", "-o", help="Output PDF")] = None,
+    notebook: Annotated[
+        str, typer.Argument(help=("En .rmdoc, eller anteckningsbokens sökväg på plattan"))
+    ],
+    points: Annotated[Path, typer.Argument(exists=True, help="points.json; den uppdateras")],
+    sheet: Annotated[Path, typer.Argument(exists=True, help="PDF:en med punkterna")],
+    output: Annotated[Path | None, typer.Option("--output", "-o", help="Utfil, PDF")] = None,
 ) -> None:
-    """Read the crosses and set status and responsible on the sheet and in the list."""
+    """Läs kryssen och sätt status och ansvarig på ritningen och i listan."""
     from rmink.bridge.points import Points, points_csv, update_points
     from rmink.bridge.review import read_status
 
@@ -1189,7 +1256,7 @@ def sheet_status_pull(
         result = read_status(_notebook(notebook), data)
         pdf, missing = update_points(sheet.read_bytes(), result.points)
     except ValueError as e:
-        typer.secho(f"error: {e}", fg="red", err=True)
+        typer.secho(f"fel: {e}", fg="red", err=True)
         raise typer.Exit(1) from e
     out = output or sheet.with_name(f"{sheet.stem} status.pdf")
     out.write_bytes(pdf)
@@ -1198,31 +1265,33 @@ def sheet_status_pull(
     points.write_text(result.points.model_dump_json(indent=1), encoding="utf-8")
     for point, change in result.changed.items():
         typer.echo(f"{point}: {change}")
-    typer.echo(f"{out}: {len(result.changed)} points changed; list in {table}")
+    typer.echo(f"{out}: {len(result.changed)} punkter ändrade; lista i {table}")
     if result.unclear:
-        msg = f"unclear, not changed: {', '.join(result.unclear)}"
-        typer.secho(f"warning: {msg}", fg="yellow", err=True)
+        msg = f"otydliga, inte ändrade: {', '.join(result.unclear)}"
+        typer.secho(f"varning: {msg}", fg="yellow", err=True)
     if missing:
-        msg = f"not on the sheet: {', '.join(missing)}"
-        typer.secho(f"warning: {msg}", fg="yellow", err=True)
+        msg = f"finns inte på ritningen: {', '.join(missing)}"
+        typer.secho(f"varning: {msg}", fg="yellow", err=True)
 
 
 @sheet_app.command("measure")
 def sheet_measure(
-    notebook: Annotated[str, typer.Argument(help="A .rmdoc, or the notebook's path on the tablet")],
-    sheet: Annotated[Path, typer.Argument(exists=True, help="The sheet, or the PDF from pull")],
-    output: Annotated[Path | None, typer.Option("--output", "-o", help="Output PDF")] = None,
+    notebook: Annotated[
+        str, typer.Argument(help=("En .rmdoc, eller anteckningsbokens sökväg på plattan"))
+    ],
+    sheet: Annotated[Path, typer.Argument(exists=True, help="Ritningen, eller PDF:en från pull")],
+    output: Annotated[Path | None, typer.Option("--output", "-o", help="Utfil, PDF")] = None,
     scale: Annotated[
-        int | None, typer.Option(help="N in 1:N, for a sheet that does not say its scale")
+        int | None, typer.Option(help="N i 1:N, för en ritning som inte anger sin skala")
     ] = None,
 ) -> None:
-    """Lengths and counts: a straight stroke is a length, a small cross or ring one of something."""
+    """Längder och antal: ett rakt streck är en längd, ett litet kryss eller en ring är ett."""
     from rmink.bridge.takeoff import find_quantities, quantities_csv, write_quantities
 
     data = sheet.read_bytes()
     takeoff = find_quantities(_notebook(notebook), data, scale)
     if takeoff.unscaled and not takeoff.quantities:
-        typer.secho("error: the sheet has no scale; give one with --scale", fg="red", err=True)
+        typer.secho("fel: ritningen har ingen skala; ange en med --scale", fg="red", err=True)
         raise typer.Exit(1)
     out = output or sheet.with_name(f"{sheet.stem} med mängder.pdf")
     pdf, added, skipped = write_quantities(data, takeoff, scale)
@@ -1231,28 +1300,30 @@ def sheet_measure(
     table.write_bytes(quantities_csv(takeoff).encode("utf-8"))
     for kind, group, n, total in takeoff.totals():
         if kind == "length":
-            typer.echo(f"{group}: {n} lengths, {total / 1000:.2f} m")
+            typer.echo(f"{group}: {n} längder, {total / 1000:.2f} m")
         else:
             typer.echo(f"{group}: {n}")
-    typer.echo(f"{out}: {added} added, {skipped} already there; list in {table}")
-    typer.echo("Lengths are as drawn by hand, not taken from the drawing.")
+    typer.echo(f"{out}: {added} tillagda, {skipped} fanns redan; lista i {table}")
+    typer.echo("Längderna är som de ritats för hand, inte tagna ur ritningen.")
     if takeoff.underlines:
-        msg = f"{takeoff.underlines} straight strokes beside writing were taken for underlines"
-        typer.secho(f"note: {msg}", fg="yellow", err=True)
+        msg = f"{takeoff.underlines} raka streck bredvid skrift togs för understrykningar"
+        typer.secho(f"obs: {msg}", fg="yellow", err=True)
     if takeoff.unscaled:
-        msg = f"{takeoff.unscaled} marks on pages without a scale were left out; use --scale"
-        typer.secho(f"warning: {msg}", fg="yellow", err=True)
+        msg = f"{takeoff.unscaled} markeringar på sidor utan skala utelämnades; använd --scale"
+        typer.secho(f"varning: {msg}", fg="yellow", err=True)
 
 
 @sheet_app.command("drawing")
 def sheet_drawing(
-    drawing: Annotated[Path, typer.Argument(exists=True, help="Drawing JSON")],
-    output: Annotated[Path | None, typer.Option("--output", "-o", help="Output PDF")] = None,
+    drawing: Annotated[Path, typer.Argument(exists=True, help="Drawing-JSON")],
+    output: Annotated[Path | None, typer.Option("--output", "-o", help="Utfil, PDF")] = None,
     paper: Annotated[str, typer.Option(help="a4 | a3 | a2 | a1")] = "a3",
-    scale: Annotated[int | None, typer.Option(help="N in 1:N; by default the largest fit")] = None,
+    scale: Annotated[
+        int | None, typer.Option(help=("N i 1:N; annars den största som får plats"))
+    ] = None,
     rectify: Annotated[bool, typer.Option("--rectify/--no-rectify")] = True,
 ) -> None:
-    """Put a clean drawing on a sheet at a true scale, with its categories as PDF layers."""
+    """Lägg en digital ritning på ett blad i verklig skala, med kategorierna som PDF-lager."""
     from rmink.bridge.drawing_pdf import drawing_pdf
     from rmink.drawing import workflow
 
@@ -1263,21 +1334,23 @@ def sheet_drawing(
     try:
         sheet = drawing_pdf(d, paper, scale)
     except ValueError as e:
-        typer.secho(f"error: {e}", fg="red", err=True)
+        typer.secho(f"fel: {e}", fg="red", err=True)
         raise typer.Exit(1) from e
     out.write_bytes(sheet.pdf)
-    typer.echo(f"{out}: 1:{sheet.scale} on {sheet.paper.upper()}")
+    typer.echo(f"{out}: 1:{sheet.scale} på {sheet.paper.upper()}")
     for w in sheet.warnings:
-        typer.secho(f"warning: {w}", fg="yellow", err=True)
+        typer.secho(f"varning: {w}", fg="yellow", err=True)
 
 
 @app.command()
 def export(
-    drawing: Annotated[str, typer.Argument(help="Drawing JSON file, or a saved drawing's name")],
-    fmt: Annotated[str, typer.Option("--format", "-f", help="pdf, svg or a plugin's format")],
+    drawing: Annotated[
+        str, typer.Argument(help=("Fil med Drawing-JSON, eller en sparad ritnings namn"))
+    ],
+    fmt: Annotated[str, typer.Option("--format", "-f", help="pdf, svg eller ett tilläggs format")],
     output: Annotated[Path | None, typer.Option("--output", "-o")] = None,
 ) -> None:
-    """Write a clean drawing in another program's format."""
+    """Skriv en digital ritning i ett annat programs format."""
     from rmink.drawing import workflow
     from rmink.drawing.export import export as export_drawing
 
@@ -1289,7 +1362,7 @@ def export(
             d = workflow.load_drawing(drawing)
         data = export_drawing(d, fmt)
     except (FileNotFoundError, ValueError) as e:
-        typer.secho(f"error: {e}", fg="red", err=True)
+        typer.secho(f"fel: {e}", fg="red", err=True)
         raise typer.Exit(1) from e
     out = output or Path(f"{path.stem if path.is_file() else d.name}.{fmt.lower().lstrip('.')}")
     out.write_bytes(data)
@@ -1297,46 +1370,48 @@ def export(
 
 
 transport_app = typer.Typer(
-    help="Where notebooks are left and fetched: the cloud, a folder, or a plugin's transport."
+    help="Var anteckningsböcker lämnas och hämtas: molnet, en mapp eller ett tilläggs väg."
 )
 app.add_typer(transport_app, name="transport")
 
 
 @transport_app.command("list")
 def transport_list() -> None:
-    """The transports there are, and the one in use."""
+    """Vägarna till plattan som finns, och den som används."""
     from rmink import cloud, transport
 
     current = transport.spec() or ("cloud" if cloud.load_token() else "")
     for name in transport.names():
         typer.echo(f"{'*' if current.partition(':')[0] == name else ' '} {name}")
-    typer.echo(f"In use: {current or 'none; run rmink cloud connect or rmink transport use'}")
+    typer.echo(f"Används: {current or 'ingen; kör rmink cloud connect eller rmink transport use'}")
 
 
 @transport_app.command("use")
 def transport_use(
-    spec: Annotated[str, typer.Argument(help="cloud, usb, folder:PATH or a plugin's NAME:ARG")],
+    spec: Annotated[
+        str, typer.Argument(help=("cloud, usb, folder:PATH eller ett tilläggs NAME:ARG"))
+    ],
 ) -> None:
-    """Choose the transport rounds, workbooks and sheets are sent and fetched with."""
+    """Välj vägen som varv, arbetsböcker och ritningar skickas och hämtas med."""
     from rmink import transport
 
     try:
-        typer.echo(f"Using {spec}; saved in {transport.use(spec)}")
+        typer.echo(f"Använder {spec}; sparat i {transport.use(spec)}")
     except transport.TransportError as e:
-        typer.secho(f"error: {e}", fg="red", err=True)
+        typer.secho(f"fel: {e}", fg="red", err=True)
         raise typer.Exit(1) from e
 
 
 @transport_app.command("check")
 def transport_check() -> None:
-    """Try the transport in use: is it there, and what can it do?"""
+    """Prova vägen som används: finns den, och vad klarar den?"""
     from rmink import transport
 
     via = _via()
     try:
         lines = via.check() if hasattr(via, "check") else [f"{len(via.ls('/'))} entries in /"]
     except transport.TransportError as e:
-        typer.secho(f"error: {e}", fg="red", err=True)
+        typer.secho(f"fel: {e}", fg="red", err=True)
         raise typer.Exit(1) from e
     typer.echo(f"{via!r}")
     for line in lines:
@@ -1345,30 +1420,32 @@ def transport_check() -> None:
 
 @transport_app.command("ls")
 def transport_ls(path: Annotated[str, typer.Argument()] = "/") -> None:
-    """List notebooks and folders in the transport."""
+    """Lista anteckningsböcker och mappar på den valda vägen."""
     from rmink import transport
 
     try:
         for e in _via().ls(path):
             typer.echo(f"{'[d]' if e.folder else '   '} {e.name}")
     except transport.TransportError as e:
-        typer.secho(f"error: {e}", fg="red", err=True)
+        typer.secho(f"fel: {e}", fg="red", err=True)
         raise typer.Exit(1) from e
 
 
 @transport_app.command("get")
 def transport_get(
-    path: Annotated[str, typer.Argument(help='Notebook path, e.g. "/rmink/Altan/Altan r02"')],
+    path: Annotated[
+        str, typer.Argument(help=('Anteckningsbokens sökväg, t.ex. "/rmink/Altan/Altan r02"'))
+    ],
     output: Annotated[Path | None, typer.Option("--output", "-o")] = None,
 ) -> None:
-    """Fetch a notebook as .rmdoc."""
+    """Hämta en anteckningsbok som .rmdoc."""
     from rmink import transport
 
     dst = output or Path(f"{path.rstrip('/').rsplit('/', 1)[-1]}.rmdoc")
     try:
         dst.write_bytes(_via().get(path))
     except transport.TransportError as e:
-        typer.secho(f"error: {e}", fg="red", err=True)
+        typer.secho(f"fel: {e}", fg="red", err=True)
         raise typer.Exit(1) from e
     typer.echo(str(dst))
 
@@ -1376,20 +1453,23 @@ def transport_get(
 @transport_app.command("put")
 def transport_put(
     path: Annotated[Path, typer.Argument(exists=True)],
-    folder: Annotated[str, typer.Option(help="Folder to leave it in; it must exist")] = "/",
+    folder: Annotated[str, typer.Option(help="Mapp att lämna den i; den måste finnas")] = "/",
 ) -> None:
-    """Leave a .rmdoc in the transport."""
+    """Lämna en .rmdoc på den valda vägen."""
     from rmink import transport
 
     try:
-        typer.echo(f"Sent as {_via().put(path, folder=folder)!r}")
+        typer.echo(f"Skickad som {_via().put(path, folder=folder)!r}")
     except transport.TransportError as e:
-        typer.secho(f"error: {e}", fg="red", err=True)
+        typer.secho(f"fel: {e}", fg="red", err=True)
         raise typer.Exit(1) from e
 
 
 plugins_app = typer.Typer(
-    help="Parts other packages bring: transports, packs, formats, commands, MCP tools.",
+    help=(
+        "Delar som andra paket har med sig: vägar till plattan, paket, format, kommandon, MCP-"
+        "verktyg."
+    ),
     invoke_without_command=True,
 )
 app.add_typer(plugins_app, name="plugins")
@@ -1397,30 +1477,32 @@ app.add_typer(plugins_app, name="plugins")
 
 @plugins_app.callback()
 def plugins_list(ctx: typer.Context) -> None:
-    """List the plugins and content packs installed."""
+    """Lista installerade tillägg och innehållspaket."""
     if ctx.invoked_subcommand:
         return
     from rmink import packs, plugins
 
     if not plugins.enabled():
-        typer.echo("Plugins are off (RMINK_NO_PLUGINS).")
+        typer.echo("Tillägg är avstängda (RMINK_NO_PLUGINS).")
         return
     found = plugins.listing()
     for info in found:
-        state = f"did not load: {info.error}" if info.error else "ok"
+        state = f"gick inte att ladda: {info.error}" if info.error else "ok"
         kind = info.group.removeprefix("rmink.")
         typer.echo(f"{kind:<11} {info.name:<16} {info.package} {info.version}  {state}")
     for pack in packs.all_packs():
-        typer.echo(f"{'pack':<11} {pack.name:<16} {pack.version or '-'}  {pack.origin}")
+        typer.echo(f"{'paket':<11} {pack.name:<16} {pack.version or '-'}  {pack.origin}")
     if not found and not packs.all_packs():
-        typer.echo("No plugins or packs installed. See docs/plugins.md for how to make one.")
+        typer.echo(
+            "Inga tillägg eller paket är installerade. Se docs/plugins.md för hur man gör ett."
+        )
 
 
 @plugins_app.command("check")
 def plugins_check(
-    folder: Annotated[Path, typer.Argument(exists=True, file_okay=False, help="A pack folder")],
+    folder: Annotated[Path, typer.Argument(exists=True, file_okay=False, help="En paketmapp")],
 ) -> None:
-    """Check a content pack: its files, required fields and cross references."""
+    """Kontrollera ett innehållspaket: filer, obligatoriska fält och korsreferenser."""
     from rmink import packs
 
     problems = packs.check(folder)
@@ -1433,7 +1515,7 @@ def plugins_check(
 
 @app.command("recipes")
 def recipes_list() -> None:
-    """List the recipes: named sets of settings for `convert --recipe`."""
+    """Lista recepten: namngivna uppsättningar inställningar för `convert --recipe`."""
     from rmink import recipes
 
     try:
@@ -1444,13 +1526,14 @@ def recipes_list() -> None:
     for r in found:
         settings = ", ".join(f"{k}={v}" for k, v in r.options.items()) or "the defaults"
         typer.echo(f"{r.id:<14} {r.title:<18} {settings}")
-    typer.echo(f"Your own go in {recipes.path()}")
+    typer.echo(f"Dina egna läggs i {recipes.path()}")
 
 
 @app.command()
 def studio() -> None:
-    """Run the converter for a front end: one JSON request per line on stdin,
-    one answer per line on stdout, with the strokes as data."""
+    """Kör omvandlaren för ett gränssnitt: en JSON-förfrågan per rad på stdin,
+    ett svar per rad på stdout, med strecken som data.
+    """
     from rmink.studio import serve
 
     serve()
@@ -1458,11 +1541,11 @@ def studio() -> None:
 
 @app.command()
 def mcp() -> None:
-    """Run the MCP server on stdio (for Claude and other MCP clients)."""
+    """Kör MCP-servern på stdio (för Claude och andra MCP-klienter)."""
     try:
         from rmink.mcp_server import main
     except ImportError as e:
-        typer.secho("The MCP server needs: pip install 'rmink[mcp]'", fg="red", err=True)
+        typer.secho("MCP-servern kräver: pip install 'rmink[mcp]'", fg="red", err=True)
         raise typer.Exit(1) from e
     main()
 
@@ -1475,7 +1558,7 @@ def _plugin_commands() -> None:
     taken |= {g.name for g in app.registered_groups}
     for name in plugins.found("rmink.commands"):
         if name in taken:
-            logging.getLogger(__name__).warning("plugin command %r is a built-in name", name)
+            logging.getLogger(__name__).warning("tilläggets kommando %r är ett inbyggt namn", name)
             continue
         command = plugins.load("rmink.commands", name)
         if isinstance(command, typer.Typer):

@@ -63,7 +63,7 @@ def check(options: dict) -> dict:
     names a field that is not one or a value that is not allowed."""
     unknown = sorted(set(options) - set(FIELDS))
     if unknown:
-        raise ValueError(f"Not a recipe setting: {', '.join(unknown)}")
+        raise ValueError(f"Ingen inställning i ett recept: {', '.join(unknown)}")
     full = ConvertOptions(**options).model_dump(mode="json")
     return {k: full[k] for k in FIELDS if k in options}
 
@@ -97,7 +97,7 @@ def get(key: str) -> Recipe:
     for recipe in load():
         if recipe.id == key:
             return recipe
-    raise ValueError(f'There is no recipe "{key}". Choose one of: '
+    raise ValueError(f'Det finns inget recept "{key}". Välj ett av: '
                      + ", ".join(r.id for r in load()))  # fmt: skip
 
 
@@ -129,7 +129,7 @@ def save(title: str, options: dict, key: str | None = None) -> Recipe:
     """Keep a recipe of the user's own; one with the same id is replaced."""
     key = key or slug(title)
     if not re.fullmatch(r"[a-z0-9][a-z0-9_-]*", key):
-        raise ValueError("A recipe id is lower-case letters, digits, - and _")
+        raise ValueError("Ett recept-id består av små bokstäver, siffror, - och _")
     options = check(options)
     tables = _own()
     tables[key] = {"title": title, **options}
@@ -141,6 +141,6 @@ def delete(key: str) -> None:
     """Remove one of the user's own recipes; a built-in one stays."""
     tables = _own()
     if key not in tables:
-        raise ValueError(f'"{key}" is not one of your own recipes')
+        raise ValueError(f'"{key}" är inget av dina egna recept')
     del tables[key]
     _write(tables)

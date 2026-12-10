@@ -98,7 +98,7 @@ def test_page_of_a_vector_file(engine, examples):
 def test_errors_are_answers(engine, tmp_path):
     missing = engine.handle({"id": 7, "op": "page", "path": str(tmp_path / "no.png")})
     assert missing == {"id": 7, "ok": False, "error": missing["error"]}
-    assert "No such file" in missing["error"]
+    assert "Filen finns inte" in missing["error"]
     bad = engine.handle({"op": "page", "path": "x.png", "options": {"shading": "glitter"}})
     assert not bad["ok"]
 
@@ -183,7 +183,7 @@ def test_convert_recipe_on_the_command_line(examples, tmp_path):
     assert runner.invoke(app, [*args, "-o", str(plain)]).exit_code == 0
     assert api.inspect(out)["pages"][0]["strokes"] > api.inspect(plain)["pages"][0]["strokes"]
     missing = runner.invoke(app, [*args, "-o", str(out), "--recipe", "finns-inte"])
-    assert missing.exit_code == 1 and "no recipe" in missing.output
+    assert missing.exit_code == 1 and "inget recept" in missing.output
     assert "stipple" in runner.invoke(app, ["recipes"]).output
 
 

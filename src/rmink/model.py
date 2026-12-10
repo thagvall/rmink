@@ -29,11 +29,11 @@ class Stroke:
         if self.widths is not None:
             self.widths = np.asarray(self.widths, dtype=np.float32).reshape(-1)
             if len(self.widths) != len(self.points):
-                raise ValueError("widths must have one entry per point")
+                raise ValueError("widths ska ha ett värde per punkt")
         if self.pressures is not None:
             self.pressures = np.asarray(self.pressures, dtype=np.float32).reshape(-1)
             if len(self.pressures) != len(self.points):
-                raise ValueError("pressures must have one entry per point")
+                raise ValueError("pressures ska ha ett värde per punkt")
 
     def __len__(self) -> int:
         return len(self.points)

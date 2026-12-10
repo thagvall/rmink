@@ -271,7 +271,7 @@ def _put_away(notes: list[Note], sent_as: str, revision: int, read: str) -> list
                 via.mkdir(archive)
             workflow._move_into(via, note.path, archive, f"{base} (läst r{revision:02d})")
         except (cloud.CloudError, TransportError) as e:  # over the cable nothing moves
-            log.warning("Could not move %s to %s: %s", note.path, archive, e)
+            log.warning("Det gick inte att flytta %s till %s: %s", note.path, archive, e)
             left.append(note.path)
     return left
 

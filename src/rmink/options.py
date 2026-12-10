@@ -54,31 +54,36 @@ class ConvertOptions(BaseModel):
     mode: Mode = Mode.auto
     colors: str = Field(
         "auto",
-        description="'auto' (palette colours on colour devices, black on mono), 'mono', "
-        "or a number of colour clusters",
+        description="'auto' (palettens färger på färgplattor, svart på svartvita), 'mono' "
+        "eller ett antal färggrupper",
     )
     pen: PenChoice = PenChoice.fineliner
-    width: float = Field(2.0, gt=0, description="Pen width for outlines/hatching, device px")
+    width: float = Field(
+        2.0, gt=0, description="Pennbredd för konturer och skraffering, i plattans px"
+    )
     fill: FillMode = FillMode.hatch
     shading: Shading = Field(
         Shading.none,
-        description="Grey tones for photos: none | stipple | halftone | hatch | "
-        "crosshatch | pencil",
+        description="Gråtoner för foton: none | stipple | halftone | hatch | crosshatch | pencil",
     )
-    shade_density: float = Field(1.0, gt=0, le=3, description="Shading density (1 = normal)")
-    shade_contrast: float = Field(1.0, gt=0, le=3, description="Shading contrast (1 = normal)")
+    shade_density: float = Field(1.0, gt=0, le=3, description="Skuggningens täthet (1 = normal)")
+    shade_contrast: float = Field(1.0, gt=0, le=3, description="Skuggningens kontrast (1 = normal)")
     fit: Fit = Fit.page
     margin_mm: float = Field(5.0, ge=0)
-    threshold: str = Field("auto", description="'auto' or a 0-255 gray level for ink")
-    simplify: float = Field(0.6, ge=0, description="RDP tolerance in device px")
+    threshold: str = Field("auto", description="'auto' eller en grånivå 0-255 som räknas som bläck")
+    simplify: float = Field(0.6, ge=0, description="RDP-tolerans i plattans px")
     thick_px: float = Field(
-        9.0, gt=0, description="Raster ink wider than this (device px) is outlined, not traced"
+        9.0,
+        gt=0,
+        description=(
+            "Bläck i en bild som är bredare än så (plattans px) får kontur i stället för mittlinje"
+        ),
     )
-    max_points: int = Field(150_000, gt=0, description="Point budget per page")
-    pages: str | None = Field(None, description="PDF page ranges, e.g. '1-3,7'")
+    max_points: int = Field(150_000, gt=0, description="Högsta antal punkter per sida")
+    pages: str | None = Field(None, description="Sidintervall i en PDF, t.ex. '1-3,7'")
     name: str | None = None
     compress: bool = False
-    seed: int | None = Field(None, description="Make UUIDs deterministic")
+    seed: int | None = Field(None, description="Gör UUID:erna förutsägbara")
 
 
 class PageStats(BaseModel):

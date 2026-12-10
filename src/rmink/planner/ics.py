@@ -39,9 +39,7 @@ def _lines(text: str) -> list[tuple[str, dict[str, str], str]]:
         if not sep:
             continue
         name, *params = head.split(";")
-        out.append(
-            (name.upper(), dict(p.split("=", 1) for p in params if "=" in p), value.strip())
-        )
+        out.append((name.upper(), dict(p.split("=", 1) for p in params if "=" in p), value.strip()))
     return out
 
 

@@ -81,7 +81,7 @@ def test_folder_moves_and_removes(tmp_path):
     with pytest.raises(transport.ExistsError):
         t.mv("/rmink/Altan", "/rmink/Bygg/Altan")
 
-    with pytest.raises(transport.TransportError, match="not empty"):
+    with pytest.raises(transport.TransportError, match="inte tom"):
         t.rmdir("/rmink/Bygg")
     (tmp_path / "tree/rmink/Altan/.DS_Store").write_text("")
     t.rmdir("/rmink/Altan")  # what the file manager left behind does not count
@@ -92,7 +92,7 @@ def test_folder_never_leaves_its_root(tmp_path):
     t = FolderTransport(tmp_path / "tree")
     _rmdoc(tmp_path / "secret.rmdoc")
     for call in (lambda: t.get("/../secret"), lambda: t.ls("/.."), lambda: t.mkdir("/../x")):
-        with pytest.raises(transport.TransportError, match="not a path inside"):
+        with pytest.raises(transport.TransportError, match="ingen sökväg inuti"):
             call()
     with pytest.raises(transport.TransportError):
         t.rmdir("/")
@@ -126,9 +126,9 @@ def test_which_transport_is_used(tmp_path, monkeypatch):
     monkeypatch.setenv("RMINK_TRANSPORT", "cloud")
     assert transport.default() == CloudTransport("tok.en-1")
 
-    with pytest.raises(transport.TransportError, match="Choose one of: cloud, folder"):
+    with pytest.raises(transport.TransportError, match="Välj en av: cloud, folder"):
         transport.open("ftp:example")
-    with pytest.raises(transport.TransportError, match="Give the folder"):
+    with pytest.raises(transport.TransportError, match="Ange mappen"):
         transport.use("folder")
 
 
@@ -186,7 +186,7 @@ def test_sheets_go_out_and_come_back_through_a_folder(examples, tmp_path):
         app, [*via, "sheet", "send", str(examples["pdf"]), "-o", str(out), "--send"]
     )
     assert sent.exit_code == 0, sent.output
-    assert "Sent as '/rmink/Ark/document'" in sent.output
+    assert "Skickad som '/rmink/Ark/document'" in sent.output
     assert (tree / "rmink/Ark/document.rmdoc").is_file()
 
     listed = runner.invoke(app, [*via, "transport", "ls", "/rmink/Ark"])

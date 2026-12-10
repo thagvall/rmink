@@ -60,7 +60,7 @@ class Engine:
         op = request.get("op")
         method = getattr(self, f"op_{op}", None) if isinstance(op, str) else None
         if method is None:
-            return {**reply, "ok": False, "error": f"Unknown operation: {op!r}"}
+            return {**reply, "ok": False, "error": f"Okänd operation: {op!r}"}
         try:
             return {**reply, "ok": True, **method(request)}
         except Exception as e:  # the front end shows it; the process stays up
@@ -68,7 +68,7 @@ class Engine:
 
     def _source(self, path: Path, opts: ConvertOptions, index: int = 0) -> Source:
         if not path.is_file():
-            raise FileNotFoundError(f"No such file: {path}")
+            raise FileNotFoundError(f"Filen finns inte: {path}")
         stat = path.stat()
         key = (str(path), stat.st_mtime_ns, stat.st_size, opts.mode.value, opts.pages)
         sources = self._sources.get(key)
@@ -80,7 +80,7 @@ class Engine:
         else:
             self._sources.move_to_end(key)
         if not 0 <= index < len(sources):
-            raise ValueError(f"{path.name} has no page {index + 1}")
+            raise ValueError(f"{path.name} har ingen sida {index + 1}")
         return sources[index]
 
     @staticmethod
@@ -182,7 +182,7 @@ class Engine:
         device = get_device(opts.device)
         src = self._source(Path(request["path"]).expanduser(), opts, int(request.get("index", 0)))
         if not isinstance(src, RasterSource):
-            raise ValueError("Only photos and images have grey tones")
+            raise ValueError("Bara foton och bilder har gråtoner")
         placement = api._raster_placement(src, device, opts)
         tone, factor = device_tone(src, placement, opts.shade_contrast)
         buf = io.BytesIO()
@@ -206,7 +206,7 @@ class Engine:
 
         entries = request.get("pages") or []
         if not entries:
-            raise ValueError("No pages to put in the notebook")
+            raise ValueError("Inga sidor att lägga i anteckningsboken")
         name = str(request.get("name") or Path(entries[0]["path"]).stem)
         uuids = UuidFactory(request.get("seed"))
         author = uuids()
@@ -217,7 +217,7 @@ class Engine:
             if device is None:
                 device = get_device(opts.device)
             elif device.key != opts.device:
-                raise ValueError("Every page of a notebook is for the same tablet")
+                raise ValueError("Alla sidor i en anteckningsbok är för samma platta")
             src = self._source(Path(entry["path"]).expanduser(), opts, int(entry.get("index", 0)))
             page = api.source_to_page(src, device, opts, self.cache)
             data = write_page(page, device, author)
@@ -430,7 +430,7 @@ def round_of(name: str) -> dict:
 def _tablet_path(path: object) -> str:
     parts = [p for p in str(path).split("/") if p]
     if any(p in (".", "..") for p in parts):
-        raise ValueError(f'"{path}" is not a path on the tablet')
+        raise ValueError(f'"{path}" är ingen sökväg på plattan')
     return "/" + "/".join(parts)
 
 
@@ -440,7 +440,7 @@ def _via():
     via = transport.default()
     if via is None:
         raise transport.TransportError(
-            "No way to the tablet is chosen. Run: rmink transport use usb (or cloud)"
+            "Ingen väg till plattan är vald. Kör: rmink transport use usb (eller cloud)"
         )
     return via
 
@@ -470,9 +470,9 @@ def serve(stdin=None, stdout=None) -> None:
             try:
                 request = json.loads(line)
                 if not isinstance(request, dict):
-                    raise ValueError("a request is a JSON object")
+                    raise ValueError("en förfrågan är ett JSON-objekt")
             except ValueError as e:
-                reply = {"id": None, "ok": False, "error": f"Not a request: {e}"}
+                reply = {"id": None, "ok": False, "error": f"Ingen förfrågan: {e}"}
             else:
                 reply = engine.handle(request)
             out.write(json.dumps(reply, separators=(",", ":")) + "\n")

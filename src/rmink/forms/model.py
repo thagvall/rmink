@@ -30,9 +30,7 @@ NOW, GOAL = "nu", "mal"  # today (a cross) and where to be (a ring)
 
 Rect = tuple[float, float, float, float]
 Point = tuple[float, float]
-Kind = Literal[
-    "card", "grid", "slider", "alloc", "matrix", "radar", "timeline", "stairs", "text"
-]
+Kind = Literal["card", "grid", "slider", "alloc", "matrix", "radar", "timeline", "stairs", "text"]
 
 
 class Box(BaseModel):

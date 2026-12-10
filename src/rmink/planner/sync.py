@@ -104,10 +104,10 @@ def merge(planner: Planner, data: dict | list) -> Taken:
         data = {"events": data}
     events = data.get("events", data.get("items"))
     if not isinstance(events, list):
-        raise ValueError('The file has no list "events".')
+        raise ValueError('Filen har ingen lista "events".')
     source = str(data.get("source") or "google")
     if source == "platta":
-        raise ValueError('"platta" is what is written on the tablet: give another source.')
+        raise ValueError('"platta" är det som skrivs på plattan: ange en annan källa.')
     taken = Taken(source)
     had = {b.external_id: b for b in planner.bookings if b.source == source and b.external_id}
     seen: set[str] = set()
@@ -184,7 +184,7 @@ def link(planner: Planner, ids: dict[str, str], source: str = "google") -> int:
     """Note that bookings are now in the calendar ``source``: ``ids`` gives, by booking,
     the id each got there. Returns how many."""
     if unknown := sorted(set(ids) - {b.id for b in planner.bookings}):
-        raise ValueError(f"No such booking: {', '.join(unknown)}")
+        raise ValueError(f"Det finns ingen sådan bokning: {', '.join(unknown)}")
     for b in planner.bookings:
         if b.id in ids:
             b.source, b.external_id, b.unseen = source, str(ids[b.id]), True
