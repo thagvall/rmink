@@ -21,11 +21,11 @@ CPU i månaden, och en omvandling tar 1–6 s. Att be om gåvor är tillåtet
 på Hobby; att sälja är det inte.
 
 **Två delar, två sätt att uppdatera.** De publika sidorna är statiska filer i
-`deploy/vercel/public/` och går live vid push. Startsidan, `/skola` och
-`/bygg` skapas av `promo/site/build.py`; `site.css` och `site.js` är
+`deploy/vercel/public/` och går live vid push. Startsidan, `/skola`,
+`/bygg` och `/filmer` skapas av `promo/site/build.py`; `site.css` och `site.js` är
 skrivna för hand. Verktyget på `/app` och `/rounds` kommer från rmink-paketet.
 `vercel.json` skickar `/` till `home-sv.html`, så överallt annars (`rmink web`,
-Docker) är `/` fortfarande verktyget.
+Docker) är `/` fortfarande verktyget. `/filmer` samlar filmerna med berättarröst i telefonformat; `python promo/site/build.py --films` kopierar dem från `promo/out` och tar en stillbild ur varje, och `/filmer?film=<id>` öppnar en film direkt.
 
 **Uppdatera verktyget:** släpp en ny version till PyPI, höj versionen i
 `deploy/vercel/requirements.txt` och pusha. Vercel driftsätter om automatiskt.
