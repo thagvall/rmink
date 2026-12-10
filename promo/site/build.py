@@ -1,8 +1,9 @@
 """Build the public site pages into deploy/vercel/public: the home page, /skola
-and /bygg, in Swedish. Run from the repo root:
+/bygg and /filmer, in Swedish. Run from the repo root:
 
     python promo/site/build.py            # pages
     python promo/site/build.py --images   # also the pictures, from promo/out
+    python promo/site/build.py --films    # also the films of /filmer and their posters
 
 site.css and site.js in deploy/vercel/public are hand-written. Pictures need
 Pillow and the local promo/out, which is why they are a separate step.
@@ -107,6 +108,7 @@ TEXT = {
         "source": "Källkod", "support": "Stöd rmink · 100 kr",
         "foot_tools": "Verktyg", "foot_for": "rmink för", "foot_about": "Om",
         "foot_image": "Bild till bläck", "foot_sketch": "Handritning till ritning", "foot_video": "Se filmen",
+        "films": "Filmer", "more_films": "Fler filmer",
         "devices": "Testat på reMarkable 2. Paper Pro, Paper Pure och Move är i beta.",
         "legal": "rmink är fri programvara (AGPL-3.0). Fristående från reMarkable AS.",
         "video": "/promo/rmink-promo-sv.mp4", "poster": "/promo/poster-sv.jpg",
@@ -182,6 +184,7 @@ def footer(t: dict) -> str:
     <div><b>{t["foot_about"]}</b><ul>
       <li><a href="{GITHUB}" rel="noopener">{t["source"]}</a></li>
       <li><a href="{SUPPORT}" rel="noopener">{t["support"]}</a></li>
+      <li><a href="/filmer">{t["films"]}</a></li>
     </ul></div>
   </div>
   <p>{t["devices"]}</p>
@@ -248,7 +251,7 @@ def home() -> str:
       <a class="btn primary" href="/app">{t["try"]}</a>
       <button type="button" class="btn" data-video="default"><span class="play" aria-hidden="true">▶</span> {t["watch"]}</button>
     </div>
-    <p class="note">{t["free_note"]}</p>
+    <p class="note">{t["free_note"]} <a href="/filmer">{t["more_films"]} →</a></p>
   </div>
   <figure class="stack">
     <img class="photo" src="/home/note-photo-sv.jpg" alt="{t["photo"]}" width="480" height="600">
@@ -488,6 +491,116 @@ def bygg() -> str:
     )  # fmt: skip
 
 
+# The films of /filmer: id (the address /filmer?film=<id>), title, what it shows,
+# seconds, width:height, the file under public/promo, the source in promo/out
+# (None: the file is already on the site, put there by its own page), and the
+# second its poster is taken from.
+FILMS = [
+    ("laxan", "Läxan", "Alva gör läxan vid köksbordet: pappa beställer en arbetsbok, hon svarar för hand, "
+     "och rmink rättar och visar facit.", 60, (9, 16), "laxa/rmink-laxa-sv-9x16.mp4",
+     "rmink-laxa-sv-9x16-tommy.mp4", 20),
+    ("kalendern", "Kalendern", "Boka med pennan på fyra sätt, läs av från mobilen och få tillbaka veckan med "
+     "Google Kalenders möten bredvid dina egna.", 86, (9, 16), "kalender/rmink-kalender-sv-9x16.mp4",
+     "rmink-kalender-sv-9x16-tommy.mp4", 26.4),
+    ("skolan", "Skolan", "Arbetsböcker i matte, svenska och engelska: enval, flerval, skrivna svar och "
+     "kartfrågor, rättade direkt på plattan.", 71, (4, 5), "skola/rmink-skola-real-sv-4x5.mp4", None, 16),
+    ("arbetsboken", "En riktig arbetsbok", "Plus och minus på en riktig platta: elevens egen handstil, den "
+     "rättade revisionen, facit och resultatsidan.", 52, (4, 5), "skola/rmink-arbetsbok-sv-4x5.mp4",
+     "rmink-skola-real-sv-4x5-tommy.mp4", 21),
+    ("bygg", "Bygg: garaget", "Ett garage från handritning till revision 8: digital ritning, frågor på "
+     "SVAR-rader och ett nytt varv för varje svar.", 60, (4, 5), "bygg/rmink-bygg-real-sv-4x5.mp4", None, 12),
+    ("garaget", "Garaget och alternativen", "Hur tjock ska plattan vara? rmink visar alternativen A–D med för- "
+     "och nackdelar, och svaret skrivs med pennan.", 60, (4, 5), "garage/rmink-garage-sv-4x5.mp4",
+     "rmink-garage-sv-4x5-tommy.mp4", 30),
+    ("bastun", "Bastun", "Kim ritar en bastu i stugan, svarar på frågorna och tar ritningen till snickaren, "
+     "som ringar in dörren.", 60, (4, 5), "bastu/rmink-bastu-sv-4x5.mp4", "rmink-bastu-sv-4x5-tommy.mp4", 30),
+    ("ritning", "Från handritning till digital ritning", "Hela tanken i ett svep: rita, få en digital ritning, "
+     "markera och få nästa revision. Med varianter, detaljer och export.", 161, (4, 5),
+     "sketch/rmink-sketch-sv-4x5.mp4", None, 12),
+    ("bastun-ops", "Bastun till Open PDF Studio", "Samma bastu som PDF i skala på A3, öppnad i Open PDF Studio "
+     "med lager att släcka och mått att ta.", 60, (9, 16), "bastu-ops/rmink-bastu-ops-sv-9x16.mp4",
+     "rmink-bastu-ops-sv-9x16-tommy.mp4", 30),
+    ("ops", "Ritningen på bygget", "Ett A3-ark läggs på plattan, pennan skriver på det, och bläcket kommer "
+     "tillbaka in i PDF:en som ett eget lager.", 60, (9, 16), "ops/rmink-ops-sv-9x16.mp4",
+     "rmink-ops-sv-9x16-tommy.mp4", 30),
+    ("rmink", "rmink i korthet", "Ett foto av en lapp blir riktiga pennstreck som går att sudda, flytta och "
+     "färga om. Porträtt, logotyper och skuggning.", 84, (9, 16), "rmink-promo-sv-9x16.mp4",
+     "rmink-promo-sv-9x16-tommy.mp4", 33.5),
+]  # fmt: skip
+
+
+def filmer() -> str:
+    t = dict(TEXT["sv"])
+    title = "rmink: filmer"
+    desc = "Korta filmer om rmink på reMarkable: läxan, kalendern, skolan, bygg och ritningar. Gjorda för mobilen."
+    cards = "\n".join(
+        f"""    <article class="film" id="{key}">
+      <button type="button" class="poster" data-video="/promo/{file}" data-poster="/promo/filmer/{key}.jpg"
+        data-ratio="{w}/{h}" data-film="{key}" aria-label="Spela {e(name)}">
+        <img src="/promo/filmer/{key}.jpg" alt="" loading="lazy" width="540" height="675"><span>▶ {secs} s</span>
+      </button>
+      <h3>{e(name)}</h3>
+      <p>{e(text)}</p>
+      <p class="links"><a href="/filmer?film={key}">Länk till filmen</a> · <a href="/promo/{file}">Bara videon</a></p>
+    </article>"""
+        for key, name, text, secs, (w, h), file, _, _ in FILMS
+    )
+    first = FILMS[0]
+    return (
+        head(t, title=title, desc=desc, path="/filmer", image="/og.jpg")
+        + f"""</head>
+<body data-video="/promo/{first[5]}" data-poster="/promo/filmer/{first[0]}.jpg" data-ratio="{first[4][0]}/{first[4][1]}">
+{bar(t)}
+<main>
+<section><div class="wrap">
+  <div class="head">
+    <span class="eyebrow">{t["films"]}</span>
+    <h1 class="plain">Se rmink i arbete</h1>
+    <p class="lede">Korta filmer med berättarröst, gjorda för mobilen. Tryck på en bild för att spela, eller
+    skicka länken under den.</p>
+  </div>
+  <div class="films">
+{cards}
+  </div>
+</div></section>
+</main>
+{footer(t)}{dialog(t)}</body>
+</html>
+"""
+    )
+
+
+def films() -> None:
+    """Copy the films of /filmer from promo/out and take a poster from each. A film
+    that its own page already put on the site is left where it is."""
+    import subprocess
+
+    posters = PUBLIC / "promo" / "filmer"
+    posters.mkdir(parents=True, exist_ok=True)
+    for key, _, _, secs, _, file, source, at in FILMS:
+        dest = PUBLIC / "promo" / file
+        if source:
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            # Copied with the index first, so it starts to play before it has all arrived.
+            subprocess.run(
+                ["ffmpeg", "-v", "error", "-y", "-i", str(OUT / source), "-c", "copy", "-movflags", "+faststart", str(dest)],
+                check=True,
+            )  # fmt: skip
+        length = float(subprocess.run(
+            ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(dest)],
+            check=True, capture_output=True, text=True,
+        ).stdout)  # fmt: skip
+        if round(length) != secs:
+            raise SystemExit(f"{key}: the film is {length:.0f} s, the page says {secs} s")
+        # The top of the frame, 4:5: the caption and the tablet, also from a 9:16 film.
+        subprocess.run(
+            ["ffmpeg", "-v", "error", "-y", "-ss", str(at), "-i", str(dest), "-frames:v", "1",
+             "-vf", "crop=iw:iw*5/4:0:0,scale=540:675", "-q:v", "4", str(posters / f"{key}.jpg")],
+            check=True,
+        )  # fmt: skip
+        print(key, dest.relative_to(PUBLIC), f"{dest.stat().st_size / 1e6:.1f} MB")
+
+
 def images() -> None:
     """Scale the real output in promo/out for the web. Pages are cropped to the
     tablet's shape so the cards and frames line up."""
@@ -523,10 +636,13 @@ def images() -> None:
 def main() -> None:
     if "--images" in sys.argv:
         images()
+    if "--films" in sys.argv:
+        films()
     pages = {
         "home-sv.html": home(),
         "skola.html": skola(),
         "bygg.html": bygg(),
+        "filmer.html": filmer(),
     }
     for name, content in pages.items():
         (PUBLIC / name).write_text(content, encoding="utf-8")

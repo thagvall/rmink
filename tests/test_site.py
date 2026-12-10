@@ -11,7 +11,7 @@ DEPLOY = Path(__file__).parent.parent / "deploy" / "vercel"
 PUBLIC = DEPLOY / "public"
 CONFIG = json.loads((DEPLOY / "vercel.json").read_text())
 REWRITES = {r["source"]: r["destination"] for r in CONFIG["rewrites"]}
-PAGES = ["home-sv.html", "skola.html", "bygg.html"]
+PAGES = ["home-sv.html", "skola.html", "bygg.html", "filmer.html"]
 # Served by FastAPI rather than public/.
 APP_ROUTES = {"/app", "/rounds", "/thanks"}
 
@@ -30,7 +30,7 @@ def test_rewrites_point_at_files():
 
 @pytest.mark.parametrize(
     "url",
-    ["/", "/sv", "/skola", "/bygg", "/video", "/video/sv", "/sketch", "/sketch/sv", "/skiss",
+    ["/", "/sv", "/skola", "/bygg", "/filmer", "/video", "/video/sv", "/sketch", "/sketch/sv", "/skiss",
      "/sketch/video", "/sketch/video/sv", "/ritning", "/ritning/video"],
 )  # fmt: skip
 def test_public_urls_exist(url):

@@ -156,6 +156,17 @@ figure { margin: 0; }
 .poster img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; opacity: .94; }
 .poster span { position: absolute; inset: auto 12px 12px auto; background: var(--accent); color: var(--accent-ink); padding: 8px 14px; border-radius: 8px; font-weight: 650; font-size: .95rem; }
 
+/* The films on /filmer: one column on a phone, more on wide screens */
+h1.plain { font-size: clamp(2rem, 6vw, 3.2rem); line-height: 1.05; margin: 0; }
+.films { display: grid; gap: 36px 24px; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+@media (max-width: 560px) { .films { grid-template-columns: minmax(0, 1fr); } }
+.film { display: grid; gap: 8px; align-content: start; scroll-margin-top: 90px; }
+.film .poster { max-width: none; margin-bottom: 6px; }
+.film .poster img { object-position: top; }
+.film h3 { margin: 0; }
+.film p { margin: 0; color: var(--muted); font-size: .96rem; }
+.film .links { font-size: .9rem; }
+
 /* Subject list on /skola and fact list on /bygg */
 .facts-list { display: grid; gap: 14px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 @media (max-width: 760px) { .facts-list { grid-template-columns: minmax(0, 1fr); } }
@@ -175,10 +186,10 @@ footer .by svg { height: 40px; width: auto; flex: none; }
 footer .by span { font-size: 1.1rem; }
 
 /* Video dialog */
-#video-dialog { width: min(94vw, calc((92vh - 52px) * .8)); padding: 0; border: 0; background: transparent; overflow: visible; }
+#video-dialog { --ratio: .8; width: min(94vw, calc((92vh - 52px) * var(--ratio))); padding: 0; border: 0; background: transparent; overflow: visible; }
 #video-dialog::backdrop { background: rgb(0 0 0 / .78); }
 #video-dialog .close { display: block; margin: 0 0 8px auto; background: rgb(255 255 255 / .16); color: #fff; border: 0; border-radius: 999px; width: 44px; height: 44px; font-size: 24px; line-height: 1; cursor: pointer; }
-#video-dialog video { display: block; width: 100%; aspect-ratio: 4 / 5; background: #000; border-radius: 12px; }
+#video-dialog video { display: block; width: 100%; aspect-ratio: var(--ratio); background: #000; border-radius: 12px; }
 /* An alternative to the numbered steps, not a step of its own. */
 .steps li.alt { counter-increment: none; border-top: 1px solid var(--line); padding-top: 20px; }
 .steps li.alt::before { content: none; }
