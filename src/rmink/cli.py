@@ -12,11 +12,13 @@ from typing import Annotated
 
 import typer
 
-from rmink import api
+from rmink import _svenska, api
 from rmink.devices import all_devices
 from rmink.geometry.transform import Fit
 from rmink.options import ConvertOptions, FillMode, Mode, PenChoice, Shading
 from rmink.support import support_url
+
+_svenska.install()
 
 app = typer.Typer(
     help="Omvandla bilder, foton, SVG och PDF till riktigt, redigerbart reMarkable-bläck.",
