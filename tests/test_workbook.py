@@ -476,7 +476,7 @@ def test_round_grades_and_adds_results(tmp_path):
     )
     r = run_round(str(synced), None, store, client=client, send=False)
     assert "Solution (2 p)" in json.dumps(client.requests[0]["messages"][0]["content"][2:4])
-    assert "grade the answer" in client.requests[1]["messages"][-1]["content"][0]["content"]
+    assert "rätta svaret" in client.requests[1]["messages"][-1]["content"][0]["content"]
     saved = store.load_workbook("Bråk")
     assert saved.score() == (2.0, 4)
     assert workflow.revision_title(saved) == "Bråk r02 · 2 av 4 p"
@@ -581,7 +581,7 @@ def test_check_workbook_rejects_bad_choices():
 
     data = json.loads(json.dumps(CHOICES))
     data["sections"][0]["fields"][0]["choices"][0]["correct"] = True
-    with pytest.raises(ValueError, match="exactly one"):
+    with pytest.raises(ValueError, match="exakt ett"):
         check_workbook(data)
 
 

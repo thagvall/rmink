@@ -72,7 +72,7 @@ def notebook_manifest(notebook: bytes) -> Manifest:
         pdf = next((n for n in zf.namelist() if n.endswith(".pdf")), None)
         data = read_manifest(zf.read(pdf)) if pdf else None
     if data is None:
-        raise ValueError("This notebook was not made by rmink sheet send")
+        raise ValueError("Den här anteckningsboken är inte gjord med rmink sheet send")
     return Manifest.model_validate(data)
 
 
@@ -92,7 +92,9 @@ def _record(sheet: bytes, doc: pymupdf.Document, manifest: Manifest) -> Record:
             return record
     elif hashlib.sha256(sheet).hexdigest() == wanted:
         return Record(source_sha256=wanted)
-    raise ValueError(f'This is not the sheet "{manifest.source.name}" the notebook was made from')
+    raise ValueError(
+        f'Det här är inte ritningen "{manifest.source.name}" som anteckningsboken gjordes från'
+    )
 
 
 def _rgb(stroke: Stroke) -> tuple[float, float, float]:

@@ -180,7 +180,7 @@ def test_writing_on_an_hour_is_a_booking_and_a_line_in_the_lane_its_length(tmp_p
         (780, 930, "Möte"),
     }
     assert after.revision == 2 and after.built == TODAY
-    with pytest.raises(ValueError, match="Nothing was written"):
+    with pytest.raises(ValueError, match="Inget är skrivet"):
         apply(reading, {f"{DAY}/h20": "Bio"})
 
 
@@ -397,9 +397,9 @@ def test_a_notebook_that_is_no_planner_says_so(tmp_path):
     from rmink.forms import workflow as forms
 
     form = forms.build_revision(catalog.example(), tmp_path / "form", RM2, seed=1)
-    with pytest.raises(ValueError, match="no planner"):
+    with pytest.raises(ValueError, match="ingen kalender"):
         read_planner(form.read_bytes())
-    with pytest.raises(ValueError, match="no planner"):
+    with pytest.raises(ValueError, match="ingen kalender"):
         embedded(b"not a notebook")
 
 
@@ -540,9 +540,12 @@ def test_events_from_another_calendar_are_booked_changed_and_removed(tmp_path):
     assert by["b"].status == "declined"
     assert {by[k].day.day for k in ("c/2026-12-08", "c/2026-12-09")} == {8, 9}
     assert by["c/2026-12-08"].start is None
-    assert "STD UP" in pdf_of(path)[
-        next(n for n, ref in enumerate(after.layout.pages) if ref.key == DAY)
-    ].get_text()
+    assert (
+        "STD UP"
+        in pdf_of(path)[
+            next(n for n, ref in enumerate(after.layout.pages) if ref.key == DAY)
+        ].get_text()
+    )
 
     # The next time: one moved and accepted, one gone, what the pen wrote untouched.
     events["events"] = [

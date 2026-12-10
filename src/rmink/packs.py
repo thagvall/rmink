@@ -42,7 +42,7 @@ def _toml(file) -> dict | None:
     try:
         return tomllib.loads(file.read_text(encoding="utf-8"))
     except (OSError, tomllib.TOMLDecodeError, UnicodeDecodeError) as e:
-        log.warning("pack file %s was skipped: %s", file, e)
+        log.warning("paketfilen %s hoppades över: %s", file, e)
         return None
 
 
@@ -51,14 +51,14 @@ def read_pack(root, origin: str) -> Pack | None:
     no usable ``pack.toml`` or is made for a newer rmink."""
     manifest = root / "pack.toml"
     if not manifest.is_file():
-        log.warning("%s has no pack.toml and is not read as a pack", origin)
+        log.warning("%s har ingen pack.toml och läses inte som ett paket", origin)
         return None
     meta = _toml(manifest)
     if meta is None or not meta.get("name"):
-        log.warning("%s: pack.toml needs a name", origin)
+        log.warning("%s: pack.toml behöver ett name", origin)
         return None
     if int(meta.get("api", 1)) > plugins.API_VERSION:
-        log.warning("pack %s needs a newer rmink (api %s)", meta["name"], meta["api"])
+        log.warning("paketet %s kräver en nyare rmink (api %s)", meta["name"], meta["api"])
         return None
     return Pack(
         str(meta["name"]), str(meta.get("version", "")), str(meta.get("description", "")),
@@ -88,7 +88,7 @@ def all_packs() -> tuple[Pack, ...]:
         try:
             pack = read_pack(_plugin_root(obj), f"plugin {name} ({ep.value})")
         except Exception as e:  # a plugin must never stop rmink
-            log.warning("pack plugin %r was skipped: %s", name, e)
+            log.warning("paketet %r hoppades över: %s", name, e)
             continue
         if pack:
             out.append(pack)
@@ -98,7 +98,7 @@ def all_packs() -> tuple[Pack, ...]:
             if pack := read_pack(folder, str(folder)):
                 out.append(pack)
     if (config / "knowledge").is_dir() or (config / "workbook").is_dir():
-        out.append(Pack(USER, "", "Your own files", config, str(config)))
+        out.append(Pack(USER, "", "Dina egna filer", config, str(config)))
     return tuple(out)
 
 
@@ -150,15 +150,15 @@ def check(folder: Path) -> list[str]:
     problems: list[str] = []
     manifest = folder / "pack.toml"
     if not manifest.is_file():
-        return [f"{manifest} is missing"]
+        return [f"{manifest} saknas"]
     try:
         meta = tomllib.loads(manifest.read_text(encoding="utf-8"))
     except (tomllib.TOMLDecodeError, UnicodeDecodeError) as e:
         return [f"pack.toml: {e}"]
     if not meta.get("name"):
-        problems.append("pack.toml: name is missing")
+        problems.append("pack.toml: name saknas")
     if int(meta.get("api", 1)) > plugins.API_VERSION:
-        problems.append(f"pack.toml: api {meta['api']} is newer than this rmink's")
+        problems.append(f"pack.toml: api {meta['api']} är nyare än den här rmink-versionens")
     pack = Pack(str(meta.get("name", folder.name)), "", "", folder, str(folder))
 
     if (folder / "knowledge").is_dir():
@@ -167,7 +167,7 @@ def check(folder: Path) -> list[str]:
                 continue
             if path.stem not in knowledge.FILES:
                 problems.append(
-                    f"knowledge/{path.name}: not a file rmink reads; the names are "
+                    f"knowledge/{path.name}: ingen fil som rmink läser; namnen är "
                     + ", ".join(knowledge.FILES)
                 )
                 continue
@@ -181,9 +181,9 @@ def check(folder: Path) -> list[str]:
         try:
             group = catalog.Group.model_validate(g)
         except ValidationError as e:
-            problems.append(f"workbook group {g.get('id', '?')}: {e.errors()[0]['msg']}")
+            problems.append(f"arbetsboksgruppen {g.get('id', '?')}: {e.errors()[0]['msg']}")
             continue
         if group.id in seen:
-            problems.append(f"workbook group {group.id}: twice in the pack")
+            problems.append(f"arbetsboksgruppen {group.id}: finns två gånger i paketet")
         seen.add(group.id)
     return problems

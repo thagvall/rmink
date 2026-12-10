@@ -60,7 +60,7 @@ def read_ink(data: bytes, device: DeviceProfile) -> Ink:
         doc_id = content_name.removesuffix(".content")
         content = json.loads(zf.read(content_name))
         if content.get("fileType") != "pdf" or f"{doc_id}.pdf" not in names:
-            raise ValueError("Not a workbook: the document has no PDF")
+            raise ValueError("Ingen arbetsbok: dokumentet har ingen PDF")
         meta_name = f"{doc_id}.metadata"
         meta = json.loads(zf.read(meta_name)) if meta_name in names else {}
         ink = Ink(zf.read(f"{doc_id}.pdf"), {}, meta.get("visibleName", ""))

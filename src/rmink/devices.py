@@ -111,4 +111,4 @@ def get_device(key: str) -> DeviceProfile:
         return all_devices()[key]
     except KeyError:
         known = ", ".join(all_devices())
-        raise ValueError(f"Unknown device {key!r}; choose one of: {known}") from None
+        raise ValueError(f"Okänd platta {key!r}; välj en av: {known}") from None

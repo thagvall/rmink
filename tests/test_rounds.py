@@ -231,7 +231,7 @@ def test_round_calculates_and_measures(sketch, tmp_path):
     assert results[0]["content"] == "9" and not results[0]["is_error"]
     measured = json.loads(results[1]["content"])
     assert measured["items"][0]["area"] == pytest.approx(4800 * 3360)
-    assert results[2]["is_error"] and "unknown name" in results[2]["content"]
+    assert results[2]["is_error"] and "okänt namn" in results[2]["content"]
 
 
 def test_round_shows_the_alternatives_page(sketch, tmp_path):

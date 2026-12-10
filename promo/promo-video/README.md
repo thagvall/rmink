@@ -1,15 +1,15 @@
-# rmink promo video (new)
+# rmink: promovideon (ny)
 
-The main promo, 84 seconds, in the same form as the läxa video: Hegwaldr's dark
-look, a chapter and a title beside the tablet, a step rail along the bottom and
-Tommy's voice. Swedish only so far. It replaces `promo/timeline.html` (the old,
-light video), which is left as it is.
+Huvudpromon, 84 sekunder, i samma form som läxvideon: Hegwaldrs mörka utseende,
+ett kapitel och en rubrik bredvid plattan, en stegrad längs nederkanten och
+Tommys röst. Bara på svenska. Den ersätter `promo/timeline.html` (den gamla,
+ljusa videon), som lämnas som den är.
 
 ```bash
-# from the repo root, with the project venv (+ playwright)
-python promo/make_face.py PORTRAIT.jpg                 # once: promo/out/face.jpg
-python promo/make_shade.py                             # once: the portrait in every shading style
-python promo/promo-video/pages.py                      # real ink → promo/out/promo/
+# från repots rot, med projektets venv (+ playwright)
+python promo/make_face.py PORTRAIT.jpg                 # en gång: promo/out/face.jpg
+python promo/make_shade.py                             # en gång: porträttet i varje skuggningsstil
+python promo/promo-video/pages.py                      # riktigt bläck → promo/out/promo/
 python promo/promo-video/render.py sv wide --stills 3.5,10,16,21,27,33,38,47,51,54,62,69,72,78
 python promo/promo-video/render.py sv phone            # → promo/out/rmink-promo-sv-9x16.mp4
 python promo/promo-video/render.py sv tall             # → …-4x5.mp4
@@ -17,35 +17,36 @@ python promo/promo-video/render.py sv wide             # → …-16x9.mp4
 promo/out/assets/voices/venv-klon/bin/python promo/voice_klon.py promo/promo-video/voice.json tommy
 ```
 
-Render one format at a time. The last line reads `voice.json` in Tommy's cloned
-voice, on this machine, and writes `…-tommy.mp4` beside each video.
+Rendera ett format i taget. Sista raden läser `voice.json` med Tommys klonade
+röst, på den här datorn, och skriver `…-tommy.mp4` bredvid varje video.
 
-## What is real
+## Det som är riktigt
 
-`pages.py` runs the converter itself (`rmink.api.render`, Paper Pro) and saves
-its strokes to `promo/out/promo/data.json`. Everything on the tablet is that
-output, stroke for stroke:
+`pages.py` kör själva omvandlaren (`rmink.api.render`, Paper Pro) och sparar
+dess streck i `promo/out/promo/data.json`. Allt på plattan är det resultatet,
+streck för streck:
 
-- the handwritten note (the photo comes from `promo/make_note.py`), 168 strokes,
-  tagged by what they are so a row can be erased and the drawing moved and recoloured
-- the portrait, 1 676 strokes, tagged face and shirt
-- "Hej!" and "rmink" in handwriting, and Hegwaldr's lockup from its SVG
-- the shading styles: the converter's own previews (`make_shade.py`)
+- den handskrivna lappen (fotot kommer från `promo/make_note.py`), 168 streck,
+  märkta efter vad de är så att en rad kan suddas och ritningen flyttas och färgas om
+- porträttet, 1 676 streck, märkta ansikte och skjorta
+- "Hej!" och "rmink" i handstil, och Hegwaldrs logotyp från dess SVG
+- skuggningsstilarna: omvandlarens egna förhandsbilder (`make_shade.py`)
 
-The preview in the web app scene is the same strokes. Drawn for the video: the
-tablet and its toolbar (as in the läxa video), the laptop, the web app (the real
-one was in English when the video was made, so it is drawn in Swedish with the same parts), the Claude
-window, the glasses and the selection frames. Converted ink is the user's own
-content, so no page carries the Hegwaldr shield.
+Förhandsvisningen i webbappsscenen är samma streck. Ritat för videon: plattan
+och dess verktygsfält (som i läxvideon), datorn, webbappen (den riktiga var på
+engelska när videon gjordes, så den är ritad på svenska med samma delar),
+Claude-fönstret, glasögonen och markeringsramarna. Omvandlat bläck är
+användarens eget innehåll, så ingen sida bär Hegwaldr-skölden.
 
-## Words and voice
+## Ord och röst
 
-Swedish wording follows the decisions of 2026-12-09: rita and ritning, never
-"skiss". No line is a single word; the cloned voice cannot say a lone word. In
-`voice.json` "reMarkable" is read as "remarkable", the spelling Tommy chose by ear.
+De svenska orden följer besluten från 2026-12-09: rita och ritning, aldrig
+"skiss". Ingen replik är ett ensamt ord; den klonade rösten kan inte säga ett
+ensamt ord. I `voice.json` läses "reMarkable" som "remarkabel", stavningen
+Tommy valde på gehör.
 
-## The brand
+## Varumärket
 
-Hegwaldr's dark theme from `promo/brand/`: the lockup large for the first two
-seconds, then in the corner; the end card is light and signed "rmink – av" with
-the lockup.
+Hegwaldrs mörka tema från `promo/brand/`: logotypen stort de första två
+sekunderna, sedan i hörnet; slutkortet är ljust och signerat "rmink – av" med
+logotypen.

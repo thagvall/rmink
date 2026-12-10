@@ -149,7 +149,7 @@ def _problems(data: dict[str, dict]) -> list[tuple[str, str, object, str]]:
             for e in entries:
                 if "pack" in e and (missing := sorted(need - set(e))):
                     key = (_key(e) or ("", "?"))[1]
-                    out.append((file, table, key, "missing " + ", ".join(missing)))
+                    out.append((file, table, key, "saknar " + ", ".join(missing)))
 
     std = data["drawing_standard"]
     rules, materials = ids("rules", "rule"), ids("materials", "material")
@@ -165,28 +165,28 @@ def _problems(data: dict[str, dict]) -> list[tuple[str, str, object, str]]:
             unknown = set(value if isinstance(value, list) else [value]) - known - {""}
             if unknown:
                 names = ", ".join(sorted(map(str, unknown)))
-                out.append((file, table, e.get("id", "?"), f"unknown {what} {names}"))
+                out.append((file, table, e.get("id", "?"), f"{what} finns inte: {names}"))
 
-    refs("materials", "material", "group", ids("materials", "group"), "group")
-    refs("materials", "material", "hatch", hatches, "hatch")
-    refs("materials", "material", "rules", rules, "rule")
+    refs("materials", "material", "group", ids("materials", "group"), "grupp")
+    refs("materials", "material", "hatch", hatches, "skraffering")
+    refs("materials", "material", "rules", rules, "regel")
     refs("hatches", "hatch", "used_for", materials, "material")
-    refs("assemblies", "assembly", "rules", rules, "rule")
-    refs("assemblies", "assembly", "used_in", types, "drawing type")
-    refs("assemblies", "variant", "assembly", ids("assemblies", "assembly"), "assembly")
-    refs("rules", "rule", "applies_to", targets, "target")
-    refs("symbols", "symbol", "rules", rules, "rule")
-    refs("symbols", "symbol", "drawing_types", types, "drawing type")
+    refs("assemblies", "assembly", "rules", rules, "regel")
+    refs("assemblies", "assembly", "used_in", types, "ritningstyp")
+    refs("assemblies", "variant", "assembly", ids("assemblies", "assembly"), "konstruktion")
+    refs("rules", "rule", "applies_to", targets, "mål")
+    refs("symbols", "symbol", "rules", rules, "regel")
+    refs("symbols", "symbol", "drawing_types", types, "ritningstyp")
     for table in ("assembly", "variant"):
         for e in data["assemblies"].get(table, []):
             for layer in e.get("layers", []):
                 if layer.get("material") not in materials:
-                    what = f"unknown material {layer.get('material')}"
+                    what = f"okänt material {layer.get('material')}"
                     out.append(("assemblies", table, e.get("id", "?"), what))
     letters = {d.get("letter") for d in std.get("discipline", [])} | {""}
     for s in data["symbols"].get("symbol", []):
         if s.get("discipline", "") not in letters:
-            out.append(("symbols", "symbol", s.get("id", "?"), "unknown discipline"))
+            out.append(("symbols", "symbol", s.get("id", "?"), "okänt teknikområde"))
         if "paths" in s and (why := _bad_paths(s["paths"])):
             out.append(("symbols", "symbol", s.get("id", "?"), f"paths {why}"))
     return out
@@ -204,10 +204,10 @@ def _bad_paths(paths: object) -> str:
     """Why ``paths`` is not symbol geometry, or "" when it is: polylines of at
     least two [x, y] points inside the unit box (-0.5..0.5, y down)."""
     if not isinstance(paths, list) or not paths:
-        return "must be a list of polylines"
+        return "måste vara en lista med polylinjer"
     for line in paths:
         if not isinstance(line, list) or len(line) < 2:
-            return "has a polyline with fewer than two points"
+            return "har en polylinje med färre än två punkter"
         for point in line:
             ok = (
                 isinstance(point, list)
@@ -215,9 +215,9 @@ def _bad_paths(paths: object) -> str:
                 and all(isinstance(c, (int, float)) and not isinstance(c, bool) for c in point)
             )
             if not ok:
-                return "has a point that is not [x, y]"
+                return "har en punkt som inte är [x, y]"
             if max(abs(point[0]), abs(point[1])) > 0.55:
-                return "go outside the unit box (-0.5..0.5)"
+                return "går utanför enhetsrutan (-0.5..0.5)"
     return ""
 
 

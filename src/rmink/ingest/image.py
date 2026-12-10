@@ -15,7 +15,7 @@ def _open(path: Path) -> Image.Image:
         try:
             from pillow_heif import register_heif_opener
         except ImportError as e:
-            raise RuntimeError("HEIC input needs the extra: pip install 'rmink[heic]'") from e
+            raise RuntimeError("HEIC-bilder kräver tillägget: pip install 'rmink[heic]'") from e
         register_heif_opener()
     return Image.open(path)
 

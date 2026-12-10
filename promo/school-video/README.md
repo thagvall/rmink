@@ -1,50 +1,50 @@
-# rmink skola video
+# rmink skola-video
 
-A silent, captioned video (about 71 s) on rmink skola: the subjects (maths,
-Swedish, English, years 1–9), an everyday maths word problem with the working
-written by hand, creating a test on `/rounds`, the pupil writing by hand,
-handing it in with *Kör nästa varv*, the marked revision, the results page, a
-wrong answer with its comment, and the hidden Facit layer. The first examples
-are all right; the mistake comes later in its own chapter. In Swedish, in 16:9
-(1920×1080) and 4:5 (1080×1350).
+En tyst, textad video (cirka 71 s) om rmink skola: ämnena (matte, svenska,
+engelska, årskurs 1–9) med sidor som ser olika ut, en kartfråga där bild och
+fråga hör ihop, att skapa ett prov på `/rounds`, de tre frågetyperna besvarade
+med pennan (enval, flerval, skrivet svar), inlämning med *Kör nästa varv*, den
+rättade revisionen, resultatsidan, ett fel svar med sin kommentar och det dolda
+facitlagret. De första exemplen är alla rätt; felet kommer senare i ett eget
+kapitel. På svenska, i 16:9 (1920×1080) och 4:5 (1080×1350).
 
-`video.html` is a timeline driven by `window.seek(t)`; `render.py` screenshots
-it frame by frame with Playwright and Chrome and encodes with ffmpeg, like the
-other promo videos.
+`video.html` är en tidslinje som styrs av `window.seek(t)`; `render.py` tar
+skärmbilder av den bildruta för bildruta med Playwright och Chrome och kodar
+med ffmpeg, som de andra promovideorna.
 
-Everything on the tablet is rmink's own output. `pages.py` builds the workbooks
-with `rmink.workbook`: a spelling test with the three kinds of question (one
-choice, all that apply, written answers) as r01 and as the marked r02, the same
-test with one wrong answer, a geography workbook with rmink's own maps of Sweden
-beside a choice and above a written answer, and a page each of maths and English.
-It renders their pages in grey into `promo/out/skola/`, with the hidden "Facit"
-layer drawn on where a page has one, and writes `pages.json`.
-The video lays the pupil's handwriting and crosses over those pages in the real
-boxes (read from `pages.json`), and yellow frames that point
-things out. A workbook has no pictures and no subject colours, so the video has
-none. The phone copies `web/static/rounds.html`: its texts, layout and colours.
-Still drawn: the tablet's frame and toolbar, its layer menu, the pen and the
-phone's frame. The pages are Swedish, as the product is.
+Allt på plattan är rminks eget. `pages.py` bygger arbetsböckerna med
+`rmink.workbook`: ett stavningsprov med de tre frågetyperna (ett val, alla som
+stämmer, skrivna svar) som r01 och som den rättade r02, samma prov med ett fel
+svar, en geografiarbetsbok med rminks egna Sverigekartor bredvid en kryssfråga
+och ovanför ett skrivet svar, och en sida var i matte och engelska. Den
+renderar sidorna i grått till `promo/out/skola/`, med det dolda lagret "Facit"
+påritat där en sida har ett, och skriver `pages.json`.
+Videon lägger elevens handstil och kryss över de sidorna i de riktiga rutorna
+(lästa ur `pages.json`), och gula ramar som pekar ut saker. En arbetsbok har
+inga bilder och inga ämnesfärger, så videon har inga. Telefonen följer
+`web/static/rounds.html`: dess texter, layout och färger.
+Fortfarande ritat: plattans ram och verktygsfält, dess lagermeny, pennan och
+telefonens ram. Sidorna är på svenska, som produkten.
 
 ```bash
-# from the repo root, with the project venv (+ playwright)
-python promo/school-video/pages.py             # the workbook pages → promo/out/skola/
-python promo/school-video/render.py sv wide --stills 3,10,19,27,35,42,48,55,60   # review sheet
+# från repots rot, med projektets venv (+ playwright)
+python promo/school-video/pages.py             # arbetsbokens sidor → promo/out/skola/
+python promo/school-video/render.py sv wide --stills 3,10,19,27,35,42,48,55,60   # granskningsark
 python promo/school-video/render.py sv wide    # → promo/out/rmink-skola-sv-16x9.mp4
 python promo/school-video/render.py sv tall    # → promo/out/rmink-skola-sv-4x5.mp4
 ```
 
-Open `video.html?t=27` through a local server (`python -m http.server -d promo`)
-to look at one moment in a browser.
+Öppna `video.html?t=27` genom en lokal server (`python -m http.server -d promo`)
+för att titta på ett ögonblick i en webbläsare.
 
-## The brand
+## Varumärket
 
-The video wears Hegwaldr's identity, like `promo/kalender-video`: a night blue
-stage, captions in Barlow Semi Condensed (upper case) and Inter, yellow for the
-chapter and the step in the rail, and the logo large in the first two seconds,
-then top left, and on the light end card under "rmink – av" ("rmink – by"). The
-fonts and colour logos are in `promo/brand/` (copies from the hegwaldr repository).
+Videon bär Hegwaldrs identitet, som `promo/kalender-video`: en nattblå scen,
+bildtexter i Barlow Semi Condensed (versaler) och Inter, gult för kapitlet och
+steget i stegraden, och logotypen stort de första två sekunderna, sedan uppe
+till vänster och på det ljusa slutkortet under "rmink – av". Typsnitten och
+färglogotyperna finns i `promo/brand/` (kopior från hegwaldr-repot).
 
-The pages and the app are rmink's own and are left as they are; the mark on the
-pages is the one rmink prints itself. `mark.svg` and `lockup.svg` here are no
-longer used by the video.
+Sidorna och appen är rminks egna och lämnas som de är; märket på sidorna är det
+rmink trycker självt. `mark.svg` och `lockup.svg` här används inte längre av
+videon.

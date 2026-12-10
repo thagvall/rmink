@@ -145,13 +145,13 @@ def test_status_list_of_other_points_is_refused():
     sheet, points = filled()
     pdf, _ = build_status_pdf(points, sheet, RM2)
     other = points.model_copy(update={"session": "annan"})
-    with pytest.raises(ValueError, match="belongs to"):
+    with pytest.raises(ValueError, match="hör till"):
         read_status(tablet(pdf, {}), other)
 
 
 def test_a_notebook_without_a_list_is_refused():
     sheet, points = filled()
-    with pytest.raises(ValueError, match="no status list"):
+    with pytest.raises(ValueError, match="ingen statuslista"):
         read_status(tablet(pymupdf.open(stream=sheet, filetype="pdf").tobytes(), {}), points)
 
 

@@ -177,8 +177,15 @@ def router() -> APIRouter:
             "bookings": len(made.bookings),
             "tasks": len(made.tasks),
             "taken": [
-                {"source": t.source, "new": t.new, "changed": t.changed, "removed": t.removed,
-                 "same": t.same, "unseen": t.unseen, "skipped": t.skipped}
+                {
+                    "source": t.source,
+                    "new": t.new,
+                    "changed": t.changed,
+                    "removed": t.removed,
+                    "same": t.same,
+                    "unseen": t.unseen,
+                    "skipped": t.skipped,
+                }
                 for t in reading.taken_all
             ],  # fmt: skip
             "failed": failed,

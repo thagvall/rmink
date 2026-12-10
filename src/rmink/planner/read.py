@@ -98,10 +98,10 @@ def embedded(notebook: bytes) -> Planner:
     except zipfile.BadZipFile:
         doc = None
     if doc is None or EMBEDDED not in doc.embfile_names():
-        raise ValueError("This notebook is no planner from rmink")
+        raise ValueError("Den här anteckningsboken är ingen kalender från rmink")
     planner = Planner.model_validate_json(doc.embfile_get(EMBEDDED))
     if planner.format != FORMAT:
-        raise ValueError("This notebook is no planner from rmink")
+        raise ValueError("Den här anteckningsboken är ingen kalender från rmink")
     return planner
 
 
@@ -338,7 +338,7 @@ def apply(
     p = reading.planner.model_copy(deep=True)
     texts = {k: " ".join(v.split()) for k, v in (texts or {}).items() if v and v.strip()}
     if unknown := sorted(set(texts) - set(reading.written)):
-        raise ValueError(f"Nothing was written in: {', '.join(unknown)}")
+        raise ValueError(f"Inget är skrivet i: {', '.join(unknown)}")
     used: set[str] = set()
     notes = reading.notes
 

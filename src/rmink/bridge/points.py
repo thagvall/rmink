@@ -214,7 +214,7 @@ def write_points(sheet: bytes, points: Points) -> tuple[bytes, int, int]:
     added = skipped = 0
     for p in points.points:
         if p.status not in STATUSES:
-            raise ValueError(f"{p.id}: unknown status {p.status!r}")
+            raise ValueError(f"{p.id}: okänd status {p.status!r}")
         page = doc[p.sheet_page]
         name = f"rmink-point-{points.session}-{p.id}"
         if any(a.info.get("id") == name for a in page.annots()):
@@ -273,7 +273,7 @@ def update_points(sheet: bytes, points: Points) -> tuple[bytes, list[str]]:
     missing = []
     for p in points.points:
         if p.status not in STATUSES:
-            raise ValueError(f"{p.id}: unknown status {p.status!r}")
+            raise ValueError(f"{p.id}: okänd status {p.status!r}")
         page = doc[p.sheet_page]
         name = f"rmink-point-{points.session}-{p.id}"
         comment = next((a for a in page.annots() if a.info.get("id") == name), None)

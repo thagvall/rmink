@@ -33,13 +33,15 @@ def export(drawing: Drawing, fmt: str) -> bytes:
         return page_svg(render_drawing(drawing, device), device).encode("utf-8")
     exporter = plugins.load("rmink.exporters", fmt) if fmt not in BUILTIN else None
     if exporter is None:
-        raise ValueError(f'No export format "{fmt}". Choose one of: ' + ", ".join(formats()))
+        raise ValueError(
+            f'Det finns inget exportformat "{fmt}". Välj ett av: ' + ", ".join(formats())
+        )
     try:
         data = exporter(drawing)
     except Exception as e:
-        raise ValueError(f'The exporter "{fmt}" failed: {e}') from e
+        raise ValueError(f'Exporten "{fmt}" misslyckades: {e}') from e
     if isinstance(data, str):
         data = data.encode("utf-8")
     if not isinstance(data, (bytes, bytearray)):
-        raise ValueError(f'The exporter "{fmt}" returned {type(data).__name__}, not bytes')
+        raise ValueError(f'Exporten "{fmt}" gav {type(data).__name__}, inte bytes')
     return bytes(data)

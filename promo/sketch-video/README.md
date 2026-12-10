@@ -1,68 +1,69 @@
-# Sketch to drawing pitch video
+# Videon om handritning till digital ritning
 
-A captioned video (about 2 min 40 s) that pitches the sketch-to-drawing
-idea: the problem, the loop, then one chapter per scenario (clean drawing,
-review round, variants, detail view, paper sketch, export) and what is built.
-In Swedish, in 16:9 (1920×1080) and 4:5 (1080×1350).
+En textad video (cirka 2 min 40 s) som presenterar idén: problemet,
+kretsloppet, sedan ett kapitel per scenario (digital ritning, granskningsvarv,
+varianter, detaljvy, pappersritning, export) och vad som är byggt.
+På svenska, i 16:9 (1920×1080) och 4:5 (1080×1350).
 
-`video.html` is a timeline driven by `window.seek(t)`; `render.py` screenshots
-it frame by frame with Playwright and Chrome and encodes with ffmpeg, like the
-promo video in `promo/`. All strokes come from the demo data, so build that
-first (see `promo/sketch-demo/README.md`).
+`video.html` är en tidslinje som styrs av `window.seek(t)`; `render.py` tar
+skärmbilder av den bildruta för bildruta med Playwright och Chrome och kodar
+med ffmpeg, som promovideon i `promo/`. Alla streck kommer från demodatan, så
+bygg den först (se `promo/sketch-demo/README.md`).
 
 ```bash
-# from the repo root, with the project venv (+ playwright)
-python promo/sketch-video/render.py sv wide --stills 4,22,40,58,90,122   # review sheet
+# från repots rot, med projektets venv (+ playwright)
+python promo/sketch-video/render.py sv wide --stills 4,22,40,58,90,122   # granskningsark
 python promo/sketch-video/render.py sv wide    # → promo/out/rmink-sketch-sv-16x9.mp4
 python promo/sketch-video/render.py sv tall    # → promo/out/rmink-sketch-sv-4x5.mp4
 ```
 
-The texts are in the `TX` table at the top of `video.html`.
-The handwriting font is `promo/out/assets/Caveat.ttf`, as for the promo video.
+Texterna ligger i tabellen `TX` överst i `video.html`.
+Handstilstypsnittet är `promo/out/assets/Caveat.ttf`, som för promovideon.
 
-## The look
+## Utseendet
 
-The video is in the same style as `promo/laxa-video`: Hegwaldr's dark stage
-(night blue, yellow for the chapter and the step in the rail; Barlow Semi
-Condensed and Inter), the logo large in the opening seconds, in the top left
-corner throughout and on the light end card, signed "rmink – av Hegwaldr". The
-brand files are shared in `promo/brand/`.
+Videon har samma stil som `promo/laxa-video`: Hegwaldrs mörka scen (nattblått,
+gult för kapitlet och steget i stegraden; Barlow Semi Condensed och Inter),
+logotypen stort i de första sekunderna, i övre vänstra hörnet hela vägen och på
+det ljusa slutkortet, signerat "rmink – av Hegwaldr". Varumärkesfilerna delas i
+`promo/brand/`.
 
-The tablet is the drawn reMarkable of the läxa video: light grey frame, the spine
-down the left and the toolbar down the left of the screen, with the notebook's
-name under it. What the screen shows is rmink's own strokes from the demo data
-(`promo/sketch-demo`, made with `rmink.drawing`): the hand drawing, the digital
-drawings with their title blocks and "RMINK AV HEGWALDR", the revisions. What
-the pen writes (the first drawing, the marks, the crosses and ticks) is written
-stroke by stroke under a pen hand, and the tablet comes close while it is marked.
-The yellow frames with numbers point out the groups rmink finds and are not on
-the e-paper. The pen colours are the tablet's own (Paper Pro).
+Plattan är läxvideons ritade reMarkable: ljusgrå ram, ryggen längs vänsterkanten
+och verktygsfältet längs skärmens vänsterkant, med anteckningsbokens namn under.
+Det skärmen visar är rminks egna streck från demodatan (`promo/sketch-demo`,
+gjord med `rmink.drawing`): handritningen, de digitala ritningarna med sina
+namnrutor och "RMINK AV HEGWALDR", revisionerna. Det pennan skriver (den första
+ritningen, markeringarna, kryssen och bockarna) skrivs streck för streck under
+en pennhand, och plattan kommer nära medan den markeras. De gula ramarna med
+nummer pekar ut grupperna rmink hittar och finns inte på e-pappret.
+Pennfärgerna är plattans egna (Paper Pro).
 
-## On the hosted site
+## På webbplatsen
 
-`make_site.py` publishes the demo and the videos as a separate entry on
-rmink.vercel.app, without touching the app's start page:
+`make_site.py` publicerar demon och videorna som en egen ingång på
+rmink.vercel.app, utan att röra appens startsida:
 
 ```bash
-python promo/sketch-video/make_site.py         # pages, the videos with the voice, and the poster (a frame
-                                               # of the video) in deploy/vercel/public
-python promo/sketch-video/make_site.py --shots # share images (1200 × 627) from the built pages
+python promo/sketch-video/make_site.py         # sidor, videorna med rösten och stillbilden (en bildruta
+                                               # ur videon) i deploy/vercel/public
+python promo/sketch-video/make_site.py --shots # delningsbilder (1200 × 627) från de byggda sidorna
 ```
 
-| URL | Page |
+| URL | Sida |
 |---|---|
-| `/sketch` (also `/sketch/sv`, `/skiss`) | interactive demo with "Se videon" |
-| `/sketch?demo` | the same with the 4:5 video open |
-| `/sketch/video` (also `/sketch/video/sv`) | share link for LinkedIn: preview tags, then the page with the video open |
+| `/sketch` (också `/sketch/sv`, `/skiss`) | interaktiv demo med "Se videon" |
+| `/sketch?demo` | samma sida med 4:5-videon öppen |
+| `/sketch/video` (också `/sketch/video/sv`) | delningslänk för LinkedIn: förhandstaggar, sedan sidan med videon öppen |
 
-The site is in Swedish only. The routes are rewrites in `deploy/vercel/vercel.json`; the
-older Swedish addresses serve the same pages, and the removed English files redirect. LinkedIn caches link
-previews; the share image names carry a content hash, and the Post Inspector
-(linkedin.com/post-inspector) refreshes a cached card.
+Webbplatsen finns bara på svenska. Adresserna är omskrivningar i
+`deploy/vercel/vercel.json`; de äldre svenska adresserna visar samma sidor, och
+de borttagna engelska filerna leds om. LinkedIn cachar länkförhandsvisningar;
+delningsbildernas namn bär en hash av innehållet, och Post Inspector
+(linkedin.com/post-inspector) uppdaterar ett cachat kort.
 
-## The voice
+## Rösten
 
-`voice.json` holds what is said and when.
+`voice.json` innehåller vad som sägs och när.
 
 ```bash
 promo/out/assets/voices/venv-klon/bin/python promo/voice_klon.py promo/sketch-video/voice.json tommy   # → …-tommy.mp4

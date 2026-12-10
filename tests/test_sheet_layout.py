@@ -77,7 +77,7 @@ def test_landscape_sheets_make_a_landscape_notebook_and_portrait_ones_a_portrait
     assert build_pack(tall, RM2, "A3", "s").manifest.orientation == "portrait"
     forced = build_pack(titled(), RM2, "A3", "s", orientation="portrait").manifest
     assert forced.orientation == "portrait"
-    with pytest.raises(ValueError, match="Orientation"):
+    with pytest.raises(ValueError, match="Orienteringen"):
         build_pack(titled(), RM2, "A3", "s", orientation="sideways")
 
 
@@ -119,7 +119,7 @@ def test_the_legend_is_pasted_beside_every_tile_and_ink_on_it_stays_off_the_shee
     pack = build_pack(source, RM2, "A3", "s")
     tiles = [t for t in pack.manifest.tiles if t.kind == "tile"]
     assert len(tiles) == 4 and all(t.blocked for t in tiles)
-    assert layout(pack.manifest)[0]["legend"] == "beside each tile"
+    assert layout(pack.manifest)[0]["legend"] == "bredvid varje ruta"
     # The legend's text is on every tile.
     doc = pymupdf.open(stream=pack.pdf, filetype="pdf")
     assert all("Rad0" in doc[t.tablet_page].get_text() for t in tiles)
@@ -138,7 +138,7 @@ def test_a_legend_too_small_to_read_beside_the_tiles_gets_a_page_of_its_own():
     pack = build_pack(source, RM2, "A3", "s")
     kinds = [t.kind for t in pack.manifest.tiles]
     assert kinds[:2] == ["overview", "legend"]
-    assert layout(pack.manifest)[0]["legend"] == "own page"
+    assert layout(pack.manifest)[0]["legend"] == "egen sida"
     tiles = [t for t in pack.manifest.tiles if t.kind == "tile"]
     assert not any(t.blocked for t in tiles)
     doc = pymupdf.open(stream=pack.pdf, filetype="pdf")
@@ -160,7 +160,7 @@ def test_no_legend_and_a_legend_given_by_hand():
     given = build_pack(source, RM2, "A3", "s", legend=box).manifest
     assert [round(v / MM) for v in given.legends[0]] == [280, 253, 410, 287]
     assert parse_legend("none") == "none"
-    with pytest.raises(ValueError, match="legend"):
+    with pytest.raises(ValueError, match="Teckenförklaringen"):
         parse_legend("10,10,5,5")
 
 

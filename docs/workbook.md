@@ -143,8 +143,9 @@ Arbetsböcker för skolan samlas i grupper efter område. Katalogen finns i
   tempus, adjektiv och komparation, fler ordklasser, satsdelar, huvudsats och bisats.
 - **Stavning** (svenska): ljud och bokstäver, dubbelteckning, sj- och tj-ljud, j-ljudet, ng-ljudet,
   vanliga svåra ord, sammansatta ord och särskrivning.
-- **Glosor** (engelska): colours and numbers, animals and food, family and body, school and free
-  time, time and weather, travelling and the town, feelings and describing words.
+- **Glosor** (engelska): färger och tal, djur och mat, familj och kropp, skola och fritid, tid och
+  väder, resor och staden, känslor och beskrivande ord. Avsnittens rubriker står på engelska i
+  arbetsboken.
 
 Varje moment har en beskrivning för Claude (vad som ska övas, i vilken ordning och vilka typiska fel
 uppgifterna ska fånga) och de årskurser det passar. Man väljer grupp, moment (eller *blanda alla*)

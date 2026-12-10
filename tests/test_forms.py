@@ -197,7 +197,7 @@ def test_handwriting_comes_out_as_images_and_goes_in_as_text():
     following = apply(r, {"init:A": " Nytt kundregister "})
     assert following.values["init:A"] == "Nytt kundregister"
     assert following.revision == 2
-    with pytest.raises(ValueError, match="No such field"):
+    with pytest.raises(ValueError, match="inget sådant fält"):
         apply(r, {"lage:1": "3"})
 
 
@@ -261,7 +261,7 @@ def test_a_notebook_that_is_no_form_says_so(examples, tmp_path):
     wb = check_workbook({"name": "Bok", "sections": [
         {"id": "s1", "title": "A", "fields": [{"id": "s1f1", "prompt": "Vad?"}]}]})  # fmt: skip
     path = build_revision(wb, tmp_path / "wb", RM2, seed=1)
-    with pytest.raises(ValueError, match="no form"):
+    with pytest.raises(ValueError, match="inget formulär"):
         read_form(path.read_bytes())
 
 
@@ -432,9 +432,11 @@ def test_things_are_listed_under_the_box_each_got():
     reading = read_form(notebook(pdf, ink_for(form, drawn, RM2), RM2))
     assert {k: reading.values[k] for k in drawn} == drawn
     after = apply(reading)
-    text = pymupdf.open(stream=build_pdf(after, RM2), filetype="pdf")[
-        after.block("sortera").page
-    ].get_text().split("Prova själv")[1]
+    text = (
+        pymupdf.open(stream=build_pdf(after, RM2), filetype="pdf")[after.block("sortera").page]
+        .get_text()
+        .split("Prova själv")[1]
+    )
     assert "Måste: A, C" in text and "Inte nu: B" in text and "Bör:" not in text
 
 

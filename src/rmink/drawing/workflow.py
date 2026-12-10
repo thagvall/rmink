@@ -125,7 +125,7 @@ def save_drawing(drawing: Drawing, store: Store | None = None) -> str:
 def load_drawing(name: str, store: Store | None = None) -> Drawing:
     drawing = (store or FileStore()).load(name)
     if drawing is None:
-        raise FileNotFoundError(f'No saved drawing named "{name}"')
+        raise FileNotFoundError(f'Det finns ingen sparad ritning som heter "{name}"')
     return drawing
 
 
@@ -186,7 +186,7 @@ def read_sketch(
 ) -> Sketch:
     doc = open_document(source, device)
     if not 1 <= page <= len(doc.pages):
-        raise ValueError(f"{doc.name} has {len(doc.pages)} pages; page {page} does not exist")
+        raise ValueError(f"{doc.name} har {len(doc.pages)} sidor; sida {page} finns inte")
     known = {tuple(i) for i in since.sketch.written_ids} if since else None
     p = doc.pages[page - 1]
     extra = since.sketch.remarks_page if since else 0
@@ -740,7 +740,7 @@ def send_revision(rev: Revision, via: Transport | str, store: Store | None = Non
                 t.mkdir(archive)
             store.link(_move_into(t, read, archive, archived_name), d.name)
         except cloud.CloudError as e:
-            log.warning("Could not move %s to %s: %s", read, archive, e)
+            log.warning("Det gick inte att flytta %s till %s: %s", read, archive, e)
     return sent_as
 
 
@@ -753,7 +753,7 @@ def _move_into(via: Transport | str, src: str, folder: str, name: str, attempts:
             return dst
         except cloud.CloudExistsError:
             continue
-    raise cloud.CloudExistsError(f'Too many notebooks named "{name}" in {folder}')
+    raise cloud.CloudExistsError(f'För många anteckningsböcker heter "{name}" i {folder}')
 
 
 def drawing_from_json(data: str | dict) -> Drawing:

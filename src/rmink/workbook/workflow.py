@@ -159,7 +159,7 @@ def send_revision(workbook: Workbook, path: Path, via: Transport | str, store: S
             moved = _move_into(t, read, archive, base)
             store.link(moved, WORKBOOK_LINK + workbook.name)
         except cloud.CloudError as e:
-            log.warning("Could not move %s to %s: %s", read, archive, e)
+            log.warning("Det gick inte att flytta %s till %s: %s", read, archive, e)
     return sent_as
 
 
@@ -173,7 +173,7 @@ def _remove_if_empty(via: Transport | str, folder: str, area_folder: str) -> Non
         if not t.ls(folder):
             t.rmdir(folder)
     except cloud.CloudError as e:
-        log.warning("Could not remove the empty folder %s: %s", folder, e)
+        log.warning("Det gick inte att ta bort den tomma mappen %s: %s", folder, e)
 
 
 def move_to_group(

@@ -137,7 +137,9 @@ def use(value: str) -> Path:
     path = config_path()
     data = tomllib.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
     if set(data) - {"transport"}:
-        raise TransportError(f"{path} has other settings; set [transport] default there by hand")
+        raise TransportError(
+            f"{path} har andra inställningar; sätt [transport] default där för hand"
+        )
     quoted = value.replace("\\", "\\\\").replace('"', '\\"')
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(f'[transport]\ndefault = "{quoted}"\n', encoding="utf-8")
@@ -162,14 +164,14 @@ def open(value: str) -> Transport:  # noqa: A001 - transport.open reads well
         token = cloud.load_token()
         if not token:
             raise AuthError(
-                f"Not connected to reMarkable Cloud; run: rmink cloud connect CODE "
+                f"Inte ansluten till reMarkable Cloud; kör: rmink cloud connect KOD "
                 f"({cloud.CONNECT_URL})"
             )
         return CloudTransport(token)
     if name == "folder":
         arg = arg or _config().get("folder", {}).get("path", "")
         if not arg:
-            raise TransportError('Give the folder: "folder:~/Documents/rmink"')
+            raise TransportError('Ange mappen: "folder:~/Documents/rmink"')
         return FolderTransport(arg)
     if name == "usb":
         from rmink.transport.usb import HOST, UsbTransport
@@ -178,14 +180,15 @@ def open(value: str) -> Transport:  # noqa: A001 - transport.open reads well
     factory = plugins.load("rmink.transports", name)
     if factory is None:
         raise TransportError(
-            f'There is no transport "{name}". Choose one of: ' + ", ".join(names())
+            f'Det finns ingen väg till plattan som heter "{name}". Välj en av: '
+            + ", ".join(names())
         )
     try:
         return factory(arg)
     except TransportError:
         raise
     except Exception as e:
-        raise TransportError(f'The transport "{name}" did not open: {e}') from e
+        raise TransportError(f'Vägen "{name}" gick inte att öppna: {e}') from e
 
 
 def default() -> Transport | None:
@@ -213,8 +216,8 @@ def fetch(source: str, via: Transport | str | None = None) -> bytes:
     t = of(via) if via is not None else default()
     if t is None:
         raise AuthError(
-            f'"{source}" is not a local file and rmink is not connected to reMarkable '
-            "Cloud; run `rmink cloud connect`, or `rmink transport use folder:PATH` to "
-            "work from a folder"
+            f'"{source}" är ingen lokal fil och rmink är inte anslutet till reMarkable '
+            "Cloud; kör `rmink cloud connect`, eller `rmink transport use folder:PATH` för "
+            "att arbeta från en mapp"
         )
     return t.get(source if source.startswith("/") else "/" + source)

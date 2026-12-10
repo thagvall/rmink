@@ -135,11 +135,11 @@ def test_list_fetch_and_upload_over_the_cable(tablet, tmp_path):
     assert json.loads(sent.pop("a.metadata"))["visibleName"] == "namnet inuti"
     assert back == sent
     assert t.put(doc) == "x" and tablet.uploads[-1] == ("", "x")
-    with pytest.raises(transport.TransportError, match="not a notebook file"):
+    with pytest.raises(transport.TransportError, match="ingen anteckningsboksfil"):
         (tmp_path / "trasig.rmdoc").write_bytes(b"inte en zip")
         t.put(tmp_path / "trasig.rmdoc")
 
-    with pytest.raises(transport.NotFoundError, match='"/rmink/Saknas" does not exist'):
+    with pytest.raises(transport.NotFoundError, match='"/rmink/Saknas" finns inte'):
         t.ls("/rmink/Saknas")
     with pytest.raises(transport.NotFoundError):
         t.get("/rmink/Ark/Saknas")
@@ -157,25 +157,23 @@ def test_what_the_interface_cannot_do_is_said_plainly(tablet, tmp_path):
     tablet.add("rmink")
     t = transport.open(f"usb:{tablet.host}")
     t.mkdir("/rmink")  # there already: fine
-    with pytest.raises(
-        transport.TransportError, match='Make the folder "/rmink/Ark" on the tablet'
-    ):
+    with pytest.raises(transport.TransportError, match='Skapa mappen "/rmink/Ark" på plattan'):
         t.mkdir("/rmink/Ark")
-    with pytest.raises(transport.TransportError, match="cannot move or rename"):
+    with pytest.raises(transport.TransportError, match="kan inte flytta eller byta namn"):
         t.mv("/rmink/a", "/rmink/b")
-    with pytest.raises(transport.TransportError, match="cannot remove"):
+    with pytest.raises(transport.TransportError, match="kan inte ta bort"):
         t.rmdir("/rmink")
 
     tablet.rmdoc = False
     tablet.add("Gammal", "", b"x")
-    with pytest.raises(transport.TransportError, match="older than 3.9"):
+    with pytest.raises(transport.TransportError, match="äldre än 3.9"):
         t.get("/Gammal")
 
 
 def test_a_tablet_that_is_not_plugged_in():
     t = transport.open("usb:127.0.0.1:9")
     t.timeout = 2
-    with pytest.raises(transport.TransportError, match="does not answer.*USB web interface"):
+    with pytest.raises(transport.TransportError, match="svarar inte.*USB web interface"):
         t.ls("/")
 
 
@@ -184,12 +182,12 @@ def test_a_sheet_goes_out_and_comes_back_over_usb(tablet, examples, tmp_path):
     send = [*via, "sheet", "send", str(examples["pdf"]), "-o", str(tmp_path / "a.rmdoc"), "--send"]
     refused = runner.invoke(cli.app, send)
     assert refused.exit_code == 1  # the folders are not there yet, and USB cannot make them
-    assert 'Make the folder "/rmink" on the tablet' in str(refused.exception)
+    assert 'Skapa mappen "/rmink" på plattan' in str(refused.exception)
 
     tablet.add("Ark", tablet.add("rmink"))
     sent = runner.invoke(cli.app, send)
     assert sent.exit_code == 0, sent.output
-    assert "Sent as '/rmink/Ark/document'" in sent.output
+    assert "Skickad som '/rmink/Ark/document'" in sent.output
 
     pdf = tmp_path / "med.pdf"
     pulled = runner.invoke(
@@ -205,9 +203,10 @@ def test_the_check_command(tablet, tmp_path):
     tablet.add("Skiss", "", _rmdoc(tmp_path / "s.rmdoc").read_bytes())
     result = CliRunner().invoke(cli.app, ["--via", f"usb:{tablet.host}", "transport", "check"])
     assert result.exit_code == 0, result.output
-    assert "1 folders, 1 notebooks" in result.output and "hands out notebooks" in result.output
+    assert "1 mappar, 1 anteckningsböcker" in result.output
+    assert "lämnar ut anteckningsböcker" in result.output
     down = CliRunner().invoke(cli.app, ["--via", "usb:127.0.0.1:9", "transport", "check"])
-    assert down.exit_code == 1 and "does not answer" in down.output
+    assert down.exit_code == 1 and "svarar inte" in down.output
 
 
 def test_usb_is_built_in_and_opens_without_touching_the_tablet(tmp_path, monkeypatch):

@@ -161,8 +161,11 @@ def calendar(planner: Planner) -> dict:
                 "start": dates.clock(b.start) if b.start is not None else None,
                 "slut": dates.clock(b.end) if b.end is not None else None,
                 "text": b.text,
-                "status": {"confirmed": "bekräftad", "tentative": "preliminär",
-                           "declined": "tackat nej"}[b.status],
+                "status": {
+                    "confirmed": "bekräftad",
+                    "tentative": "preliminär",
+                    "declined": "tackat nej",
+                }[b.status],
                 "kalla": b.source,
                 "externt_id": b.external_id,
             }

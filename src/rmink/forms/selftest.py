@@ -87,7 +87,7 @@ def ink_for(form: Form, values: dict[str, Any], device: DeviceProfile) -> dict[i
         if value_id not in zones:
             value_id, _, key = value_id.rpartition(":")
         if value_id not in zones or key not in ("", NOW, GOAL):
-            raise KeyError(f"No place to mark {value_id!r}")
+            raise KeyError(f"Det finns ingen plats att markera {value_id!r}")
         block, zone = zones[value_id]
         pages.setdefault(block.page, []).extend(_strokes(block, zone, key, value, k))
     return pages

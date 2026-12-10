@@ -150,7 +150,7 @@ def choose_sheet(
     """Paper (width, height, mm) and N for content of this real size: the largest
     standard scale that fits, on the paper turned the way that fits best."""
     if paper not in PAPERS:
-        raise ValueError(f"Unknown paper {paper!r}; use {', '.join(PAPERS)}")
+        raise ValueError(f"Okänt pappersformat {paper!r}; välj {', '.join(PAPERS)}")
     short, long = PAPERS[paper]
     usable = []
     for w, h in ((long, short), (short, long)):
@@ -161,8 +161,8 @@ def choose_sheet(
             if width_mm / n <= uw and height_mm / n <= uh:
                 return float(w), float(h), n
     if scale:
-        raise ValueError(f"The drawing does not fit on {paper} at 1:{scale}")
-    raise ValueError(f"The drawing does not fit on {paper} at any standard scale")
+        raise ValueError(f"Ritningen får inte plats på {paper} i skala 1:{scale}")
+    raise ValueError(f"Ritningen får inte plats på {paper} i någon standardskala")
 
 
 @dataclass
@@ -363,7 +363,7 @@ def drawing_pdf(d: Drawing, paper: str = "a3", scale: int | None = None) -> Shee
     check = workflow.check_dimensions(d)
     mm_per_px = check.get("scale_units_per_px")
     if not mm_per_px:
-        raise ValueError("The drawing has no written measurements to take a scale from")
+        raise ValueError("Ritningen har inga skrivna mått att ta en skala från")
     warnings = [
         f"{r['text']} avviker {r['deviation_pct']:+.0f} % från skalan"
         for r in check["dimensions"]

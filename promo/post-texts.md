@@ -1,9 +1,8 @@
-# Facebook posts for rmink
+# Facebook-inlägg för rmink
 
-Attach `out/rmink-promo-sv-4x5-tommy.mp4` and use `out/cover-sv.png` as the
-thumbnail when the group allows it. Read each group's rules first. Many
-reMarkable groups only allow self-promotion on certain days or in a pinned
-thread.
+Bifoga `out/rmink-promo-sv-4x5-tommy.mp4` och använd `out/cover-sv.png` som
+miniatyrbild när gruppen tillåter det. Läs varje grupps regler först. Många
+reMarkable-grupper tillåter bara egen reklam vissa dagar eller i en fäst tråd.
 
 ---
 
@@ -31,24 +30,24 @@ Tips och idéer tas tacksamt emot. Vad vill du konvertera?
 
 ## Tips
 
-- **Write a short personal intro** ("I built this because…"). Groups react better to a person than to an ad.
-- **Post the video natively** (upload the MP4), not as a YouTube link. Native video autoplays in the feed.
-- **Answer comments during the first hour.** It keeps the post visible.
-- **A Pro or Move owner who tries it is gold.** Ask them for a photo of the result on their tablet. It also verifies the beta devices.
-- **Don't post the same text in many groups on the same day.** Facebook may flag it as spam. Spread it out over a week.
+- **Skriv en kort personlig inledning** ("Jag byggde det här för att…"). Grupper reagerar bättre på en person än på en annons.
+- **Lägg upp videon direkt** (ladda upp MP4-filen), inte som en YouTube-länk. Uppladdad video spelas automatiskt i flödet.
+- **Svara på kommentarer den första timmen.** Det håller inlägget synligt.
+- **En Pro- eller Move-ägare som provar är guld värd.** Be om ett foto av resultatet på deras platta. Det bekräftar också betaplattorna.
+- **Lägg inte upp samma text i många grupper samma dag.** Facebook kan flagga det som skräppost. Sprid ut det över en vecka.
 
 ---
 
 # LinkedIn
 
-Video page with link preview: https://rmink.vercel.app/video
+Videosida med länkförhandsvisning: https://rmink.vercel.app/video
 
-**Two ways to post:**
-- **Most reach:** upload `out/rmink-promo-sv-4x5-tommy.mp4` natively as a video,
-  with `out/cover-sv.png` as the thumbnail, and put the link in the first comment.
-  LinkedIn shows posts with external links to fewer people.
-- **Simplest:** paste the /video link into the post. LinkedIn shows the preview
-  card with the play button (it can take a few seconds to appear).
+**Två sätt att lägga upp:**
+- **Störst räckvidd:** ladda upp `out/rmink-promo-sv-4x5-tommy.mp4` direkt som video,
+  med `out/cover-sv.png` som miniatyrbild, och lägg länken i första kommentaren.
+  LinkedIn visar inlägg med externa länkar för färre.
+- **Enklast:** klistra in /video-länken i inlägget. LinkedIn visar förhandskortet
+  med spelknappen (det kan ta några sekunder innan det syns).
 
 ## Svenska
 

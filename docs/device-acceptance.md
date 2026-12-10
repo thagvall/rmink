@@ -1,24 +1,24 @@
-# On-device acceptance checklist
+# Checklista för godkännande på plattan
 
-Run this per device and firmware version, then record the result in the table below.
+Kör detta per platta och firmwareversion och anteckna sedan resultatet i tabellen nedan.
 
-1. `rmink calibrate -d <device> -o cal.rmdoc`, then upload the file and open it.
-   - The long ticks should be 10 mm apart and the square should measure 50 mm. Allow ±1 mm over 100 mm.
-   - If the scale is off, set `ink_scale` in `~/.config/rmink/devices.toml` and repeat.
-2. Convert `examples/handwriting.jpg`, `examples/logo.svg` and `examples/document.pdf`
-   into one notebook. Upload it.
-3. On the tablet, check that:
-   - [ ] the notebook opens and all pages render
-   - [ ] the eraser removes parts of converted strokes
-   - [ ] lasso selects and moves strokes
-   - [ ] recolouring works (Pro/Move), and the logo colours look right
-   - [ ] pages turn smoothly with no lag
-   - [ ] the notebook syncs to the cloud and opens in the desktop app
-4. After making an edit on the tablet, export the `.rmdoc` and run `rmink inspect` on it to compare.
+1. `rmink calibrate -d <device> -o cal.rmdoc`, ladda sedan upp filen och öppna den.
+   - De långa strecken ska ligga 10 mm isär och kvadraten ska mäta 50 mm. Tillåt ±1 mm på 100 mm.
+   - Om skalan avviker sätter du `ink_scale` i `~/.config/rmink/devices.toml` och gör om.
+2. Omvandla `examples/handwriting.jpg`, `examples/logo.svg` och `examples/document.pdf`
+   till en anteckningsbok. Ladda upp den.
+3. Kontrollera på plattan att:
+   - [ ] anteckningsboken öppnas och alla sidor visas
+   - [ ] suddgummit tar bort delar av omvandlade streck
+   - [ ] lassot markerar och flyttar streck
+   - [ ] omfärgning fungerar (Pro/Move), och logotypens färger ser rätt ut
+   - [ ] sidorna bläddrar mjukt utan fördröjning
+   - [ ] anteckningsboken synkar till molnet och öppnas i datorappen
+4. Gör en ändring på plattan, exportera `.rmdoc`-filen och kör `rmink inspect` på den för att jämföra.
 
-| Device | Firmware | Scale OK | Editing OK | Notes |
+| Platta | Firmware | Skala OK | Redigering OK | Anmärkningar |
 |---|---|---|---|---|
-| reMarkable 2 | | not measured | opens, eraser, lasso, stroke width OK (2026-10-10) | v6 + .rmdoc confirmed |
+| reMarkable 2 | | inte mätt | öppnas, suddgummi, lasso, streckbredd OK (2026-10-10) | v6 + .rmdoc bekräftat |
 | Paper Pure | | | | |
 | Paper Pro | | | | |
 | Paper Pro Move | | | | |

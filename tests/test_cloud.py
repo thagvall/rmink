@@ -268,7 +268,7 @@ def test_rate_limit_message():
         "ERROR: 2026/10/28 16:15:06 main.go:80: failed to build documents tree, "
         "last error: failed to mirror cannot get root hash request failed with status 429",
     )
-    assert "wait a few minutes" in cloud._message(proc)
+    assert "vänta några minuter" in cloud._message(proc)
 
 
 def test_rmapi_runs_two_requests_at_a_time(tmp_path, monkeypatch):

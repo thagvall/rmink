@@ -5,12 +5,12 @@ build-backend = "hatchling.build"
 [project]
 name = "rmink"
 version = "2.30.0"
-description = "Convert images, photos, SVGs and PDFs into native, editable reMarkable ink (.rm v6 / .rmdoc)"
+description = "Gör bilder, foton, SVG och PDF till riktigt, redigerbart reMarkable-bläck (.rm v6 / .rmdoc)"
 readme = "README.md"
 requires-python = ">=3.11"
 license = "AGPL-3.0-or-later"
 license-files = ["LICENSE"]
-keywords = ["remarkable", "e-ink", "handwriting", "vectorization", "rmdoc"]
+keywords = ["remarkable", "e-ink", "handstil", "vektorisering", "rmdoc"]
 classifiers = [
     "Programming Language :: Python :: 3",
     "Operating System :: OS Independent",

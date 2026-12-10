@@ -194,7 +194,7 @@ def symbols() -> dict[str, tuple[str, list[np.ndarray]]]:
         if "paths" not in s or "id" not in s:
             continue
         if why := knowledge._bad_paths(s["paths"]):
-            log.warning("symbol %s was skipped: paths %s", s["id"], why)
+            log.warning("symbolen %s hoppades över: paths %s", s["id"], why)
             continue
         paths = [np.array(line, dtype=float) for line in s["paths"]]
         out[s["id"]] = (str(s.get("name") or s["id"]), paths)

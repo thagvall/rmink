@@ -59,13 +59,13 @@ class UsbTransport:
                 return response.read()
         except urllib.error.HTTPError as e:
             if e.code == 404:
-                raise NotFoundError(f"The tablet has nothing at {path}") from e
+                raise NotFoundError(f"Plattan har inget på {path}") from e
             detail = e.read()[:200].decode("utf-8", "replace").strip()
-            raise TransportError(f"The tablet answered {e.code} for {path}: {detail}") from e
+            raise TransportError(f"Plattan svarade {e.code} för {path}: {detail}") from e
         except (urllib.error.URLError, TimeoutError, OSError) as e:
             raise TransportError(
-                f"The tablet does not answer at {self.base}. Plug it in with the cable, wake "
-                "it, and turn on Settings → Storage → USB web interface (USB connection)."
+                f"Plattan svarar inte på {self.base}. Anslut den med kabeln, väck "
+                "den och slå på Settings → Storage → USB web interface (USB connection)."
             ) from e
 
     def _list(self, folder_id: str = "") -> list[dict]:
@@ -75,7 +75,7 @@ class UsbTransport:
         try:
             entries = json.loads(data)
         except ValueError as e:
-            raise TransportError("The tablet's file list could not be read") from e
+            raise TransportError("Plattans fillista gick inte att läsa") from e
         return entries if isinstance(entries, list) else []
 
     @staticmethod
@@ -108,7 +108,7 @@ class UsbTransport:
             walked += "/" + part
             entry = self._find(entries, part, folder=True)
             if entry is None:
-                raise NotFoundError(f'"{walked}" does not exist on the tablet')
+                raise NotFoundError(f'"{walked}" finns inte på plattan')
             folder_id = str(entry["ID"])
             entries = self._list(folder_id)
         return folder_id, entries
@@ -131,12 +131,12 @@ class UsbTransport:
         _, entries = self._folder(parent)
         entry = self._find(entries, name, folder=False)
         if entry is None:
-            raise NotFoundError(f'"{path}" does not exist on the tablet')
+            raise NotFoundError(f'"{path}" finns inte på plattan')
         data = self._request("GET", f"/download/{entry['ID']}/rmdoc")
         if not data.startswith(b"PK"):
             raise TransportError(
-                f'The tablet did not hand out "{path}" as a notebook file. Its system '
-                "software may be older than 3.9, which is when the USB interface learned to."
+                f'Plattan lämnade inte ut "{path}" som en anteckningsboksfil. Dess programvara '
+                "kan vara äldre än 3.9, då USB-gränssnittet fick den förmågan."
             )
         return data
 
@@ -145,7 +145,7 @@ class UsbTransport:
     ) -> str:
         file = Path(file)
         if file.stat().st_size > UPLOAD_LIMIT_BYTES:
-            raise TransportError(f"{file.name} is over the USB interface's 100 MB limit")
+            raise TransportError(f"{file.name} är över USB-gränssnittets gräns på 100 MB")
         stem = name or file.stem
         folder_id, entries = self._folder(folder)
         taken = {self._name(e) for e in entries}
@@ -155,7 +155,7 @@ class UsbTransport:
                 break
             used = f"{stem}_{n}"
         else:
-            raise ExistsError(f'Too many notebooks named "{stem}"; pick another name')
+            raise ExistsError(f'För många anteckningsböcker heter "{stem}"; välj ett annat namn')
         self._list(folder_id)  # the upload goes to the folder listed last
         boundary = uuid.uuid4().hex
         quoted = urllib.parse.quote(f"{used}{file.suffix or '.rmdoc'}", safe=" .-_()")
@@ -183,34 +183,35 @@ class UsbTransport:
         _, entries = self._folder(parent)
         if self._find(entries, name, folder=True) is None:
             raise TransportError(
-                f'The USB interface cannot make folders. Make the folder "{path}" on the '
-                "tablet first."
+                f'USB-gränssnittet kan inte skapa mappar. Skapa mappen "{path}" på plattan först.'
             )
 
     def mv(self, src: str, dst: str) -> None:
         raise TransportError(
-            f'The USB interface cannot move or rename: "{src}" stays where it is. '
-            f'Move it to "{dst}" on the tablet if you want it there.'
+            f'USB-gränssnittet kan inte flytta eller byta namn: "{src}" ligger kvar. '
+            f'Flytta den till "{dst}" på plattan om du vill ha den där.'
         )
 
     def rmdir(self, path: str) -> None:
-        raise TransportError(f'The USB interface cannot remove "{path}"; do it on the tablet.')
+        raise TransportError(f'USB-gränssnittet kan inte ta bort "{path}"; gör det på plattan.')
 
     def check(self) -> list[str]:
         """What the tablet can do over the cable, for ``rmink transport check``."""
         entries = self._list()
         folders = sum(self._is_folder(e) for e in entries)
-        lines = [f"The tablet answers: {folders} folders, {len(entries) - folders} notebooks."]
+        lines = [f"Plattan svarar: {folders} mappar, {len(entries) - folders} anteckningsböcker."]
         notebook = next((e for e in entries if e.get("fileType", "notebook") == "notebook"
                          and not self._is_folder(e)), None)  # fmt: skip
         if notebook is not None:
             try:
                 self.get("/" + self._name(notebook))
-                lines.append("It hands out notebooks as .rmdoc, so rounds can read what you write.")
+                lines.append(
+                    "Den lämnar ut anteckningsböcker som .rmdoc, så varven kan läsa det du skriver."
+                )
             except TransportError as e:
-                lines.append(f"Fetching a notebook failed: {e}")
+                lines.append(f"Det gick inte att hämta en anteckningsbok: {e}")
         lines.append(
-            "It cannot make or move folders: make the rmink folders on the tablet by hand."
+            "Den kan inte skapa eller flytta mappar: skapa rmink-mapparna på plattan för hand."
         )
         return lines
 
@@ -230,5 +231,5 @@ def _named(file: Path, name: str) -> bytes:
                     data = json.dumps(meta, ensure_ascii=False).encode("utf-8")
                 zout.writestr(info, data)
     except (zipfile.BadZipFile, ValueError) as e:
-        raise TransportError(f"{file.name} is not a notebook file: {e}") from e
+        raise TransportError(f"{file.name} är ingen anteckningsboksfil: {e}") from e
     return out.getvalue()

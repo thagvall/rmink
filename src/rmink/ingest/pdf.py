@@ -54,8 +54,8 @@ def load_pdf(path: Path, mode: str, pages: str | None = None) -> list[Source]:
             src = parse_svg_text(svg, label, px_per_unit_at_dpi=1 / 72)
             if share > 0.02:
                 src.warnings.append(
-                    f"{label}: embedded images ({share:.0%} of page) are skipped in vector "
-                    "mode; use --mode centerline to trace them."
+                    f"{label}: inbäddade bilder ({share:.0%} av sidan) hoppas över i "
+                    "vektorläget; använd --mode centerline för att rita av dem."
                 )
             sources.append(src)
     return sources

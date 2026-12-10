@@ -69,10 +69,10 @@ def embedded_form(notebook: bytes) -> Form:
         name = next((n for n in zf.namelist() if n.endswith(".pdf")), None)
         doc = pymupdf.open(stream=zf.read(name), filetype="pdf") if name else None
     if doc is None or EMBEDDED not in doc.embfile_names():
-        raise ValueError("This notebook is no form from rmink")
+        raise ValueError("Den här anteckningsboken är inget formulär från rmink")
     form = Form.model_validate_json(doc.embfile_get(EMBEDDED))
     if form.format != FORMAT:
-        raise ValueError("This notebook is no form from rmink")
+        raise ValueError("Den här anteckningsboken är inget formulär från rmink")
     return form
 
 
@@ -387,7 +387,7 @@ def apply(reading: Reading, texts: dict[str, str] | None = None) -> Form:
     texts = {k: v.strip() for k, v in (texts or {}).items() if v and v.strip()}
     known = {z.id for z in form.zones() if z.kind == "write"}
     if unknown := sorted(set(texts) - known):
-        raise ValueError(f"No such field to write in: {', '.join(unknown)}")
+        raise ValueError(f"Det finns inget sådant fält att skriva i: {', '.join(unknown)}")
     form.values.update(reading.values)
     form.values.update(texts)
     form.log.append(

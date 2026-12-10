@@ -574,7 +574,7 @@ def build_pdf(planner: Planner, device: DeviceProfile) -> bytes:
     """The planner as PDF bytes; sets its layout."""
     width, height = page_size(device)
     if width < NARROWEST:
-        raise ValueError(f"The pages of {device.key} are too narrow for a planner")
+        raise ValueError(f"Sidorna på {device.key} är för smala för en kalender")
     planner.layout = Layout(pages=page_plan(planner.first, planner.last))
     planner.layout.nav = [(0.0, 0.0, width, TOP - 4), (width - STRIP - 4, 0.0, width, height)]
     doc = pymupdf.open()

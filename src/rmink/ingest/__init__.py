@@ -79,11 +79,11 @@ def load(path: Path, mode: str, pages: str | None = None) -> list[Source]:
         try:
             sources = list(loader(path, mode, pages))
         except Exception as e:
-            raise ValueError(f"The importer for {suffix} could not read {path.name}: {e}") from e
+            raise ValueError(f"Importen för {suffix} kunde inte läsa {path.name}: {e}") from e
         if not sources or not all(isinstance(x, (VectorSource, RasterSource)) for x in sources):
-            raise ValueError(f"The importer for {suffix} returned no pages for {path.name}")
+            raise ValueError(f"Importen för {suffix} gav inga sidor för {path.name}")
         return sources
-    raise ValueError(f"Unsupported input type: {path.name}")
+    raise ValueError(f"Filtypen stöds inte: {path.name}")
 
 
 BUILTIN_SUFFIXES = IMAGE_SUFFIXES | {".pdf", ".svg"}
