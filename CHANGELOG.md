@@ -1,5 +1,16 @@
 # Ändringslogg
 
+## 2.31.0 — 2026-12-10
+
+- rmink är på svenska, och bara på svenska. Webbappen (`/app` och tacksidan) har svenska rubriker, knappar, hjälptexter och meddelanden: "Släpp filer här", "Platta", "Skuggning", "Ladda ner anteckningsbok", "Skicka till reMarkable", "Laga en anteckningsbok". Språkväljaren i filmrutan är borta.
+- Kommandoraden skriver på svenska: hjälptexterna för alla kommandon och flaggor, resultat, varningar och fel, och även ramen runt hjälpen ("Användning", "Flaggor", "Kommandon"). Kommandon, flaggor och värden heter som förut. Raderna börjar med `fel:`, `varning:` och `obs:`; skript som läser utskriften kan behöva följa med. `rmink plugins` listar ett paket som `paket`.
+- Verktygen för Claude (MCP) beskrivs på svenska och svarar på svenska. Verktygens och parametrarnas namn och nycklarna i svaren är oförändrade.
+- Bibliotekets meddelanden till användaren är på svenska: fel från reMarkable Cloud, USB och mappar, varningar vid omvandling, kontrollen av paket och kunskapsbas. `bridge.sheet.layout()` ger `legend` som "egen sida" eller "bredvid varje ruta".
+- Filmens adress (`RMINK_DEMO_URL`) är en fast adress till den svenska filmen; ett `{lang}` i en äldre inställning läses som `sv`.
+- Dokumentationen (README, `docs/`, ändringsloggen) är på svenska.
+- Sajten har bara svenska sidor: `/`, `/video`, `/sketch` och `/sketch/video`. De äldre adresserna (`/sv`, `/sketch/sv`, `/skiss`) visar samma sidor, och de engelska filerna leder vidare till de svenska.
+- Ordval på svenska: handritning och digital ritning i stället för skiss och renritning, i sidor, texter och i raden under en ritnings PDF.
+
 ## 2.30.0 — 2026-12-08
 
 - rmink är en produkt från Hegwaldr, och sidorna säger det med den enfärgade logotypen. En arbetsboks omslag och en ritnings namnruta (PDF-arket och sidan i pennstreck) har en rad: "rmink av" och sedan logotypen. Varje sida efter den första har den lilla skölden i nedre vänstra hörnet: arbetsböcker, kalendern, statuslistor och sidorna med anmärkningar och alternativ efter en ritning. Dokumentationens PDF och sajtens sidfot har den också. `rmink.brand`.
