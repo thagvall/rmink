@@ -15,19 +15,19 @@ HERE = Path(__file__).parent
 
 PAIRS = [
     # Header and section intros
-    ("rmink · skiss till ritning", "rmink · sketch to drawing"),
+    ("rmink · handritning till ritning", "rmink · sketch to drawing"),
     (
-        'Från handskiss <span class="arrow">→</span> ren ritning, i omgångar',
+        'Från handritning <span class="arrow">→</span> digital ritning, i omgångar',
         'From hand sketch <span class="arrow">→</span> clean drawing, in rounds',
     ),
     (
-        "Skissa en 2D-ritning på reMarkable med mått, symboler och en liten legend. rmink och Claude ritar rent den, du markerar på plattan, och nästa revision tar hand om markeringarna. Alla streck nedan är riktig utdata från rmink.",
+        "Rita en 2D-ritning på reMarkable med mått, symboler och en liten legend. rmink och Claude ritar digitalt den, du markerar på plattan, och nästa revision tar hand om markeringarna. Alla streck nedan är riktig utdata från rmink.",
         "Sketch a 2D drawing on a reMarkable with measurements, symbols and a small legend. rmink and Claude draw it clean, you mark it up on the tablet, and the next revision deals with your marks. Every stroke below is real output from rmink.",
     ),
-    (">Skiss till revision 2<", ">Sketch to revision 2<"),
+    (">Handritning till revision 2<", ">Sketch to revision 2<"),
     (">Varianter A och B<", ">Variants A and B<"),
     (">Nedslag i en detalj<", ">Zoom into a detail<"),
-    (">Pappersskiss via mobilen<", ">Paper sketch via phone<"),
+    (">Pappersritning via mobilen<", ">Paper sketch via phone<"),
     (">Alla scenarier<", ">All scenarios<"),
     ("Scenario 5 · koncept", "Scenario 5 · concept"),
     (
@@ -50,11 +50,11 @@ PAIRS = [
     ("Scenario 6 · delvis byggt", "Scenario 6 · partly built"),
     ("Scenario 7 · delvis byggt", "Scenario 7 · partly built"),
     (
-        "Alla har inte plattan med sig. En skiss på papper från ett möte fotas med mobilen i webbappen och går in i samma tolkning som skisserna från plattan. Den rena ritningen hamnar på plattan, och därifrån fortsätter omgångarna som vanligt.",
+        "Alla har inte plattan med sig. En handritning på papper från ett möte fotas med mobilen i webbappen och går in i samma tolkning som handritningarna från plattan. Den rena ritningen hamnar på plattan, och därifrån fortsätter omgångarna som vanligt.",
         "Not everyone has the tablet with them. A paper sketch from a meeting is photographed with the phone in the web app and goes through the same interpretation as sketches from the tablet. The clean drawing lands on the tablet, and the rounds carry on from there.",
     ),
     (
-        "<b>Delvis byggt.</b> Kameraknappen, fotokonverteringen och Send to reMarkable finns redan i webbappen, och bläcket nedan kommer från just den konverteringen. Tolkningen till en ren ritning finns i dag via Claude och MCP. I webbappen är den fas 2.",
+        "<b>Delvis byggt.</b> Kameraknappen, fotokonverteringen och Send to reMarkable finns redan i webbappen, och bläcket nedan kommer från just den konverteringen. Tolkningen till en digital ritning finns i dag via Claude och MCP. I webbappen är den fas 2.",
         "<b>Partly built.</b> The camera button, the photo conversion and Send to reMarkable are already in the web app, and the ink below comes from that very conversion. Turning it into a clean drawing works today through Claude and MCP. In the web app it is phase 2.",
     ),
     (
@@ -131,15 +131,15 @@ PAIRS = [
         "<li>How well are real handwritten measurements such as <code>45°</code> and <code>Ø110</code> read?</li>",
     ),
     (
-        "rmink är gratis och öppen källkod. Skissen, markeringarna, varianterna, detaljen och fotot i demon är syntetiska, liksom PDF-arket och DXF-filen i exportdemon. Grupperna, måttkontrollen, renritningarna och vilka streck som räknas som nya kommer från rmink.",
+        "rmink är gratis och öppen källkod. Handritningen, markeringarna, varianterna, detaljen och fotot i demon är syntetiska, liksom PDF-arket och DXF-filen i exportdemon. Grupperna, måttkontrollen, digital ritningarna och vilka streck som räknas som nya kommer från rmink.",
         "rmink is free and open source. The sketch, the marks, the variants, the detail and the photo in the demo are synthetic, as are the PDF sheet and the DXF file in the export demo. The groups, the measurement check, the clean drawings and which strokes count as new come from rmink.",
     ),
     # Attributes
     ('aria-label="På sidan"', 'aria-label="On this page"'),
-    ('aria-label="Demo: skiss till revision 2"', 'aria-label="Demo: sketch to revision 2"'),
+    ('aria-label="Demo: handritning till revision 2"', 'aria-label="Demo: sketch to revision 2"'),
     ('aria-label="Demo: varianter A och B"', 'aria-label="Demo: variants A and B"'),
     ('aria-label="Demo: nedslag i en detalj"', 'aria-label="Demo: zoom into a detail"'),
-    ('aria-label="Demo: pappersskiss"', 'aria-label="Demo: paper sketch"'),
+    ('aria-label="Demo: pappersritning"', 'aria-label="Demo: paper sketch"'),
     ('aria-label="Demo: export"', 'aria-label="Demo: export"'),
     ('aria-label="Plattans skärm"', 'aria-label="Tablet screen"'),
     ('aria-label="Föregående steg"', 'aria-label="Previous step"'),
@@ -151,7 +151,7 @@ PAIRS = [
     ('aria-label="Översiktssidan"', 'aria-label="Overview page"'),
     ('aria-label="Detaljsidan"', 'aria-label="Detail page"'),
     (
-        'alt="Foto av en blyertsskiss på papper: ett förråd 3000 × 2400 med dörr och fönster"',
+        'alt="Foto av en blyertsritning på papper: ett förråd 3000 × 2400 med dörr och fönster"',
         'alt="Photo of a pencil sketch on paper: a 3000 × 2400 shed with a door and a window"',
     ),
     ("▶ Spela upp", "▶ Play"),
@@ -190,7 +190,7 @@ PAIRS = [
         "<b>Legend</b> <span>· post 90×90, drain, electrical</span>",
     ),
     ("<b>Rubrik</b> <span>· “ALTAN”</span>", "<b>Title</b> <span>· “ALTAN” (deck)</span>"),
-    ('title: "Skissa på plattan", chip: "Skissa"', 'title: "Sketch on the tablet", chip: "Sketch"'),
+    ('title: "Rita på plattan", chip: "Rita"', 'title: "Sketch on the tablet", chip: "Sketch"'),
     ('"Altan · sida 1"', '"Altan · page 1"'),
     ('"Lager 1"', '"Layer 1"'),
     (
@@ -212,7 +212,7 @@ PAIRS = [
     ),
     ('title: "Gruppera och räkna om", chip: "Gruppera"', 'title: "Group and fit", chip: "Group"'),
     (
-        "rmink delar upp skissen i numrerade grupper. Långa streck räknas om till linjer och cirklar med exakta koordinater. Handskrift, pilspetsar och små symboler hålls ihop i en grupp som Claude får läsa av i bilden.",
+        "rmink delar upp handritningen i numrerade grupper. Långa streck räknas om till linjer och cirklar med exakta koordinater. Handskrift, pilspetsar och små symboler hålls ihop i en grupp som Claude får läsa av i bilden.",
         "rmink splits the sketch into numbered groups. Long strokes are fitted to lines and circles with exact coordinates. Handwriting, arrowheads and small symbols stay together in a group that Claude reads from the picture.",
     ),
     (
@@ -226,13 +226,13 @@ PAIRS = [
         "Claude sees the numbered picture and the group list, and decides what each group is. The coordinates come from rmink's fitting, so Claude never has to guess a position from the picture. The legend in the corner decides what the symbols mean.",
     ),
     (
-        'title: "Ren ritning, revision 1", chip: "Ren ritning"',
+        'title: "Digital ritning, revision 1", chip: "Digital ritning"',
         'title: "Clean drawing, revision 1", chip: "Clean drawing"',
     ),
     ('"Altan r1 · sida 1"', '"Altan r1 · page 1"'),
     ('"Ritning r1 · Kommentarer"', '"Ritning r1 · Kommentarer layers"'),
     (
-        "rmink rätar upp linjerna, sätter ihop hörnen och ritar med riktiga pennstreck. Ritningen får måttlinjer med pilar, symboler, en förklaringsruta och ett revisionsblock. Den nya anteckningsboken landar på plattan, och skissen ligger kvar i Tidigare.",
+        "rmink rätar upp linjerna, sätter ihop hörnen och ritar med riktiga pennstreck. Ritningen får måttlinjer med pilar, symboler, en förklaringsruta och ett revisionsblock. Den nya anteckningsboken landar på plattan, och handritningen ligger kvar i Tidigare.",
         "rmink straightens the lines, joins the corners and draws with real pen strokes. The drawing gets dimension lines with arrows, symbols, a legend and a title block. The new notebook lands on the tablet, and the sketch stays in the Tidigare folder.",
     ),
     ("<b>${r.drawn_px} px ritat</b>", "<b>${r.drawn_px} px drawn</b>"),
@@ -280,7 +280,7 @@ PAIRS = [
         "The drain is gone, from the legend too. The question about P3 is remark 1, with a numbered ring on the drawing and in the list. The change log shows what happened between revisions. The next round starts here.",
     ),
     (
-        "<b>Renritad från skiss</b> <span>· Förslag</span>",
+        "<b>Digitalt ritad från handritning</b> <span>· Förslag</span>",
         "<b>Drawn clean from sketch</b> <span>· Proposal</span>",
     ),
     (
@@ -331,7 +331,7 @@ PAIRS = [
     ),
     ('title: "Jämför"', 'title: "Compare"'),
     (
-        "Eftersom båda varianterna är data går de att räkna på. Spann och balklängd tas ur modellen med samma skala som måtten, så jämförelsen bygger på det du skrev i skissen.",
+        "Eftersom båda varianterna är data går de att räkna på. Spann och balklängd tas ur modellen med samma skala som måtten, så jämförelsen bygger på det du skrev i handritningen.",
         "Since both variants are data, you can measure them. Spans and beam lengths come from the model at the same scale as the measurements, so the comparison rests on what you wrote in the sketch.",
     ),
     ("<th>A · längs</th><th>B · tvärs</th>", "<th>A · along</th><th>B · across</th>"),
@@ -381,7 +381,7 @@ PAIRS = [
         "<b>Variant B chosen, A rejected</b> <span>· Decision</span>",
     ),
     # Demo 3
-    ('["r1", "Renritad från skiss", "Förslag"]', '["r1", "Drawn clean from sketch", "Proposal"]'),
+    ('["r1", "Digitalt ritad från handritning", "Förslag"]', '["r1", "Drawn clean from sketch", "Proposal"]'),
     ('["r2", "Brunn B1 struken", "Granskning"]', '["r2", "Drain B1 removed", "Review"]'),
     (
         '["r3", "Variant B vald, A förkastad", "Beslut"]',
@@ -437,7 +437,7 @@ PAIRS = [
         'row("scale", `<b>${DATA3.scale}</b> <span>· a ${DATA3.cut_mm} × ${DATA3.cut_mm} mm cut-out around P3</span>`, "plain")',
     ),
     (
-        'row("mått", "<b>Pelare 90, vägg 45</b> <span>· ritade i sin riktiga storlek, inte uppskalade från skissen</span>", "plain")',
+        'row("mått", "<b>Pelare 90, vägg 45</b> <span>· ritade i sin riktiga storlek, inte uppskalade från handritningen</span>", "plain")',
         'row("sizes", "<b>Post 90, wall 45</b> <span>· drawn at their real size, not scaled up from the sketch</span>", "plain")',
     ),
     (
@@ -445,7 +445,7 @@ PAIRS = [
         'row("link", "<b>Ring A on the overview</b> <span>· detail and overview share one drawing model</span>", "plain")',
     ),
     (
-        'title: "Skissa vidare i detaljen", chip: "Skissa vidare"',
+        'title: "Rita vidare i detaljen", chip: "Rita vidare"',
         'title: "Keep sketching in the detail", chip: "Keep sketching"',
     ),
     (
@@ -461,7 +461,7 @@ PAIRS = [
         "Same as on the overview: rmink recognises its own strokes on the detail page and leaves the rest to Claude. The L shape becomes a bracket, the question mark an open question.",
     ),
     (
-        "<b>L-form i innerhörnet</b> <span>· vinkelbeslag VB1, ritas rent</span>",
+        "<b>L-form i innerhörnet</b> <span>· vinkelbeslag VB1, ritas digitalt</span>",
         "<b>L shape in the inner corner</b> <span>· angle bracket VB1, drawn clean</span>",
     ),
     (
@@ -507,7 +507,7 @@ PAIRS = [
         "<b>Småbitar</b> <span>· korsningar i blyertsen, ignoreras</span>",
         "<b>Small bits</b> <span>· where pencil lines cross, ignored</span>",
     ),
-    ('title: "Skiss på papper", chip: "Papper"', 'title: "A sketch on paper", chip: "Paper"'),
+    ('title: "Handritning på papper", chip: "Papper"', 'title: "A sketch on paper", chip: "Paper"'),
     (
         'doc: [["Kamera", ""], ["Plattan", "ingen anteckningsbok än"]]',
         'doc: [["Camera", ""], ["Tablet", "no notebook yet"]]',
@@ -563,14 +563,14 @@ PAIRS = [
         'doc: [["rmink.vercel.app", "Preview"], ["Preview", "rmink: groups"]]',
     ),
     (
-        "Strecken grupperas som för en skiss från plattan. Ett foto ger lite stökigare grupper: hörn som hänger ihop och små bitar där blyertsen korsar sig. Claude sorterar ut vad som är vägg, öppning, mått och text, och hoppar över småbitarna.",
+        "Strecken grupperas som för en handritning från plattan. Ett foto ger lite stökigare grupper: hörn som hänger ihop och små bitar där blyertsen korsar sig. Claude sorterar ut vad som är vägg, öppning, mått och text, och hoppar över småbitarna.",
         "The strokes are grouped as for a tablet sketch. A photo gives slightly messier groups: corners that hang together and small bits where pencil lines cross. Claude sorts out walls, openings, measurements and text, and skips the small bits.",
     ),
     (
-        'phone(this, "Rita rent · fas 2", { dim: true })',
+        'phone(this, "Rita digitalt · fas 2", { dim: true })',
         'phone(this, "Draw clean · phase 2", { dim: true })',
     ),
-    ('title: "Ren ritning", actors: ["rmink"]', 'title: "Clean drawing", actors: ["rmink"]'),
+    ('title: "Digital ritning", actors: ["rmink"]', 'title: "Clean drawing", actors: ["rmink"]'),
     (
         'doc: [["rmink.vercel.app", "Förhandsvisning"], ["Förråd r1 · sida 1", "Ritning r1 · Kommentarer"]]',
         'doc: [["rmink.vercel.app", "Preview"], ["Förråd r1 · page 1", "Ritning r1 · Kommentarer layers"]]',
@@ -585,7 +585,7 @@ PAIRS = [
         'doc: [["rmink.vercel.app", "Sent"], ["Förråd r1 · page 1", "Ritning r1 · Kommentarer layers"]]',
     ),
     (
-        "Ritningen landar på plattan. Därifrån går det som skisserna från plattan: markera, få nästa revision, prova varianter eller gör ett nedslag.",
+        "Ritningen landar på plattan. Därifrån går det som handritningarna från plattan: markera, få nästa revision, prova varianter eller gör ett nedslag.",
         "The drawing lands on the tablet. From there it works like a tablet sketch: mark it up, get the next revision, try variants or zoom into a detail.",
     ),
     ('phone(this, "Skickad till reMarkable ✓")', 'phone(this, "Sent to reMarkable ✓")'),
@@ -709,11 +709,11 @@ PAIRS = [
     ),
     # Scenario cards
     (
-        '{ t: "Renritning", st: "built", link: "#flode", d: "Handskiss med mått blir en ren ritning: raka linjer, måttkedjor, versaltext och revisionsblock. Skissen ligger kvar i Tidigare."',
+        '{ t: "Digital ritning", st: "built", link: "#flode", d: "Handritning med mått blir en digital ritning: raka linjer, måttkedjor, versaltext och revisionsblock. Handritningen ligger kvar i Tidigare."',
         '{ t: "Clean drawing", st: "built", link: "#flode", d: "A hand sketch with measurements becomes a clean drawing: straight lines, dimension chains, capital lettering and a title block. The sketch stays in the Tidigare folder."',
     ),
     (
-        '{ t: "Legend styr symbolerna", st: "built", link: "#flode", d: "Skissens egen legend säger vad symbolerna och pilarna betyder. Ritningen får standardsymboler och en ren förklaringsruta."',
+        '{ t: "Legend styr symbolerna", st: "built", link: "#flode", d: "Handritningens egen legend säger vad symbolerna och pilarna betyder. Ritningen får standardsymboler och en ren förklaringsruta."',
         '{ t: "The legend sets the symbols", st: "built", link: "#flode", d: "The sketch\'s own legend says what the symbols and arrows mean. The drawing gets standard symbols and a clean legend box."',
     ),
     (
@@ -721,7 +721,7 @@ PAIRS = [
         '{ t: "Review round", st: "built", link: "#flode", d: "Ring, cross out or write on the revision. Only the new strokes are read. Clear changes are made straight away, questions become numbered remarks."',
     ),
     (
-        '{ t: "Faser och nedslag", st: "later", link: "#nedslag", d: "Varje revision har fas och datum: förslag, granskning, beslut. Ett nedslag blir en detaljvy av ett element på en egen sida, där man skissar vidare."',
+        '{ t: "Faser och nedslag", st: "later", link: "#nedslag", d: "Varje revision har fas och datum: förslag, granskning, beslut. Ett nedslag blir en detaljvy av ett element på en egen sida, där man ritar vidare."',
         '{ t: "Phases and detail views", st: "later", link: "#nedslag", d: "Every revision has a phase and a date: proposal, review, decision. Zooming in gives a detail view of an element on its own page, where you keep sketching."',
     ),
     (
@@ -729,7 +729,7 @@ PAIRS = [
         '{ t: "Variants", st: "later", link: "#varianter", d: "Options A and B from the same model as separate pages, for example two beam layouts. Mark the one that wins on the tablet."',
     ),
     (
-        '{ t: "Pappersskiss", st: "partial", link: "#pappersskiss", d: "Ett foto av en pappersskiss går in i samma tolkning, via kameraknappen i webbappen. Den som inte har plattan till hands kan också vara med."',
+        '{ t: "Pappersritning", st: "partial", link: "#pappersskiss", d: "Ett foto av en pappersritning går in i samma tolkning, via kameraknappen i webbappen. Den som inte har plattan till hands kan också vara med."',
         '{ t: "Paper sketch", st: "partial", link: "#pappersskiss", d: "A photo of a paper sketch goes into the same interpretation, through the camera button in the web app. People without a tablet at hand can join in too."',
     ),
     (
@@ -765,7 +765,7 @@ PAIRS = [
 
 # Swedish words that should not survive in visible text (whole words, case-insensitive).
 SWEDISH = re.compile(
-    r"\b(och|att|med|på|är|som|ett|för|det|till|från|steg|sida|sidor|plattan|ritningen|skiss|nya|bara|"
+    r"\b(och|att|med|på|är|som|ett|för|det|till|från|steg|sida|sidor|plattan|ritningen|handritning|nya|bara|"
     r"varianter|mått|vägg|väggar|pelare|fråga|kryss|bock|loggen|finns|senare|delvis|nästa|koncept|bläck|"
     r"ren|nedslag|detalj|dela|platta|du|färg|gråskala|brunn|eluttag|fönster|dörr|stämmer|skala|filstorlek|"
     r"linjer|grupper|streck|punkter|markeringar|tolkas|skickad|förkastad|översikt|beslut|förslag|granskning|"

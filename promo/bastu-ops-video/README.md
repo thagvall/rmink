@@ -26,5 +26,23 @@ python promo/bastu-ops-video/render.py sv wide --stills 8,23,28,34.5,39.8,46.5,5
 python promo/bastu-ops-video/render.py sv wide    # → promo/out/rmink-bastu-ops-sv-16x9.mp4
 python promo/bastu-ops-video/render.py sv tall    # → promo/out/rmink-bastu-ops-sv-4x5.mp4
 python promo/bastu-ops-video/render.py sv phone   # → promo/out/rmink-bastu-ops-sv-9x16.mp4
-python promo/voice.py promo/bastu-ops-video/voice.json   # → …-alma.mp4, with Alma's voice
+python promo/bastu-ops-video/pages.py --brand promo/out/bastu-ops   # brand-ink.json: the mark in pen strokes
 ```
+
+## The brand
+
+The video wears Hegwaldr's identity, as promo/kalender-video does: night blue, sea
+blue and yellow, Barlow Semi Condensed and Inter (files in `promo/brand/`, copies
+from the hegwaldr repository). The logo stands large on a night-blue cover in the
+first two seconds with "rmink – av Hegwaldr", then along the top, and closes the
+end card. The cottage, the tablet and its pages, and the Open PDF Studio
+screenshots are left as they are.
+
+On the tablet the mark is the one rmink 2.30 draws in pen strokes: "RMINK AV", the
+shield and "HEGWALDR" closing the title block of r06 and r10, and the small shield
+in the corner of the answers page. The notebooks are from before 2.30, so the
+strokes come from rmink's own functions (`pages.py --brand`) and are laid over the
+page pictures; the page is shown down to that line. The A3 sheet and the
+screenshots of it carry no mark: they are shown as they were captured.
+
+The voice is laid on afterwards from `voice.json` (see promo/voice_klon.py).

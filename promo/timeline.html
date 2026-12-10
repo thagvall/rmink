@@ -5,25 +5,40 @@
 <title>rmink promo</title>
 <style>
 @font-face { font-family: "Caveat"; src: url("out/assets/Caveat.ttf"); font-weight: 400 700; }
+@font-face { font-family: "Barlow Semi Condensed"; src: url("brand/barlow-semi-condensed-latin-700-normal.woff2"); font-weight: 700; }
+@font-face { font-family: "Barlow Semi Condensed"; src: url("brand/barlow-semi-condensed-latin-800-normal.woff2"); font-weight: 800; }
+@font-face { font-family: "Inter"; src: url("brand/inter-latin-500-normal.woff2"); font-weight: 500; }
+@font-face { font-family: "Inter"; src: url("brand/inter-latin-600-normal.woff2"); font-weight: 600; }
+@font-face { font-family: "Inter"; src: url("brand/inter-latin-700-normal.woff2"); font-weight: 700; }
+/* Hegwaldr's colours and type (brand/tokens.json in the hegwaldr repository): the
+   light theme, and night blue for the dark scene. The app, the tablet and the
+   chat window are shown as they are and keep their own. */
 :root {
-  --paper: #f4f2ec; --ink: #1d1d1b; --muted: #6b6a65; --accent: #2b5fd9;
-  --heart: #d0406a; --line: #dcd8cd;
+  --paper: #F5F7FA; --ink: #0F2240; --muted: #4A5A72; --accent: #1F4E8C;
+  --heart: #d0406a; --line: #D5DDE8; --gul: #FFCC00; --natt: #0E1A2B;
+  --display: "Barlow Semi Condensed", "Arial Narrow", sans-serif; --sans: Inter, -apple-system, sans-serif;
+  --ui: -apple-system, "SF Pro Display", "Helvetica Neue", sans-serif;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { width: 1080px; height: 1350px; overflow: hidden; }
 body {
   position: relative; background: var(--paper); color: var(--ink);
-  font-family: -apple-system, "SF Pro Display", "Helvetica Neue", sans-serif;
+  font-family: var(--sans); font-weight: 500;
   -webkit-font-smoothing: antialiased;
 }
+#desk, #chat, #fchip, #utab { font-family: var(--ui); font-weight: 400; color: #1d1d1b; }
+.corner { position: absolute; left: 44px; top: 26px; height: 104px; z-index: 16; }
+#endby { width: 1080px; display: flex; justify-content: center; align-items: center; gap: 26px; }
+#endby span { font: 800 38px/1 var(--display); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+#endby img { height: 104px; display: block; }
 .abs { position: absolute; left: 0; top: 0; will-change: transform, opacity; }
 .text {
-  width: 1080px; text-align: center; padding: 0 70px; line-height: 1.12;
-  font-weight: 750; letter-spacing: -0.02em; white-space: pre-line;
+  width: 1080px; text-align: center; padding: 0 70px; line-height: 1.06;
+  font-family: var(--display); font-weight: 800; letter-spacing: .01em; text-transform: uppercase; white-space: pre-line;
 }
-.hand { font-family: "Caveat", cursive; font-weight: 650; letter-spacing: 0; }
+.hand { font-family: "Caveat", cursive; font-weight: 650; letter-spacing: 0; text-transform: none; line-height: 1.12; }
 
-#bg-dark { width: 1080px; height: 1350px; background: #121212; opacity: 0; }
+#bg-dark { width: 1080px; height: 1350px; background: radial-gradient(circle at 50% 45%, #16305A, #0E1A2B 70%); opacity: 0; }
 
 #photo, #fphoto {
   width: 700px; height: 875px; border-radius: 14px; overflow: hidden;
@@ -52,10 +67,10 @@ body {
 
 #cap { z-index: 15; display: flex; justify-content: center; align-items: center; gap: 22px; width: 1080px; }
 #cap .badge {
-  width: 74px; height: 74px; border-radius: 50%; background: var(--accent); color: #fff;
-  display: grid; place-items: center; font-size: 42px; font-weight: 800; flex: none;
+  width: 74px; height: 74px; border-radius: 6px; background: var(--gul); color: var(--ink);
+  display: grid; place-items: center; font: 800 46px/1 var(--display); flex: none;
 }
-#cap .label { font-size: 62px; font-weight: 760; letter-spacing: -0.02em; }
+#cap .label { font-family: var(--display); font-size: 62px; font-weight: 800; letter-spacing: .01em; text-transform: uppercase; }
 
 #dragcard {
   width: 150px; height: 188px; border-radius: 8px; overflow: hidden;
@@ -126,8 +141,8 @@ body {
 .scard { width: 290px; text-align: center; }
 .scard .im { background: #fff; border-radius: 14px; padding: 10px; box-shadow: 0 8px 24px rgb(0 0 0 / .12); }
 .scard img { display: block; width: 100%; border-radius: 4px; }
-.scard .nm { margin-top: 12px; font-size: 32px; font-weight: 720; }
-#term-label { width: 1080px; text-align: center; font-size: 36px; font-weight: 650; color: var(--muted); }
+.scard .nm { margin-top: 12px; font-size: 30px; font-weight: 700; }
+#term-label { width: 1080px; text-align: center; font: 800 36px/1.1 var(--display); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 #chat { width: 960px; background: #fff; border-radius: 22px; box-shadow: 0 30px 60px rgb(0 0 0 / .2); overflow: hidden; }
 #chat .hd { padding: 22px 30px; border-bottom: 1px solid #ecebe6; display: flex; justify-content: space-between; align-items: center; }
 #chat .hd b { font-size: 30px; }
@@ -155,14 +170,14 @@ body {
   border: 4px solid #555; background: rgb(255 255 255 / .6);
 }
 
-.montage { width: 1080px; text-align: center; color: #fff; }
+.montage { width: 1080px; text-align: center; color: #E8EEF6; }
 .montage svg { width: 150px; height: 150px; margin: 0 auto 36px; display: block; }
-.montage .t { font-size: 70px; font-weight: 780; letter-spacing: -0.02em; line-height: 1.18; white-space: pre-line; }
+.montage .t { font-family: var(--display); font-size: 74px; font-weight: 800; letter-spacing: .01em; text-transform: uppercase; line-height: 1.12; white-space: pre-line; }
 
 #wordmark { width: 640px; height: 250px; left: 220px; top: 70px; }
 .cta { width: 1080px; text-align: center; }
-.cta .small { font-size: 40px; color: var(--muted); font-weight: 600; }
-.cta .big { font-size: 78px; font-weight: 800; color: var(--accent); letter-spacing: -0.02em; }
+.cta .small { font: 800 36px/1.2 var(--display); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.cta .big { font-size: 72px; font-weight: 700; color: var(--accent); letter-spacing: -0.02em; }
 .qrbox { width: 300px; text-align: center; }
 .qrbox .qr { width: 300px; height: 300px; background: #fff; border-radius: 18px; padding: 14px; box-shadow: 0 8px 24px rgb(0 0 0 / .1); }
 .qrbox .qr img { width: 100%; height: 100%; display: block; }
@@ -173,6 +188,8 @@ body {
 </head>
 <body>
 <div id="bg-dark" class="abs"></div>
+<img id="corner-light" class="corner" src="brand/hegwaldr-lockup-color.svg" alt="Hegwaldr">
+<img id="corner-dark" class="corner" src="brand/hegwaldr-lockup-color-dark.svg" alt="Hegwaldr">
 
 <!-- Scene 1-2 -->
 <div id="h1" class="abs text"></div>
@@ -241,6 +258,7 @@ body {
 <div id="qr-b" class="abs qrbox"><div class="qr"><img src="out/qr-support.svg" alt=""></div><div class="cap"></div></div>
 <div id="cta-code" class="abs cta"><div class="small"></div><div class="big" style="font-size:52px;color:var(--ink)">github.com/thagvall/rmink</div></div>
 <div id="cta-support" class="abs cta" style="font-size:48px;font-weight:750"></div>
+<div id="endby" class="abs"><span></span><img src="brand/hegwaldr-lockup-color.svg" alt="Hegwaldr"></div>
 <div id="disclaimer" class="abs"></div>
 
 <script>
@@ -254,6 +272,7 @@ const prog = (t, a, b) => clamp((t - a) / (b - a));
 const ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
 const easeOut = (x) => 1 - Math.pow(1 - x, 3);
 const lerp = (a, b, x) => a + (b - a) * x;
+const CAPY = 150, HY = 160;   // captions and headings start under the logo along the top
 // opacity: fades in over [a,a+d], out over [b-d,b]
 const win = (t, a, b, d = 0.4) => Math.min(prog(t, a, a + d), 1 - prog(t, b - d, b));
 function place(el, { x = 0, y = 0, s = 1, r = 0, o = 1, cx = true }) {
@@ -307,6 +326,7 @@ async function load() {
   buildMontage();
   buildEnd();
 
+  await Promise.all(['800 40px "Barlow Semi Condensed"', '700 40px "Barlow Semi Condensed"', '500 20px "Inter"', '600 20px "Inter"', '700 20px "Inter"', '650 40px "Caveat"'].map((f) => document.fonts.load(f)));
   await document.fonts.ready;
   await Promise.all([...document.images].map((im) => im.decode().catch(() => {})));
   window.ready = true;
@@ -403,7 +423,7 @@ function buildMontage() {
     const d = document.createElement("div");
     d.className = "abs montage";
     d.id = "mt-" + k;
-    d.innerHTML = `<svg viewBox="0 0 150 150" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">${ICONS[k]}</svg><div class="t"></div>`;
+    d.innerHTML = `<svg viewBox="0 0 150 150" fill="none" stroke="#FFD633" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">${ICONS[k]}</svg><div class="t"></div>`;
     d.querySelector(".t").textContent = T[k];
     box.appendChild(d);
   }
@@ -419,7 +439,7 @@ function buildEnd() {
     const p = document.createElementNS(NS, "path");
     p.setAttribute("d", s.d);
     p.setAttribute("fill", "none");
-    p.setAttribute("stroke", "#1d1d1b");
+    p.setAttribute("stroke", "#0F2240");
     p.setAttribute("stroke-width", Math.max(4, s.w * 1.1));
     p.setAttribute("stroke-linecap", "round");
     p.setAttribute("stroke-linejoin", "round");
@@ -435,6 +455,7 @@ function buildEnd() {
   $("#cta-code .small").textContent = T.code;
   $("#cta-support").innerHTML = T.support.replace("♥", '<span class="heart">♥</span>');
   $("#disclaimer").textContent = T.disclaimer;
+  $("#endby span").textContent = T.by;
 }
 
 // A tablet ``width`` px wide overall: 694 units, of which 600 are the screen.
@@ -452,7 +473,7 @@ function caption(n, text, o, t0, t) {
   cap.querySelector(".badge").style.display = n ? "grid" : "none";
   cap.querySelector(".label").textContent = text;
   const dy = (1 - easeOut(prog(t, t0, t0 + 0.4))) * 24;
-  cap.style.transform = `translate(0px, ${96 + dy}px)`;
+  cap.style.transform = `translate(0px, ${CAPY + dy}px)`;
   cap.style.opacity = o;
   cap.style.visibility = o <= 0.001 ? "hidden" : "visible";
 }
@@ -564,7 +585,7 @@ function faceScene(u) {
   // Title, photo, arrow and the small tablet (like scene 2).
   $("#h1").style.fontSize = "64px";
   $("#h1").textContent = T.face;
-  textAt($("#h1"), 120, win(u, 0.1, 5.0, 0.5), (1 - easeOut(prog(u, 0.1, 0.7))) * 30);
+  textAt($("#h1"), HY, win(u, 0.1, 5.0, 0.5), (1 - easeOut(prog(u, 0.1, 0.7))) * 30);
   const fp = $("#fphoto");
   fp.style.width = "430px";
   fp.style.height = "538px";
@@ -662,7 +683,7 @@ function buildShade() {
 function shadeScene(u) {
   $("#h1").style.fontSize = "64px";
   $("#h1").textContent = T.shade;
-  textAt($("#h1"), 120, win(u, 0.1, 5.6, 0.4), (1 - easeOut(prog(u, 0.1, 0.7))) * 30);
+  textAt($("#h1"), HY, win(u, 0.1, 5.6, 0.4), (1 - easeOut(prog(u, 0.1, 0.7))) * 30);
   const cards = document.querySelectorAll(".scard");
   const zoom = ease(prog(u, 5.6, 6.6));
   cards.forEach((el, i) => {
@@ -917,10 +938,10 @@ function seekMain(t) {
   $("#h1").style.fontSize = t < 5.5 ? "76px" : "64px";
   $("#h1").textContent = t < 5.5 ? T.hook1 : T.what1;
   const h1o = t < 5.5 ? win(t, 0.15, 5.4, 0.5) : win(t, 5.7, 11.8, 0.5);
-  textAt($("#h1"), t < 5.5 ? 110 : 120, h1o, (1 - easeOut(prog(t, t < 5.5 ? 0.15 : 5.7, (t < 5.5 ? 0.15 : 5.7) + 0.6))) * 30);
+  textAt($("#h1"), HY, h1o, (1 - easeOut(prog(t, t < 5.5 ? 0.15 : 5.7, (t < 5.5 ? 0.15 : 5.7) + 0.6))) * 30);
   fit($("#h2"), 104, 60, 1);
-  $("#h2").style.color = "#2b5fd9";
-  textAt($("#h2"), 110 + $("#h1").offsetHeight + 4, win(t, 1.5, 5.4, 0.5), (1 - easeOut(prog(t, 1.5, 2.2))) * 30);
+  $("#h2").style.color = "#1F4E8C";
+  textAt($("#h2"), HY + $("#h1").offsetHeight + 4, win(t, 1.5, 5.4, 0.5), (1 - easeOut(prog(t, 1.5, 2.2))) * 30);
   $("#h3").style.fontSize = "64px";
   $("#h3").textContent = T.what2;
   textAt($("#h3"), 1150, win(t, 9.0, 11.8, 0.5), (1 - easeOut(prog(t, 9.0, 9.6))) * 30);
@@ -1001,6 +1022,12 @@ function seekMain(t) {
     textAt(el, 470, o, (1 - easeOut(prog(t, a, a + 0.5))) * 50 - easeOut(prog(t, b - 0.3, b)) * 30);
   });
 
+  // Hegwaldr along the top: on light, on the night-blue scene, and not on the end
+  // card, which carries it at the foot.
+  const gone = prog(t, 49.6, 50.1);
+  $("#corner-light").style.opacity = (1 - dark) * (1 - gone);
+  $("#corner-dark").style.opacity = dark;
+
   // Scene 6: end card.
   const wmP = ease(prog(t, 50.3, 52.0)), wmDrawn = wmP * wmTotal;
   for (const p of wmPaths) p.el.style.strokeDashoffset = p.len * (1 - clamp((wmDrawn - p.start) / p.len));
@@ -1010,8 +1037,9 @@ function seekMain(t) {
   const qo = (a) => (t >= a ? easeOut(prog(t, a, a + 0.5)) : 0);
   place($("#qr-a"), { x: 340, y: 680, s: lerp(0.9, 1, qo(52.2)), o: qo(52.2) });
   place($("#qr-b"), { x: 740, y: 680, s: lerp(0.9, 1, qo(52.6)), o: qo(52.6) });
-  show("#cta-code", 925, 53.1);
-  show("#cta-support", 1105, 53.6);
+  show("#cta-code", 905, 53.1);
+  show("#cta-support", 1055, 53.6);
+  show("#endby", 1150, 53.9);
   $("#disclaimer").style.opacity = t >= 54 ? easeOut(prog(t, 54, 54.6)) : 0;
   $("#disclaimer").style.transform = "translate(0px, 1286px)";
   $("#disclaimer").style.top = "0px";

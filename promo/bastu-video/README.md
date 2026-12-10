@@ -21,3 +21,19 @@ python promo/bastu-video/render.py sv tall    # promo/out/rmink-bastu-sv-4x5.mp4
 ```
 
 Positions on the page are in rm2 screen pixels (1404 x 1872).
+
+## The brand
+
+The video wears Hegwaldr's identity, in the manner of `promo/kalender-video/`:
+night blue for the table and the caption fields, yellow as the accent, Barlow
+Semi Condensed for chapters, titles, rail and tag, Inter for the text. The logo
+fills the first two seconds with "rmink – av Hegwaldr", then lies along the top,
+and closes the light end card. Fonts and logos are in `promo/brand/` (copies from
+the hegwaldr repository). The cottage, the people, the tablet and Claude's window
+keep their own colours.
+
+On the tablet the pages are rebuilt with rmink 2.30, so the title block carries
+"RMINK AV" and the Hegwaldr logo as rmink prints it, and the drawing lies clear
+of the toolbar. The ink laid over the pages (the answers, the ring and "utåt")
+is placed for these pages: run `pages.py` again and check them if rmink's layout
+changes.

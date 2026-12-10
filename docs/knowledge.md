@@ -6,7 +6,7 @@ Detta dokument beskriver kunskapen som behövs för att rmink ska kunna stödja 
 
 Diagram över hela kunskapsbasen finns i [`docs/diagrams/teknik/`](diagrams/teknik/README.md): struktur, lagar och regler, lov och process, ritstandard, material, konstruktioner, produktalternativ, symboler, skrafferingar, granskning och begrepp. De byggs ur samma TOML-filer.
 
-Fokus är **småhus, altaner och hantverkare**: trä, gips, plintar och trall, med planer och sektioner i 1:20 och 1:50. Det matchar de skisser som rmink tolkar idag.
+Fokus är **småhus, altaner och hantverkare**: trä, gips, plintar och trall, med planer och sektioner i 1:20 och 1:50. Det matchar de handritningar som rmink tolkar idag.
 
 ## 1. Källor och vad vi får använda
 
@@ -134,7 +134,7 @@ Varje post säger också vad symbolen är i andra system:
 
 | Projekt | Ritningar som behövs | Skede | Viktigaste granskningspunkter (regel-ID) |
 |---|---|---|---|
-| **Altan på plint** | Plan 1:50, sektion 1:20, eventuellt detalj räcke 1:5 | Skiss → granskning → bygghandling | `pbl-altan-mur-plank`, `bfs9-skydd-mot-fall`, `bfs9-racke-barn`, `bfs9-plan-dorr-trappa`, `praxis-ntr-markkontakt`, `praxis-frostfritt`, `praxis-infastning-korrosion` |
+| **Altan på plint** | Plan 1:50, sektion 1:20, eventuellt detalj räcke 1:5 | Handritning → granskning → bygghandling | `pbl-altan-mur-plank`, `bfs9-skydd-mot-fall`, `bfs9-racke-barn`, `bfs9-plan-dorr-trappa`, `praxis-ntr-markkontakt`, `praxis-frostfritt`, `praxis-infastning-korrosion` |
 | **Komplementbyggnad / uthus** | Situationsplan 1:400, plan, sektion och fasad 1:50 | Bygglovs- eller anmälningshandling | `pbl-komplementbyggnad`, `pbl-narhet-grans` (4,5 m), `pbl-varde`, `bfs7-avstand-byggnader` (8 m; undantag ≤ 15 m²), `praxis-taklutning` |
 | **Tillbyggnad** | Situationsplan, plan, sektion, fasad, konstruktion | Bygglov → bygghandling | `pbl-tillbyggnad-30`, `pbl-narhet-grans`, `pbf-anmalan`, `bfs12-tillbyggnad-niva`, `bfs7-byggnadsklass`, `bfs8-dagsljus`, `bfs8-fukt-75rf`, YV1/BJL1 enligt typlistan |
 | **Badrum (våtrum)** | Plan 1:20 med brunn och fall, väggutveckling | Bygghandling | `praxis-vatrum-branschregler`, `bfs12-hygienrum`, `bfs9-tappvarmvatten`, IV-V, `pbf-anmalan` (VA-installation), `elsl-behorighet` |
@@ -238,4 +238,4 @@ Ordningen ovan går från liten insats och stor nytta till större insats. Punkt
 - **Skrafferingar.** Stämmer rmink-konventionen med det hantverkare och konstruktörer förväntar sig?
 - **Typkonstruktioner.** Dimensionerna (bärlina 2×45×170, plint c1800 och så vidare) är typexempel. Vilka varianter används oftast?
 - **Förkortningar.** Tillverkarnas prefix (GN/GF/GU) varierar. Vilka skriver användarna faktiskt?
-- **Synonymer.** Samla handskrivna varianter från riktiga skisser (till exempel `rmink/Test`).
+- **Synonymer.** Samla handskrivna varianter från riktiga handritningar (till exempel `rmink/Test`).

@@ -263,7 +263,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-sp
       <input type="text" id="byggSearch" placeholder="Sök symbol, uppbyggnad, material eller regel">
       <span class="count" id="byggCount"></span>
     </div>
-    <p class="lead">Kunskapsbasen som rmink använder när en skiss blir en ritning: symbolerna som ritas, väggar och bjälklag med sina alternativ, material och reglerna som frågorna bygger på. Här går den bara att läsa än så länge.</p>
+    <p class="lead">Kunskapsbasen som rmink använder när en handritning blir en ritning: symbolerna som ritas, väggar och bjälklag med sina alternativ, material och reglerna som frågorna bygger på. Här går den bara att läsa än så länge.</p>
     <div id="byggList"></div>
   </div>
 </div>
@@ -472,7 +472,7 @@ function renderBoard() {
   if (!state.hello) return;
   if (!state.images.length) {
     board.append(el("div", { className: "empty" }, el("b", { textContent: "Släpp bilder här" }),
-      "Foton, skisser eller skärmbilder. Varje bild ritas om med varje recept, sida vid sida."));
+      "Foton, handritningar eller skärmbilder. Varje bild ritas om med varje recept, sida vid sida."));
     return;
   }
   const cols = state.columns.filter((c) => recipe(c));

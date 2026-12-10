@@ -87,8 +87,8 @@ details ul { margin: 6px 0 0; padding-left: 1.2em; }
   </section>
 
   <section class="card" id="pick" hidden>
-    <h2>Ny skiss</h2>
-    <p class="muted" id="pick-help">Lägg skissen i mappen rmink på plattan, så blir anteckningsbokens namn ritningens namn. Ligger skissen i en egen mapp under rmink får ritningen mappens namn.</p>
+    <h2>Ny handritning</h2>
+    <p class="muted" id="pick-help">Lägg handritningen i mappen rmink på plattan, så blir anteckningsbokens namn ritningens namn. Ligger handritningen i en egen mapp under rmink får ritningen mappens namn.</p>
     <div class="crumbs" id="crumbs" hidden></div>
     <div class="list" id="list"><p class="muted">Hämtar…</p></div>
     <button class="link" id="browse" type="button">Mappar i rmink…</button>
@@ -272,7 +272,7 @@ details ul { margin: 6px 0 0; padding-left: 1.2em; }
       ? `${n} sparade i databasen på servern.`
       : n ? `${n} sparade i den här webbläsaren.` : "Ritningar och arbetsböcker sparas i den här webbläsaren mellan varven.";
     const list = $("#drawing-list"); list.innerHTML = "";
-    if (!all.length) { list.appendChild(el("p", "muted", tab === "skola" ? "Inga än. Skapa en arbetsbok nedan." : "Inga än. Börja med en skiss nedan.")); return; }
+    if (!all.length) { list.appendChild(el("p", "muted", tab === "skola" ? "Inga än. Skapa en arbetsbok nedan." : "Inga än. Börja med en handritning nedan.")); return; }
     let heading = null;
     for (const d of all) {
       if (grouped && groupOf(d) !== heading) {
@@ -437,8 +437,8 @@ details ul { margin: 6px 0 0; padding-left: 1.2em; }
       list.innerHTML = "";
       // In the rmink folder, folders are drawings; only loose notebooks are new sketches.
       const shown = browsing ? entries : entries.filter((e) => !e.folder);
-      if (missing && !browsing) list.appendChild(el("p", "muted", "Det finns ingen mapp rmink än. Skapa den på plattan och lägg skisser där."));
-      else if (!shown.length) list.appendChild(el("p", "muted", browsing ? "Tom mapp." : "Inga nya skisser i rmink."));
+      if (missing && !browsing) list.appendChild(el("p", "muted", "Det finns ingen mapp rmink än. Skapa den på plattan och lägg handritningar där."));
+      else if (!shown.length) list.appendChild(el("p", "muted", browsing ? "Tom mapp." : "Inga nya handritningar i rmink."));
       for (const e of shown) {
         const b = el("button", "item"); b.type = "button";
         b.appendChild(el("span", null, e.name));

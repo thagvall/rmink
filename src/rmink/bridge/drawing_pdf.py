@@ -210,7 +210,7 @@ def _title_block(
     line(plain(d.name), 15)
     facts = [f"Rev {d.revision}", d.phase, d.date, f"Skala 1:{n}", paper.upper(), "Mått i mm"]
     line(plain("  ·  ".join(f for f in facts if f)), 9)
-    line("Skiss renritad av rmink. Skalan är härledd ur skrivna mått.", 8)
+    line("Handritning digitalt ritad av rmink. Skalan är härledd ur skrivna mått.", 8)
     for w in warnings[:2]:
         line(plain(f"OBS: {w}"), 8, (0.76, 0.23, 0.13))
     brand.signed(page, box.x1 - 8, box.y1 - 32, 24, oc=layer, align="right")

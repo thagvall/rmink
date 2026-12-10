@@ -140,13 +140,13 @@ TEXT = {
         "file": "home-sv.html", "path": "/sv", "other": "English", "other_lang": "en", "other_href": "/?lang=en",
         "home": "/sv", "sketch": "/sketch/sv", "skola": "/skola", "bygg": "/bygg",
         "title": "rmink: skriv för hand, rmink gör resten",
-        "desc": "Gratis och öppen källkod. Foton blir riktiga reMarkable-pennstreck, skisser blir rena "
+        "desc": "Gratis och öppen källkod. Foton blir riktiga reMarkable-pennstreck, handritningar blir digitala "
                 "ritningar och arbetsböcker rättas, direkt på din platta.",
         "image_alt": "rmink på en reMarkable",
         "nav": ("Förmågor", "rmink för", "Film"),
         "open_tool": "Öppna verktyget", "copy": "Kopiera", "copied": "Kopierat", "close": "Stäng",
         "h1": ("Skriv för hand.", "rmink gör resten."),
-        "lede": "Foton blir riktiga pennstreck, skisser blir rena ritningar och arbetsböcker rättas, "
+        "lede": "Foton blir riktiga pennstreck, handritningar blir digitala ritningar och arbetsböcker rättas, "
                 "direkt på din reMarkable. Inte en bild bakom anteckningarna.",
         "try": "Prova gratis", "watch": "Se filmen",
         "free_note": "Gratis och öppen källkod. Inget konto behövs.",
@@ -156,9 +156,9 @@ TEXT = {
         "abilities_lede": "Den första fungerar i webbläsaren direkt. De andra två körs i din egen Claude.",
         "open_tag": "Öppet i webbläsaren", "claude_tag": "Med din Claude",
         "cards": [
-            ("Bild till bläck", "Anteckningar, skisser, logotyper och PDF:er blir streck du kan sudda, lassa, "
+            ("Bild till bläck", "Anteckningar, handritningar, logotyper och PDF:er blir streck du kan sudda, lassa, "
              "flytta och färga om, precis som din egen handstil.", "open", "/app", "Öppna verktyget", "note-ink-sv.png"),
-            ("Skiss till ritning", "Skissa på plattan och få tillbaka en ren ritning med mått, symboler och "
+            ("Handritning till ritning", "Rita på plattan och få tillbaka en digital ritning med mått, symboler och "
              "ritningshuvud. Markera med pennan så kommer nästa revision.",
              "claude", "/bygg", "Läs om rmink bygg", "bygg-r08.png"),
             ("Arbetsböcker", "Claude skriver en länkad arbetsbok. Du svarar för hand, handstilen blir text och "
@@ -173,24 +173,24 @@ TEXT = {
             ("skola", "/skola", "För lärare, föräldrar och elever", "Öva för hand, utan skärmar att klicka i.",
              "8 grupper · 65 moment · åk 1–9", "Läs om rmink skola", "skola-answers.png"),
             ("bygg", "/bygg", "För dig som bygger, ritar eller granskar småhus",
-             "Från handskiss till ritning, i revisionsvarv.",
+             "Från handritning till ritning, i revisionsvarv.",
              "33 ritsymboler · 53 granskningsregler · 43 varuslag", "Läs om rmink bygg", "bygg-r00.png"),
         ],
         "how_eyebrow": "Bild till bläck",
         "how_h": "Från foto till platta",
         "how": [
-            ("Släpp in ett foto", "Ett foto av anteckningar, en skiss, en logotyp eller en PDF. I mobilen tar du fotot direkt."),
+            ("Släpp in ett foto", "Ett foto av anteckningar, en handritning, en logotyp eller en PDF. I mobilen tar du fotot direkt."),
             ("Se bläcket", "Välj platta och stil. Förhandsvisningen visar precis vad du får."),
             ("Lägg det på plattan", "Skicka direkt till reMarkable, eller ladda ner anteckningsboken och lägg över den."),
         ],
         "claude_h": "rmink i din egen Claude",
-        "claude_p": "Skisser, ritningar och arbetsböcker körs i din egen Claude, på ditt eget Claude-konto. "
+        "claude_p": "Handritningar, ritningar och arbetsböcker körs i din egen Claude, på ditt eget Claude-konto. "
                     "Lägg till rmink som MCP-server i Claude Code eller Claude Desktop och fråga på.",
         "claude_note": "För att nå plattan behöver du rmapi och en reMarkable-prenumeration, eller bara "
                        "USB-kabeln. Du kör några kommandon i en terminal.",
         "open_eyebrow": "Öppet åt båda håll",
         "usb_h": "Ingen prenumeration? Ta kabeln",
-        "usb_p": "Skisser, ritningar och arbetsböcker ska till plattan och tillbaka. Det går genom "
+        "usb_p": "Handritningar, ritningar och arbetsböcker ska till plattan och tillbaka. Det går genom "
                  "reMarkable Cloud, eller över USB-kabeln: sätt i plattan, slå på dess USB-gränssnitt och "
                  "säg till rmink en gång.",
         "usb_note": "Över kabeln kan rmink inte skapa eller flytta mappar på plattan. Dem gör du där, och "
@@ -206,7 +206,7 @@ TEXT = {
         "free_p": "rmink är öppen källkod under AGPL-3.0. Om det sparar dig tid får du gärna stötta med 100 kr.",
         "source": "Källkod", "support": "Stöd rmink · 100 kr",
         "foot_tools": "Verktyg", "foot_for": "rmink för", "foot_about": "Om",
-        "foot_image": "Bild till bläck", "foot_sketch": "Skiss till ritning", "foot_video": "Se filmen",
+        "foot_image": "Bild till bläck", "foot_sketch": "Handritning till ritning", "foot_video": "Se filmen",
         "devices": "Testat på reMarkable 2. Paper Pro, Paper Pure och Move är i beta.",
         "legal": "rmink är fri programvara (AGPL-3.0). Fristående från reMarkable AS.",
         "video": "/promo/rmink-promo-sv.mp4", "poster": "/promo/poster-sv.jpg",
@@ -557,8 +557,8 @@ def skola() -> str:
 
 def bygg() -> str:
     steps = "\n".join([
-        step("bygg-r00.png", "Du skissar", "För hand på plattan: mått, text och frågor."),
-        step("bygg-r01.png", "rmink ritar rent", "Raka linjer, måttlinjer och ritningshuvud. Svara med pennan på SVAR-raderna."),
+        step("bygg-r00.png", "Du ritar", "För hand på plattan: mått, text och frågor."),
+        step("bygg-r01.png", "rmink ritar digitalt", "Raka linjer, måttlinjer och ritningshuvud. Svara med pennan på SVAR-raderna."),
         step("bygg-alt.png", "Välj alternativ", "Upp till fyra lösningar med lager, U-värde, vikt och kostnadsnivå."),
         step("bygg-r08.png", "Nästa revision", "Äldre revisioner flyttas till Tidigare. Garaget här är revision 8."),
     ])  # fmt: skip
@@ -578,22 +578,22 @@ def bygg() -> str:
 </div></section>
 """
         + get_started(
-            TEXT["sv"], "Rita rent en skiss", "Rita rent skissen Garage i mappen rmink på min reMarkable",
+            TEXT["sv"], "Rita digitalt en handritning", "Rita ritningen Garage digitalt i mappen rmink på min reMarkable",
             "Över kabeln kan rmink inte skapa eller flytta mappar: gör en mapp för ritningen i rmink på "
-            "plattan och lägg skissen där. Revisionerna hamnar bredvid varandra i stället för i Tidigare. "
+            "plattan och lägg handritningen där. Revisionerna hamnar bredvid varandra i stället för i Tidigare. "
             "Provat i fyra varv på reMarkable 2.",
         )
     )
     return vertical(
         path="/bygg",
-        title="rmink bygg: skissa du, rmink ritar rent",
-        desc="Skissa på din reMarkable och få tillbaka en ren ritning med mått och symboler. Markera med "
+        title="rmink bygg: rita du, rmink ritar digitalt",
+        desc="Rita på din reMarkable och få tillbaka en digital ritning med mått och symboler. Markera med "
              "pennan och nästa revision kommer. För småhus, altaner och garage.",
-        eyebrow="rmink bygg", h1=("Skissa du.", "rmink ritar rent."),
-        lede="Från handskiss till ritning, i revisionsvarv, för småhus, altaner och garage. Du markerar med "
+        eyebrow="rmink bygg", h1=("Rita du.", "rmink ritar digitalt."),
+        lede="Från handritning till ritning, i revisionsvarv, för småhus, altaner och garage. Du markerar med "
              "pennan på plattan, och nästa revision kommer tillbaka dit.",
         folder="bygg", video="rmink-bygg-real-sv-4x5", watch="Se filmen (60 s)",
-        steps=steps, steps_h="Ett garage, från skiss till revision 8", body=body, image="/promo/bygg/og.jpg",
+        steps=steps, steps_h="Ett garage, från handritning till revision 8", body=body, image="/promo/bygg/og.jpg",
     )  # fmt: skip
 
 

@@ -1,4 +1,4 @@
-<title>Skiss till ritning</title>
+<title>Handritning till ritning</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -222,20 +222,20 @@ footer { color: var(--muted); font-size: 0.86rem; border-top: 1px solid var(--ru
 
 <div class="wrap">
   <header>
-    <span class="eyebrow">rmink · skiss till ritning</span>
-    <h1>Från handskiss <span class="arrow">→</span> ren ritning, i omgångar</h1>
-    <p class="lede">Skissa en 2D-ritning på reMarkable med mått, symboler och en liten legend. rmink och Claude ritar rent den, du markerar på plattan, och nästa revision tar hand om markeringarna. Alla streck nedan är riktig utdata från rmink.</p>
+    <span class="eyebrow">rmink · handritning till ritning</span>
+    <h1>Från handritning <span class="arrow">→</span> digital ritning, i omgångar</h1>
+    <p class="lede">Rita en 2D-ritning på reMarkable med mått, symboler och en liten legend. rmink och Claude ritar digitalt den, du markerar på plattan, och nästa revision tar hand om markeringarna. Alla streck nedan är riktig utdata från rmink.</p>
     <nav class="toc" aria-label="På sidan">
-      <a href="#flode">Skiss till revision 2</a>
+      <a href="#flode">Handritning till revision 2</a>
       <a href="#varianter">Varianter A och B</a>
       <a href="#nedslag">Nedslag i en detalj</a>
-      <a href="#pappersskiss">Pappersskiss via mobilen</a>
+      <a href="#pappersskiss">Pappersritning via mobilen</a>
       <a href="#export">Export</a>
       <a href="#scenarier">Alla scenarier</a>
     </nav>
   </header>
 
-  <section class="stage" id="flode" aria-label="Demo: skiss till revision 2">
+  <section class="stage" id="flode" aria-label="Demo: handritning till revision 2">
     <div class="device">
       <div class="tablet">
         <div class="screen">
@@ -376,19 +376,19 @@ footer { color: var(--muted); font-size: 0.86rem; border-top: 1px solid var(--ru
     </div>
   </section>
 
-  <section class="stage2" id="pappersskiss" aria-label="Demo: pappersskiss">
+  <section class="stage2" id="pappersskiss" aria-label="Demo: pappersritning">
     <div class="scen-head">
       <span class="eyebrow">Scenario 6 · delvis byggt</span>
-      <h2>Pappersskiss via mobilen</h2>
-      <p>Alla har inte plattan med sig. En skiss på papper från ett möte fotas med mobilen i webbappen och går in i samma tolkning som skisserna från plattan. Den rena ritningen hamnar på plattan, och därifrån fortsätter omgångarna som vanligt.</p>
-      <p class="concept"><b>Delvis byggt.</b> Kameraknappen, fotokonverteringen och Send to reMarkable finns redan i webbappen, och bläcket nedan kommer från just den konverteringen. Tolkningen till en ren ritning finns i dag via Claude och MCP. I webbappen är den fas 2.</p>
+      <h2>Pappersritning via mobilen</h2>
+      <p>Alla har inte plattan med sig. En handritning på papper från ett möte fotas med mobilen i webbappen och går in i samma tolkning som handritningarna från plattan. Den rena ritningen hamnar på plattan, och därifrån fortsätter omgångarna som vanligt.</p>
+      <p class="concept"><b>Delvis byggt.</b> Kameraknappen, fotokonverteringen och Send to reMarkable finns redan i webbappen, och bläcket nedan kommer från just den konverteringen. Tolkningen till en digital ritning finns i dag via Claude och MCP. I webbappen är den fas 2.</p>
     </div>
     <div class="duo phone-duo">
       <div>
         <div class="phone">
           <div class="pbar"><span data-doc="0"></span><span data-layer="0"></span></div>
           <div class="pview">
-            <img data-role="photo" alt="Foto av en blyertsskiss på papper: ett förråd 3000 × 2400 med dörr och fönster">
+            <img data-role="photo" alt="Foto av en blyertsritning på papper: ett förråd 3000 × 2400 med dörr och fönster">
             <div class="ptoast" data-role="toast"></div>
           </div>
         </div>
@@ -517,7 +517,7 @@ footer { color: var(--muted); font-size: 0.86rem; border-top: 1px solid var(--ru
     </div>
   </section>
 
-  <footer>rmink är gratis och öppen källkod. Skissen, markeringarna, varianterna, detaljen och fotot i demon är syntetiska, liksom PDF-arket och DXF-filen i exportdemon. Grupperna, måttkontrollen, renritningarna och vilka streck som räknas som nya kommer från rmink.</footer>
+  <footer>rmink är gratis och öppen källkod. Handritningen, markeringarna, varianterna, detaljen och fotot i demon är syntetiska, liksom PDF-arket och DXF-filen i exportdemon. Grupperna, måttkontrollen, digital ritningarna och vilka streck som räknas som nya kommer från rmink.</footer>
 </div>
 
 <script>
@@ -681,7 +681,7 @@ function hot(layer, ids) {
 
 const STEPS1 = [
   {
-    title: "Skissa på plattan", chip: "Skissa", actors: ["tablet"], doc: [["Altan · sida 1", "Lager 1"]],
+    title: "Rita på plattan", chip: "Rita", actors: ["tablet"], doc: [["Altan · sida 1", "Lager 1"]],
     text: "Du ritar fritt med pennan: väggar, två mått, pelare i hörnen, en brunn och ett eluttag. I hörnet skriver du vad symbolerna betyder. På Paper Pro kan pennfärgen redan säga något: blått för VVS, rött för el.",
     run(a) { this.set(this.L.sketch, 1, a ? "draw" : "show", 3200); },
     detail: () => stats([[DATA.counts.sketch, "streck"], ["3", "pennfärger"], ["1", "sida"]]),
@@ -694,7 +694,7 @@ const STEPS1 = [
   },
   {
     title: "Gruppera och räkna om", chip: "Gruppera", actors: ["rmink"], doc: [["Altan · sida 1", "rmink: grupper"]],
-    text: "rmink delar upp skissen i numrerade grupper. Långa streck räknas om till linjer och cirklar med exakta koordinater. Handskrift, pilspetsar och små symboler hålls ihop i en grupp som Claude får läsa av i bilden.",
+    text: "rmink delar upp handritningen i numrerade grupper. Långa streck räknas om till linjer och cirklar med exakta koordinater. Handskrift, pilspetsar och små symboler hålls ihop i en grupp som Claude får läsa av i bilden.",
     run(a) { this.set(this.L.sketch, 0.55, "show"); this.set(this.L.groups, 1, a ? "draw" : "show", 2200); },
     detail() {
       const n = s => DATA.groups.filter(g => g.shape === s).length;
@@ -719,8 +719,8 @@ const STEPS1 = [
     detail: () => MEANING.map(m => row(m.ids.map(i => "#" + i).join(" "), m.what)).join(""),
   },
   {
-    title: "Ren ritning, revision 1", chip: "Ren ritning", actors: ["rmink", "cloud", "tablet"], doc: [["Altan r1 · sida 1", "Ritning r1 · Kommentarer"]],
-    text: "rmink rätar upp linjerna, sätter ihop hörnen och ritar med riktiga pennstreck. Ritningen får måttlinjer med pilar, symboler, en förklaringsruta och ett revisionsblock. Den nya anteckningsboken landar på plattan, och skissen ligger kvar i Tidigare.",
+    title: "Digital ritning, revision 1", chip: "Digital ritning", actors: ["rmink", "cloud", "tablet"], doc: [["Altan r1 · sida 1", "Ritning r1 · Kommentarer"]],
+    text: "rmink rätar upp linjerna, sätter ihop hörnen och ritar med riktiga pennstreck. Ritningen får måttlinjer med pilar, symboler, en förklaringsruta och ett revisionsblock. Den nya anteckningsboken landar på plattan, och handritningen ligger kvar i Tidigare.",
     run(a) {
       this.set(this.L.sketch, a ? 0.12 : 0, "show");
       if (a) this.later(() => this.set(this.L.sketch, 0, "show"), 2400);
@@ -747,7 +747,7 @@ const STEPS1 = [
     title: "Revision 2", actors: ["rmink", "cloud", "tablet"], doc: [["Altan r2 · sida 1", "Ritning r2 · Kommentarer"]],
     text: "Brunnen är borta, även ur legenden. Frågan om P3 är anmärkning 1, med en numrerad ring på ritningen och i listan. Ändringsloggen visar vad som hänt mellan revisionerna. Nästa omgång börjar här.",
     run(a) { this.set(this.L.clean2.cur, 1, a ? "draw" : "show", 3000); },
-    detail: () => row("r1", "<b>Renritad från skiss</b> <span>· Förslag</span>", "plain")
+    detail: () => row("r1", "<b>Digitalt ritad från handritning</b> <span>· Förslag</span>", "plain")
       + row("r2", "<b>Brunn B1 struken, P3 under diskussion</b> <span>· Granskning</span>", "plain"),
   },
 ];
@@ -791,7 +791,7 @@ const STEPS2 = [
   {
     title: "Jämför", actors: ["rmink"],
     doc: [["Altan r3 varianter · sida 1", "Alternativ A"], ["Altan r3 varianter · sida 2", "Alternativ B"]],
-    text: "Eftersom båda varianterna är data går de att räkna på. Spann och balklängd tas ur modellen med samma skala som måtten, så jämförelsen bygger på det du skrev i skissen.",
+    text: "Eftersom båda varianterna är data går de att räkna på. Spann och balklängd tas ur modellen med samma skala som måtten, så jämförelsen bygger på det du skrev i handritningen.",
     run() { for (const k of ["A", "B"]) { this.set(this.L[k].same.cur, 1, "show"); this.set(this.L[k].new.cur, 1, "show"); } },
     detail: () => `<div class="cmp"><table>
         <tr><th></th><th>A · längs</th><th>B · tvärs</th></tr>
@@ -854,7 +854,7 @@ players.push(new Player(document.getElementById("varianter"), STEPS2, 0, ([a, b]
 /* ---------- Demo 3: detail view ---------- */
 const DATA3 = __DATA3__;
 const PHASES = [
-  ["r1", "Renritad från skiss", "Förslag"],
+  ["r1", "Digitalt ritad från handritning", "Förslag"],
   ["r2", "Brunn B1 struken", "Granskning"],
   ["r3", "Variant B vald, A förkastad", "Beslut"],
   ["r4", "Detalj A vid P3", "Detaljering"],
@@ -888,11 +888,11 @@ const STEPS3 = [
       if (a) this.later(() => this.set(this.L.det4.cur, 1, "draw", 3000), 900); else this.set(this.L.det4.cur, 1, "show");
     },
     detail: () => row("skala", `<b>${DATA3.scale}</b> <span>· utsnitt ${DATA3.cut_mm} × ${DATA3.cut_mm} mm runt P3</span>`, "plain")
-      + row("mått", "<b>Pelare 90, vägg 45</b> <span>· ritade i sin riktiga storlek, inte uppskalade från skissen</span>", "plain")
+      + row("mått", "<b>Pelare 90, vägg 45</b> <span>· ritade i sin riktiga storlek, inte uppskalade från handritningen</span>", "plain")
       + row("länk", "<b>Ring A på översikten</b> <span>· detalj och översikt delar samma ritningsmodell</span>", "plain"),
   },
   {
-    title: "Skissa vidare i detaljen", chip: "Skissa vidare", actors: ["tablet"],
+    title: "Rita vidare i detaljen", chip: "Rita vidare", actors: ["tablet"],
     doc: [["Altan r4 · sida 1", "Ritning r4"], ["Altan r4 · sida 2", "Lager: Kommentarer"]],
     text: "I detaljen finns plats för det som inte syns på översikten. Du ritar ett vinkelbeslag i innerhörnet, drar en pil och skriver “VINKELBESLAG?”.",
     run(a) {
@@ -911,7 +911,7 @@ const STEPS3 = [
       this.set(this.L.new2, 1, a ? "draw" : "show", 1200);
     },
     detail: () => stats([[DATA3.known.det, "egna streck bortfiltrerade"], [DATA3.new2.length, "nya grupper"]])
-      + row("#3", "<b>L-form i innerhörnet</b> <span>· vinkelbeslag VB1, ritas rent</span>", "mark")
+      + row("#3", "<b>L-form i innerhörnet</b> <span>· vinkelbeslag VB1, ritas digitalt</span>", "mark")
       + row("#1 #2 #4", "<b>Pil + “VINKELBESLAG?”</b> <span>· fråga: vilket beslag, dimension och skruv</span>", "mark"),
   },
   {
@@ -958,7 +958,7 @@ function phone(p, toast, opts) {
 }
 const STEPS4 = [
   {
-    title: "Skiss på papper", chip: "Papper", actors: ["phone"],
+    title: "Handritning på papper", chip: "Papper", actors: ["phone"],
     doc: [["Kamera", ""], ["Plattan", "ingen anteckningsbok än"]],
     text: "På ett möte vid förrådet ritar ni med blyerts på ett vanligt papper: väggar, dörr, fönster, två mått och taklutningen. Plattan ligger kvar hemma.",
     run() { phone(this, "", { shutter: true }); },
@@ -982,9 +982,9 @@ const STEPS4 = [
   {
     title: "Gruppera och tolka", chip: "Tolka", actors: ["rmink", "claude"], hold: 6800,
     doc: [["rmink.vercel.app", "Förhandsvisning"], ["Förhandsvisning", "rmink: grupper"]],
-    text: "Strecken grupperas som för en skiss från plattan. Ett foto ger lite stökigare grupper: hörn som hänger ihop och små bitar där blyertsen korsar sig. Claude sorterar ut vad som är vägg, öppning, mått och text, och hoppar över småbitarna.",
+    text: "Strecken grupperas som för en handritning från plattan. Ett foto ger lite stökigare grupper: hörn som hänger ihop och små bitar där blyertsen korsar sig. Claude sorterar ut vad som är vägg, öppning, mått och text, och hoppar över småbitarna.",
     run(a) {
-      phone(this, "Rita rent · fas 2", { dim: true });
+      phone(this, "Rita digitalt · fas 2", { dim: true });
       this.set(this.L.ink, 0.55, "show"); this.set(this.L.groups, 1, "show");
       const rows = [...this.ui.detail.querySelectorAll(".row")];
       if (!a || reduce) return;
@@ -999,7 +999,7 @@ const STEPS4 = [
     detail: () => MEANING4.map(m => row(m.ids.map(i => "#" + i).join(" "), m.what)).join(""),
   },
   {
-    title: "Ren ritning", actors: ["rmink"],
+    title: "Digital ritning", actors: ["rmink"],
     doc: [["rmink.vercel.app", "Förhandsvisning"], ["Förråd r1 · sida 1", "Ritning r1 · Kommentarer"]],
     text: "Fotot var taget lite snett, men linjerna rätas upp och hörnen sätts ihop. Dörren får sin slagbåge, fönstret sin dubbellinje, och taklutningen följer med som text. Måtten kontrolleras mot varandra som vanligt.",
     run(a) {
@@ -1013,7 +1013,7 @@ const STEPS4 = [
   {
     title: "På plattan", chip: "Plattan", actors: ["tablet"],
     doc: [["rmink.vercel.app", "Skickad"], ["Förråd r1 · sida 1", "Ritning r1 · Kommentarer"]],
-    text: "Ritningen landar på plattan. Därifrån går det som skisserna från plattan: markera, få nästa revision, prova varianter eller gör ett nedslag.",
+    text: "Ritningen landar på plattan. Därifrån går det som handritningarna från plattan: markera, få nästa revision, prova varianter eller gör ett nedslag.",
     run() { phone(this, "Skickad till reMarkable ✓"); this.set(this.L.clean.cur, 1, "show"); },
     detail: () => row("finns", "<b>Send to reMarkable</b> <span>· i webbappen sedan 2.2.0</span>", "plain")
       + row("nästa", '<b>Granskningsrunda</b> <span>· <a href="#flode">som i demon överst</a></span>', "plain"),
@@ -1211,17 +1211,17 @@ players.push(new Player(document.getElementById("export"), STEPS5, 0, ([svg]) =>
 
 /* ---------- Scenario cards ---------- */
 const SCEN = [
-  { t: "Renritning", st: "built", link: "#flode", d: "Handskiss med mått blir en ren ritning: raka linjer, måttkedjor, versaltext och revisionsblock. Skissen ligger kvar i Tidigare.",
+  { t: "Digital ritning", st: "built", link: "#flode", d: "Handritning med mått blir en digital ritning: raka linjer, måttkedjor, versaltext och revisionsblock. Handritningen ligger kvar i Tidigare.",
     g: `<path class="s" d="M14 70 Q40 66 70 71 T112 68"/><path class="s" d="M14 70 L16 20 Q60 23 112 19 L112 68"/><path class="a" d="M150 70 H260 V20 H150 Z"/><path class="g" d="M150 10 H260"/><text x="194" y="8">4800</text><path class="a" d="M122 45 h16 m-5 -5 l5 5 l-5 5"/>` },
-  { t: "Legend styr symbolerna", st: "built", link: "#flode", d: "Skissens egen legend säger vad symbolerna och pilarna betyder. Ritningen får standardsymboler och en ren förklaringsruta.",
+  { t: "Legend styr symbolerna", st: "built", link: "#flode", d: "Handritningens egen legend säger vad symbolerna och pilarna betyder. Ritningen får standardsymboler och en ren förklaringsruta.",
     g: `<rect class="s" x="20" y="22" width="18" height="18"/><path class="s" d="M20 22 l18 18 m0 -18 l-18 18"/><text x="46" y="35">= PELARE</text><circle class="a" cx="29" cy="62" r="9"/><text x="46" y="66">= BRUNN</text><rect class="a" x="170" y="18" width="80" height="56"/><rect class="s" x="163" y="11" width="14" height="14"/><circle class="a" cx="200" cy="45" r="10"/>` },
   { t: "Granskningsrunda", st: "built", link: "#flode", d: "Ringa in, kryssa eller skriv på revisionen. Bara de nya strecken läses. Tydliga ändringar görs direkt, frågor blir numrerade anmärkningar.",
     g: `<rect class="s" x="20" y="16" width="110" height="60"/><circle class="m" cx="130" cy="76" r="14"/><path class="m" d="M40 30 l20 20 m0 -20 l-20 20"/><text x="150" y="40">#1 kryss → stryk</text><text x="150" y="58">#2 ring → fråga</text>` },
-  { t: "Faser och nedslag", st: "later", link: "#nedslag", d: "Varje revision har fas och datum: förslag, granskning, beslut. Ett nedslag blir en detaljvy av ett element på en egen sida, där man skissar vidare.",
+  { t: "Faser och nedslag", st: "later", link: "#nedslag", d: "Varje revision har fas och datum: förslag, granskning, beslut. Ett nedslag blir en detaljvy av ett element på en egen sida, där man ritar vidare.",
     g: `<rect class="s" x="16" y="16" width="100" height="60"/><circle class="g" cx="100" cy="62" r="16"/><path class="g" d="M116 62 L160 46"/><rect class="a" x="160" y="16" width="96" height="60"/><text x="168" y="30">DETALJ A</text>` },
   { t: "Varianter", st: "later", link: "#varianter", d: "Alternativ A och B från samma modell som separata sidor, t.ex. två balkplaceringar. Markera den som gäller på plattan.",
     g: `<rect class="s" x="16" y="18" width="100" height="56"/><path class="a" d="M16 46 H116"/><text x="18" y="88">A</text><rect class="s" x="156" y="18" width="100" height="56"/><path class="a" d="M189 18 V74 M222 18 V74"/><text x="158" y="88">B</text><path class="m" d="M232 84 l8 6 l14 -16"/>` },
-  { t: "Pappersskiss", st: "partial", link: "#pappersskiss", d: "Ett foto av en pappersskiss går in i samma tolkning, via kameraknappen i webbappen. Den som inte har plattan till hands kan också vara med.",
+  { t: "Pappersritning", st: "partial", link: "#pappersskiss", d: "Ett foto av en pappersritning går in i samma tolkning, via kameraknappen i webbappen. Den som inte har plattan till hands kan också vara med.",
     g: `<rect class="s" x="20" y="14" width="60" height="70" rx="8"/><circle class="s" cx="50" cy="44" r="14"/><path class="a" d="M100 49 h50 m-6 -6 l6 6 l-6 6"/><rect class="a" x="170" y="20" width="86" height="58"/>` },
   { t: "Export och delning", st: "partial", link: "#export", d: "Den rena sidan som SVG att dela med andra. PDF och DXF för CAD är nästa steg.",
     g: `<rect class="a" x="20" y="18" width="90" height="60"/><text x="140" y="30">SVG  ✓</text><text x="140" y="52">PDF</text><text x="140" y="74">DXF</text>` },

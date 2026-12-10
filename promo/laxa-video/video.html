@@ -5,38 +5,53 @@
 <title>rmink: läxan</title>
 <style>
 @font-face { font-family: "Caveat"; src: url("../out/assets/Caveat.ttf"); font-weight: 400 700; }
-:root { --warm: #ffd089; --ok: #2fbf71; --bad: #ff6b5e; --facit: #3f6fd8; --ai: #8fb0ff; }
+@font-face { font-family: "Barlow Semi Condensed"; src: url("../brand/barlow-semi-condensed-latin-700-normal.woff2"); font-weight: 700; }
+@font-face { font-family: "Barlow Semi Condensed"; src: url("../brand/barlow-semi-condensed-latin-800-normal.woff2"); font-weight: 800; }
+@font-face { font-family: "Inter"; src: url("../brand/inter-latin-500-normal.woff2"); font-weight: 500; }
+@font-face { font-family: "Inter"; src: url("../brand/inter-latin-600-normal.woff2"); font-weight: 600; }
+@font-face { font-family: "Inter"; src: url("../brand/inter-latin-700-normal.woff2"); font-weight: 700; }
+/* Hegwaldr's colours (brand/tokens.json in the hegwaldr repository) */
+:root { --warm: #FFD633; --on-gul: #0F2240; --text: #E8EEF6; --muted: #9DAEC4; --ok: #2fbf71; --bad: #ff6b5e; --facit: #3f6fd8; --ai: #8fb0ff;
+  --display: "Barlow Semi Condensed", "Arial Narrow", sans-serif; --sans: Inter, -apple-system, sans-serif; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
-html, body { overflow: hidden; background: #17140f; }
-body { position: relative; font-family: -apple-system, "SF Pro Display", "Helvetica Neue", sans-serif; -webkit-font-smoothing: antialiased; }
+html, body { overflow: hidden; background: #0E1A2B; }
+body { position: relative; font-family: var(--sans); font-weight: 500; -webkit-font-smoothing: antialiased; }
 svg { position: absolute; inset: 0; }
-svg text { font-family: -apple-system, "SF Pro Text", "Helvetica Neue", sans-serif; }
+svg text { font-family: -apple-system, "SF Pro Text", "Helvetica Neue", sans-serif; font-weight: 400; }
 .mono { font-family: "SF Mono", Menlo, monospace !important; }
 .script { font-family: "Caveat", cursive !important; font-weight: 700; }
 #cap { position: absolute; color: #fff; }
 .beat { position: absolute; left: 0; width: 100%; opacity: 0; will-change: transform; }
-.chapter { font: 600 var(--fs-chapter)/1 "SF Mono", Menlo, monospace; color: var(--warm); letter-spacing: .04em; margin-bottom: .55em; }
-.title { font-size: var(--fs-title); font-weight: 800; letter-spacing: -.028em; line-height: 1.02; white-space: pre-line; }
-.body { font-size: var(--fs-body); line-height: 1.3; color: #d9d4c9; margin-top: .6em; white-space: pre-line; }
+.chapter { font: 800 var(--fs-chapter)/1 var(--display); color: var(--warm); letter-spacing: .08em; text-transform: uppercase; margin-bottom: .5em; }
+.title { font: 800 var(--fs-title)/1 var(--display); letter-spacing: .01em; text-transform: uppercase; color: var(--text); white-space: pre-line; }
+.body { font-size: var(--fs-body); line-height: 1.3; color: var(--muted); margin-top: .55em; white-space: pre-line; }
+#corner { position: absolute; opacity: 0; }
+#intro { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; text-align: center; background: radial-gradient(#0B1F3A, #0E1A2B 70%); opacity: 0; }
+#intro img { width: 860px; display: block; margin: 0 auto 34px; }
+#intro .by { font: 800 54px/1 var(--display); letter-spacing: .06em; text-transform: uppercase; color: var(--text); }
+#intro .by b { color: var(--warm); font-weight: 800; }
+#intro .slogan { font-size: 34px; color: var(--muted); margin-top: 22px; }
 #checks { margin-top: 1em; display: grid; gap: .45em; font-size: var(--fs-body); font-weight: 650; }
 #checks div { display: flex; gap: .55em; align-items: center; opacity: .22; }
 #checks i { width: 1.05em; height: 1.05em; border-radius: 50%; border: 3px solid #7f8bb0; flex: none; display: grid; place-items: center; font-size: .8em; font-style: normal; color: #0f1630; }
 #checks .on { opacity: 1; }
 #checks .done i { background: var(--ai); border-color: var(--ai); }
 #checks .done i::after { content: "✓"; font-weight: 900; }
-#capBack { position: absolute; left: 0; right: 0; top: 0; height: 330px; opacity: 0; background: linear-gradient(#2b1e15 88%, rgb(43 30 21 / 0)); }
-#rail { position: absolute; display: flex; gap: 6px; justify-content: center; left: 50%; transform: translateX(-50%); padding: 6px 10px; border-radius: 999px; background: rgb(12 10 8 / .72); }
-#rail div { font: 600 var(--fs-rail) "SF Mono", Menlo, monospace; color: rgb(255 255 255 / .42); padding: .32em .7em; border-radius: 999px; border: 2px solid transparent; white-space: nowrap; }
+#capBack { position: absolute; left: 0; right: 0; top: 0; height: 330px; opacity: 0; background: linear-gradient(#0E1A2B 88%, rgb(14 26 43 / 0)); }
+#rail { position: absolute; display: flex; gap: 6px; justify-content: center; left: 50%; transform: translateX(-50%); padding: 6px 10px; border-radius: 999px; background: rgb(11 31 58 / .92); border: 1px solid #2A3A52; }
+#rail div { font: 700 var(--fs-rail) var(--display); letter-spacing: .06em; text-transform: uppercase; color: rgb(232 238 246 / .45); padding: .32em .7em; border-radius: 999px; border: 2px solid transparent; white-space: nowrap; }
 #rail .done { color: rgb(255 255 255 / .82); }
-#rail .on { color: #17140f; background: var(--warm); }
-#tag { position: absolute; display: flex; gap: .7em; align-items: baseline; padding: .5em .8em; border-radius: 14px; background: rgb(12 10 8 / .78); color: #fff; opacity: 0; white-space: nowrap; }
-#tag .name { font: 600 var(--fs-tag) "SF Mono", Menlo, monospace; color: #d9d4c9; }
-#tag .score { font-size: calc(var(--fs-tag) * 1.7); font-weight: 800; letter-spacing: -.02em; color: var(--warm); transform-origin: left center; display: inline-block; }
-#end { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; gap: 26px; background: #f4f2ec; color: #1d1d1b; opacity: 0; }
-#end .big { font-size: calc(var(--fs-title) * 1.35); font-weight: 830; letter-spacing: -.035em; line-height: 1.02; }
-#end .big span { color: #2b5fd9; display: block; }
-#end .url { font: 650 var(--fs-body) "SF Mono", Menlo, monospace; color: #2b5fd9; }
-#end .small { font-size: calc(var(--fs-body) * .82); color: #6b6a65; }
+#rail .on { color: var(--on-gul); background: var(--warm); }
+#tag { position: absolute; display: flex; gap: .7em; align-items: baseline; padding: .5em .8em; border-radius: 6px; background: rgb(22 37 58 / .95); border: 1px solid #2A3A52; color: #fff; opacity: 0; white-space: nowrap; }
+#tag .name { font: 800 var(--fs-tag) var(--display); letter-spacing: .08em; text-transform: uppercase; color: var(--text); }
+#tag .score { font-size: calc(var(--fs-tag) * 1.5); font-weight: 700; color: var(--warm); transform-origin: left center; display: inline-block; }
+#end { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; text-align: center; gap: 30px; background: #F5F7FA; color: #0F2240; opacity: 0; }
+#end .big { font: 800 calc(var(--fs-title) * 1.5)/1 var(--display); letter-spacing: .01em; text-transform: uppercase; }
+#end .big span { color: #1F4E8C; display: block; }
+#end .url { font: 700 var(--fs-body) var(--sans); color: #1F4E8C; }
+#end .small { font-size: calc(var(--fs-body) * .82); color: #4A5A72; }
+#end .by { font: 800 40px/1 var(--display); letter-spacing: .08em; text-transform: uppercase; color: #4A5A72; margin-top: 50px; }
+#end img { width: 760px; margin-top: -8px; }
 </style>
 </head>
 <body>
@@ -45,7 +60,9 @@ svg text { font-family: -apple-system, "SF Pro Text", "Helvetica Neue", sans-ser
 <div id="cap"></div>
 <div id="tag"><span class="name"></span><span class="score"></span></div>
 <div id="rail"></div>
-<div id="end"><div class="big">Skriv för hand.<span>rmink rättar.</span></div><div class="url">rmink.vercel.app/skola</div><div class="small">Gratis och öppen källkod. Med din egen Claude.</div></div>
+<img id="corner" src="../brand/hegwaldr-lockup-color-dark.svg" alt="Hegwaldr">
+<div id="intro"><img src="../brand/hegwaldr-lockup-color-dark.svg" alt="Hegwaldr"><div class="by"><b>rmink</b> – av Hegwaldr</div><div class="slogan">Ristat för att hålla.</div></div>
+<div id="end"><div class="big">Skriv för hand.<span>rmink rättar.</span></div><div class="url">rmink.vercel.app/skola</div><div class="small">Gratis och öppen källkod. Med din egen Claude.</div><div class="by">rmink – av</div><img src="../brand/hegwaldr-lockup-color.svg" alt="Hegwaldr"></div>
 <script>
 const Q = new URLSearchParams(location.search);
 const W = +(Q.get("w") || 1920), H = +(Q.get("h") || 1080), LAND = W > H;
@@ -55,21 +72,25 @@ const s = document.getElementById("s");
 s.setAttribute("viewBox", `0 0 ${W} ${H}`); s.setAttribute("width", W); s.setAttribute("height", H);
 
 const L = LAND
-  ? { cap: [90, 0, 570], capY: 300, stage: [1330, 520], ts: 1.13, ls: 1.0, small: [1330, 780, .5], orb: [1330, 250],
-      fs: { chapter: 25, title: 76, body: 34, rail: 19, tag: 22 }, tag: [90, 690], railY: 1012, zoom: 1.5, zoomY: 500 }
-  : { cap: [70, 0, 940], capY: 66, stage: [540, 850], ts: .96, ls: .98, small: [540, 1050, .46], orb: [540, 620],
-      fs: { chapter: 23, title: 60, body: 30, rail: 15, tag: 19 }, tag: [70, 278], railY: 1290, zoom: 1.55, zoomY: 860 };
+  ? { cap: [90, 0, 660], capY: 300, stage: [1330, 520], ts: 1.13, ls: 1.0, small: [1330, 780, .5], orb: [1330, 250], logo: [84, 56, 104],
+      fs: { chapter: 27, title: 64, body: 33, rail: 20, tag: 22 }, tag: [90, 690], railY: 1012, zoom: 1.5, zoomY: 500 }
+  : { cap: [70, 0, 940], capY: 150, stage: [540, 850], ts: .96, ls: .98, small: [540, 1050, .46], orb: [540, 620], logo: [62, 30, 104],
+      fs: { chapter: 25, title: 64, body: 29, rail: 17, tag: 19 }, tag: [70, 58], railY: 1290, zoom: 1.55, zoomY: 860 };
 // Phone (9:16): the 4:5 layout moved down under a taller caption, with bigger type.
 const PHONE = H / W > 1.5, OY = PHONE ? H - 1350 - 230 : 0;
-if (PHONE) Object.assign(L, { capY: 120, stage: [540, 1090], ts: 1.3, small: [540, 1050 + OY, .46], orb: [540, 620 + OY],
-  fs: { chapter: 28, title: 76, body: 37, rail: 17, tag: 22 }, tag: [70, 480], railY: H - 150, zoom: 1.03, zoomY: 1010 + OY });
+if (PHONE) Object.assign(L, { capY: 196, stage: [540, 1090], ts: 1.3, small: [540, 1050 + OY, .46], orb: [540, 620 + OY], logo: [62, 44, 116],
+  fs: { chapter: 30, title: 86, body: 36, rail: 19, tag: 22 }, tag: [70, 74], railY: H - 150, zoom: 1.03, zoomY: 1010 + OY });
 const rs = document.documentElement.style;
 for (const [k, v] of Object.entries(L.fs)) rs.setProperty(`--fs-${k}`, v + "px");
 const cap = document.getElementById("cap");
 Object.assign(cap.style, { left: L.cap[0] + "px", top: L.capY + "px", width: L.cap[2] + "px" });
 document.getElementById("rail").style.top = L.railY + "px";
 const tag = document.getElementById("tag"), tagName = tag.children[0], tagScore = tag.children[1];
-Object.assign(tag.style, { left: L.tag[0] + "px", top: L.tag[1] + "px" });
+// The name and score: under the caption in 16:9, to the right of the logo in the standing formats
+Object.assign(tag.style, { [LAND ? "left" : "right"]: L.tag[0] + "px", top: L.tag[1] + "px" });
+if (!LAND && !PHONE) document.getElementById("capBack").style.height = "400px";   // the caption starts lower, under the logo
+const corner = document.getElementById("corner"), intro = document.getElementById("intro");
+Object.assign(corner.style, { left: L.logo[0] + "px", top: L.logo[1] + "px", height: L.logo[2] + "px" });
 
 // Helpers. Everything is a pure function of t, so any frame can be rendered.
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -136,8 +157,8 @@ const grad = (id, stops, attrs = {}, tag = "radialGradient") => {
   const g = el(tag, { id, ...attrs }, defs);
   stops.forEach(([o, c, a = 1]) => el("stop", { offset: o, "stop-color": c, "stop-opacity": a }, g));
 };
-grad("pool", [[0, "#ffcf8a", .55], [.5, "#e0914a", .16], [1, "#000", 0]]);
-grad("wood", [[0, "#3b2a1e"], [.5, "#2f2118"], [1, "#3a281c"]], { x1: 0, y1: 0, x2: 1, y2: 0 }, "linearGradient");
+grad("pool", [[0, "#7FA8DE", .34], [.5, "#3A6DB5", .12], [1, "#0E1A2B", 0]]);
+grad("wood", [[0, "#0E1A2B"], [.5, "#0B1F3A"], [1, "#0E1A2B"]], { x1: 0, y1: 0, x2: 1, y2: 0 }, "linearGradient");
 grad("night", [[0, "#1b2c5e"], [1, "#090d1f"]]);
 grad("orb", [[0, "#ffffff"], [.3, "#c6d6ff"], [.62, "#6d8fff", .75], [1, "#6d8fff", 0]]);
 grad("cone", [[0, "#ffd089", .5], [1, "#ffd089", 0]], { x1: 0, y1: 0, x2: 0, y2: 1 }, "linearGradient");
@@ -151,13 +172,14 @@ const table = group();
 el("rect", { width: W, height: H, fill: "url(#wood)" }, table);
 for (let i = 0; i < 26; i++) {
   const y = i * H / 26 + rnd() * 18;
-  el("path", { d: `M0 ${y} C${W * .3} ${y + rnd() * 26 - 13} ${W * .6} ${y + rnd() * 26 - 13} ${W} ${y + rnd() * 16 - 8}`, fill: "none", stroke: "#1f150e", "stroke-width": 1 + rnd() * 2, opacity: .32 }, table);
+  el("path", { d: `M0 ${y} C${W * .3} ${y + rnd() * 26 - 13} ${W * .6} ${y + rnd() * 26 - 13} ${W} ${y + rnd() * 16 - 8}`, fill: "none", stroke: "#16253A", "stroke-width": 1 + rnd() * 2, opacity: .5 }, table);
 }
 el("ellipse", { cx: L.stage[0], cy: L.stage[1], rx: W * .62, ry: H * .68, fill: "url(#pool)" }, table);
 
 // Things on the table, seen from above
 const props = group(table);
-const mugX = LAND ? 150 : 960, mugY = LAND ? 860 : 150;
+// In the standing formats the cup stands to the right of the tablet, clear of the name and score
+const mugX = LAND ? 150 : PHONE ? 1035 : 1010, mugY = LAND ? 860 : 1160 + OY;
 el("circle", { cx: mugX, cy: mugY + 10, r: 72, fill: "#000", opacity: .3, filter: "url(#soft)" }, props);
 el("circle", { cx: mugX, cy: mugY, r: 64, fill: "#d8533f" }, props);
 el("circle", { cx: mugX, cy: mugY, r: 50, fill: "#f4ecdd" }, props);
@@ -231,7 +253,7 @@ const bub = chat.map(({ from, text }, i) => {
   const ts = lines.map((l, j) => el("text", { x: x + 26, y: 42 + j * 40, "font-size": 30, fill: me ? "#fff" : "#1d1d1b", text: l }, g));
   return { g, h, text, lines, ts };
 });
-const lapFinger = fingerHand(lap, "#3f5f7a", "#e7b48f");
+const lapFinger = fingerHand(lap, "#1F4E8C", "#e7b48f");
 
 // ------------------------------------------------------------- tablet
 const tab = group();
@@ -244,7 +266,15 @@ el("path", { d: "M-40 -24 H-54 a16 16 0 0 0 -16 16 V808 a16 16 0 0 0 16 16 H-40 
 el("rect", { x: -2, y: -2, width: 604, height: 804, fill: "#bdbbb5" }, tab);
 el("rect", { width: 600, height: 800, fill: PAPER }, tab);
 const pageG = group(tab);
-const docName = el("text", { x: 62, y: 788, "font-size": 12.5, fill: "#77766f", text: "" }, pageG);
+// A workbook page after the cover carries the Hegwaldr shield: 16 pt tall, 42 pt in, 5 pt up (rmink.brand)
+const KPT = 600 / 447.292;
+const shield = el("svg", { x: 42 * KPT, y: 800 - 21 * KPT, width: 16 * KPT * 60 / 86, height: 16 * KPT, viewBox: "2 0 60 86", fill: INK }, pageG);
+el("path", { "fill-rule": "evenodd", d: "M32 2 L60 16 L60 46 L55 66 L32 84 L9 66 L4 46 L4 16 Z M32 7.03 L8.5 18.78 L8.5 45.45 L12.99 63.41 L32 78.29 L51.01 63.41 L55.5 45.45 L55.5 18.78 Z" }, shield);
+const hw = el("g", { transform: "translate(10.24 12.8) scale(0.68)" }, shield);
+el("path", { d: "M15 19 L18 13 L6 13 L9 19 L9 61 L6 67 L18 67 L15 61 L15 49.37 L32 37.37 L49 49.37 L49 61 L46 67 L58 67 L55 61 L55 19 L58 13 L46 13 L49 19 L49 42.63 L32 30.63 L15 42.63 Z" }, hw);
+el("circle", { cx: 25, cy: 26, r: 3.2 }, hw); el("circle", { cx: 39, cy: 26, r: 3.2 }, hw);
+el("path", { d: "M26 53 L32 58 L39 51", fill: "none", stroke: INK, "stroke-width": 3.5, "stroke-linecap": "round", "stroke-linejoin": "round" }, hw);
+const docName = el("text", { x: 84, y: 788, "font-size": 12.5, fill: "#77766f", text: "" }, pageG);
 el("text", { x: 62, y: 80, "font-size": 32, "font-weight": 800, fill: INK, "letter-spacing": "-.4", text: "Gånger och delat" }, pageG);
 const BOX = [
   { y: 106, h: 104, n: 1, q: "7 · 8 = ?", ink: "56", x: 76, ans: "56" },
@@ -363,7 +393,7 @@ const eyeShut = eye(626, false), eyeOpen = eye(626, true);
 eye(672, false); eye(718, true);
 // Sync arrows, flying page and hands stay on top of the page
 const childHand = penHand(tab, "#d8533f", "#f4ecdd", "#f0c3a0");
-const dadFinger = fingerHand(tab, "#3f5f7a", "#e7b48f");
+const dadFinger = fingerHand(tab, "#1F4E8C", "#e7b48f");
 const aha = group(tab, { opacity: 0 });
 el("path", { d: "M0 -46 C-70 -46 -86 34 0 30 L-16 58 L24 28 C96 20 84 -46 0 -46Z", fill: "#fff", stroke: "#1d1d1b", "stroke-width": 3 }, aha);
 el("text", { x: 0, y: 8, "text-anchor": "middle", "font-size": 42, class: "script", fill: "#1d1d1b", text: "Aha!" }, aha);
@@ -420,7 +450,7 @@ el("ellipse", { cx: 960, cy: 270, rx: 100, ry: 12, fill: "#fff3cf" }, lampG);
 el("path", { d: "M860 270 L520 800 L1400 800 L1060 270Z", fill: "url(#cone)", opacity: .55 }, lampG);
 // Dad
 const dad = group(kin);
-el("path", { d: "M1000 780 C1000 560 1060 500 1140 500 C1230 500 1290 560 1300 780Z", fill: "#3f5f7a" }, dad);
+el("path", { d: "M1000 780 C1000 560 1060 500 1140 500 C1230 500 1290 560 1300 780Z", fill: "#1F4E8C" }, dad);
 el("rect", { x: 1118, y: 430, width: 50, height: 90, rx: 20, fill: "#e7b48f" }, dad);
 const dadHead = group(dad);
 el("circle", { cx: 1140, cy: 390, r: 82, fill: "#e7b48f" }, dadHead);
@@ -635,6 +665,11 @@ function seek(t) {
 
   document.getElementById("capBack").style.opacity = LAND ? 0 : P(t, T.wrong, T.wrong + .6);
 
+  // Hegwaldr: large for a moment at the start, then along the top
+  intro.style.opacity = 1 - P(t, 1.5, 2.1);
+  intro.style.display = t < 2.1 ? "grid" : "none";
+  corner.style.opacity = P(t, 1.6, 2.2);
+
   // Captions and rail
   BEATS.forEach(([a, b], i) => {
     beatEls[i].style.opacity = fade(t, a, b, .35);
@@ -655,7 +690,7 @@ function seek(t) {
 window.seek = seek;
 // Draw order: table, laptop, tablet, night sky behind the tablet, kitchen on top.
 s.appendChild(table); s.appendChild(night); s.appendChild(lap); s.appendChild(tab); s.appendChild(k);
-document.fonts.load('700 40px "Caveat"').then(() => document.fonts.ready).then(() => { seek(0); window.ready = true; });
+Promise.all(['700 40px "Caveat"', '800 40px "Barlow Semi Condensed"', '700 40px "Barlow Semi Condensed"', '500 20px "Inter"', '600 20px "Inter"', '700 20px "Inter"'].map((f) => document.fonts.load(f))).then(() => document.fonts.ready).then(() => { seek(0); window.ready = true; });
 </script>
 </body>
 </html>

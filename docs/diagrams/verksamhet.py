@@ -32,14 +32,14 @@ PHASES = [
         "4",
     ),
     (
-        "Skiss",
+        "Handritning",
         "#E2EFDA",
         ["för hand på plattan", "mått, symboler", "i rmink/<projekt>/"],
         ["Byggherre", "Hantverkare"],
         "1",
     ),
     (
-        "Ren ritning",
+        "Digital ritning",
         "#E2EFDA",
         ["rmink + Claude ritar", "räta vinklar, skala", "frågor i stället för gissningar"],
         ["rmink", "Claude"],
@@ -112,7 +112,7 @@ def d00_processkarta() -> Diagram:
         ),
         (
             "rmink i din egen Claude",
-            "MCP-servern: Claude Desktop eller Claude Code tolkar skissen med rmink:s verktyg. Ingen kostnad för rmink, du använder ditt eget Claude-konto.",
+            "MCP-servern: Claude Desktop eller Claude Code tolkar handritningen med rmink:s verktyg. Ingen kostnad för rmink, du använder ditt eget Claude-konto.",
             "#FCE4D6",
         ),
         (
@@ -131,7 +131,7 @@ def d00_processkarta() -> Diagram:
             f"rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor={fill};strokeColor=#1F4E79;fontFamily={FONT};fontSize=15;align=left;verticalAlign=top;spacing=12;fontColor=#262626;",
         )
     chains = [
-        "1 Från handskiss till ren ritning",
+        "1 Från handritning till digital ritning",
         "2 Revisionsvarv: ändringar och svar",
         "3 Val mellan alternativ",
         "4 Bygglov och byggprocessen",
@@ -163,12 +163,12 @@ def d01_skiss() -> Diagram:
     ]
     steps = [
         (
-            "skiss",
+            "handritning",
             "hus",
             0,
             "platta",
-            "1 · skissar",
-            "Handskiss",
+            "1 · ritar",
+            "Handritning",
             ["i rmink/ eller egen mapp", "mått, symboler, förklaring", "med pennan på plattan"],
         ),
         (
@@ -187,7 +187,7 @@ def d01_skiss() -> Diagram:
             "rmink",
             "3 · startar varv",
             "Kör första varvet",
-            ["välj skissen i rmink/", "ett tryck, cirka 1 minut"],
+            ["välj handritningen i rmink/", "ett tryck, cirka 1 minut"],
         ),
         (
             "las",
@@ -241,7 +241,7 @@ def d01_skiss() -> Diagram:
             "rmink",
             "9 · levererar",
             "r01 · 2 frågor",
-            ["ren ritning + skissen", "frågor med SVAR-rad", "förklaringar, ändringslogg"],
+            ["digital ritning + handritningen", "frågor med SVAR-rad", "förklaringar, ändringslogg"],
         ),
         (
             "ut",
@@ -250,7 +250,7 @@ def d01_skiss() -> Diagram:
             "moln",
             "10 · synkar",
             "Till plattan",
-            ["överst i rmink/<projekt>/", "skissen till Tidigare/"],
+            ["överst i rmink/<projekt>/", "handritningen till Tidigare/"],
         ),
         (
             "mark",
@@ -272,7 +272,7 @@ def d01_skiss() -> Diagram:
         ),
     ]
     links = [
-        link("skiss", "synk", "", R, T),
+        link("handritning", "synk", "", R, T),
         link("synk", "start", "hämtas", B, T),
         link("start", "las", "", R, L),
         link("las", "tolka", "bild + grupper", B, T),
@@ -287,13 +287,13 @@ def d01_skiss() -> Diagram:
     ]
     return chain(
         "01-fran-skiss-till-ritning",
-        "1. Från handskiss till ren ritning: första varvet",
+        "1. Från handritning till digital ritning: första varvet",
         roles,
-        ["Skissa", "Synka och starta", "Läsa och tolka", "Kontrollera", "Leverera", "Markera"],
+        ["Rita", "Synka och starta", "Läsa och tolka", "Kontrollera", "Leverera", "Markera"],
         steps,
         links,
         ["platta", "moln", "rmink", "claude", "kb", "dok"],
-        note='Rött = görs utanför rmink i dag. Ritningen hamnar i samma mapp som skissen; skissen sparas i Tidigare/ som "<namn> r00 skiss".',
+        note='Rött = görs utanför rmink i dag. Ritningen hamnar i samma mapp som handritningen; handritningen sparas i Tidigare/ som "<namn> r00 skiss".',
     )
 
 
@@ -558,8 +558,8 @@ def d04_lov() -> Diagram:
             "bh",
             0,
             "platta",
-            "1 · skissar",
-            "Idéskiss",
+            "1 · ritar",
+            "Idéritning",
             ["altan, friggebod, tillbyggnad", "mått och placering"],
         ),
         (
@@ -679,7 +679,7 @@ def d04_lov() -> Diagram:
         "04-bygglov-och-byggprocess",
         "4. Bygglov och byggprocessen för småhus, med rmink",
         roles,
-        ["Idé och skiss", "Lovfråga", "Ansökan", "Samråd och start", "Utförande", "Slutbesked"],
+        ["Idé och handritning", "Lovfråga", "Ansökan", "Samråd och start", "Utförande", "Slutbesked"],
         steps,
         links,
         ["platta", "rmink", "kommun", "dok"],

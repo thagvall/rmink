@@ -52,12 +52,12 @@ PAGES = {
     },
     "sv": {
         "file": "sketch-sv.html", "path": "/sketch/sv", "template": "template.html",
-        "title": "rmink: från handskiss till ren ritning",
-        "desc": "Skissa en 2D-ritning på din reMarkable, få tillbaka en ren ritning och markera den i omgångar. "
+        "title": "rmink: från handritning till digital ritning",
+        "desc": "Rita en 2D-ritning på din reMarkable, få tillbaka en digital ritning och markera den i omgångar. "
                 "En interaktiv demo och en video på 2,5 minuter. Gratis och öppen källkod.",
         "share_file": "sketch-video-sv.html", "share_path": "/sketch/video/sv",
-        "share_title": "rmink: från handskiss till ren ritning (video)",
-        "share_desc": "En video på 2,5 minuter: en handskiss på en reMarkable blir en ren ritning, markeras i "
+        "share_title": "rmink: från handritning till digital ritning (video)",
+        "share_desc": "En video på 2,5 minuter: en handritning på en reMarkable blir en digital ritning, markeras i "
                       "omgångar, delas upp i varianter och detaljer och exporteras. Gratis och öppen källkod.",
         "app": "Bild till bläck", "watch": "Se videon", "other": "English", "other_href": "/sketch",
         "videos": "Videor", "tall": "4:5 för mobil och flöden", "wide": "16:9 för skärm och möten",

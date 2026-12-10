@@ -23,3 +23,17 @@ python promo/real-video/render.py sv tall    # → promo/out/rmink-skola-real-sv
 
 The camera positions and rings in `video.html` are in page pixels of the 200 dpi
 renders (1243 × 1657); they were measured with PyMuPDF's `search_for` on the PDF.
+
+## The brand
+
+The video wears Hegwaldr's identity (files shared in `promo/brand/`, copies from
+the hegwaldr repository): night blue around the devices with yellow as the
+accent, Barlow Semi Condensed for chapters, titles and the rail, Inter for the
+text. The logo is shown large in the opening seconds with "rmink – av Hegwaldr",
+then sits top left, and signs the light end card.
+
+The tablet pages were downloaded before 2.30, so the logo rmink prints now is
+laid on them in `video.html` where 2.30 puts it: "rmink av" and the single-colour
+logo at the foot of the cover, the small shield 42 pt from the left at the bottom
+of every later page (`hegwaldr-mark.svg` and `hegwaldr-lockup.svg` here are copies
+of `src/rmink/brand/`). The page layout itself is still the earlier one.

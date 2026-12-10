@@ -1,7 +1,7 @@
 {
   "voice": "alma",
   "videos": "rmink-skola-real-sv-*.mp4",
-  "say": {"rmink": "är-em-ink", "Claude": "Klåd", "reMarkable": "rimarkabel"},
+  "say": {"rmink": "är-em-ink", "Claude": "Klåd", "reMarkable": "remarkabel"},
   "lines": [
     [0.4, "En arbetsbok i matte på en reMarkable. På riktigt."],
     [4.9, "Allt ligger i sin mapp. Senaste revisionen har poängen i namnet."],

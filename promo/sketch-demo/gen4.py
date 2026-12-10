@@ -93,7 +93,7 @@ d = Drawing(
         LegendEntry(key="window", meaning="Fönster"),
         LegendEntry(key="door", meaning="Dörr 9x21"),
     ],
-    log=["r1: från foto av pappersskiss"],
+    log=["r1: från foto av pappersritning"],
     sketch=SketchRef(document="forrad.jpg", device="rm2"),
 )
 d = rectify(d)

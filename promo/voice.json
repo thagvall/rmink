@@ -1,7 +1,8 @@
 {
   "voice": "alma",
   "videos": "rmink-promo-sv.mp4",
-  "say": {"USB": "u-äss-be", "rmink": "är-em-ink", "Claude": "Klåd", "reMarkable": "rimarkabel", "Paper": "Pejper", "vercel": "vörsell"},
+  "say": {"USB": "u-äss-be", "rmink": "är-em-ink", "Claude": "Klåd", "reMarkable": "remarkabel", "Paper": "Pejper", "vercel": "vörsell"},
+  "say_klon": {"Sudda.": "Sudda ut det."},
   "lines": [
     [0.7, "Dina handskrivna anteckningar, som riktigt reMarkable-bläck."],
     [6.1, "Inte en bild bakom anteckningarna. Riktiga pennstreck du kan redigera."],
@@ -22,7 +23,7 @@
     [59.1, "Behåll skuggorna."],
     [65.1, "Välj stil, penna och tjocklek."],
     [68.9, "Eller be Claude. Gör om det här till en anteckningsbok för min Paper Pro."],
-    [80.9, "Foton, skisser och logotyper. Alla reMarkable-plattor."],
+    [80.9, "Foton, ritningar och logotyper. Alla reMarkable-plattor."],
     [85.1, "Gratis och öppen källkod. Fungerar även med Claude."],
     [90.3, "Prova gratis, på rmink punkt vercel punkt app. Gillar du det? Stöd med hundra kronor."]
   ]

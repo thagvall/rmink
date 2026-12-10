@@ -1,0 +1,23 @@
+{
+  "voice": "tommy",
+  "videos": "rmink-kalender-sv-*.mp4",
+  "say": { "rmink": "är-em-ink", "Claude": "Klåd", "Google": "Gogel", "Hegwaldr": "Hehgvalder", "2027": "tjugo tjugosju" },
+  "lines": [
+    [0.6, "Söndag kväll. Veckan ska planeras. Kalendern ligger på plattan."],
+    [4.9, "År, månad, vecka och dag. Sidorna är länkade. Ett tryck med pennan hoppar dit."],
+    [14.4, "Skriv på timraden. Lunch med Anna klockan tolv."],
+    [19.2, "Ett streck i den smala kolumnen ger längden. Tolv till halv två."],
+    [23.2, "Eller skriv klockslagen först. Två till kvart i tre, och sedan texten."],
+    [28.2, "Osäker? Börja med ett frågetecken. Då blir bokningen preliminär."],
+    [32.3, "Uppgifter skriver du längst ner. Varje uppgift har en ruta att kryssa."],
+    [37.8, "Läs av från mobilen. Plattan synkar, och du trycker på Läs plattan."],
+    [43.6, "Claude läser handstilen. Rätta om något blev fel. Google Kalender hämtas samtidigt."],
+    [49.8, "Nästa varv landar på plattan. Bläcket har blivit bokningar."],
+    [54.2, "Googles möten står där också. Ståuppmöte och Budget 2027."],
+    [58.8, "Kryssa med pennan. En ruta för uppgiften som är klar. En ruta i ramen för mötet som blir av."],
+    [64.1, "Nästa läsning. Uppgiften är klar, och kundmötet bekräftat."],
+    [68.8, "Och tillbaka till Google. Be Claude lägga in det du bokat på plattan."],
+    [74.9, "Lunch, offert och kundmöte ligger nu i Google Kalender."],
+    [80.8, "Skriv för hand. rmink bokar. rmink, av Hegwaldr."]
+  ]
+}

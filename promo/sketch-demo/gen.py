@@ -176,7 +176,7 @@ d1 = Drawing(
         LegendEntry(key="outlet", meaning="Eluttag"),
         LegendEntry(key="category:structure", meaning="Bärande"),
     ],
-    log=["r1: renritad från skiss"],
+    log=["r1: digitalt ritad från handritning"],
     sketch=SketchRef(document="/Altan", device="rm2"),
 )
 d1 = rectify(d1)

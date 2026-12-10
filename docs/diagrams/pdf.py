@@ -333,7 +333,7 @@ def build(parts: list[Part], version: str) -> str:
 <section class="page land cover">
   {wordmark()}
   <h1>Dokumentation</h1>
-  <p class="sub">Handskrift, skisser och ritningar på reMarkable</p>
+  <p class="sub">Handskrift, handritningar och ritningar på reMarkable</p>
   <div class="rule"></div>
   <div class="chips">{''.join(f'<a class="chip {p.key}" href="#{p.anchor}">{html.escape(p.title)}</a>' for p in parts)}</div>
   {signed()}
