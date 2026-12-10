@@ -206,6 +206,7 @@ def test_round_of_reads_a_notebook_name():
 
     assert round_of("Garage r03 · 2 frågor") == {"base": "Garage", "round": 3, "note": "2 frågor"}
     assert round_of("Bastu r00 skiss_2") == {"base": "Bastu", "round": 0, "note": "skiss_2"}
+    assert round_of("Bastu r00 handritning") == {"base": "Bastu", "round": 0, "note": "handritning"}
     assert round_of("Symboler i rmink r01") == {"base": "Symboler i rmink", "round": 1, "note": ""}
     assert round_of("mona_lisa") == {} and round_of("Garage r09x") == {}
 

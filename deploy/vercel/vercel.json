@@ -8,6 +8,8 @@
     { "source": "/bygg", "destination": "/bygg.html" },
     { "source": "/video", "destination": "/video-sv.html" },
     { "source": "/video/sv", "destination": "/video-sv.html" },
+    { "source": "/ritning", "destination": "/sketch-sv.html" },
+    { "source": "/ritning/video", "destination": "/sketch-video-sv.html" },
     { "source": "/sketch", "destination": "/sketch-sv.html" },
     { "source": "/sketch/sv", "destination": "/sketch-sv.html" },
     { "source": "/skiss", "destination": "/sketch-sv.html" },

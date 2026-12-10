@@ -1,5 +1,10 @@
 # Ändringslogg
 
+## 2.31.1 — 2026-12-10
+
+- Ordet skiss är borta ur de fasta namnen. Den första handritningen arkiveras som "<namn> r00 handritning" i `Tidigare`; anteckningsböcker som redan heter "<namn> r00 skiss" känns igen som förut. Kommandot heter `rmink handritning`; `rmink sketch` fungerar fortfarande men visas inte i hjälpen.
+- Sajtens sida om handritning till digital ritning har adressen `/ritning`, och delningslänken till filmen `/ritning/video`. De äldre adresserna (`/sketch`, `/sketch/sv`, `/skiss`, `/sketch/video`) visar samma sidor.
+
 ## 2.31.0 — 2026-12-10
 
 - rmink är på svenska, och bara på svenska. Webbappen (`/app` och tacksidan) har svenska rubriker, knappar, hjälptexter och meddelanden: "Släpp filer här", "Platta", "Skuggning", "Ladda ner anteckningsbok", "Skicka till reMarkable", "Laga en anteckningsbok". Språkväljaren i filmrutan är borta.

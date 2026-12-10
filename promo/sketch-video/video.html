@@ -736,15 +736,19 @@ function buildRail() {
 }
 window.seek = function (t) {
   let chapter = -1;
+  // A scene stays while the next one comes in over it, so the stage is never empty:
+  // the devices dissolve into each other, and the old caption is gone just before the new one.
   for (const s of scenes) {
-    const vis = t >= s.start && t < s.end + (s === scenes[scenes.length - 1] ? 1e9 : 0);
+    const final = s === scenes[scenes.length - 1], len = s.end - s.start;
+    const vis = t >= s.start && (final || t < s.end + FADE);
     s.root.style.display = vis ? "block" : "none";
     if (!vis) continue;
     const lt = t - s.start;
-    s.root.style.opacity = Math.min(ramp(lt, 0, FADE), s === scenes[scenes.length - 1] ? 1 : 1 - ramp(lt, s.end - s.start - FADE, s.end - s.start));
-    if (s.start === 0) s.root.style.opacity = 1 - ramp(lt, s.end - s.start - FADE, s.end - s.start);
-    s.update(lt);
-    chapter = s.chapter;
+    s.update(Math.min(lt, len));
+    s.root.style.opacity = Math.min(s.start === 0 ? 1 : ramp(lt, 0, FADE), final ? 1 : 1 - ramp(lt, len, len + FADE));
+    s.cap.style.opacity = final ? 1 : 1 - ramp(lt, len - 0.3, len);
+    if (!final && lt > len - 0.3) s.back.style.opacity = Math.min(+s.back.style.opacity || 0, 1 - ramp(lt, len - 0.3, len));
+    if (t < s.end) chapter = s.chapter;
   }
   const last = scenes[scenes.length - 1];
   intro.style.opacity = t < 0.3 ? 1 : 1 - ramp(t, 2.2, 2.8);

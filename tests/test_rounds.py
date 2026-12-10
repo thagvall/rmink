@@ -117,6 +117,8 @@ def test_guess_drawing_name():
     assert guess_drawing_name(r"C:\Users\me\AppData\Local\Temp\x\Altan.rmdoc") == "Altan"
     assert guess_drawing_name("C:\\ritningar\\Garage r02.rmdoc") == "Garage"
     assert guess_drawing_name("/rmink/Altan/Tidigare/Altan r00 skiss") == "Altan"
+    assert guess_drawing_name("Altan r00 handritning_2.rmdoc") == "Altan"
+    assert guess_drawing_name("Altan r00 skiss") == "Altan"  # the name before 2.31.1
     assert guess_drawing_name("/rmink/Bastu/Bastuskiss") == "Bastu"
     school = "/rmink/Skola/Bråk och division/Bråk åk5"
     assert guess_drawing_name(f"{school}/Bråk åk5 r02 · 3 av 4 p") == "Bråk åk5"
@@ -446,8 +448,8 @@ def test_rounds_file_revisions_in_the_drawing_folder(sketch, tmp_path, monkeypat
     assert r.sent_as == f"{folder}/Altan r01 · 1 fråga"
     assert fake.folders["/rmink"] == {"Bygg", "Garage"}
     assert fake.folders[folder] == {"Altan r01 · 1 fråga", "Tidigare"}
-    assert fake.folders[f"{folder}/Tidigare"] == {"Altan r00 skiss"}
-    assert ("mv", "/rmink/Altan", f"{folder}/Tidigare/Altan r00 skiss") in fake.calls
+    assert fake.folders[f"{folder}/Tidigare"] == {"Altan r00 handritning"}
+    assert ("mv", "/rmink/Altan", f"{folder}/Tidigare/Altan r00 handritning") in fake.calls
     assert store.load("Altan").area == "Bygg"
     saved = store.load("Altan")
     assert saved.sketch.sent_as == r.sent_as and saved.date
@@ -462,7 +464,7 @@ def test_rounds_file_revisions_in_the_drawing_folder(sketch, tmp_path, monkeypat
     assert "Round 2" in intro and 'Open remarks on the page: 1 = a1 "Höjd?"' in intro
     assert r2.sent_as == f"{folder}/Altan r02"
     assert fake.folders[folder] == {"Altan r02", "Tidigare"}
-    assert fake.folders[f"{folder}/Tidigare"] == {"Altan r00 skiss", "Altan r01 · 1 fråga"}
+    assert fake.folders[f"{folder}/Tidigare"] == {"Altan r00 handritning", "Altan r01 · 1 fråga"}
     assert store.linked(f"{folder}/Tidigare/Altan r01 · 1 fråga") == "Altan"
 
 
@@ -477,7 +479,7 @@ def test_a_sketch_in_its_own_folder_stays_in_that_folder(sketch, tmp_path, monke
     assert r.sent_as == "/rmink/Bastu/Bastu r01"
     assert fake.folders["/rmink"] == {"Bastu"}
     assert fake.folders["/rmink/Bastu"] == {"Bastu r01", "Tidigare"}
-    assert fake.folders["/rmink/Bastu/Tidigare"] == {"Bastu r00 skiss"}
+    assert fake.folders["/rmink/Bastu/Tidigare"] == {"Bastu r00 handritning"}
 
 
 def test_notebooks_outside_rmink_stay_put(sketch, tmp_path, monkeypatch):
@@ -622,7 +624,7 @@ def test_a_sketch_in_a_bygg_folder_gets_its_revisions_there(sketch, tmp_path, mo
         "/rmink/Bygg/Bod/skiss", "rm2", FileStore(tmp_path / "d"), client=FakeClient(_turns())
     )
     assert r.sent_as == "/rmink/Bygg/Bod/Bod r01"
-    assert fake.folders["/rmink/Bygg/Bod/Tidigare"] == {"Bod r00 skiss"}
+    assert fake.folders["/rmink/Bygg/Bod/Tidigare"] == {"Bod r00 handritning"}
 
 
 def test_move_an_old_drawing_into_bygg_and_resend(sketch, tmp_path, monkeypatch):
@@ -645,11 +647,11 @@ def test_move_an_old_drawing_into_bygg_and_resend(sketch, tmp_path, monkeypatch)
     assert "Garage" not in fake.folders["/rmink"]
     moved = store.load("Garage")
     assert moved.area == "Bygg" and moved.sketch.sent_as == f"{folder}/Garage r01 · 1 fråga"
-    assert store.linked(f"{folder}/Tidigare/Garage r00 skiss") == "Garage"
+    assert store.linked(f"{folder}/Tidigare/Garage r00 handritning") == "Garage"
 
     sent_as = workflow.resend(moved, "tok", store)
     assert sent_as == f"{folder}/Garage r02 · 1 fråga"
-    assert fake.folders[f"{folder}/Tidigare"] == {"Garage r00 skiss", "Garage r01 · 1 fråga"}
+    assert fake.folders[f"{folder}/Tidigare"] == {"Garage r00 handritning", "Garage r01 · 1 fråga"}
     again = store.load("Garage")
     assert again.revision == 2 and again.log[-1].startswith("r2: omritad")
     pages = read_rmdoc(fake.documents[sent_as], RM2).pages

@@ -51,9 +51,9 @@ python promo/sketch-video/make_site.py --shots # delningsbilder (1200 × 627) fr
 
 | URL | Sida |
 |---|---|
-| `/sketch` (också `/sketch/sv`, `/skiss`) | interaktiv demo med "Se videon" |
-| `/sketch?demo` | samma sida med 4:5-videon öppen |
-| `/sketch/video` (också `/sketch/video/sv`) | delningslänk för LinkedIn: förhandstaggar, sedan sidan med videon öppen |
+| `/ritning` (också de äldre `/sketch`, `/sketch/sv`, `/skiss`) | interaktiv demo med "Se videon" |
+| `/ritning?demo` | samma sida med 4:5-videon öppen |
+| `/ritning/video` (också de äldre `/sketch/video`, `/sketch/video/sv`) | delningslänk för LinkedIn: förhandstaggar, sedan sidan med videon öppen |
 
 Webbplatsen finns bara på svenska. Adresserna är omskrivningar i
 `deploy/vercel/vercel.json`; de äldre svenska adresserna visar samma sidor, och

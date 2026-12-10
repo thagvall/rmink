@@ -159,7 +159,7 @@ rmink_mapping = "Drawing.revision = löpnummer (r03). ÄNDRINGAR i ritningshuvud
 
 # -------------------------------------------------------------- ritningshuvud
 # Fält i ett ritningshuvud (titelfält) nere till höger. Obligatoriska för en
-# granskad handling; för en skiss räcker de tre första plus datum.
+# granskad handling; för en handritning räcker de tre första plus datum.
 
 [[title_block_field]]
 id = "projekt"

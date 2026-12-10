@@ -1,5 +1,5 @@
 # Symboler på ritningen – vad de betyder, var de hör hemma och hur de
-# brukar se ut i en handskiss.
+# brukar se ut i en handritning.
 #
 # Symbolerna följer vanlig svensk ritpraxis för småhus. Elsymbolerna
 # liknar den internationella symbolserien IEC 60617, som är licensierad och
@@ -13,7 +13,7 @@
 # meaning:       vad symbolen säger
 # label:         texten som brukar stå vid symbolen (Symbol.label), "" = ingen
 # required_when: när ritningen ska ha den, "" = när det finns något att visa
-# sketch:        hur den brukar se ut handritad, för tolkningen av skissen
+# sketch:        hur den brukar se ut handritad, för tolkningen av handritningen
 # syn:           ord och förkortningar man skriver i stället
 # rules:         granskningsregler i rules.toml
 # ifc:           IFC4-klassen för det symbolen står för, "" = bara en beteckning

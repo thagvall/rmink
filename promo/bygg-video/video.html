@@ -221,7 +221,7 @@ function build() {
   // Intro: the sketch comes in.
   t = scene(t, 4.5, -1, s => {
     beat(s, 0, cap("", T.intro_t, T.intro_b, `<div class="real">${T.real}</div>`));
-    const tb = tablet(s.stage, fitW() * 0.92, "Garage r00 ritning", ["r00-p01.png"]);
+    const tb = tablet(s.stage, fitW() * 0.92, "Garage r00 handritning", ["r00-p01.png"]);
     at(tb, (SW - tb.w) / 2, (SH - tb.h) / 2); cam(tb, 1, 0, 0);
     s.stage.style.perspective = "1800px";
     return lt => {
@@ -231,15 +231,15 @@ function build() {
       tb.d.style.opacity = p;
     };
   });
-  t = pageScene(5, 0, T.sketch_t, T.sketch_b, "Garage r00 ritning", ["r00-p01.png"], tb => {
+  t = pageScene(5, 0, T.sketch_t, T.sketch_b, "Garage r00 handritning", ["r00-p01.png"], tb => {
     const r = ring(tb);
     return lt => ringAt(r, 215, 1085, 780, 150, win(lt, 1.6, 4.6, 0.3));
   })(t);
-  t = pageScene(5.5, 1, T.r01_t, T.r01_b, "Garage r00 ritning", ["r00-p01.png", "r01-p01-blank.png"], tb => {
+  t = pageScene(5.5, 1, T.r01_t, T.r01_b, "Garage r00 handritning", ["r00-p01.png", "r01-p01-blank.png"], tb => {
     const r = ring(tb);
     return lt => {
       const x = ramp(lt, 0.8, 1.8); tb.imgs[1].style.opacity = x;
-      tb.name.textContent = x > 0.5 ? "Garage r01 · 2 frågor" : "Garage r00 ritning";
+      tb.name.textContent = x > 0.5 ? "Garage r01 · 2 frågor" : "Garage r00 handritning";
       ringAt(r, 540, 868, 520, 72, win(lt, 2.6, 5.2, 0.3));
     };
   })(t);

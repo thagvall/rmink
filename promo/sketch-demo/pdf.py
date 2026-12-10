@@ -133,7 +133,7 @@ JS = r"""
 (() => {
   const WM = __WM__;
   const NAMES = { flode: "Handritning till revision 2", varianter: "Varianter A och B", nedslag: "Nedslag i en detalj",
-                  pappersskiss: "Pappersritning via mobilen", export: "Export och delning" };
+                  pappersritning: "Pappersritning via mobilen", export: "Export och delning" };
   const header = document.querySelector("header");
   const strip = node => { node.querySelectorAll('[opacity="0"]').forEach(n => n.remove()); return node; };
   const demos = players.map((p, i) => {
@@ -169,7 +169,7 @@ JS = r"""
     <h1>${header.querySelector("h1").innerHTML}</h1>
     <p class="lede">${header.querySelector(".lede").innerHTML}</p>
     <div class="demos">${demos.map(d => `<a href="#${d.id}"><b>${d.n}</b>${d.name}</a>`).join("")}<a href="#scenarier"><b>+</b>Alla scenarier</a></div>
-    <div class="meta">Interaktiv PDF ur demosidan · <a href="https://rmink.vercel.app/sketch">rmink.vercel.app/sketch</a> · <a href="https://github.com/thagvall/rmink">github.com/thagvall/rmink</a></div>
+    <div class="meta">Interaktiv PDF ur demosidan · <a href="https://rmink.vercel.app/ritning">rmink.vercel.app/ritning</a> · <a href="https://github.com/thagvall/rmink">github.com/thagvall/rmink</a></div>
   </section>`);
 
   pages.push(`<section class="pg" id="innehall">

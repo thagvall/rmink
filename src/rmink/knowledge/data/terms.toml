@@ -7,7 +7,7 @@
 #   en    engelsk motsvarighet
 #   cat   ritning | matt | process | byggdel | grund | vagg | bjalklag | tak |
 #         altan | oppning | installation | material | regel
-#   syn   handskrivna varianter och synonymer (för tolkning av skisser)
+#   syn   handskrivna varianter och synonymer (för tolkning av handritningar)
 #   ref   valfri koppling till materials.toml / assemblies.toml / rules.toml /
 #         drawing_standard.toml
 #   def   kort förklaring med egna ord

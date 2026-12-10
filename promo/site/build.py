@@ -38,7 +38,7 @@ ICON = """<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.
 TEXT = {
     "sv": {
         "file": "home-sv.html", "path": "/",
-        "home": "/", "sketch": "/sketch", "skola": "/skola", "bygg": "/bygg",
+        "home": "/", "sketch": "/ritning", "skola": "/skola", "bygg": "/bygg",
         "title": "rmink: skriv för hand, rmink gör resten",
         "desc": "Gratis och öppen källkod. Foton blir riktiga reMarkable-pennstreck, handritningar blir digitala "
                 "ritningar och arbetsböcker rättas, direkt på din platta.",
@@ -465,7 +465,7 @@ def bygg() -> str:
     <div><b>33 ritsymboler</b><span>Även handritade varianter känns igen.</span></div>
   </div>
   <p class="warn" style="margin-top:28px">Ritningarna är ett underlag, inte konstruktionshandlingar. Konstruktör och kommun har sista ordet.</p>
-  <p style="margin-top:20px"><a href="/sketch">Prova den interaktiva demon →</a></p>
+  <p style="margin-top:20px"><a href="/ritning">Prova den interaktiva demon →</a></p>
 </div></section>
 """
         + get_started(

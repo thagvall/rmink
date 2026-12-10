@@ -88,7 +88,7 @@ AREAS = (BYGG, "Skola", "Konsult", "Kalender")  # folders under rmink that hold 
 def new_area(sketch: str) -> str:
     """The area a new drawing from the notebook ``sketch`` goes in: Bygg for a
     sketch in rmink or under rmink/Bygg, none for one in a folder of its own
-    (rmink/Garage/skiss stays in rmink/Garage), so its revisions go beside it."""
+    (rmink/Garage/ritning stays in rmink/Garage), so its revisions go beside it."""
     parts = [p for p in sketch.split("/") if p]
     if parts[:1] != ["rmink"] or len(parts) <= 2:
         return BYGG
@@ -710,7 +710,7 @@ def send_revision(rev: Revision, via: Transport | str, store: Store | None = Non
     path, which the next round reads. The notebook this round read moves to the
     folder's ``Tidigare``: the previous revision as it is, the sketch of a first
     round (in ``/rmink`` or already in the drawing's folder) as
-    "<name> r00 skiss" so it sorts first. Notebooks anywhere else are the
+    "<name> r00 handritning" so it sorts first. Notebooks anywhere else are the
     user's and stay put.
     """
     d, store, t = rev.drawing, store or FileStore(), transport.of(via)
@@ -720,7 +720,7 @@ def send_revision(rev: Revision, via: Transport | str, store: Store | None = Non
     parent, _, base = read.rpartition("/")
     movable = (parent in inboxes or parent == folder) and not _GLOB.search(read)
     first = parent in inboxes or d.revision == 1
-    archived_name = f"{safe_name(d.name)} r00 skiss" if first else base
+    archived_name = f"{safe_name(d.name)} r00 handritning" if first else base
     if movable and read == folder:
         # The sketch has the drawing's name; rmapi finds entries by name, so
         # free it before making the folder.

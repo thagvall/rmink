@@ -163,7 +163,7 @@ def test_rounds_run_over_a_folder_without_the_cloud(sketch, tmp_path, monkeypatc
     folder = tree / "rmink/Bygg/Altan"
     assert r.sent_as == "/rmink/Bygg/Altan/Altan r01 · 1 fråga"
     assert (folder / "Altan r01 · 1 fråga.rmdoc").is_file()
-    assert (folder / "Tidigare/Altan r00 skiss.rmdoc").is_file()
+    assert (folder / "Tidigare/Altan r00 handritning.rmdoc").is_file()
     assert not (tree / "rmink/Altan.rmdoc").exists()
 
     # The user writes on r01 and puts the file back; the next round reads it there.
@@ -173,7 +173,7 @@ def test_rounds_run_over_a_folder_without_the_cloud(sketch, tmp_path, monkeypatc
     assert r2.sent_as == "/rmink/Bygg/Altan/Altan r02"
     assert sorted(p.name for p in folder.iterdir()) == ["Altan r02.rmdoc", "Tidigare"]
     assert sorted(p.name for p in (folder / "Tidigare").iterdir()) == [
-        "Altan r00 skiss.rmdoc",
+        "Altan r00 handritning.rmdoc",
         "Altan r01 · 1 fråga.rmdoc",
     ]
 

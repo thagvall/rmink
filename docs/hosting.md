@@ -44,10 +44,10 @@ sidan med `python promo/make_share.py` (se `promo/README.md`).
 **Från handritning till digital ritning:** en egen, statisk ingång för andra
 hållet (handritning till digital ritning), bredvid appen. Appens startsida
 påverkas inte.
-- `/sketch` (och de äldre adresserna `/sketch/sv` och `/skiss`) visar den
+- `/ritning` (och de äldre adresserna `/sketch`, `/sketch/sv` och `/skiss`) visar den
   interaktiva demon, där "Se filmen" öppnar 4:5-filmen i en dialogruta.
-- `/sketch?demo` öppnar sidan med filmen igång.
-- `/sketch/video` (och den äldre `/sketch/video/sv`) är delningslänkar med
+- `/ritning?demo` öppnar sidan med filmen igång.
+- `/ritning/video` (och de äldre `/sketch/video` och `/sketch/video/sv`) är delningslänkar med
   taggar för länkförhandsvisning på LinkedIn och andra sajter. De skickar
   besökaren vidare till sidan med filmen öppen.
 - Filmerna ligger på `/promo/sketch/rmink-sketch-sv-{4x5,16x9}.mp4`.
