@@ -88,18 +88,18 @@ SITE_CSS = """
 [hidden] { display: none !important; }
 img { max-width: 100%; }
 .sitebar { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; justify-content: space-between; }
-.sitebar .home { font-weight: 700; color: var(--ink); text-decoration: none; font-family: var(--display); font-size: 1.15rem; }
+.sitebar .home { font-weight: 800; color: var(--ink); text-decoration: none; font-family: var(--display); font-size: 1.6rem; line-height: 1; }
 .sitebar .home span { color: var(--muted); font-weight: 500; font-size: .92rem; margin-left: 8px; }
 .sitebar nav { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .sitebar nav a { color: var(--accent); font-size: .92rem; }
 .videos { display: grid; gap: 10px; }
 .videos .links { display: flex; flex-wrap: wrap; gap: 8px 22px; }
 .videos a { color: var(--accent); }
-#demo { border: 0; padding: 12px; background: #111; border-radius: 16px; width: min(94vw, calc((92vh - 52px) * .8)); }
-#demo::backdrop { background: rgb(0 0 0 / .72); }
+#demo { border: 0; padding: 12px; background: #0E1A2B; color: #E8EEF6; border-radius: 16px; width: min(94vw, calc((92vh - 52px) * .8)); }
+#demo::backdrop { background: rgb(8 16 28 / .86); }
 #demo .vbar2 { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; }
-#demo .close { background: rgb(255 255 255 / .14); color: #fff; border: 0; border-radius: 999px; width: 40px; height: 40px; font-size: 22px; cursor: pointer; }
-#demo video { display: block; width: 100%; aspect-ratio: 4 / 5; background: #000; border-radius: 12px; }
+#demo .close { background: #FFD633; color: #0F2240; border: 0; border-radius: 999px; width: 40px; height: 40px; font-size: 22px; cursor: pointer; }
+#demo video { display: block; width: 100%; aspect-ratio: 4 / 5; background: #0B1F3A; border-radius: 12px; }
 </style>
 """
 
@@ -179,7 +179,7 @@ SHARE = """<!doctype html>
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="{site}/promo/sketch/{image}">
 <script>location.replace("{target}");</script>
-<style>body {{ margin: 0; background: #f4f2ec; color: #1d1d1b; font: 17px/1.5 system-ui, sans-serif; padding: 32px 16px; }}</style>
+<style>body {{ margin: 0; background: #0E1A2B; color: #E8EEF6; font: 17px/1.5 system-ui, sans-serif; padding: 32px 16px; }} a {{ color: #FFD633; }}</style>
 </head>
 <body>
 <!-- Link previews read the tags above; people go on to the page with the video open. -->
@@ -209,7 +209,7 @@ def page() -> Path:
     s = data_filled(c["template"])
     head_part, rest = s[: s.index("<style>")], s[s.index("<style>") :]
     # The template's own <title> and artifact meta give way to the site head.
-    fonts = "\n".join(ln for ln in head_part.splitlines() if ln.startswith("<link"))
+    fonts = "\n".join(ln for ln in head_part.splitlines() if ln.startswith(("<link", '<meta name="theme-color"')))
     out = HEAD.format(site=SITE, path=c["path"], title=e["title"], desc=e["desc"],
                       image=share_image(), fonts=fonts)  # fmt: skip
     style_end = rest.index("</style>") + len("</style>")

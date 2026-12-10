@@ -20,7 +20,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 PUBLIC = ROOT / "deploy" / "vercel" / "public"
 OUT = ROOT / "promo" / "out"
-BRAND = ROOT / "src" / "rmink" / "brand"
 SITE = "https://rmink.vercel.app"
 GITHUB = "https://github.com/thagvall/rmink"
 SUPPORT = "https://buy.stripe.com/7sY4gy4b1aQo0iI0SB1sQ00"
@@ -31,10 +30,15 @@ USB_USE = "uvx rmink transport use usb"
 PLUGIN_DOCS = f"{GITHUB}/blob/main/docs/plugins.md"
 PLUGIN_EXAMPLE = f"{GITHUB}/tree/main/examples/rmink-plugin-exempel"
 
-FONTS = """<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=IBM+Plex+Mono:wght@400;500&display=swap">"""
-ICON = """<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23222'/%3E%3Cpath d='M7 22c4-9 7-12 9-6s5 3 9-6' stroke='%23fff' stroke-width='2.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">"""
+# Hegwaldr's type, served from the site itself (see fonts() and site.css); no request to Google.
+FONT_FILES = [
+    "barlow-semi-condensed-latin-700-normal.woff2", "barlow-semi-condensed-latin-800-normal.woff2",
+    "inter-latin-500-normal.woff2", "inter-latin-600-normal.woff2", "inter-latin-700-normal.woff2",
+]  # fmt: skip
+FONTS = """<meta name="theme-color" content="#0B1F3A">
+<link rel="preload" href="/fonts/barlow-semi-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/inter-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>"""
+ICON = """<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230B1F3A'/%3E%3Cpath d='M7 22c4-9 7-12 9-6s5 3 9-6' stroke='%23FFD633' stroke-width='2.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">"""
 
 TEXT = {
     "sv": {
@@ -163,8 +167,8 @@ def bar(t: dict) -> str:
 
 
 def hegwaldr() -> str:
-    """The line that signs the site: the single-colour Hegwaldr logo, in the text colour."""
-    svg = (BRAND / "hegwaldr-lockup.svg").read_text().replace("<svg ", '<svg role="img" aria-label="Hegwaldr" ', 1)
+    """The line that signs the site: Hegwaldr's colour logo for dark ground, on the night-blue footer."""
+    svg = (ROOT / "promo" / "brand" / "hegwaldr-lockup-color-dark.svg").read_text().replace("<svg ", '<svg role="img" aria-label="Hegwaldr" ', 1)
     return f'<p class="by"><span>rmink av</span>{svg}</p>'
 
 
@@ -633,7 +637,19 @@ def images() -> None:
         page(OUT / src, name)
 
 
+def fonts() -> None:
+    """Copy Hegwaldr's fonts (promo/brand, SIL Open Font License) to where site.css reads them."""
+    import shutil
+
+    out = PUBLIC / "fonts"
+    out.mkdir(exist_ok=True)
+    brand = ROOT / "promo" / "brand"
+    for name in [*FONT_FILES, "LICENSE-barlow-semi-condensed.txt", "LICENSE-inter.txt"]:
+        shutil.copyfile(brand / name, out / name)
+
+
 def main() -> None:
+    fonts()
     if "--images" in sys.argv:
         images()
     if "--films" in sys.argv:

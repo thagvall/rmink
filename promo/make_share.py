@@ -56,8 +56,9 @@ TEMPLATE = """<!doctype html>
 <meta property="og:image:alt" content="{h1}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="{site}/promo/{image}">
+<meta name="theme-color" content="#0B1F3A">
 <script>location.replace("{target}");</script>
-<style>body {{ margin: 0; background: #f4f2ec; color: #1d1d1b; font: 17px/1.5 system-ui, sans-serif; padding: 32px 16px; }}</style>
+<style>body {{ margin: 0; background: #0E1A2B; color: #E8EEF6; font: 17px/1.5 system-ui, sans-serif; padding: 32px 16px; }} a {{ color: #FFD633; }}</style>
 </head>
 <body>
 <!-- Link previews read the tags above; people go on to the home page with the video open. -->
