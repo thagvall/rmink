@@ -1,9 +1,9 @@
 # Sketch to drawing pitch video
 
-A silent, captioned video (about 2 min 40 s) that pitches the sketch-to-drawing
+A captioned video (about 2 min 40 s) that pitches the sketch-to-drawing
 idea: the problem, the loop, then one chapter per scenario (clean drawing,
 review round, variants, detail view, paper sketch, export) and what is built.
-Swedish and English, each in 16:9 (1920×1080) and 4:5 (1080×1350).
+In Swedish, in 16:9 (1920×1080) and 4:5 (1080×1350).
 
 `video.html` is a timeline driven by `window.seek(t)`; `render.py` screenshots
 it frame by frame with Playwright and Chrome and encodes with ffmpeg, like the
@@ -15,27 +15,28 @@ first (see `promo/sketch-demo/README.md`).
 python promo/sketch-video/render.py sv wide --stills 4,22,40,58,90,122   # review sheet
 python promo/sketch-video/render.py sv wide    # → promo/out/rmink-sketch-sv-16x9.mp4
 python promo/sketch-video/render.py sv tall    # → promo/out/rmink-sketch-sv-4x5.mp4
-python promo/sketch-video/render.py en wide
-python promo/sketch-video/render.py en tall
 ```
 
-Texts for both languages are in the `TX` table at the top of `video.html`.
+The texts are in the `TX` table at the top of `video.html`.
 The handwriting font is `promo/out/assets/Caveat.ttf`, as for the promo video.
 
-## The brand
+## The look
 
-The video wears Hegwaldr's identity in its light theme: the colours and type from
-the hegwaldr repository (night blue text on `#F5F7FA`, sea blue, yellow for the
-active chapter; Barlow Semi Condensed and Inter), the logo large in the opening
-seconds, in the top left corner throughout and on the end card, signed
-"rmink – av Hegwaldr". The files are shared in `promo/brand/`. The red and purple
-boxes, the green "stämmer" and the pen colours are rmink's own and stay.
+The video is in the same style as `promo/laxa-video`: Hegwaldr's dark stage
+(night blue, yellow for the chapter and the step in the rail; Barlow Semi
+Condensed and Inter), the logo large in the opening seconds, in the top left
+corner throughout and on the light end card, signed "rmink – av Hegwaldr". The
+brand files are shared in `promo/brand/`.
 
-On the tablet the clean drawings end their title block as rmink 2.30 draws it:
-"RMINK AV", the shield and "HEGWALDR" (`drawing/render.py`), laid under the last
-line of each title block from the demo data; where the block runs past the part of
-the page shown, the line is outside the picture too. The PDF sheet carries
-"rmink av" and the logo in its title box. Nothing is put on the hand sketch.
+The tablet is the drawn reMarkable of the läxa video: light grey frame, the spine
+down the left and the toolbar down the left of the screen, with the notebook's
+name under it. What the screen shows is rmink's own strokes from the demo data
+(`promo/sketch-demo`, made with `rmink.drawing`): the hand drawing, the digital
+drawings with their title blocks and "RMINK AV HEGWALDR", the revisions. What
+the pen writes (the first drawing, the marks, the crosses and ticks) is written
+stroke by stroke under a pen hand, and the tablet comes close while it is marked.
+The yellow frames with numbers point out the groups rmink finds and are not on
+the e-paper. The pen colours are the tablet's own (Paper Pro).
 
 ## On the hosted site
 
@@ -43,18 +44,26 @@ the page shown, the line is outside the picture too. The PDF sheet carries
 rmink.vercel.app, without touching the app's start page:
 
 ```bash
-python promo/sketch-demo/translate_en.py       # English demo template (template-en.html)
-python promo/sketch-video/render.py sv tall --cover 51 && python promo/sketch-video/render.py en tall --cover 51
-python promo/sketch-video/make_site.py         # pages, videos and posters in deploy/vercel/public
+python promo/sketch-video/make_site.py         # pages, the videos with the voice, and the poster (a frame
+                                               # of the video) in deploy/vercel/public
 python promo/sketch-video/make_site.py --shots # share images (1200 × 627) from the built pages
 ```
 
 | URL | Page |
 |---|---|
-| `/sketch`, `/sketch/sv`, `/skiss` | interactive demo with "Watch the video" |
-| `/sketch?demo`, `/sketch/sv?demo=sv` | the same with the 4:5 video open |
-| `/sketch/video`, `/sketch/video/sv` | share links for LinkedIn: preview tags, then the page with the video open |
+| `/sketch` (also `/sketch/sv`, `/skiss`) | interactive demo with "Se videon" |
+| `/sketch?demo` | the same with the 4:5 video open |
+| `/sketch/video` (also `/sketch/video/sv`) | share link for LinkedIn: preview tags, then the page with the video open |
 
-The routes are rewrites in `deploy/vercel/vercel.json`. LinkedIn caches link
+The site is in Swedish only. The routes are rewrites in `deploy/vercel/vercel.json`; the
+older Swedish addresses serve the same pages, and the removed English files redirect. LinkedIn caches link
 previews; the share image names carry a content hash, and the Post Inspector
 (linkedin.com/post-inspector) refreshes a cached card.
+
+## The voice
+
+`voice.json` holds what is said and when.
+
+```bash
+promo/out/assets/voices/venv-klon/bin/python promo/voice_klon.py promo/sketch-video/voice.json tommy   # → …-tommy.mp4
+```

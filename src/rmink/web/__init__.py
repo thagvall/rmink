@@ -9,7 +9,7 @@ with environment variables:
 - ``RMINK_TIMEOUT_S`` (default 120): conversion time limit per request
 - ``RMINK_CONCURRENCY`` (default 2): conversions running at the same time
 - ``RMINK_RMAPI``: path to rmapi (github.com/ddvk/rmapi) for the
-  "Send to reMarkable" button; by default ``rmapi`` on the PATH. Without it
+  "Skicka till reMarkable" button; by default ``rmapi`` on the PATH. Without it
   the button is hidden.
 """
 

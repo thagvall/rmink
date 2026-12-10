@@ -1,6 +1,6 @@
-"""Generate a photo-like handwritten note (EN or SV) for the promo video.
+"""Generate a photo-like handwritten note for the promo video.
 
-Usage: python promo/make_note.py en|sv OUT.jpg
+Usage: python promo/make_note.py sv OUT.jpg
 """
 
 import sys
@@ -13,10 +13,6 @@ HERE = Path(__file__).parent
 FONT = HERE / "out" / "assets" / "Caveat.ttf"
 
 TEXT = {
-    "en": {
-        "title": "Weekend plan",
-        "items": ["call mum", "buy sourdough", "fix the bike", "sketch the cabin"],
-    },
     "sv": {
         "title": "Helgens plan",
         "items": ["ringa mamma", "köpa surdeg", "laga cykeln", "rita stugan"],

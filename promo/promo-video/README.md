@@ -34,7 +34,7 @@ output, stroke for stroke:
 
 The preview in the web app scene is the same strokes. Drawn for the video: the
 tablet and its toolbar (as in the läxa video), the laptop, the web app (the real
-one is in English, so it is redrawn in Swedish with the same parts), the Claude
+one was in English when the video was made, so it is drawn in Swedish with the same parts), the Claude
 window, the glasses and the selection frames. Converted ink is the user's own
 content, so no page carries the Hegwaldr shield.
 

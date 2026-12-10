@@ -5,8 +5,8 @@ Swedish, English, years 1–9), an everyday maths word problem with the working
 written by hand, creating a test on `/rounds`, the pupil writing by hand,
 handing it in with *Kör nästa varv*, the marked revision, the results page, a
 wrong answer with its comment, and the hidden Facit layer. The first examples
-are all right; the mistake comes later in its own chapter. Swedish and English, each in 16:9 (1920×1080) and
-4:5 (1080×1350).
+are all right; the mistake comes later in its own chapter. In Swedish, in 16:9
+(1920×1080) and 4:5 (1080×1350).
 
 `video.html` is a timeline driven by `window.seek(t)`; `render.py` screenshots
 it frame by frame with Playwright and Chrome and encodes with ffmpeg, like the
@@ -24,8 +24,7 @@ boxes (read from `pages.json`), and yellow frames that point
 things out. A workbook has no pictures and no subject colours, so the video has
 none. The phone copies `web/static/rounds.html`: its texts, layout and colours.
 Still drawn: the tablet's frame and toolbar, its layer menu, the pen and the
-phone's frame. The pages are Swedish, as the product is; the English cut has not
-been rendered again.
+phone's frame. The pages are Swedish, as the product is.
 
 ```bash
 # from the repo root, with the project venv (+ playwright)

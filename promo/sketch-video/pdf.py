@@ -216,7 +216,7 @@ def video_only(tmp: Path, mp4: Path, version: str) -> Path:
     meta = Meta(
         "skissvideon", "Från handritning till<br>digital ritning",
         f"Videon bild för bild, med en sida per textruta och förklarande text. Bilderna är tagna ur {mp4.name}.",
-        [frames[54]], '<a href="https://rmink.vercel.app/sketch/video/sv">videon</a> · <a href="https://rmink.vercel.app/sketch/sv">demon</a>',
+        [frames[54]], '<a href="https://rmink.vercel.app/sketch/video">videon</a> · <a href="https://rmink.vercel.app/sketch">demon</a>',
         f"Bilderna är tagna ur {mp4.name}.", wide=True,
     )
     print_pdf(tmp, P.build(parts, frames, version, meta), out)
@@ -245,7 +245,7 @@ def main() -> None:
         meta = Meta(
             "revisionsvarv", "Från handritning till<br>digital ritning, i varv",
             "Rita på plattan, få tillbaka en digital ritning, markera den och få nästa revision. Del 1 följer videon steg för steg, och del 2 visar sidan /rounds där varven körs.",
-            [frames[54]], '<a href="https://rmink.vercel.app/sketch/video/sv">videon</a> · <a href="https://rmink.vercel.app/sketch/sv">demon</a>',
+            [frames[54]], '<a href="https://rmink.vercel.app/sketch/video">videon</a> · <a href="https://rmink.vercel.app/sketch">demon</a>',
             "Bilderna i del 2 visar /rounds med exempeldata.", wide=True,
         )
         print_pdf(tmp, P.build(parts, frames, version, meta), OUT)

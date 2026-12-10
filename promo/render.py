@@ -1,9 +1,9 @@
 """Render the promo timeline to MP4 (or to still frames for review).
 
 Usage:
-  python promo/render.py en                      # out/rmink-promo-en.mp4
+  python promo/render.py sv                      # out/rmink-promo-sv.mp4
   python promo/render.py sv --stills 3,9,20,35   # out/stills-sv.png contact sheet
-  python promo/render.py en --cover 3.2          # out/cover-en.png
+  python promo/render.py sv --cover 3.2          # out/cover-sv.png
 """
 
 import argparse
@@ -114,7 +114,7 @@ def video(lang: str) -> Path:
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("lang", choices=["en", "sv"])
+    ap.add_argument("lang", choices=["sv"])
     ap.add_argument("--stills", help="comma-separated times in seconds")
     ap.add_argument("--cover", type=float, help="save one full-size frame as out/cover-LANG.png")
     a = ap.parse_args()

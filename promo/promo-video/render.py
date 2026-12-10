@@ -2,7 +2,6 @@
 
 Usage (from the repo root, with the project venv):
   python promo/promo-video/render.py sv wide                 # out/rmink-promo-sv-16x9.mp4
-  python promo/promo-video/render.py en tall                 # out/rmink-promo-en-4x5.mp4
   python promo/promo-video/render.py sv wide --stills 5,30,60
   python promo/promo-video/render.py sv wide --cover 50      # out/promo-cover-sv-16x9.png
 

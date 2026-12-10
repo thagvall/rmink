@@ -1,7 +1,7 @@
 """Capture the live web app in a desktop window (one screen, no scrolling), plus
 the positions of the elements the video clicks on.
 
-Usage: python promo/capture_desktop.py en|sv   (with `rmink web --port 8771` running)
+Usage: python promo/capture_desktop.py sv   (with `rmink web --port 8771` running)
 """
 
 import json

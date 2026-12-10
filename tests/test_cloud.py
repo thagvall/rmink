@@ -120,7 +120,7 @@ def test_connect(client, rmapi):
     # Each run gets its own config, outside the server user's home.
     assert env["HOME"] != str(Path.home()) and not Path(env["RMAPI_CONFIG"]).exists()
     r = client.post("/api/cloud/connect", data={"code": "badcode1"})
-    assert r.status_code == 502 and "did not accept" in r.json()["detail"]
+    assert r.status_code == 502 and "godtog inte" in r.json()["detail"]
 
 
 def test_send(client, rmapi, examples):
@@ -146,7 +146,7 @@ def test_send(client, rmapi, examples):
 
     rmapi.existing.update({"Full", *(f"Full_{n}" for n in range(2, 22))})
     r = send("tok.en-1", name="Full")
-    assert r.status_code == 409 and "Too many" in r.json()["detail"]
+    assert r.status_code == 409 and "För många" in r.json()["detail"]
 
     assert send("revoked").status_code == 401
     assert send("bad token!").status_code == 401

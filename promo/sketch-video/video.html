@@ -2,7 +2,7 @@
 <html lang="sv">
 <head>
 <meta charset="utf-8">
-<title>rmink sketch to drawing</title>
+<title>rmink: från handritning till digital ritning</title>
 <style>
 @font-face { font-family: "Caveat"; src: url("../out/assets/Caveat.ttf"); font-weight: 400 700; }
 @font-face { font-family: "Barlow Semi Condensed"; src: url("../brand/barlow-semi-condensed-latin-700-normal.woff2"); font-weight: 700; }
@@ -10,41 +10,38 @@
 @font-face { font-family: "Inter"; src: url("../brand/inter-latin-500-normal.woff2"); font-weight: 500; }
 @font-face { font-family: "Inter"; src: url("../brand/inter-latin-600-normal.woff2"); font-weight: 600; }
 @font-face { font-family: "Inter"; src: url("../brand/inter-latin-700-normal.woff2"); font-weight: 700; }
-/* Hegwaldr's colours, light theme (brand/tokens.json in the hegwaldr repository).
-   --mark, --group and --ok are rmink's own: what its pages and reports show. */
+/* Hegwaldr's colours, dark stage as in promo/laxa-video (brand/tokens.json in the hegwaldr repository). */
 :root {
-  --paper: #F5F7FA; --ink: #0F2240; --muted: #4A5A72; --accent: #1F4E8C; --gul: #FFCC00;
-  --mark: #a33a9c; --group: #d3352c; --ok: #1f9d55; --line: #D5DDE8;
+  --night: #0E1A2B; --text: #E8EEF6; --muted: #9DAEC4; --warm: #FFD633; --gul: #FFCC00; --on-gul: #0F2240;
+  --sea: #1F4E8C; --card: rgb(22 37 58 / .95); --line: #2A3A52; --ok: #2fbf71; --ai: #8fb0ff;
   --display: "Barlow Semi Condensed", "Arial Narrow", sans-serif; --sans: Inter, -apple-system, sans-serif;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
-html, body { overflow: hidden; }
-body {
-  position: relative; background: var(--paper); color: var(--ink);
-  font-family: var(--sans); font-weight: 500;
-  -webkit-font-smoothing: antialiased;
-}
+html, body { overflow: hidden; background: var(--night); }
+body { position: relative; color: var(--text); font-family: var(--sans); font-weight: 500; -webkit-font-smoothing: antialiased; }
+#bg { position: absolute; inset: 0; }
 .scene { position: absolute; inset: 0; display: none; }
-.hand { font-family: "Caveat", cursive; font-weight: 650; }
 
-/* Caption column (landscape) or band (portrait). */
-.cap { position: absolute; }
+/* Caption column (landscape) or band (portrait); the backdrop shows when the tablet comes close. */
+.cap { position: absolute; z-index: 3; }
+.capBack { position: absolute; z-index: 2; opacity: 0; }
+body.tall .capBack { left: 0; right: 0; top: 0; background: linear-gradient(var(--night) 86%, rgb(14 26 43 / 0)); }
+body.wide .capBack { left: 0; top: 0; bottom: 0; background: linear-gradient(90deg, var(--night) 88%, rgb(14 26 43 / 0)); }
 .beat { position: absolute; left: 0; top: 0; width: 100%; opacity: 0; }
-.chapter { font: 800 var(--fs-chapter)/1 var(--display); color: var(--accent); letter-spacing: .08em; text-transform: uppercase; margin-bottom: var(--gap-s); }
-.title { font: 800 var(--fs-title)/1.02 var(--display); letter-spacing: .01em; text-transform: uppercase; }
+.chapter { font: 800 var(--fs-chapter)/1 var(--display); color: var(--warm); letter-spacing: .08em; text-transform: uppercase; margin-bottom: var(--gap-s); }
+.title { font: 800 var(--fs-title)/1.02 var(--display); letter-spacing: .01em; text-transform: uppercase; color: var(--text); }
 .body { font-size: var(--fs-body); line-height: 1.32; color: var(--muted); margin-top: var(--gap-s); }
 .bullets { margin-top: var(--gap-m); display: grid; gap: var(--gap-s); }
 .bullet { font-size: var(--fs-body); font-weight: 600; display: flex; gap: .55em; align-items: baseline; opacity: 0; }
-.bullet i { font-style: normal; color: var(--ink); background: var(--gul); font: 800 .8em/1 var(--display); padding: .18em .5em; border-radius: 2px; }
+.bullet i { font-style: normal; color: var(--on-gul); background: var(--warm); font: 800 .8em/1 var(--display); padding: .18em .5em; border-radius: 2px; }
 .chips { margin-top: var(--gap-m); display: grid; gap: calc(var(--gap-s) * .7); }
-.chip { font-size: var(--fs-chip); display: flex; gap: .6em; align-items: baseline; background: #fff; border: 2px solid var(--line);
-  border-radius: 6px; padding: .38em .7em; opacity: .35; }
-.chip.on { opacity: 1; border-color: var(--group); }
+.chip { font-size: var(--fs-chip); display: flex; gap: .6em; align-items: baseline; background: var(--card); border: 2px solid var(--line);
+  border-radius: 6px; padding: .38em .7em; opacity: .4; }
+.chip.on { opacity: 1; border-color: var(--warm); }
 .chip.done { opacity: 1; }
-.chip code { font: 600 .78em "SF Mono", Menlo, monospace; color: var(--group); white-space: nowrap; }
-.chip.mark code { color: var(--mark); }
+.chip code { font: 600 .78em "SF Mono", Menlo, monospace; color: var(--warm); white-space: nowrap; }
 .stamp { display: inline-flex; gap: .5em; align-items: center; margin-top: var(--gap-m); font-size: var(--fs-chip); font-weight: 700;
-  color: var(--ok); background: #e3f3e8; border-radius: 999px; padding: .35em .9em; opacity: 0; }
+  color: var(--ok); background: rgb(47 191 113 / .14); border-radius: 999px; padding: .35em .9em; opacity: 0; }
 table.cmp { margin-top: var(--gap-m); border-collapse: collapse; font-size: var(--fs-chip); font-variant-numeric: tabular-nums; }
 table.cmp td, table.cmp th { padding: .3em .7em; border-bottom: 2px solid var(--line); text-align: right; }
 table.cmp td:first-child, table.cmp th:first-child { text-align: left; padding-left: 0; }
@@ -52,76 +49,73 @@ table.cmp th { font: 800 .8em var(--display); letter-spacing: .08em; color: var(
 table.cmp .win { color: var(--ok); font-weight: 750; }
 
 /* Stage and devices */
-.stage { position: absolute; display: flex; justify-content: center; align-items: center; gap: var(--gap-dev); }
+.stage { position: absolute; z-index: 1; display: flex; justify-content: center; align-items: center; gap: var(--gap-dev); }
 .dev { display: flex; flex-direction: column; align-items: center; gap: 12px; flex: none; }
-.dev .lbl { font: 700 var(--fs-label) var(--display); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
-.tablet { background: #262624; border-radius: 26px; padding: 18px 16px 24px; box-shadow: 0 26px 50px rgb(0 0 0 / .25), inset 0 0 0 2px #3a3a37; }
-.screen { background: #fbfaf6; border-radius: 6px; overflow: hidden; position: relative; }
-.bar { display: flex; justify-content: space-between; gap: 10px; padding: 6px 12px; font: 500 var(--fs-bar) "SF Mono", Menlo, monospace;
-  color: #55544f; background: #fff; border-bottom: 1px solid #e6e3da; white-space: nowrap; overflow: hidden; }
-.bar span:last-child { color: #8f8d86; }
-.screen svg { display: block; width: 100%; aspect-ratio: 1360 / 1500; }
+.dev .lbl { font: 700 var(--fs-label) var(--display); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); white-space: nowrap; display: flex; gap: .6em; }
+.dev .lbl .k, .dev .lbl .b { color: var(--warm); }
+.tab { display: block; overflow: visible; will-change: transform; }
 .ink path { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
-.box rect { fill: none; stroke: var(--group); stroke-width: 4; }
-.box .tag { fill: var(--group); stroke: none; }
-.box text { fill: #fff; font: 600 28px "SF Mono", Menlo, monospace; }
-.box.new rect { stroke: var(--mark); stroke-dasharray: 12 8; }
-.box.new .tag { fill: var(--mark); }
+/* Frames laid over the page to point things out: not on the e-paper. */
+.box rect { fill: #FFCC00; fill-opacity: .14; stroke: var(--sea); stroke-width: 4; }
+.box .tag { fill: #FFCC00; fill-opacity: 1; stroke: var(--sea); stroke-width: 2; }
+.box text { fill: #0F2240; font: 700 26px "SF Mono", Menlo, monospace; }
+.box.new rect { stroke-dasharray: 12 8; }
+.box.new .tag { stroke-dasharray: none; }
 .box g.hot rect { stroke-width: 9; }
-.phone { background: #1b1b1a; border-radius: 40px; padding: 14px 11px 18px; box-shadow: 0 26px 50px rgb(0 0 0 / .25); }
+.phone { background: #1b1c1f; border-radius: 40px; padding: 14px 11px 18px; box-shadow: 0 26px 50px rgb(0 0 0 / .5); }
 .phone .pscreen { border-radius: 28px; overflow: hidden; background: #d9d6cf; position: relative; }
 .phone .pbar { padding: 8px 14px; font: 500 var(--fs-bar) "SF Mono", Menlo, monospace; color: #55544f; background: #fff; }
 .phone img { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; }
 .phone .toast { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); white-space: nowrap; background: #1d1d1b; color: #fff;
   font-weight: 700; font-size: var(--fs-bar); padding: .55em 1.1em; border-radius: 999px; opacity: 0; }
-.viewer { border-radius: 14px; overflow: hidden; background: #fff; box-shadow: 0 26px 50px rgb(0 0 0 / .2), 0 0 0 1px rgb(0 0 0 / .08); }
+.viewer { border-radius: 14px; overflow: hidden; background: #fff; box-shadow: 0 26px 50px rgb(0 0 0 / .5); }
 .viewer .vbar { padding: 7px 12px; font: 500 var(--fs-bar) "SF Mono", Menlo, monospace; color: #55544f; background: #e9e7e1; display: flex; justify-content: space-between; gap: 8px; white-space: nowrap; }
 .viewer svg { display: block; width: 100%; aspect-ratio: 1360 / 1500; }
-.badge { font: 700 var(--fs-label) -apple-system, sans-serif; border-radius: 999px; padding: .25em .8em; }
-.badge.built { color: var(--ok); background: #e3f3e8; }
-.badge.next { color: var(--muted); background: #ebe9e2; }
+.badge { font: 700 var(--fs-label) var(--display); letter-spacing: .06em; border-radius: 999px; padding: .2em .8em; }
+.badge.built { color: var(--ok); background: rgb(47 191 113 / .14); }
+.badge.next { color: var(--muted); background: var(--card); border: 1px solid var(--line); }
 
 /* Loop diagram, status lists, end card */
 .loop text { font-family: "Barlow Semi Condensed", sans-serif; font-weight: 800; text-transform: uppercase; letter-spacing: .03em; }
 .lists { position: absolute; display: grid; gap: var(--gap-m) calc(var(--gap-m) * 2); align-content: start; }
 body.tall .chips { grid-template-columns: 1fr 1fr; }
 body.tall .chip { font-size: calc(var(--fs-chip) * .9); }
-.list h3 { font: 800 var(--fs-body) var(--display); letter-spacing: .04em; text-transform: uppercase; margin-bottom: var(--gap-s); }
-.list li { list-style: none; font-size: var(--fs-chip); margin-top: .45em; opacity: 0; display: flex; gap: .55em; }
+.list h3 { font: 800 var(--fs-body) var(--display); letter-spacing: .04em; text-transform: uppercase; margin-bottom: var(--gap-s); color: var(--warm); }
+.list li { list-style: none; font-size: var(--fs-chip); margin-top: .45em; opacity: 0; display: flex; gap: .55em; color: var(--text); }
 .list li b { font-weight: 800; }
 .list.built b { color: var(--ok); }
-.list.next b { color: var(--accent); }
-.end { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; text-align: center; gap: var(--gap-m); background: var(--paper); }
+.list.next b { color: var(--ai); }
+.end { position: absolute; inset: 0; z-index: 7; display: grid; place-content: center; justify-items: center; text-align: center; gap: var(--gap-m); background: #F5F7FA; color: #0F2240; }
 .end .big { font: 800 calc(var(--fs-title) * 1.3)/1 var(--display); letter-spacing: .01em; text-transform: uppercase; }
-.end .big span { color: var(--accent); }
-.end .url { font: 700 var(--fs-body) var(--sans); color: var(--accent); }
-.end .small { font-size: var(--fs-chip); color: var(--muted); }
-.end .by { font: 800 calc(var(--fs-chapter) * 1.3)/1 var(--display); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-top: calc(var(--gap-m) * 1.6); }
+.end .big span { color: #1F4E8C; }
+.end .url { font: 700 var(--fs-body) var(--sans); color: #1F4E8C; }
+.end .small { font-size: var(--fs-chip); color: #4A5A72; }
+.end .by { font: 800 calc(var(--fs-chapter) * 1.3)/1 var(--display); letter-spacing: .08em; text-transform: uppercase; color: #4A5A72; margin-top: calc(var(--gap-m) * 1.6); }
 .end img { width: var(--end-logo); margin-top: calc(var(--gap-s) * -1); }
 
 /* Hegwaldr: the logo large at the start, then in the top left corner */
 #corner { position: absolute; z-index: 5; }
-#intro { position: absolute; inset: 0; z-index: 6; display: grid; place-content: center; justify-items: center; text-align: center; background: var(--paper); opacity: 0; }
+#intro { position: absolute; inset: 0; z-index: 6; display: grid; place-content: center; justify-items: center; text-align: center; background: radial-gradient(#0B1F3A, #0E1A2B 70%); opacity: 0; }
 #intro img { width: var(--intro-logo); margin-bottom: calc(var(--gap-m) * 1.1); }
-#intro .by { font: 800 calc(var(--fs-title) * .72)/1 var(--display); letter-spacing: .06em; text-transform: uppercase; }
-#intro .by b { color: var(--accent); font-weight: 800; }
+#intro .by { font: 800 calc(var(--fs-title) * .72)/1 var(--display); letter-spacing: .06em; text-transform: uppercase; color: var(--text); }
+#intro .by b { color: var(--warm); font-weight: 800; }
 #intro .slogan { font-size: var(--fs-body); color: var(--muted); margin-top: var(--gap-m); }
-.sign text { font-family: -apple-system, "Helvetica Neue", sans-serif; fill: #1d1d1b; }
 
-/* Chapter rail */
-#rail { position: absolute; display: flex; gap: 10px; justify-content: center; }
-#rail div { font: 700 var(--fs-rail) var(--display); letter-spacing: .06em; text-transform: uppercase; color: #9DAEC4; padding: .35em .75em; border-radius: 6px; border: 2px solid transparent; white-space: nowrap; }
-#rail div.on { color: var(--ink); border-color: var(--gul); background: var(--gul); }
-#rail div.done { color: var(--ink); }
+/* Step rail */
+#rail { position: absolute; z-index: 5; display: flex; gap: 6px; justify-content: center; left: 50%; transform: translateX(-50%); padding: 6px 10px; border-radius: 999px; background: rgb(11 31 58 / .92); border: 1px solid var(--line); }
+#rail div { font: 700 var(--fs-rail) var(--display); letter-spacing: .06em; text-transform: uppercase; color: rgb(232 238 246 / .45); padding: .32em .7em; border-radius: 999px; border: 2px solid transparent; white-space: nowrap; }
+#rail div.done { color: rgb(255 255 255 / .82); }
+#rail div.on { color: var(--on-gul); background: var(--warm); }
 </style>
 </head>
 <body>
+<svg id="bg" xmlns="http://www.w3.org/2000/svg"></svg>
 <div id="rail"></div>
-<img id="corner" src="../brand/hegwaldr-lockup-color.svg" alt="Hegwaldr">
-<div id="intro"><img src="../brand/hegwaldr-lockup-color.svg" alt="Hegwaldr"><div class="by"></div><div class="slogan"></div></div>
+<img id="corner" src="../brand/hegwaldr-lockup-color-dark.svg" alt="Hegwaldr">
+<div id="intro"><img src="../brand/hegwaldr-lockup-color-dark.svg" alt="Hegwaldr"><div class="by"></div><div class="slogan"></div></div>
 <script>
 const Q = new URLSearchParams(location.search);
-const LANG = Q.get("lang") === "en" ? "en" : "sv";
+const LANG = "sv";
 const W = +(Q.get("w") || 1920), H = +(Q.get("h") || 1080);
 const LAND = W > H;
 document.documentElement.lang = LANG;
@@ -131,11 +125,11 @@ document.body.classList.add(LAND ? "wide" : "tall");
 
 // Layout per format: caption box, stage box, chapter rail, type sizes.
 const L = LAND ? {
-  cap: [100, 200, 640, 740], stage: [760, 70, 1100, 900], rail: [0, 1000, 1920, 50], logo: [94, 52, 96], intro: 820, end: 560,
-  fs: { chapter: 27, title: 80, body: 34, chip: 27, label: 21, bar: 15, rail: 21 }, gap: { s: 16, m: 30, dev: 44 },
+  cap: [90, 210, 640, 740], stage: [760, 60, 1100, 920], rail: 1012, back: 760, logo: [84, 56, 104], intro: 860, end: 620,
+  fs: { chapter: 27, title: 72, body: 33, chip: 26, label: 21, bar: 15, rail: 20 }, gap: { s: 16, m: 30, dev: 44 },
 } : {
-  cap: [70, 152, 940, 380], stage: [40, 572, 1000, 690], rail: [0, 1278, 1080, 50], logo: [62, 28, 104], intro: 800, end: 600,
-  fs: { chapter: 25, title: 64, body: 30, chip: 25, label: 20, bar: 14, rail: 18 }, gap: { s: 12, m: 22, dev: 30 },
+  cap: [70, 156, 940, 380], stage: [40, 470, 1000, 794], low: [40, 566, 1000, 698], rail: 1284, back: 560, logo: [62, 30, 104], intro: 800, end: 640,
+  fs: { chapter: 25, title: 62, body: 29, chip: 24, label: 19, bar: 14, rail: 17 }, gap: { s: 12, m: 22, dev: 30 },
 };
 const rs = document.documentElement.style;
 for (const [k, v] of Object.entries(L.fs)) rs.setProperty(`--fs-${k}`, v + "px");
@@ -180,42 +174,6 @@ const TX = {
     end_t: "Rita du.\nVi ritar digitalt.", end_s: "rmink är gratis och öppen källkod",
     concept: "koncept", by: "av", slogan: "Ristat för att hålla.",
   },
-  en: {
-    intro_t: "From hand sketch\nto clean drawing", intro_b: "An idea for rmink, and how far we have come.",
-    prob_t: "Drawings get discussed in rounds",
-    prob_1: "Someone sketches by hand", prob_2: "You talk about one part at a time", prob_3: "Then it all gets redrawn. Again.",
-    idea_t: "Turn it around", idea_b: "Sketch on the tablet and get a clean drawing back. Mark it up, and the next revision follows.",
-    loop: ["Sketch", "Clean up", "Mark up", "New revision"],
-    ch: ["Clean drawing", "Review", "Variants", "Detail", "Paper sketch", "Export"],
-    c1a_t: "The sketch becomes data", c1a_b: "rmink reads every stroke and splits the sketch into groups. Long strokes become lines and circles with exact coordinates.",
-    c1b_t: "Claude interprets", c1b_b: "What is a wall, a measurement, a post? The legend in the corner says what the symbols mean.",
-    m_walls: "Walls V1–V4", m_dims: "Measurements 4800 and 3600", m_cols: "Posts P1–P4", m_drain: "Drain, blue pen = plumbing", m_el: "Outlet, red pen = electrical", m_leg: "Legend",
-    c1c_t: "Clean drawing, revision 1", c1c_b: "Straight lines and corners, dimension lines with arrows, symbols, a legend and a title block. As real pen strokes on the tablet.",
-    c1c_ok: "✓ 4800 and 3600 match the sketch",
-    c1d_t: "With and without colour", c1d_b: "Paper Pro shows categories in colour. rm2 and Paper Pure tell them apart by line type and width.",
-    c2a_t: "Mark it up with the pen", c2a_b: "Ring the post and write a question. Cross out the drain. No forms.",
-    c2b_t: "Only what is new gets read", c2b_b: "rmink recognises its own strokes and leaves your marks to Claude.",
-    c2b_1: "Cross over the drain: remove it", c2b_2: "Ring and “MOVE 200?”: a question",
-    c2c_t: "Revision 2", c2c_b: "The drain is gone. The question about the post becomes remark 1. The log shows what changed.",
-    c3a_t: "Two proposals side by side", c3a_b: "Beam along or across? Claude makes both from the same drawing.",
-    c3b_t: "Compare", c3b_b: "The variants are data, so you can measure them.",
-    cmp_beams: "Beams", cmp_posts: "New posts", cmp_span: "Largest span", cmp_len: "Beam length",
-    c3c_t: "Choose with the pen", c3c_b: "Cross out A, tick B. B becomes revision 3, and the log says why.",
-    c4a_t: "Zoom in on a corner", c4a_b: "Ring the corner at the post and write DETAIL.",
-    c4b_t: "A detail page at 1:5", c4b_b: "The 90 × 90 post and 45 mm walls at their real size. The overview gets a ring A pointing there.",
-    c4c_t: "Keep going in the detail", c4c_b: "Sketch an angle bracket. It is drawn clean, and the question about its type becomes a remark.",
-    c5a_t: "No tablet with you?", c5a_b: "Photograph the paper sketch with your phone, right in rmink.",
-    c5b_t: "Ink from the photo", c5b_b: "The same photo conversion rmink has today. The table and the paper edge do not become ink.",
-    c5c_t: "Clean drawing on the tablet", c5c_b: "The photo is interpreted like a tablet sketch and sent to your reMarkable.",
-    c6a_t: "Share without a tablet", c6a_b: "Every format is drawn from the same model, so the next revision follows everywhere.",
-    svg: "SVG · share now", pdf: "PDF · 1:25 on A4", dxf: "DXF · layers in mm",
-    built: "built", next: "next step",
-    st_t: "Where are we?", st_built: "Built in phase 1", st_next: "Next steps",
-    b1: "Reading pages from the tablet and cloud", b2: "Grouping and clean drawing", b3: "Review rounds and revisions", b4: "Colour and greyscale", b5: "SVG export and phone photos",
-    n1: "Test on a real rm2", n2: "Real sketches from you", n3: "Clean drawings in the web app", n4: "Variants, detail views, PDF and DXF",
-    end_t: "You sketch.\nWe draw it clean.", end_s: "rmink is free and open source",
-    concept: "concept", by: "by", slogan: "Carved to last.",
-  },
 };
 const T = TX[LANG];
 
@@ -231,6 +189,7 @@ function h(html) { const t = document.createElement("template"); t.innerHTML = h
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 const ease = x => (x < 0.5 ? 2 * x * x : 1 - (-2 * x + 2) ** 2 / 2);
 const ramp = (t, a, b) => ease(clamp((t - a) / (b - a)));
+const lin = (t, a, b) => clamp((t - a) / (b - a));
 const window_ = (t, a, b, f = 0.4) => Math.min(ramp(t, a, a + f), 1 - ramp(t, b - f, b));
 
 function ink(svg, paths, colour) {
@@ -278,44 +237,126 @@ function shield(parent, x, y, height, stroke, sw) {
   el("path", { d: "M26 53 L32 58 L39 51" }, m);
   return g;
 }
-// `bottom` is where the title block's last line ends on the page (device px).
-function sign(svg, bottom, x0 = 60) {
-  const y = bottom + 36, g = el("g", { class: "sign", opacity: 0 }, svg);
-  el("text", { x: x0, y: y + 36, "font-size": 17, "letter-spacing": 1.5 }, g).textContent = "RMINK AV";
-  shield(g, x0 + 104, y, 56, "#1d1d1b", 2);
-  el("text", { x: x0 + 104 + 39 + 12, y: y + 36, "font-size": 23, "letter-spacing": 2 }, g).textContent = "HEGWALDR";
-  return g;
+// Ink the pen writes: one stroke after the other, each for as long as it is.
+// Returns the pen tip (page px) while a stroke is being drawn.
+function write(g, p) {
+  if (!g._len) { g._len = g._p.map(x => x.getTotalLength() + 40); g._sum = g._len.reduce((a, b) => a + b, 0); }
+  let at = p * g._sum, tip = null, done = -1;
+  g._p.forEach((path, i) => {
+    const f = clamp(at / (g._len[i] - 40)); at -= g._len[i];
+    path.style.strokeDashoffset = 1 - f;
+    if (f >= 1) done = i;
+    else if (f > 0) { const pt = path.getPointAtLength((g._len[i] - 40) * f); tip = [pt.x, pt.y]; }
+  });
+  if (p <= 0 || p >= 1) return null;
+  if (!tip) { const i = Math.max(done, 0), pt = g._p[i].getPointAtLength(done < 0 ? 0 : g._len[i] - 40); tip = [pt.x, pt.y]; }
+  return [tip[0], tip[1], p];
 }
-const bottomOf = paths => Math.max(...paths.flatMap(p => (p.d.match(/-?\d+\.?\d*/g) || []).filter((_, i) => i % 2).map(Number)));
 
 // Device sizes: fit `aspects` (w/h incl. frame) side by side in the stage.
+let STAGE = L.stage;   // the stage of the scene being built
 function sizes(aspects, extraH = 46) {
-  const [, , sw, sh] = L.stage;
+  const [, , sw, sh] = STAGE;
   const gap = L.gap.dev * (aspects.length - 1);
   const hFit = Math.min(sh - extraH, (sw - gap) / aspects.reduce((a, b) => a + b, 0));
   return aspects.map(a => a * hFit);
 }
-const TAB = 0.86, PHONE = 0.69, VIEW = 0.88;
-function tablet(stage, width, bar, label, viewBox = "40 120 1360 1500") {
-  const d = h(`<div class="dev"><div class="tablet"><div class="screen"><div class="bar"><span></span><span></span></div></div></div><div class="lbl"></div></div>`);
-  d.querySelector(".tablet").style.width = width + "px";
-  const [a, b] = d.querySelectorAll(".bar span");
-  a.textContent = bar[0]; b.textContent = bar[1] || "";
-  d.querySelector(".lbl").textContent = label || "";
-  const svg = el("svg", { viewBox }, d.querySelector(".screen"));
+// reMarkable 2 as in the läxa video: light grey frame, a darker spine down the left,
+// the toolbar down the left of the screen. The page is a part of rmink's own page (page px).
+const TBAR = 104, BEZ = 46, LEFT = 88, PAGE = [1360, 1780];
+const FRAME = [LEFT + TBAR + PAGE[0] + BEZ, PAGE[1] + 2 * BEZ];
+const TAB = FRAME[0] / FRAME[1], PHONE = 0.69, VIEW = 0.88;
+const PAPER = "#ecebe6", INK = "#1d1d1b";
+const ICONS = [
+  [30, ["M-7 -7 L7 7 M7 -7 L-7 7", "M-11 0 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0"]],
+  [86, ["M-9 10 L-6 1 L5 -10 L11 -4 L0 7 Z", "M2 -7 L8 -1"]],
+  [132, ["M-8 -8 H8 M0 -8 V9 M-3 9 H3"]],
+  [178, ["M-9 3 L2 -8 L10 0 L-1 10 H-6 Z", "M-4 -2 L4 6"]],
+  [224, ["M-9 -5 V-9 H-5 M-1 -9 H3 M7 -9 H9 V-5 M9 -1 V3 M9 7 V9 H5 M1 9 H-3 M-7 9 H-9 V5 M-9 1 V-2"]],
+  [270, ["M-8 -2 C-2 -9 9 -6 9 4", "M-8 -9 V-2 H-1"]],
+  [316, ["M8 -2 C2 -9 -9 -6 -9 4", "M8 -9 V-2 H1"]],
+  [578, ["M-9 -9 H-2 V-2 H-9 Z M2 -9 H9 V-2 H2 Z M-9 2 H-2 V9 H-9 Z M2 2 H9 V9 H2 Z"]],
+  [624, ["M-9 -9 H1 L10 0 L0 10 L-9 1 Z", "M-4 -4 h.1"]],
+  [670, ["M0 -10 L10 -5 L0 0 L-10 -5 Z", "M-10 0 L0 5 L10 0", "M-10 5 L0 10 L10 5"]],
+  [716, ["M0 5 V-9 M-5 -5 L0 -10 L5 -5", "M-9 1 V9 H9 V1"]],
+  [762, ["M-8 0 h.1 M0 0 h.1 M8 0 h.1"]],
+];
+// The hand's origin is the pen tip.
+function penHand(parent) {
+  const sleeve = "#1F4E8C", sleeve2 = "#3A6DB5", skin = "#e7b48f";
+  const g = el("g", { display: "none" }, parent);
+  el("path", { d: "M92 74 C170 150 260 240 420 400", fill: "none", stroke: sleeve, "stroke-width": 92, "stroke-linecap": "round" }, g);
+  for (const d of [165, 235, 305]) el("path", { d: `M${60 + d} ${50 + d} l40 -42 M${60 + d} ${50 + d} l-40 42`, stroke: sleeve2, "stroke-width": 20, "stroke-linecap": "round" }, g);
+  el("path", { d: "M46 22 C74 -8 124 6 138 42 C150 74 124 112 90 112 C54 110 26 60 46 22Z", fill: skin }, g);
+  el("line", { x1: 3, y1: -4, x2: 148, y2: -128, stroke: "#3b3c3f", "stroke-width": 12, "stroke-linecap": "round" }, g);
+  el("line", { x1: 138, y1: -119, x2: 150, y2: -130, stroke: "#5a5c60", "stroke-width": 12, "stroke-linecap": "round" }, g);
+  el("path", { d: "M0 0 L9 -15 L20 -2 Z", fill: "#1d1d1b" }, g);
+  el("path", { d: "M34 12 C46 -6 66 -22 82 -14", fill: "none", stroke: skin, "stroke-width": 25, "stroke-linecap": "round" }, g);
+  el("path", { d: "M44 30 C56 14 78 -2 100 2", fill: "none", stroke: skin, "stroke-width": 25, "stroke-linecap": "round" }, g);
+  el("path", { d: "M58 46 C78 44 100 30 118 30", fill: "none", stroke: skin, "stroke-width": 23, "stroke-linecap": "round" }, g);
+  el("path", { d: "M66 -26 C80 -8 62 22 40 26", fill: "none", stroke: "#000", "stroke-opacity": .1, "stroke-width": 3 }, g);
+  return g;
+}
+let tabN = 0;
+// `name` is the notebook's name and `note` what is on it; both stand under the tablet.
+function tablet(stage, width, bar, label, viewBox = "40 120 1360 1780") {
+  const [vx, vy, vw, vh] = viewBox.split(" ").map(Number), id = "tb" + ++tabN;
+  const d = h(`<div class="dev"><div class="lbl"><span class="k"></span><span class="a"></span><span class="b"></span></div></div>`);
+  const out = el("svg", { class: "tab", viewBox: `0 0 ${FRAME[0]} ${FRAME[1]}`, width, height: width / TAB });
+  d.insertBefore(out, d.firstChild);
+  const defs = el("defs", {}, out);
+  const sp = el("linearGradient", { id: id + "s", x1: 0, y1: 0, x2: 1, y2: 0 }, defs);
+  [[0, "#3e4044"], [.45, "#6a6c70"], [1, "#4a4c50"]].forEach(([o, c]) => el("stop", { offset: o, "stop-color": c }, sp));
+  const sh = el("filter", { id: id + "d", x: "-20%", y: "-20%", width: "140%", height: "150%" }, defs);
+  el("feDropShadow", { dx: 0, dy: 44, stdDeviation: 48, "flood-color": "#000", "flood-opacity": .55 }, sh);
+  el("rect", { width: FRAME[0], height: FRAME[1], rx: 34, fill: "#d6d4ce", filter: `url(#${id}d)` }, out);
+  el("path", { d: `M58 0 H34 a34 34 0 0 0 -34 34 V${FRAME[1] - 34} a34 34 0 0 0 34 34 H58 Z`, fill: `url(#${id}s)` }, out);
+  el("rect", { x: LEFT - 4, y: BEZ - 4, width: TBAR + vw + 8, height: vh + 8, fill: "#bdbbb5" }, out);
+  el("rect", { x: LEFT, y: BEZ, width: TBAR + vw, height: vh, fill: PAPER }, out);
+  el("line", { x1: LEFT + TBAR, y1: BEZ, x2: LEFT + TBAR, y2: BEZ + vh, stroke: INK, "stroke-width": 3 }, out);
+  const k = TBAR / 46;
+  for (const [y, paths] of ICONS) {
+    const g = el("g", { transform: `translate(${LEFT + TBAR / 2} ${BEZ + y * vh / 800}) scale(${k})`, fill: "none", stroke: INK, "stroke-width": 2, "stroke-linecap": "round", "stroke-linejoin": "round" }, out);
+    paths.forEach(p => el("path", { d: p }, g));
+  }
+  const svg = el("svg", { x: LEFT + TBAR, y: BEZ, width: vw, height: vh, viewBox }, out);
+  // The hand lies over the frame too, in the page's own px.
+  const over = el("g", { transform: `translate(${LEFT + TBAR - vx} ${BEZ - vy})` }, out);
+  const hand = penHand(over);
+  const [kk, a, b] = d.querySelectorAll(".lbl span");
+  kk.textContent = label || ""; a.textContent = bar[0]; b.textContent = bar[1] || "";
   stage.appendChild(d);
-  return { d, svg, bar: [a, b] };
+  const tb = { d, out, svg, bar: [a, b], hand, lbl: d.querySelector(".lbl"),
+    // Put the pen at `tip` (page px and how far the writing has come), or take it away.
+    pen(tip) {
+      if (!tip) { hand.setAttribute("display", "none"); return; }
+      const away = ease(Math.max(1 - tip[2] / .06, (tip[2] - .94) / .06, 0));
+      hand.setAttribute("display", "inline");
+      hand.setAttribute("transform", `translate(${tip[0] + away * 900} ${tip[1] + away * 700}) scale(1.55)`);
+    },
+    // Come close: grow by `k` around the page point (x, y), which stays where it is.
+    zoom(z, kMax, x, y) {
+      const fx = (LEFT + TBAR + x - vx) / FRAME[0], fy = (BEZ + y - vy) / FRAME[1];
+      out.style.transformOrigin = `${fx * 100}% ${fy * 100}%`;
+      out.style.transform = `scale(${1 + (kMax - 1) * z})`;
+      tb.lbl.style.opacity = 1 - z;
+    } };
+  return tb;
 }
 
 /* ---------- scenes ---------- */
 const scenes = [];
 const FADE = 0.45;
-function scene(start, len, chapter, build) {
-  const root = h(`<div class="scene"><div class="cap"></div><div class="stage"></div></div>`);
+// `low`: the caption carries a list or a table, so the standing format starts the stage lower.
+function scene(start, len, chapter, build, low = false) {
+  const root = h(`<div class="scene"><div class="capBack"></div><div class="cap"></div><div class="stage"></div></div>`);
   document.body.appendChild(root);
   const cap = root.querySelector(".cap"), stage = root.querySelector(".stage");
-  place(cap, L.cap); place(stage, L.stage);
-  const s = { start, end: start + len, chapter, root, cap, stage, beats: [] };
+  STAGE = low && L.low ? L.low : L.stage;
+  place(cap, L.cap); place(stage, STAGE);
+  const back = root.querySelector(".capBack");
+  back.style[LAND ? "width" : "height"] = L.back + "px";
+  const s = { start, end: start + len, chapter, root, cap, stage, back, beats: [] };
   s.update = build(s) || (() => {});
   scenes.push(s);
   return s.end;
@@ -347,25 +388,27 @@ function build() {
   t = scene(t, 7, -1, s => {
     beat(s, 0, capHTML("rmink", T.intro_t, T.intro_b));
     const [w] = sizes([TAB]);
-    const tb = tablet(s.stage, w, [LANG === "sv" ? "Altan · sida 1" : "Altan · page 1", ""]);
+    const tb = tablet(s.stage, w, ["Altan · sida 1", ""]);
     const sk = ink(tb.svg, D.sketch);
-    return lt => { beats(s, lt); draw(sk, ramp(lt, 0.3, 6.2)); };
+    return lt => { beats(s, lt); tb.pen(write(sk, lin(lt, 1.2, 6.5))); };
   });
 
   // Problem.
   t = scene(t, 10, -1, s => {
     beat(s, 0, capHTML("", T.prob_t, "", `<div class="bullets">${[T.prob_1, T.prob_2, T.prob_3].map((x, i) => `<div class="bullet"><i>${i + 1}</i>${x}</div>`).join("")}</div>`));
     const [w] = sizes([TAB]);
-    const tb = tablet(s.stage, w, [LANG === "sv" ? "Altan · sida 1" : "Altan · page 1", ""]);
+    const tb = tablet(s.stage, w, ["Altan · sida 1", ""]);
     const sk = ink(tb.svg, D.sketch); draw(sk, 1);
     const mk = ink(tb.svg, D.marks);
     const bl = [...s.cap.querySelectorAll(".bullet")];
     return lt => {
       beats(s, lt);
       bl.forEach((b, i) => (b.style.opacity = ramp(lt, 1 + i * 2.2, 1.6 + i * 2.2)));
-      draw(mk, ramp(lt, 4, 8));
+      tb.pen(write(mk, lin(lt, 3.6, 8.4)));
+      const z = Math.min(ramp(lt, 2.8, 3.8), 1 - ramp(lt, 8.6, 9.4));
+      tb.zoom(z, LAND ? 1.3 : 1.4, 825, 812); s.back.style.opacity = clamp(z * 4);
     };
-  });
+  }, true);
 
   // The idea as a loop.
   t = scene(t, 10, -1, s => {
@@ -373,13 +416,13 @@ function build() {
     const size = Math.min(L.stage[2], L.stage[3]) * 0.92;
     const svg = el("svg", { viewBox: "-300 -300 600 600", width: size, height: size, class: "loop" }, s.stage);
     const R = 190, nodes = [];
-    el("circle", { cx: 0, cy: 0, r: R, fill: "none", stroke: "#D5DDE8", "stroke-width": 6 }, svg);
-    const arc = el("path", { d: `M0 ${-R} A${R} ${R} 0 1 1 -0.01 ${-R}`, fill: "none", stroke: "#1F4E8C", "stroke-width": 8, "stroke-linecap": "round", pathLength: 1, "stroke-dasharray": 1, "stroke-dashoffset": 1 }, svg);
+    el("circle", { cx: 0, cy: 0, r: R, fill: "none", stroke: "#2A3A52", "stroke-width": 6 }, svg);
+    const arc = el("path", { d: `M0 ${-R} A${R} ${R} 0 1 1 -0.01 ${-R}`, fill: "none", stroke: "#FFD633", "stroke-width": 8, "stroke-linecap": "round", pathLength: 1, "stroke-dasharray": 1, "stroke-dashoffset": 1 }, svg);
     T.loop.forEach((label, i) => {
       const a = -Math.PI / 2 + i * Math.PI / 2, x = R * Math.cos(a), y = R * Math.sin(a);
       const g = el("g", { opacity: 0.25 }, svg);
-      el("circle", { cx: x, cy: y, r: 62, fill: "#fff", stroke: "#1F4E8C", "stroke-width": 5 }, g);
-      el("text", { x, y: y + 8, "text-anchor": "middle", "font-size": label.length > 9 ? 20 : 24, fill: "#0F2240" }, g).textContent = label;
+      el("circle", { cx: x, cy: y, r: 62, fill: "#16253A", stroke: "#3A6DB5", "stroke-width": 5 }, g);
+      el("text", { x, y: y + 8, "text-anchor": "middle", "font-size": label.length > 9 ? 20 : 24, fill: "#E8EEF6" }, g).textContent = label;
       nodes.push(g);
     });
     return lt => {
@@ -399,7 +442,7 @@ function build() {
     beat(s, 0, capHTML(chap(0), T.c1a_t, T.c1a_b));
     beat(s, 6.5, capHTML(chap(0), T.c1b_t, T.c1b_b, `<div class="chips">${MEAN.map(([ids, txt]) => `<div class="chip"><code>${ids.map(i => "#" + i).join(" ")}</code>${txt}</div>`).join("")}</div>`));
     const [w] = sizes([TAB]);
-    const tb = tablet(s.stage, w, [LANG === "sv" ? "Altan · sida 1" : "Altan · page 1", "rmink"]);
+    const tb = tablet(s.stage, w, ["Altan · sida 1", "21 grupper"]);
     const sk = ink(tb.svg, D.sketch); draw(sk, 1);
     const bx = boxes(tb.svg, D.groups);
     const chips = [...s.cap.querySelectorAll(".chip")];
@@ -411,37 +454,33 @@ function build() {
       chips.forEach((c, i) => { c.classList.toggle("on", i === k); c.classList.toggle("done", i < k); });
       hot(bx, k >= 0 && k < MEAN.length ? MEAN[k][0] : []);
     };
-  });
+  }, true);
 
   // 1 · clean revision 1.
   t = scene(t, 12, 0, s => {
     beat(s, 0, capHTML(chap(0), T.c1c_t, T.c1c_b, `<div class="stamp">${T.c1c_ok}</div>`));
     const [w] = sizes([TAB]);
-    const tb = tablet(s.stage, w, [LANG === "sv" ? "Altan r1 · sida 1" : "Altan r1 · page 1", LANG === "sv" ? "Ritning r1" : "Drawing r1"]);
+    const tb = tablet(s.stage, w, ["Altan r1 · sida 1", "Ritning r1"]);
     const sk = ink(tb.svg, D.sketch); draw(sk, 1);
     const c1 = ink(tb.svg, D.clean1.pro);
-    const sg = sign(tb.svg, bottomOf(D.clean1.pro));
     const stamp = s.cap.querySelector(".stamp");
     return lt => {
       beats(s, lt);
       sk.style.opacity = 0.35 * (1 - ramp(lt, 2, 5));
       draw(c1, ramp(lt, 0.6, 7));
-      sg.setAttribute("opacity", ramp(lt, 6.6, 7.2));
       stamp.style.opacity = ramp(lt, 7.5, 8.2);
     };
-  });
+  }, true);
 
   // 1 · colour and greyscale.
   t = scene(t, 8, 0, s => {
     beat(s, 0, capHTML(chap(0), T.c1d_t, T.c1d_b));
     const ws = sizes([TAB, TAB]);
-    const a = tablet(s.stage, ws[0], ["Paper Pro", ""], "Paper Pro");
-    const b = tablet(s.stage, ws[1], ["reMarkable 2", ""], "rm2 · Paper Pure");
+    const a = tablet(s.stage, ws[0], ["Paper Pro", ""]);
+    const b = tablet(s.stage, ws[1], ["rm2 · Paper Pure", ""]);
     const ca = ink(a.svg, D.clean1.pro), cb = ink(b.svg, D.clean1.rm2, "mono");
     draw(ca, 1);
-    sign(a.svg, bottomOf(D.clean1.pro)).setAttribute("opacity", 1);
-    const sb = sign(b.svg, bottomOf(D.clean1.rm2));
-    return lt => { beats(s, lt); draw(cb, ramp(lt, 0.8, 5)); sb.setAttribute("opacity", ramp(lt, 4.6, 5.2)); };
+    return lt => { beats(s, lt); draw(cb, ramp(lt, 0.8, 5)); };
   });
 
   // 2 · review round.
@@ -450,30 +489,30 @@ function build() {
     beat(s, 6, capHTML(chap(1), T.c2b_t, T.c2b_b, `<div class="chips"><div class="chip mark done"><code>#1 #2</code>${T.c2b_1}</div><div class="chip mark done"><code>#3 #4</code>${T.c2b_2}</div></div>`));
     beat(s, 11.5, capHTML(chap(1), T.c2c_t, T.c2c_b));
     const [w] = sizes([TAB]);
-    const tb = tablet(s.stage, w, [LANG === "sv" ? "Altan r1 · sida 1" : "Altan r1 · page 1", LANG === "sv" ? "Lager: Kommentarer" : "Layer: Comments"]);
+    const tb = tablet(s.stage, w, ["Altan r1 · sida 1", "Lager: Kommentarer"]);
     const c1 = ink(tb.svg, D.clean1.pro); draw(c1, 1);
     const mk = ink(tb.svg, D.marks);
     const nb = boxes(tb.svg, D.newGroups, "new");
     const c2 = ink(tb.svg, D.clean2.pro);
-    const s1 = sign(tb.svg, bottomOf(D.clean1.pro)), s2 = sign(tb.svg, bottomOf(D.clean2.pro));
     return lt => {
       beats(s, lt);
-      draw(mk, ramp(lt, 1, 5));
+      tb.pen(write(mk, lin(lt, 1, 5.4)));
+      const z = Math.min(ramp(lt, 0.5, 1.4), 1 - ramp(lt, 9.6, 10.6));
+      tb.zoom(z, LAND ? 1.4 : 1.55, 825, 812); s.back.style.opacity = clamp(z * 4);
       const fadeOld = 1 - 0.7 * ramp(lt, 6.2, 7);
       const gone = 1 - ramp(lt, 11.2, 11.8);
-      s1.setAttribute("opacity", fadeOld * gone); s2.setAttribute("opacity", ramp(lt, 16, 16.6));
       c1.style.opacity = fadeOld * gone;
       mk.style.opacity = gone;
       pop(nb, ramp(lt, 7, 9)); nb.style.opacity = gone;
       draw(c2, ramp(lt, 11.8, 16.5));
-      tb.bar[0].textContent = lt < 11.5 ? (LANG === "sv" ? "Altan r1 · sida 1" : "Altan r1 · page 1") : (LANG === "sv" ? "Altan r2 · sida 1" : "Altan r2 · page 1");
-      tb.bar[1].textContent = lt < 6 ? (LANG === "sv" ? "Lager: Kommentarer" : "Layer: Comments") : lt < 11.5 ? (LANG === "sv" ? "rmink: nya streck" : "rmink: new strokes") : (LANG === "sv" ? "Ritning r2" : "Drawing r2");
+      tb.bar[0].textContent = lt < 11.5 ? ("Altan r1 · sida 1") : ("Altan r2 · sida 1");
+      tb.bar[1].textContent = lt < 6 ? ("Lager: Kommentarer") : lt < 11.5 ? ("rmink: nya streck") : ("Ritning r2");
     };
   });
 
   // 3 · variants.
   t = scene(t, 16, 2, s => {
-    const V = D2.compare, mm = v => v.toLocaleString(LANG === "sv" ? "sv-SE" : "en-GB") + " mm";
+    const V = D2.compare, mm = v => v.toLocaleString("sv-SE") + " mm";
     beat(s, 0, capHTML(`${chap(2)} · ${T.concept}`, T.c3a_t, T.c3a_b));
     beat(s, 6, capHTML(`${chap(2)} · ${T.concept}`, T.c3b_t, T.c3b_b, `<table class="cmp">
       <tr><th></th><th>A</th><th>B</th></tr>
@@ -483,9 +522,9 @@ function build() {
       <tr><td>${T.cmp_len}</td><td class="win">${mm(V.A.beam_mm)}</td><td>${mm(V.B.beam_mm)}</td></tr></table>`));
     beat(s, 10.5, capHTML(`${chap(2)} · ${T.concept}`, T.c3c_t, T.c3c_b));
     const ws = sizes([TAB, TAB]);
-    const pg = LANG === "sv" ? "sida" : "page";
-    const a = tablet(s.stage, ws[0], [`Altan r3 · ${pg} 1`, "A"], "A");
-    const b = tablet(s.stage, ws[1], [`Altan r3 · ${pg} 2`, "B"], "B");
+    const pg = "sida";
+    const a = tablet(s.stage, ws[0], [`Altan r3 · ${pg} 1`, ""], "A");
+    const b = tablet(s.stage, ws[1], [`Altan r3 · ${pg} 2`, ""], "B");
     const as = ink(a.svg, D2.A.pro.same), an = ink(a.svg, D2.A.pro.new);
     const bs = ink(b.svg, D2.B.pro.same), bn = ink(b.svg, D2.B.pro.new);
     draw(as, 1); draw(bs, 1);
@@ -494,14 +533,14 @@ function build() {
     return lt => {
       beats(s, lt);
       draw(an, ramp(lt, 1, 5)); draw(bn, ramp(lt, 1.4, 5.4));
-      draw(ma, ramp(lt, 11, 12.6)); draw(mb, ramp(lt, 12.4, 14));
+      a.pen(write(ma, lin(lt, 10.9, 12.5))); b.pen(write(mb, lin(lt, 12.4, 14.1)));
       const fade = 1 - 0.8 * ramp(lt, 14.2, 15);
       [as, an, ma].forEach(g => (g.style.opacity = fade));
       draw(fs, ramp(lt, 14.4, 15.8));
-      if (lt > 14.2) { b.bar[0].textContent = `Altan r3 · ${pg} 1`; b.bar[1].textContent = LANG === "sv" ? "Beslut" : "Decision"; }
-      else { b.bar[0].textContent = `Altan r3 · ${pg} 2`; b.bar[1].textContent = "B"; }
+      if (lt > 14.2) { b.bar[0].textContent = `Altan r3 · ${pg} 1`; b.bar[1].textContent = "Beslut"; }
+      else { b.bar[0].textContent = `Altan r3 · ${pg} 2`; b.bar[1].textContent = ""; }
     };
-  });
+  }, true);
 
   // 4 · detail view.
   t = scene(t, 16, 3, s => {
@@ -509,24 +548,22 @@ function build() {
     beat(s, 5, capHTML(`${chap(3)} · ${T.concept}`, T.c4b_t, T.c4b_b));
     beat(s, 10.5, capHTML(`${chap(3)} · ${T.concept}`, T.c4c_t, T.c4c_b));
     const ws = sizes([TAB, TAB]);
-    const pg = LANG === "sv" ? "sida" : "page";
-    const a = tablet(s.stage, ws[0], [`Altan · ${pg} 1`, ""], LANG === "sv" ? "översikt" : "overview");
-    const b = tablet(s.stage, ws[1], [`Altan · ${pg} 2`, LANG === "sv" ? "detalj A" : "detail A"], LANG === "sv" ? "detalj A · 1:5" : "detail A · 1:5");
+    const pg = "sida";
+    const a = tablet(s.stage, ws[0], [`Altan · ${pg} 1`, "översikt"]);
+    const b = tablet(s.stage, ws[1], [`Altan · ${pg} 2`, "detalj A · 1:5"]);
     const o3 = ink(a.svg, D3.ov3.pro); draw(o3, 1);
     const m1 = ink(a.svg, D3.marks1);
     const o4 = ink(a.svg, D3.ov4.pro.new);
     const d4 = ink(b.svg, D3.det4.pro);
     const m2 = ink(b.svg, D3.marks2);
     const d5 = ink(b.svg, D3.det5.pro.new);
-    const s4 = sign(b.svg, bottomOf(D3.det4.pro)), s5 = sign(b.svg, bottomOf(D3.det5.pro.new));
     return lt => {
       beats(s, lt);
-      s4.setAttribute("opacity", Math.min(ramp(lt, 9.2, 9.8), 1 - ramp(lt, 13.4, 14))); s5.setAttribute("opacity", ramp(lt, 15.2, 15.8));
-      draw(m1, ramp(lt, 0.8, 3.6));
+      a.pen(write(m1, lin(lt, 0.8, 3.8)));
       m1.style.opacity = 1 - ramp(lt, 5, 5.6);
       draw(o4, ramp(lt, 5.4, 7));
       draw(d4, ramp(lt, 5.6, 9.6));
-      draw(m2, ramp(lt, 10.8, 13));
+      b.pen(write(m2, lin(lt, 10.8, 13.2)));
       m2.style.opacity = 1 - ramp(lt, 13.4, 14);
       draw(d5, ramp(lt, 13.6, 15.6));
     };
@@ -538,24 +575,24 @@ function build() {
     beat(s, 5, capHTML(`${chap(4)}`, T.c5b_t, T.c5b_b));
     beat(s, 10.5, capHTML(`${chap(4)}`, T.c5c_t, T.c5c_b));
     const [wp, wt] = sizes([PHONE, TAB]);
-    const ph = h(`<div class="dev"><div class="phone"><div class="pscreen"><div class="pbar">rmink.vercel.app</div><img><div class="toast"></div></div></div><div class="lbl">${LANG === "sv" ? "mobilen" : "phone"}</div></div>`);
+    const ph = h(`<div class="dev"><div class="phone"><div class="pscreen"><div class="pbar">rmink.vercel.app</div><img><div class="toast"></div></div></div><div class="lbl">${"mobilen"}</div></div>`);
     ph.querySelector(".phone").style.width = wp + "px";
     ph.querySelector("img").src = D4.photo;
     s.stage.appendChild(ph);
     const toast = ph.querySelector(".toast"), img = ph.querySelector("img");
-    const tb = tablet(s.stage, wt, ["Förråd", ""], LANG === "sv" ? "plattan" : "tablet", "40 190 1360 1500");
+    const tb = tablet(s.stage, wt, ["Förråd", ""], "", "40 190 1360 1780");
     const ik = ink(tb.svg, D4.ink, "mono");
     const cl = ink(tb.svg, D4.clean.pro);
     return lt => {
       beats(s, lt);
-      const msgs = [[0.8, "Take a photo"], [3, "Photo 2026-10-27 14.12.jpg"], [10.5, "Send to reMarkable"], [14, LANG === "sv" ? "Skickad ✓" : "Sent ✓"]];
+      const msgs = [[0.8, "Ta ett foto"], [3, "Foto 2026-10-27 14.12.jpg"], [10.5, "Skicka till reMarkable"], [14, "Skickad ✓"]];
       let m = ""; for (const [at, txt] of msgs) if (lt >= at) m = txt;
       toast.textContent = m; toast.style.opacity = m ? 1 : 0;
       img.style.opacity = 1 - 0.4 * ramp(lt, 5, 6);
       draw(ik, ramp(lt, 5.3, 9.6));
       ik.style.opacity = 1 - 0.85 * ramp(lt, 10.6, 11.6);
       draw(cl, ramp(lt, 11, 15));
-      tb.bar[0].textContent = lt < 10.5 ? (LANG === "sv" ? "Förhandsvisning" : "Preview") : (LANG === "sv" ? "Förråd r1 · sida 1" : "Förråd r1 · page 1");
+      tb.bar[0].textContent = lt < 10.5 ? ("Förhandsvisning") : ("Förråd r1 · sida 1");
     };
   });
 
@@ -585,7 +622,7 @@ function build() {
       cards.forEach((c, i) => (c.style.opacity = ramp(lt, 0.8 + i * 3.6, 1.4 + i * 3.6)));
       draw(g1, ramp(lt, 1, 4.2)); draw(g2, ramp(lt, 4.6, 7.8)); draw(g3, ramp(lt, 8.2, 11.4));
     };
-  });
+  }, true);
 
   // Status.
   t = scene(t, 12, 6, s => {
@@ -668,6 +705,25 @@ function cadView(svg) {
   return g;
 }
 
+/* ---------- the table ---------- */
+(function () {
+  const bg = document.getElementById("bg");
+  bg.setAttribute("viewBox", `0 0 ${W} ${H}`); bg.setAttribute("width", W); bg.setAttribute("height", H);
+  const defs = el("defs", {}, bg);
+  const wood = el("linearGradient", { id: "wood", x1: 0, y1: 0, x2: 1, y2: 0 }, defs);
+  [[0, "#0E1A2B"], [.5, "#0B1F3A"], [1, "#0E1A2B"]].forEach(([o, c]) => el("stop", { offset: o, "stop-color": c }, wood));
+  const pool = el("radialGradient", { id: "pool" }, defs);
+  [[0, "#7FA8DE", .30], [.5, "#3A6DB5", .11], [1, "#0E1A2B", 0]].forEach(([o, c, a]) => el("stop", { offset: o, "stop-color": c, "stop-opacity": a }, pool));
+  el("rect", { width: W, height: H, fill: "url(#wood)" }, bg);
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 30; i++) {
+    const y = i * H / 30 + rnd() * 18;
+    el("path", { d: `M0 ${y} C${W * .3} ${y + rnd() * 26 - 13} ${W * .6} ${y + rnd() * 26 - 13} ${W} ${y + rnd() * 16 - 8}`, fill: "none", stroke: "#16253A", "stroke-width": 1 + rnd() * 2, opacity: .5 }, bg);
+  }
+  const [x, y, w, hh] = L.stage;
+  el("ellipse", { cx: x + w / 2, cy: y + hh / 2, rx: w * .78, ry: hh * .82, fill: "url(#pool)" }, bg);
+})();
+
 /* ---------- chapter rail and seek ---------- */
 const corner = document.getElementById("corner"), intro = document.getElementById("intro");
 Object.assign(corner.style, { left: L.logo[0] + "px", top: L.logo[1] + "px", height: L.logo[2] + "px" });
@@ -675,8 +731,8 @@ intro.querySelector(".by").innerHTML = `<b>rmink</b> – ${T.by} Hegwaldr`;
 intro.querySelector(".slogan").textContent = T.slogan;
 function buildRail() {
   const rail = document.getElementById("rail");
-  place(rail, L.rail);
-  T.ch.forEach((c, i) => { const d = document.createElement("div"); d.textContent = `${i + 1} ${c}`; rail.appendChild(d); });
+  rail.style.top = L.rail + "px";
+  T.ch.forEach((c) => { const d = document.createElement("div"); d.textContent = c; rail.appendChild(d); });
 }
 window.seek = function (t) {
   let chapter = -1;

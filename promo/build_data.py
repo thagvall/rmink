@@ -98,13 +98,12 @@ def qr_codes() -> None:
 def main() -> None:
     qr_codes()
     data = {}
-    for lang in ("en", "sv"):
-        data[lang] = strokes_json(OUT / f"note-{lang}.jpg", "pro")
+    data["sv"] = strokes_json(OUT / "note-sv.jpg", "pro")
     data["face"] = strokes_json(
         OUT / "face.jpg", "pro", lambda cx, cy, c: "shirt" if cy > FACE_SHIRT_Y else "face",
         marks=FACE_MARKS,
     )  # fmt: skip
-    for key, text in (("wordmark", "rmink"), ("hello-en", "Hi!"), ("hello-sv", "Hej!")):
+    for key, text in (("wordmark", "rmink"), ("hello-sv", "Hej!")):
         img = OUT / f"{key}.png"
         handwriting(text, img)
         data[key] = strokes_json(img, "pro")

@@ -120,7 +120,7 @@ def video(lang: str, fmt: str) -> Path:
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("lang", choices=["en", "sv"])
+    ap.add_argument("lang", choices=["sv"])
     ap.add_argument("fmt", choices=list(FORMATS))
     ap.add_argument("--stills", help="comma-separated times in seconds")
     ap.add_argument("--cover", type=float, help="save one full-size frame")

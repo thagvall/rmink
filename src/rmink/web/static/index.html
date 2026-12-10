@@ -1,14 +1,14 @@
 <!doctype html>
-<html lang="en">
+<html lang="sv">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>rmink: photos, sketches and PDFs as editable reMarkable ink</title>
-<meta name="description" content="Free and open source: turn photos of handwritten notes, sketches, portraits, logos and PDFs into native reMarkable pen strokes you can erase, lasso, move and recolour.">
+<title>rmink: foton, ritningar och PDF:er som redigerbart reMarkable-bläck</title>
+<meta name="description" content="Gratis och öppen källkod: gör foton av handskrivna anteckningar, ritningar, porträtt, logotyper och PDF:er till riktiga pennstreck på din reMarkable, som du kan sudda, markera, flytta och färga om.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="rmink">
-<meta property="og:title" content="rmink: photos, sketches and PDFs as editable reMarkable ink">
-<meta property="og:description" content="Free and open source: turn photos of handwritten notes, sketches, portraits, logos and PDFs into native reMarkable pen strokes you can erase, lasso, move and recolour.">
+<meta property="og:title" content="rmink: foton, ritningar och PDF:er som redigerbart reMarkable-bläck">
+<meta property="og:description" content="Gratis och öppen källkod: gör foton av handskrivna anteckningar, ritningar, porträtt, logotyper och PDF:er till riktiga pennstreck på din reMarkable, som du kan sudda, markera, flytta och färga om.">
 <meta property="og:url" content="{{base}}/">
 <meta property="og:image" content="{{base}}/og.jpg">
 <meta property="og:image:width" content="1200">
@@ -248,14 +248,14 @@ dialog img { display: block; max-width: 96vw; max-height: 92vh; background: #fff
 <body>
 <header>
   <h1><a href="/">rmink</a></h1>
-  <p>Photos, sketches, logos and PDFs → editable reMarkable ink</p>
+  <p>Foton, ritningar, logotyper och PDF:er → redigerbart bläck</p>
   <div class="header-links">
-    <a class="support-btn" href="https://rmink.vercel.app/#abilities">What else rmink does</a>
+    <a class="support-btn" href="https://rmink.vercel.app/#abilities">Mer som rmink kan</a>
     <button type="button" class="support-btn" id="demo-btn" hidden>
-      <span class="play" aria-hidden="true">▶</span> Watch the demo
+      <span class="play" aria-hidden="true">▶</span> Se filmen
     </button>
     <a class="support-btn" id="support-btn" target="_blank" rel="noopener" hidden>
-      <span class="heart" aria-hidden="true">♥</span> Support rmink · 100 kr
+      <span class="heart" aria-hidden="true">♥</span> Stöd rmink · 100 kr
     </a>
   </div>
 </header>
@@ -264,86 +264,86 @@ dialog img { display: block; max-width: 96vw; max-height: 92vh; background: #fff
   <aside>
     <section class="panel p-files">
       <div id="drop" tabindex="0" role="button" aria-describedby="drop-hint">
-        <strong>Drop files here</strong>
-        <span id="drop-hint">or click to choose — JPG, PNG, HEIC, SVG, PDF</span>
+        <strong>Släpp filer här</strong>
+        <span id="drop-hint">eller klicka för att välja – JPG, PNG, HEIC, SVG, PDF</span>
       </div>
       <input id="picker" type="file" multiple hidden>
       <button class="btn secondary" id="camera-btn" type="button" hidden>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg>
-        Take a photo
+        Ta ett foto
       </button>
       <input id="camera" type="file" accept="image/*" capture="environment" hidden>
-      <ul id="files" aria-label="Selected files"></ul>
+      <ul id="files" aria-label="Valda filer"></ul>
     </section>
 
     <section class="panel p-options">
       <fieldset>
-        <legend>Device</legend>
-        <div class="seg" id="devices" role="group" aria-label="Device"></div>
+        <legend>Platta</legend>
+        <div class="seg" id="devices" role="group" aria-label="Platta"></div>
 
         <div class="row">
-          <label class="field"><span>Mode</span>
+          <label class="field"><span>Läge</span>
             <select name="mode">
               <option value="auto">Auto</option>
-              <option value="centerline">Handwriting / sketch</option>
-              <option value="outline">Logo / solid shapes</option>
-              <option value="vector">Vector (PDF, SVG)</option>
+              <option value="centerline">Handstil / ritning</option>
+              <option value="outline">Logotyp / fyllda former</option>
+              <option value="vector">Vektor (PDF, SVG)</option>
             </select>
           </label>
-          <label class="field"><span>Colours</span>
+          <label class="field"><span>Färger</span>
             <select name="colors">
               <option value="auto">Auto</option>
-              <option value="mono">Black only</option>
-              <option value="2">2 colours</option>
-              <option value="3">3 colours</option>
-              <option value="4">4 colours</option>
-              <option value="6">6 colours</option>
+              <option value="mono">Bara svart</option>
+              <option value="2">2 färger</option>
+              <option value="3">3 färger</option>
+              <option value="4">4 färger</option>
+              <option value="6">6 färger</option>
             </select>
           </label>
         </div>
 
         <div class="row">
-          <label class="field"><span>Fills</span>
+          <label class="field"><span>Fyllda ytor</span>
             <select name="fill">
-              <option value="hatch">Hatched</option>
-              <option value="outline">Outline only</option>
-              <option value="none">Ignore</option>
+              <option value="hatch">Skrafferade</option>
+              <option value="outline">Bara kontur</option>
+              <option value="none">Hoppa över</option>
             </select>
           </label>
-          <label class="field"><span>Fit</span>
+          <label class="field"><span>Passa in</span>
             <select name="fit">
-              <option value="page">Whole page</option>
-              <option value="width">Page width</option>
-              <option value="none">True size</option>
+              <option value="page">Hela sidan</option>
+              <option value="width">Sidans bredd</option>
+              <option value="none">Verklig storlek</option>
             </select>
           </label>
         </div>
 
         <div class="row">
-          <label class="field"><span>Pen</span>
+          <label class="field"><span>Penna</span>
             <select name="pen">
               <option value="fineliner">Fineliner</option>
-              <option value="ballpoint">Ballpoint</option>
-              <option value="marker">Marker</option>
-              <option value="pencil">Pencil</option>
+              <option value="ballpoint">Kulspets</option>
+              <option value="marker">Märkpenna</option>
+              <option value="pencil">Blyerts</option>
             </select>
           </label>
-          <label class="field"><span>Thickness <output id="width-out">2 px</output></span>
+          <label class="field"><span>Tjocklek <output id="width-out">2 px</output></span>
             <input type="range" name="width" min="1" max="10" step="0.5" value="2">
           </label>
         </div>
         <details>
-          <summary>Fine tuning</summary>
+          <summary>Finjustering</summary>
           <fieldset>
-            <label class="field"><span>Ink threshold <output id="thr-out">auto</output></span>
+            <label class="field"><span>Tröskel för bläck <output id="thr-out">auto</output></span>
               <input type="range" name="threshold" min="60" max="230" step="5" value="160" disabled>
             </label>
-            <label class="check"><input type="checkbox" id="thr-auto" checked> Automatic threshold</label>
-            <label class="field"><span>Simplify <output id="simp-out">0.6 px</output></span>
+            <label class="check"><input type="checkbox" id="thr-auto" checked> Automatisk tröskel</label>
+            <label class="field"><span>Förenkla <output id="simp-out">0.6 px</output></span>
               <input type="range" name="simplify" min="0" max="3" step="0.1" value="0.6">
             </label>
-            <label class="field"><span>PDF pages</span>
-              <input type="text" name="pages" placeholder="all, e.g. 1-3,7" inputmode="numeric">
+            <label class="field"><span>PDF-sidor</span>
+              <input type="text" name="pages" placeholder="alla, t.ex. 1-3,7" inputmode="numeric">
             </label>
           </fieldset>
         </details>
@@ -352,35 +352,35 @@ dialog img { display: block; max-width: 96vw; max-height: 92vh; background: #fff
 
     <section class="panel p-download">
       <fieldset>
-        <label class="field"><span>Notebook name</span>
-          <input type="text" name="name" placeholder="From the first file">
+        <label class="field"><span>Anteckningsbokens namn</span>
+          <input type="text" name="name" placeholder="Från första filen">
         </label>
-        <button class="btn" id="download" disabled>Download .rmdoc</button>
-        <button class="btn secondary" id="send" type="button" disabled hidden>Send to reMarkable</button>
+        <button class="btn" id="download" disabled>Ladda ner anteckningsbok</button>
+        <button class="btn secondary" id="send" type="button" disabled hidden>Skicka till reMarkable</button>
         <div class="cloud" id="cloud" hidden>
           <div id="cloud-connect" hidden>
-            Get a one-time code at <a id="cloud-code-link" target="_blank" rel="noopener">my.remarkable.com</a>
-            and enter it here:
+            Hämta en engångskod på <a id="cloud-code-link" target="_blank" rel="noopener">my.remarkable.com</a>
+            och skriv in den här:
             <form id="cloud-form">
-              <input type="text" name="code" maxlength="8" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="abcdefgh" aria-label="One-time code" required>
-              <button class="btn" type="submit">Connect</button>
+              <input type="text" name="code" maxlength="8" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="abcdefgh" aria-label="Engångskod" required>
+              <button class="btn" type="submit">Anslut</button>
             </form>
-            <p>The connection is kept in this browser only and passed along with each upload; the server never stores it.</p>
+            <p>Anslutningen sparas bara i den här webbläsaren och följer med varje uppladdning; servern sparar den aldrig.</p>
           </div>
-          <p id="cloud-connected" hidden>Connected to reMarkable Cloud · <button class="link-btn" id="cloud-disconnect" type="button">Disconnect</button></p>
+          <p id="cloud-connected" hidden>Ansluten till reMarkable Cloud · <button class="link-btn" id="cloud-disconnect" type="button">Koppla från</button></p>
         </div>
         <div class="help">
-          Copy it to the tablet:
+          Lägg över den till plattan:
           <ol>
-            <li>Connect the tablet by USB and turn on <em>Settings → Storage → USB web interface</em>.</li>
-            <li>Open <code>http://10.11.99.1</code> and drag the file in.</li>
+            <li>Anslut plattan med USB och slå på <em>Settings → Storage → USB web interface</em>.</li>
+            <li>Öppna <code>http://10.11.99.1</code> och dra in filen.</li>
           </ol>
-          You can also drag it into the reMarkable desktop app.
+          Du kan också dra in den i reMarkables datorapp.
           <details class="repair">
-            <summary>Got a .zip or a folder instead of a notebook?</summary>
-            <p>Some Macs unpack the download into a folder. If that folder was zipped
-            again, choose the .zip here and you get a working notebook back.</p>
-            <button class="btn secondary" id="repair-btn" type="button">Repair a notebook…</button>
+            <summary>Fick du en .zip eller en mapp i stället för en anteckningsbok?</summary>
+            <p>Vissa Mac-datorer packar upp nedladdningen till en mapp. Om mappen har zippats
+            igen väljer du .zip-filen här, så får du tillbaka en fungerande anteckningsbok.</p>
+            <button class="btn secondary" id="repair-btn" type="button">Laga en anteckningsbok…</button>
             <input id="repair-picker" type="file" accept=".zip,.rmdoc" hidden>
           </details>
         </div>
@@ -389,27 +389,27 @@ dialog img { display: block; max-width: 96vw; max-height: 92vh; background: #fff
   </aside>
 
   <section id="preview" aria-live="polite">
-    <div id="status"><span class="spinner"></span><span id="status-text">Add files to see a preview.</span></div>
+    <div id="status"><span class="spinner"></span><span id="status-text">Lägg till filer för att se en förhandsvisning.</span></div>
     <div id="notices"></div>
     <p id="nudge" hidden>
-      <span>Enjoying rmink? It is free, and you can support it with 100 kr.</span>
-      <a id="nudge-link" target="_blank" rel="noopener">Support</a>
-      <button class="icon-btn" id="nudge-close" aria-label="Don't show again">×</button>
+      <span>Gillar du rmink? Det är gratis, och du kan stödja det med 100 kr.</span>
+      <a id="nudge-link" target="_blank" rel="noopener">Stöd</a>
+      <button class="icon-btn" id="nudge-close" aria-label="Visa inte igen">×</button>
     </p>
     <div id="styles" hidden>
       <div class="head">
-        <h2>Shading</h2>
-        <span id="styles-note">Grey tones for photos. Which styles do you want to compare?</span>
+        <h2>Skuggning</h2>
+        <span id="styles-note">Gråtoner för foton. Vilka stilar vill du jämföra?</span>
       </div>
-      <div id="style-pick" role="group" aria-label="Styles to compare">
-        <button class="btn" id="style-go" type="button">Compare</button>
+      <div id="style-pick" role="group" aria-label="Stilar att jämföra">
+        <button class="btn" id="style-go" type="button">Jämför</button>
       </div>
-      <div id="style-cards" role="group" aria-label="Shading style"></div>
+      <div id="style-cards" role="group" aria-label="Skuggstil"></div>
       <div class="row">
-        <label class="field"><span>Density <output id="dens-out">1.0×</output></span>
+        <label class="field"><span>Täthet <output id="dens-out">1.0×</output></span>
           <input type="range" name="shade_density" min="0.4" max="2.5" step="0.1" value="1">
         </label>
-        <label class="field"><span>Contrast <output id="cont-out">1.0×</output></span>
+        <label class="field"><span>Kontrast <output id="cont-out">1.0×</output></span>
           <input type="range" name="shade_contrast" min="0.5" max="2" step="0.1" value="1">
         </label>
       </div>
@@ -422,7 +422,7 @@ dialog img { display: block; max-width: 96vw; max-height: 92vh; background: #fff
             <path d="M32 30c8-14 14-14 18-2s10 12 18-2 12-6 20 4"/>
             <path d="M32 52h56M32 66h36"/>
           </svg>
-          <p>The preview shows the strokes exactly as they are written to the notebook.</p>
+          <p>Förhandsvisningen visar strecken precis som de skrivs i anteckningsboken.</p>
         </div>
       </div>
     </div>
@@ -430,19 +430,17 @@ dialog img { display: block; max-width: 96vw; max-height: 92vh; background: #fff
 </main>
 
 <footer>
-  <span>rmink is free software (AGPL-3.0).</span>
-  <a id="source-link" target="_blank" rel="noopener" hidden>Source code</a>
-  <a id="support-link" target="_blank" rel="noopener" hidden>Support the project</a>
-  <span>Not affiliated with or endorsed by reMarkable AS.</span>
+  <span>rmink är fri programvara (AGPL-3.0).</span>
+  <a id="source-link" target="_blank" rel="noopener" hidden>Källkod</a>
+  <a id="support-link" target="_blank" rel="noopener" hidden>Stöd projektet</a>
+  <span>Fristående projekt utan koppling till reMarkable AS.</span>
 </footer>
 
 <dialog id="zoom"><img alt=""></dialog>
-<dialog id="demo" aria-label="Demo video">
+<dialog id="demo" aria-label="Film om rmink">
   <div class="bar">
-    <div class="seg" role="group" aria-label="Language">
-      <button type="button" data-lang="en">English</button><button type="button" data-lang="sv">Svenska</button>
-    </div>
-    <button type="button" class="close" aria-label="Close" autofocus>×</button>
+    <span></span>
+    <button type="button" class="close" aria-label="Stäng" autofocus>×</button>
   </div>
   <video controls playsinline preload="none"></video>
 </dialog>
@@ -465,7 +463,7 @@ dialog img { display: block; max-width: 96vw; max-height: 92vh; background: #fff
     remove(k) { try { localStorage.removeItem(k); } catch {} },
   };
   const fmtSize = (b) => b > 1e6 ? (b / 1e6).toFixed(1) + " MB" : Math.max(1, Math.round(b / 1e3)) + " kB";
-  const fmtNum = (n) => n.toLocaleString();
+  const fmtNum = (n) => n.toLocaleString("sv-SE");
 
   function setStatus(text, busy = false) {
     statusText.textContent = text;
@@ -482,7 +480,7 @@ dialog img { display: block; max-width: 96vw; max-height: 92vh; background: #fff
   function renderFiles() {
     list.replaceChildren(...state.files.map((f, i) => {
       const li = document.createElement("li");
-      li.innerHTML = `<span class="n"></span><span class="s"></span><button class="icon-btn" aria-label="Remove">×</button>`;
+      li.innerHTML = `<span class="n"></span><span class="s"></span><button class="icon-btn" aria-label="Ta bort">×</button>`;
       li.querySelector(".n").textContent = f.name;
       li.querySelector(".s").textContent = fmtSize(f.size);
       li.querySelector("button").onclick = () => { state.files.splice(i, 1); renderFiles(); newImage(); schedule(0); };
@@ -513,12 +511,12 @@ dialog img { display: block; max-width: 96vw; max-height: 92vh; background: #fff
   const camera = $("#camera"), cameraBtn = $("#camera-btn");
   cameraBtn.hidden = !touch;
   // There is nothing to drop files from on a phone.
-  if (touch) drop.querySelector("strong").textContent = "Choose files";
+  if (touch) drop.querySelector("strong").textContent = "Välj filer";
   cameraBtn.addEventListener("click", () => camera.click());
   camera.addEventListener("change", () => {
     const stamp = new Date().toLocaleString("sv-SE").slice(0, 16).replace(":", ".");
     addFiles([...camera.files].map((f, i) => new File(
-      [f], `Photo ${stamp}${i ? ` (${i + 1})` : ""}.${f.name.split(".").pop() || "jpg"}`,
+      [f], `Foto ${stamp}${i ? ` (${i + 1})` : ""}.${f.name.split(".").pop() || "jpg"}`,
       { type: f.type, lastModified: f.lastModified })));
     camera.value = "";
   });
@@ -536,7 +534,7 @@ dialog img { display: block; max-width: 96vw; max-height: 92vh; background: #fff
       const short = { rm2: "rM2", pure: "Pure", pro: "Pro", move: "Move" }[d.key] || d.key;
       b.innerHTML = `<span></span><small></small>`;
       b.firstChild.textContent = short;
-      b.lastChild.textContent = d.color ? "colour" : "mono";
+      b.lastChild.textContent = d.color ? "färg" : "svartvit";
       b.onclick = () => { state.device = d.key; renderDevices(); schedule(0); };
       return b;
     }));
@@ -577,8 +575,8 @@ dialog img { display: block; max-width: 96vw; max-height: 92vh; background: #fff
     const total = files.reduce((a, f) => a + f.size, 0);
     if (state.maxUpload && total > state.maxUpload) {
       throw new Error(
-        `These files are ${fmtSize(total)}; this server accepts ${fmtSize(state.maxUpload)} per conversion. ` +
-        "Convert fewer files at a time, or run rmink on your own computer: uvx --from 'rmink[web]' rmink web"
+        `Filerna är ${fmtSize(total)}; den här servern tar emot ${fmtSize(state.maxUpload)} per omvandling. ` +
+        "Omvandla färre filer åt gången, eller kör rmink på din egen dator: uvx --from 'rmink[web]' rmink web"
       );
     }
     const fd = new FormData();
@@ -617,7 +615,7 @@ dialog img { display: block; max-width: 96vw; max-height: 92vh; background: #fff
 
   // Shading previews for the first file, only for the styles the user asks
   // to compare and only after they press Compare; then they follow changes.
-  const STYLE_NAMES = { none: "None", stipple: "Dots", halftone: "Halftone", hatch: "Hatching", crosshatch: "Cross-hatch", pencil: "Pencil" };
+  const STYLE_NAMES = { none: "Ingen", stipple: "Prickar", halftone: "Raster", hatch: "Skraffering", crosshatch: "Korsskraffering", pencil: "Blyerts" };
   const isImage = (f) => !/\.(pdf|svg)$/i.test(f.name);
   const pickKey = "rmink.compareStyles";
   const picked = new Set((store.get(pickKey) || "hatch,crosshatch,pencil").split(",").filter((v) => v in STYLE_NAMES));
@@ -652,7 +650,7 @@ dialog img { display: block; max-width: 96vw; max-height: 92vh; background: #fff
     $("#style-cards").replaceChildren();
     const box = $("#styles");
     box.hidden = !state.files.length || !isImage(state.files[0]);
-    stylesNote.textContent = "Grey tones for photos. Which styles do you want to compare?";
+    stylesNote.textContent = "Gråtoner för foton. Vilka stilar vill du jämföra?";
     goBtn.hidden = false;
     if (box.hidden && state.shading !== "none") state.shading = "none";
   }
@@ -681,7 +679,7 @@ dialog img { display: block; max-width: 96vw; max-height: 92vh; background: #fff
     const seq = ++state.styleSeq;
     goBtn.hidden = true;
     for (const c of $("#style-cards").children) c.classList.add("pending");
-    const stop = ticking(stylesNote, `Making ${state.compare.length} shading preview${state.compare.length === 1 ? "" : "s"}…`);
+    const stop = ticking(stylesNote, `Gör ${state.compare.length} ${state.compare.length === 1 ? "skuggprov" : "skuggprover"}…`);
     try {
       const fd = await formData(false, true);
       fd.append("styles", state.compare.join(","));
@@ -698,23 +696,23 @@ dialog img { display: block; max-width: 96vw; max-height: 92vh; background: #fff
         b.innerHTML = `<img alt=""><span class="cap"><span></span><small></small></span>`;
         b.querySelector("img").src = st.image;
         b.querySelector(".cap > span").textContent = STYLE_NAMES[st.style] || st.style;
-        b.querySelector("small").textContent = `${fmtNum(st.strokes)} strokes`;
+        b.querySelector("small").textContent = `${fmtNum(st.strokes)} streck`;
         // Only the main preview changes; these cards stay as they are.
         b.onclick = () => { state.shading = st.style; markStyles(); schedule(0); };
         return b;
       }));
       markStyles();
       stop();
-      stylesNote.textContent = `Pick one to preview it below · made in ${data.seconds} s`;
+      stylesNote.textContent = `Välj en för att se den nedan · klart på ${data.seconds} s`;
     } catch (e) {
       stop();
       if (e.name === "AbortError" || seq !== state.styleSeq) return;
       // Say why; phones are slow enough to hit timeouts.
-      stylesNote.textContent = "Grey tones for photos.";
+      stylesNote.textContent = "Gråtoner för foton.";
       goBtn.hidden = false;
       $("#style-cards").replaceChildren(Object.assign(document.createElement("p"), {
         className: "notice err", style: "grid-column: 1 / -1",
-        textContent: `Could not make the shading previews: ${e.message}`,
+        textContent: `Det gick inte att göra skuggproverna: ${e.message}`,
       }));
     } finally {
       stop();
@@ -726,13 +724,13 @@ dialog img { display: block; max-width: 96vw; max-height: 92vh; background: #fff
     if (!state.files.length) {
       gallery.replaceChildren(empty);
       setNotices();
-      setStatus("Add files to see a preview.");
+      setStatus("Lägg till filer för att se en förhandsvisning.");
       return;
     }
     const ctrl = state.ctrl = new AbortController();
     const seq = ++state.seq;
-    setStatus("Converting…", true);
-    const stop = ticking(statusText, "Converting…");
+    setStatus("Omvandlar…", true);
+    const stop = ticking(statusText, "Omvandlar…");
     try {
       const res = await fetch("/api/preview", { method: "POST", body: await formData(false), signal: ctrl.signal });
       if (!res.ok) throw new Error(await errorText(res));
@@ -746,23 +744,23 @@ dialog img { display: block; max-width: 96vw; max-height: 92vh; background: #fff
         fig.innerHTML = `<div class="sheet"><img alt=""></div><figcaption><span class="lbl"></span><span></span></figcaption>`;
         const img = fig.querySelector("img");
         img.src = p.image;
-        img.alt = `Page ${i + 1}: ${p.label}`;
+        img.alt = `Sida ${i + 1}: ${p.label}`;
         fig.querySelector(".lbl").textContent = `${i + 1}. ${p.label}`;
-        fig.querySelector("figcaption span:last-child").textContent = `${fmtNum(p.strokes)} strokes`;
+        fig.querySelector("figcaption span:last-child").textContent = `${fmtNum(p.strokes)} streck`;
         fig.querySelector(".sheet").onclick = () => { const z = $("#zoom"); z.querySelector("img").src = p.image; z.showModal(); };
         return fig;
       }));
       setNotices(data.warnings);
       stop();
       // The time tells a quick shading change (lines reused) from a full run.
-      const took = `${data.seconds} s${data.reused_lines ? ", lines reused" : ""}`;
-      setStatus(`${data.pages.length} page${data.pages.length === 1 ? "" : "s"} · ${fmtNum(strokes)} strokes · ${fmtNum(points)} points · ${took}`);
+      const took = `${data.seconds} s${data.reused_lines ? ", linjerna återanvända" : ""}`;
+      setStatus(`${data.pages.length} ${data.pages.length === 1 ? "sida" : "sidor"} · ${fmtNum(strokes)} streck · ${fmtNum(points)} punkter · ${took}`);
       previewStyles();
     } catch (e) {
       stop();
       if (e.name === "AbortError") return;
       setNotices([], e.message);
-      setStatus("Preview failed.");
+      setStatus("Förhandsvisningen misslyckades.");
     } finally {
       stop();
     }
@@ -771,12 +769,12 @@ dialog img { display: block; max-width: 96vw; max-height: 92vh; background: #fff
   dl.addEventListener("click", async () => {
     dl.disabled = true;
     const label = dl.textContent;
-    dl.textContent = "Building notebook…";
+    dl.textContent = "Bygger anteckningsboken…";
     try {
       const res = await fetch("/api/convert", { method: "POST", body: await formData(true) });
       if (!res.ok) throw new Error(await errorText(res));
       const { filename, size } = await saveResponse(res, "notebook.rmdoc");
-      setStatus(`Downloaded ${filename} (${fmtSize(size)}).`);
+      setStatus(`${filename} är nedladdad (${fmtSize(size)}).`);
       maybeNudge();
     } catch (e) {
       setNotices([], e.message);
@@ -802,7 +800,7 @@ dialog img { display: block; max-width: 96vw; max-height: 92vh; background: #fff
     if (!token) return showCloud(true);
     send.disabled = true;
     const label = send.textContent;
-    send.textContent = "Sending…";
+    send.textContent = "Skickar…";
     try {
       const fd = await formData(true);
       fd.append("token", token);
@@ -814,7 +812,7 @@ dialog img { display: block; max-width: 96vw; max-height: 92vh; background: #fff
       if (!res.ok) throw new Error(await errorText(res));
       const { name } = await res.json();
       setNotices();
-      setStatus(`Sent “${name}” to your reMarkable. It appears when the tablet syncs.`);
+      setStatus(`”${name}” är skickad till din reMarkable. Den dyker upp när plattan synkar.`);
       maybeNudge();
     } catch (e) {
       setNotices([], e.message);
@@ -847,7 +845,7 @@ dialog img { display: block; max-width: 96vw; max-height: 92vh; background: #fff
   $("#cloud-disconnect").addEventListener("click", () => {
     store.remove(cloudKey);
     showCloud();
-    setStatus("Disconnected. To revoke access fully, remove the device at my.remarkable.com.");
+    setStatus("Frånkopplad. Ta bort enheten på my.remarkable.com om du vill dra in åtkomsten helt.");
   });
 
   $("#zoom").addEventListener("click", (e) => e.currentTarget.close());
@@ -871,16 +869,16 @@ dialog img { display: block; max-width: 96vw; max-height: 92vh; background: #fff
     if (!file) return;
     const fd = new FormData();
     fd.append("file", file, file.name);
-    setStatus("Repairing…", true);
+    setStatus("Lagar…", true);
     try {
       const res = await fetch("/api/repair", { method: "POST", body: fd });
       if (!res.ok) throw new Error(await errorText(res));
       const { filename } = await saveResponse(res, "notebook.rmdoc");
       setNotices();
-      setStatus(`Repaired: ${filename} is ready to copy to the tablet.`);
+      setStatus(`Lagad: ${filename} är klar att lägga över till plattan.`);
     } catch (e) {
       setNotices([], e.message);
-      setStatus("Repair failed.");
+      setStatus("Det gick inte att laga filen.");
     }
   });
 
@@ -899,7 +897,7 @@ dialog img { display: block; max-width: 96vw; max-height: 92vh; background: #fff
   $('[name="pages"]').addEventListener("input", () => schedule(800));
 
   fetch("/api/devices").then((r) => r.json()).then((d) => { state.devices = d; renderDevices(); })
-    .catch(() => setNotices([], "Could not reach the rmink server."));
+    .catch(() => setNotices([], "Det gick inte att nå rmink-servern."));
   // Support prompt: first download, then every 10th, until dismissed.
   function maybeNudge() {
     if (!state.supportUrl || store.get("rmink.nudge.dismissed") === "1") return;
@@ -907,12 +905,11 @@ dialog img { display: block; max-width: 96vw; max-height: 92vh; background: #fff
     store.set("rmink.downloads", String(n));
     if (n === 1 || n % 10 === 0) $("#nudge").hidden = false;
   }
-  // Demo video in a dialog. ?demo (or ?demo=sv) opens it on load, so the video has a link.
+  // Demo video in a dialog. ?demo opens it on load, so the video has a link.
   function setupDemo(template) {
     const dlg = $("#demo"), video = $("video", dlg);
-    const show = (lang, autoplay) => {
-      for (const b of dlg.querySelectorAll("[data-lang]")) b.setAttribute("aria-pressed", String(b.dataset.lang === lang));
-      const src = template.replace("{lang}", lang), poster = src.replace(/rmink-promo-(\w+)\.mp4$/, "poster-$1.jpg");
+    const show = (autoplay) => {
+      const src = template.replace("{lang}", "sv"), poster = src.replace(/rmink-promo-(\w+)\.mp4$/, "poster-$1.jpg");
       if (video.getAttribute("src") !== src) {
         video.src = src;
         if (poster !== src) video.poster = poster;
@@ -924,22 +921,20 @@ dialog img { display: block; max-width: 96vw; max-height: 92vh; background: #fff
         video.play().catch(() => {});
       });
     };
-    const open = (lang) => {
+    const open = () => {
       if (!dlg.open) dlg.showModal();
-      show(lang, true);
+      show(true);
     };
     const params = new URLSearchParams(location.search);
-    const preferred = () => (params.get("demo") === "sv" || (!params.get("demo") && navigator.language.startsWith("sv")) ? "sv" : "en");
     $("#demo-btn").hidden = false;
-    $("#demo-btn").addEventListener("click", () => open(preferred()));
-    for (const b of dlg.querySelectorAll("[data-lang]")) b.addEventListener("click", () => show(b.dataset.lang, true));
+    $("#demo-btn").addEventListener("click", () => open());
     $(".close", dlg).addEventListener("click", () => dlg.close());
     dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
     dlg.addEventListener("close", () => {
       video.pause();
       if (params.has("demo")) history.replaceState(null, "", location.pathname);
     });
-    if (params.has("demo")) open(preferred());
+    if (params.has("demo")) open();
   }
 
   $("#nudge-close").addEventListener("click", () => {
@@ -967,7 +962,7 @@ dialog img { display: block; max-width: 96vw; max-height: 92vh; background: #fff
       $("#cloud-code-link").href = l.cloud_connect_url;
       showCloud();
     }
-    $("#drop-hint").textContent = `${touch ? "" : "or click to choose — "}JPG, PNG, HEIC, SVG, PDF · up to ${Math.round(l.max_upload_mb)} MB`;
+    $("#drop-hint").textContent = `${touch ? "" : "eller klicka för att välja – "}JPG, PNG, HEIC, SVG, PDF · upp till ${Math.round(l.max_upload_mb)} MB`;
   }).catch(() => {});
 })();
 </script>
