@@ -210,7 +210,8 @@ def _png(img, max_side: int = 1100) -> bytes:
 
 
 NOTES = 6  # at most this many notebooks beside a drawing are looked in for typed text
-_OWN = re.compile(r" r\d\d( · .*)?(_\d+)?$| skiss(_\d+)?$")  # a revision or a sketch, by name
+# A revision or the first hand drawing, by name ("r00 skiss" before 2.31.1).
+_OWN = re.compile(r" r\d\d( · .*)?(_\d+)?$| (handritning|skiss)(_\d+)?$")
 
 
 @dataclass

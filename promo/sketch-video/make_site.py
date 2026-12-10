@@ -1,9 +1,11 @@
 """The sketch-to-drawing entry on the hosted site, next to the image-to-ink app.
 
 Pages (static files in deploy/vercel/public, routed in vercel.json):
-  /sketch (also /sketch/sv, /skiss)   the interactive demo, with "Se videon"
-  /sketch?demo                        the same with the 4:5 video open in a dialog
-  /sketch/video (also …/video/sv)     share link: link-preview tags for LinkedIn
+  /ritning                            the interactive demo, with "Se videon"
+  /ritning?demo                       the same with the 4:5 video open in a dialog
+  /ritning/video                      share link: link-preview tags for LinkedIn
+The older addresses /sketch, /sketch/sv, /skiss, /sketch/video and
+/sketch/video/sv serve the same pages (vercel.json).
                                       and other sites, then on to the page with
                                       the video open
 
@@ -40,11 +42,11 @@ MEDIA = PUBLIC / "promo" / "sketch"
 SITE = "https://rmink.vercel.app"
 
 PAGE = {
-    "file": "sketch-sv.html", "path": "/sketch", "template": "template.html",
+    "file": "sketch-sv.html", "path": "/ritning", "template": "template.html",
     "title": "rmink: från handritning till digital ritning",
     "desc": "Rita en 2D-ritning på din reMarkable, få tillbaka en digital ritning och markera den i omgångar. "
             "En interaktiv demo och en video på 2,5 minuter. Gratis och öppen källkod.",
-    "share_file": "sketch-video-sv.html", "share_path": "/sketch/video",
+    "share_file": "sketch-video-sv.html", "share_path": "/ritning/video",
     "share_title": "rmink: från handritning till digital ritning (video)",
     "share_desc": "En video på 2,5 minuter: en handritning på en reMarkable blir en digital ritning, markeras i "
                   "omgångar, delas upp i varianter och detaljer och exporteras. Gratis och öppen källkod.",

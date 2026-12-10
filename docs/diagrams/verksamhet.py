@@ -293,7 +293,7 @@ def d01_skiss() -> Diagram:
         steps,
         links,
         ["platta", "moln", "rmink", "claude", "kb", "dok"],
-        note='Rött = görs utanför rmink i dag. Ritningen hamnar i samma mapp som handritningen; handritningen sparas i Tidigare/ som "<namn> r00 skiss".',
+        note='Rött = görs utanför rmink i dag. Ritningen hamnar i samma mapp som handritningen; handritningen sparas i Tidigare/ som "<namn> r00 handritning".',
     )
 
 

@@ -43,7 +43,7 @@ PROTOCOL = 1
 _SOURCES = 16
 # Notebooks from the tablet kept read, so turning its pages does not read it again.
 _NOTEBOOKS = 6
-# "Garage r03 · 2 frågor", "Bastu r00 skiss_2": the drawing, its round, the rest.
+# "Garage r03 · 2 frågor", "Bastu r00 handritning_2": the drawing, its round, the rest.
 _ROUND = re.compile(r"^(?P<base>.+?) r(?P<round>\d{2,3})(?P<note>(?:[ _].*)?)$")
 
 

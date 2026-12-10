@@ -31,7 +31,7 @@ def test_rewrites_point_at_files():
 @pytest.mark.parametrize(
     "url",
     ["/", "/sv", "/skola", "/bygg", "/video", "/video/sv", "/sketch", "/sketch/sv", "/skiss",
-     "/sketch/video", "/sketch/video/sv"],
+     "/sketch/video", "/sketch/video/sv", "/ritning", "/ritning/video"],
 )  # fmt: skip
 def test_public_urls_exist(url):
     assert url in REWRITES

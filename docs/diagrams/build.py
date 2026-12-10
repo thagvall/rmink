@@ -243,7 +243,7 @@ def d01_overview() -> Diagram:
         350,
         "Statiska sidor på Vercel",
         [
-            "/sketch, /skiss, /sketch/video: demo av handritning → ritning",
+            "/ritning, /ritning/video: demo av handritning → ritning",
             "/video: reklamfilm",
             "index.html, rounds.html, thanks.html",
         ],
@@ -713,11 +713,11 @@ def d05_folders() -> Diagram:
         (0, "rmink/", "", "external"),
         (1, "Garage", "ny handritning, väntar på första varvet", "device"),
         (1, "Bastu/", "mapp som användaren gjort", "external"),
-        (2, "Bastuskiss", "handritning i egen mapp → ritningen heter Bastu", "device"),
+        (2, "Bastu ritning", "handritning i egen mapp → ritningen heter Bastu", "device"),
         (1, "Altan/", "ritningens mapp", "external"),
         (2, "Altan r03 · 2 frågor", "revisionen att markera", "core"),
         (2, "Tidigare/", "äldre revisioner, äldst först", "external"),
-        (3, "Altan r00 skiss", "originalskissen", "device"),
+        (3, "Altan r00 handritning", "den första handritningen", "device"),
         (3, "Altan r01 · 1 fråga", "", "core"),
         (3, "Altan r02", "", "core"),
     ]
@@ -728,7 +728,7 @@ def d05_folders() -> Diagram:
             d.text(370, y + 4, 260, 22, esc(comment), size=10, color="#333333")
         y += 32
     chain = [
-        ("r00 skiss", ["handritad", "i rmink/ eller rmink/<Mapp>/"], "device"),
+        ("r00 handritning", ["handritad", "i rmink/ eller rmink/<Mapp>/"], "device"),
         (
             "r01 · 2 frågor",
             ["digital ritning", "ringar 1, 2 + ANMÄRKNINGAR", "SVAR-rad per fråga"],
@@ -754,7 +754,7 @@ def d05_folders() -> Diagram:
             "Ritningens namn",
             "länkad ritning; annars mappen i rmink/<Mapp>/; annars bokens namn utan rNN och · frågor",
         ],
-        ["Handritningen", 'flyttas till Tidigare/ som "<namn> r00 skiss" (bara inom rmink/)'],
+        ["Handritningen", 'flyttas till Tidigare/ som "<namn> r00 handritning" (bara inom rmink/)'],
         ["Krock", 'rmapi döper om till "namn_2", "namn_3" …'],
         ["Egna böcker", "böcker utanför rmink/ flyttas aldrig"],
         ["Tecken", "/ * ? [ ] \\ byts mot - (rmapi tolkar dem som mönster)"],

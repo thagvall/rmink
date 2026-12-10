@@ -253,7 +253,7 @@ density = 680
 lambda = 0.25
 ama_ref = ""
 rules = ["rmink-material-klass"]
-note = "'Gips 13' på en skiss betyder nästan alltid 12,5 mm normalskiva. Två lager gips skrivs '2×12,5'. Tändskyddande beklädnad (K2 10) och brandklass för väggen kräver ofta typ F eller två lager – se BFS 2024:7."
+note = "'Gips 13' på en handritning betyder nästan alltid 12,5 mm normalskiva. Två lager gips skrivs '2×12,5'. Tändskyddande beklädnad (K2 10) och brandklass för väggen kräver ofta typ F eller två lager – se BFS 2024:7."
 
 [[material]]
 id = "gips_f"

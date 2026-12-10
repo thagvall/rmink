@@ -1,5 +1,6 @@
 """Command line interface: ``rmink convert|preview|inspect|devices|calibrate|mcp``, the
-``rmink cloud`` group, and ``rmink sketch|draw`` for turning sketches into clean drawings."""
+``rmink cloud`` group, and ``rmink handritning|draw`` for turning hand drawings into
+clean drawings."""
 
 from __future__ import annotations
 
@@ -339,7 +340,8 @@ def cloud_put(path: Annotated[Path, typer.Argument(exists=True)]) -> None:
     typer.echo(f"Skickad som {cloud.put(path, _token())!r}")
 
 
-@app.command()
+@app.command("handritning")
+@app.command("sketch", hidden=True)  # the command's name before 2.31.1
 def sketch(
     document: Annotated[
         str, typer.Argument(help=('Lokal .rmdoc eller sökväg i molnet som "/Altan"'))

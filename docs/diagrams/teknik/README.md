@@ -42,7 +42,7 @@ Simbanor för platta, moln, rmink, Claude och lagring, från skiss till markerad
 ![Rundans verktyg](04-rundans-verktyg.svg)
 
 ### 5. Revisioner, mappar och namn
-Mappen `rmink/` på plattan, livscykeln från r00 skiss via r01 · frågor till r02, och reglerna för namn och flytt.
+Mappen `rmink/` på plattan, livscykeln från r00 handritning via r01 · frågor till r02, och reglerna för namn och flytt.
 
 ![Revisioner och mappar](05-revisioner-och-mappar.svg)
 

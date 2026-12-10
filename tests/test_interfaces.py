@@ -73,3 +73,11 @@ def test_mcp_tools(examples, tmp_path):
             assert "Gipsskiva normal" in res.content[0].text
 
     anyio.run(run)
+
+
+def test_cli_handritning_and_its_old_name():
+    runner = CliRunner()
+    listed = runner.invoke(app, ["--help"]).output
+    assert "handritning" in listed and "sketch" not in listed
+    for name in ("handritning", "sketch"):  # sketch was the name before 2.31.1
+        assert runner.invoke(app, [name, "--help"]).exit_code == 0
