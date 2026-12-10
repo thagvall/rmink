@@ -22,6 +22,21 @@ python promo/sketch-video/render.py en tall
 Texts for both languages are in the `TX` table at the top of `video.html`.
 The handwriting font is `promo/out/assets/Caveat.ttf`, as for the promo video.
 
+## The brand
+
+The video wears Hegwaldr's identity in its light theme: the colours and type from
+the hegwaldr repository (night blue text on `#F5F7FA`, sea blue, yellow for the
+active chapter; Barlow Semi Condensed and Inter), the logo large in the opening
+seconds, in the top left corner throughout and on the end card, signed
+"rmink – av Hegwaldr". The files are shared in `promo/brand/`. The red and purple
+boxes, the green "stämmer" and the pen colours are rmink's own and stay.
+
+On the tablet the clean drawings end their title block as rmink 2.30 draws it:
+"RMINK AV", the shield and "HEGWALDR" (`drawing/render.py`), laid under the last
+line of each title block from the demo data; where the block runs past the part of
+the page shown, the line is outside the picture too. The PDF sheet carries
+"rmink av" and the logo in its title box. Nothing is put on the hand sketch.
+
 ## On the hosted site
 
 `make_site.py` publishes the demo and the videos as a separate entry on

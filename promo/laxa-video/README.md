@@ -28,6 +28,19 @@ label, the footer. Name and score sit beside the device, since they are the
 document's name and Claude's report. The icons are drawn from a description, not
 traced from a device screenshot; check them against a real toolbar.
 
+## The brand
+
+The video wears Hegwaldr's identity: night blue for the table, yellow as the
+accent, Barlow Semi Condensed for chapters and titles and Inter for the text.
+The logo stands large for the first two seconds with "rmink – av Hegwaldr",
+then along the top, and on the end card. The files are shared in
+`promo/brand/` (copies from the hegwaldr repository; fonts under the SIL Open
+Font License). In the standing formats the name and score sit to the right of
+the logo. On the tablet the page has the small shield that rmink prints in the
+bottom left corner of a workbook page after the cover (16 pt tall, 42 pt in),
+with the document's name to the right of it. The kitchen and the AI scene are
+as they were.
+
 ## The voice
 
 `voice.json` holds what is said and when. `promo/voice.py` reads it with Alma, a

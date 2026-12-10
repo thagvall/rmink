@@ -44,7 +44,7 @@ def open_page(p, port: int, lang: str, fmt: str):
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.goto(f"http://127.0.0.1:{port}/real-video/video.html?lang={lang}&w={w}&h={h}")
-    page.wait_for_function("window.ready === true", timeout=60000)
+    page.wait_for_function("window.ready === true", timeout=300000)
     if errors:
         raise RuntimeError("page errors: " + "; ".join(errors))
     return browser, page, errors

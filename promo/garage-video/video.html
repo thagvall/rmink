@@ -5,49 +5,64 @@
 <title>rmink: garaget</title>
 <style>
 @font-face { font-family: "Caveat"; src: url("../out/assets/Caveat.ttf"); font-weight: 400 700; }
-:root { --warm: #ffd089; --ok: #2fbf71; --bad: #ff6b5e; --facit: #3f6fd8; --ai: #8fb0ff; }
+@font-face { font-family: "Barlow Semi Condensed"; src: url("../brand/barlow-semi-condensed-latin-700-normal.woff2"); font-weight: 700; }
+@font-face { font-family: "Barlow Semi Condensed"; src: url("../brand/barlow-semi-condensed-latin-800-normal.woff2"); font-weight: 800; }
+@font-face { font-family: "Inter"; src: url("../brand/inter-latin-500-normal.woff2"); font-weight: 500; }
+@font-face { font-family: "Inter"; src: url("../brand/inter-latin-600-normal.woff2"); font-weight: 600; }
+@font-face { font-family: "Inter"; src: url("../brand/inter-latin-700-normal.woff2"); font-weight: 700; }
+/* Hegwaldr's colours (brand/tokens.json in the hegwaldr repository) */
+:root { --warm: #FFD633; --gul: #FFD633; --on-gul: #0F2240; --text: #E8EEF6; --muted: #9DAEC4; --ai: #7FA8DE;
+  --display: "Barlow Semi Condensed", "Arial Narrow", sans-serif; --sans: Inter, -apple-system, sans-serif; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
-html, body { overflow: hidden; background: #17140f; }
-body { position: relative; font-family: -apple-system, "SF Pro Display", "Helvetica Neue", sans-serif; -webkit-font-smoothing: antialiased; }
+html, body { overflow: hidden; background: #0E1A2B; }
+body { position: relative; font-family: var(--sans); font-weight: 500; -webkit-font-smoothing: antialiased; }
 svg { position: absolute; inset: 0; }
-svg text { font-family: -apple-system, "SF Pro Text", "Helvetica Neue", sans-serif; }
+svg text { font-family: -apple-system, "SF Pro Text", "Helvetica Neue", sans-serif; font-weight: 400; }
 .mono { font-family: "SF Mono", Menlo, monospace !important; }
 .script { font-family: "Caveat", cursive !important; font-weight: 700; }
 #cap { position: absolute; color: #fff; }
 .beat { position: absolute; left: 0; width: 100%; opacity: 0; will-change: transform; }
-.chapter { font: 600 var(--fs-chapter)/1 "SF Mono", Menlo, monospace; color: var(--warm); letter-spacing: .04em; margin-bottom: .55em; }
-.title { font-size: var(--fs-title); font-weight: 800; letter-spacing: -.028em; line-height: 1.02; white-space: pre-line; }
-.body { font-size: var(--fs-body); line-height: 1.3; color: #d9d4c9; margin-top: .6em; white-space: pre-line; }
-#checks { margin-top: 1em; display: grid; gap: .45em; font-size: var(--fs-body); font-weight: 650; }
+.chapter { font: 800 var(--fs-chapter)/1 var(--display); color: var(--gul); letter-spacing: .08em; text-transform: uppercase; margin-bottom: .5em; }
+.title { font: 800 var(--fs-title)/1 var(--display); letter-spacing: .01em; text-transform: uppercase; color: var(--text); white-space: pre-line; }
+.body { font-size: var(--fs-body); line-height: 1.3; color: var(--muted); margin-top: .55em; white-space: pre-line; }
+#corner { position: absolute; opacity: 0; }
+#intro { position: absolute; text-align: center; opacity: 0; }
+#intro img { display: block; margin: 0 auto .5em; width: 100%; }
+#intro .by { font: 800 var(--fs-by)/1 var(--display); letter-spacing: .06em; text-transform: uppercase; color: var(--text); }
+#intro .by b { color: var(--gul); font-weight: 800; }
+#intro .slogan { font-size: calc(var(--fs-by) * .62); color: #C9D8EC; margin-top: .6em; }
+#checks { margin-top: 1em; display: grid; gap: .45em; font-size: var(--fs-body); font-weight: 600; color: var(--text); }
 #checks div { display: flex; gap: .55em; align-items: center; opacity: .22; }
-#checks i { width: 1.05em; height: 1.05em; border-radius: 50%; border: 3px solid #7f8bb0; flex: none; display: grid; place-items: center; font-size: .8em; font-style: normal; color: #0f1630; }
+#checks i { width: 1.05em; height: 1.05em; border-radius: 50%; border: 3px solid #7FA8DE; flex: none; display: grid; place-items: center; font-size: .8em; font-style: normal; color: #0F2240; }
 #checks .on { opacity: 1; }
-#checks .done i { background: var(--ai); border-color: var(--ai); }
+#checks .done i { background: var(--gul); border-color: var(--gul); }
 #checks .done i::after { content: "✓"; font-weight: 900; }
-#capBack { position: absolute; left: 0; right: 0; top: 0; height: 330px; opacity: 0; background: linear-gradient(#2b1e15 88%, rgb(43 30 21 / 0)); }
-#rail { position: absolute; display: flex; gap: 6px; justify-content: center; left: 50%; transform: translateX(-50%); padding: 6px 10px; border-radius: 999px; background: rgb(12 10 8 / .72); }
-#rail div { font: 600 var(--fs-rail) "SF Mono", Menlo, monospace; color: rgb(255 255 255 / .42); padding: .32em .7em; border-radius: 999px; border: 2px solid transparent; white-space: nowrap; }
+#capBack { position: absolute; left: 0; right: 0; top: 0; height: 330px; opacity: 0; background: linear-gradient(#0E1A2B 88%, rgb(14 26 43 / 0)); }
+#rail { position: absolute; display: flex; gap: 6px; justify-content: center; left: 50%; transform: translateX(-50%); padding: 6px 10px; border-radius: 999px; background: rgb(11 31 58 / .92); border: 1px solid #2A3A52; }
+#rail div { font: 700 var(--fs-rail) var(--display); letter-spacing: .06em; text-transform: uppercase; color: rgb(232 238 246 / .45); padding: .32em .7em; border-radius: 999px; border: 2px solid transparent; white-space: nowrap; }
 #rail .done { color: rgb(255 255 255 / .82); }
-#rail .on { color: #17140f; background: var(--warm); }
-#tag { position: absolute; display: flex; gap: .7em; align-items: baseline; padding: .5em .8em; border-radius: 14px; background: rgb(12 10 8 / .78); color: #fff; opacity: 0; white-space: nowrap; }
-#tag .name { font: 600 var(--fs-tag) "SF Mono", Menlo, monospace; color: #d9d4c9; }
-#tag .score { font-size: calc(var(--fs-tag) * 1.7); font-weight: 800; letter-spacing: -.02em; color: var(--warm); transform-origin: left center; display: inline-block; }
-#end { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; gap: 26px; background: #f4f2ec; color: #1d1d1b; opacity: 0; }
-#end .big { font-size: calc(var(--fs-title) * 1.35); font-weight: 830; letter-spacing: -.035em; line-height: 1.02; }
-#end .big span { color: #2b5fd9; display: block; }
-#end .url { font: 650 var(--fs-body) "SF Mono", Menlo, monospace; color: #2b5fd9; }
-#end .small { font-size: calc(var(--fs-body) * .82); color: #6b6a65; }
+#rail .on { color: var(--on-gul); background: var(--gul); }
+#tag { position: absolute; display: flex; gap: .7em; align-items: baseline; padding: .5em .8em; border-radius: 6px; background: rgb(22 37 58 / .95); border: 1px solid #2A3A52; color: #fff; opacity: 0; white-space: nowrap; }
+#tag .name { font: 800 var(--fs-tag) var(--display); letter-spacing: .08em; text-transform: uppercase; color: var(--text); }
+#tag .score { font-size: calc(var(--fs-tag) * 1.35); font-weight: 700; color: var(--gul); transform-origin: left center; display: inline-block; }
+#end { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; text-align: center; gap: 30px; background: #F5F7FA; color: #0F2240; opacity: 0; }
+#end .big { font: 800 calc(var(--fs-title) * 1.5)/1 var(--display); letter-spacing: .01em; text-transform: uppercase; }
+#end .big span { color: #1F4E8C; display: block; }
+#end .url { font: 700 var(--fs-body) var(--sans); color: #1F4E8C; }
+#end .small { font-size: calc(var(--fs-body) * .82); color: #4A5A72; }
+#end .by { font: 800 var(--fs-by)/1 var(--display); letter-spacing: .08em; text-transform: uppercase; color: #4A5A72; margin-top: var(--end-gap); }
+#end img { width: var(--end-logo); margin-top: -8px; }
 #scrim { position: absolute; inset: 0; opacity: 0; }
 #cards { position: absolute; }
 .card { position: absolute; left: 0; top: 0; width: 100%; opacity: 0; color: #fff; }
-.card .head { display: flex; align-items: center; gap: .4em; font-size: var(--fs-title); font-weight: 800; letter-spacing: -.02em; }
-.card .head b { display: grid; place-items: center; width: 1.3em; height: 1.3em; border-radius: 50%; background: var(--warm); color: #17140f; }
+.card .head { display: flex; align-items: center; gap: .4em; font: 800 var(--fs-title)/1.1 var(--display); letter-spacing: .01em; text-transform: uppercase; color: var(--text); }
+.card .head b { display: grid; place-items: center; width: 1.3em; height: 1.3em; border-radius: 50%; background: var(--gul); color: var(--on-gul); }
 .card .row { display: flex; gap: 30px; margin-top: 22px; align-items: flex-start; }
-.stack { width: var(--stack); flex: none; border: 3px solid #17140f; background: #17140f; display: flex; flex-direction: column; gap: 2px; }
-.lay { display: grid; place-items: center; font: 650 var(--fs-lay) "SF Mono", Menlo, monospace; overflow: hidden; white-space: nowrap; }
+.stack { width: var(--stack); flex: none; border: 3px solid #0B1F3A; background: #0B1F3A; display: flex; flex-direction: column; gap: 2px; }
+.lay { display: grid; place-items: center; font: 700 var(--fs-lay) var(--sans); overflow: hidden; white-space: nowrap; }
 .facts { display: flex; flex-wrap: wrap; gap: 8px; }
-.facts span { font: 650 var(--fs-fact) "SF Mono", Menlo, monospace; padding: .3em .55em; border-radius: 8px; background: rgb(255 255 255 / .12); }
-.card ul { list-style: none; margin-top: 16px; display: grid; gap: 8px; font-size: var(--fs-li); line-height: 1.22; color: #e9e4d8; }
+.facts span { font: 600 var(--fs-fact) var(--sans); padding: .3em .55em; border-radius: 6px; background: #16253A; border: 1px solid #2A3A52; color: var(--text); }
+.card ul { list-style: none; margin-top: 16px; display: grid; gap: 8px; font-size: var(--fs-li); line-height: 1.22; color: var(--text); }
 .card li { padding-left: 1.2em; position: relative; }
 .card li::before { position: absolute; left: 0; font-weight: 900; }
 .card li.p::before { content: "+"; color: #7fe0a8; }
@@ -62,7 +77,9 @@ svg text { font-family: -apple-system, "SF Pro Text", "Helvetica Neue", sans-ser
 <div id="cards"></div>
 <div id="tag"><span class="name"></span><span class="score"></span></div>
 <div id="rail"></div>
-<div id="end"><div class="big">Skissa du.<span>rmink ritar rent.</span></div><div class="url">rmink.vercel.app/bygg</div><div class="small">Gratis och öppen källkod. Med din egen Claude.</div></div>
+<img id="corner" src="../brand/hegwaldr-lockup-color-dark.svg" alt="Hegwaldr">
+<div id="intro"><img src="../brand/hegwaldr-lockup-color-dark.svg" alt="Hegwaldr"><div class="by"><b>rmink</b> – av Hegwaldr</div><div class="slogan">Ristat för att hålla.</div></div>
+<div id="end"><div class="big">Rita du.<span>rmink ritar digitalt.</span></div><div class="url">rmink.vercel.app/bygg</div><div class="small">Gratis och öppen källkod. Med din egen Claude.</div><div class="by">rmink – av</div><img src="../brand/hegwaldr-lockup-color.svg" alt="Hegwaldr"></div>
 <script>
 const Q = new URLSearchParams(location.search);
 const W = +(Q.get("w") || 1920), H = +(Q.get("h") || 1080), LAND = W > H;
@@ -72,16 +89,23 @@ const s = document.getElementById("s");
 s.setAttribute("viewBox", `0 0 ${W} ${H}`); s.setAttribute("width", W); s.setAttribute("height", H);
 
 const L = LAND
-  ? { cap: [90, 0, 570], capY: 300, stage: [1330, 520], ts: 1.13, ls: 1.0, small: [1330, 780, .5], orb: [1330, 250],
-      fs: { chapter: 25, title: 76, body: 34, rail: 19, tag: 22 }, tag: [90, 690], railY: 1012, zoom: 1.5, zoomY: 500 }
-  : { cap: [70, 0, 940], capY: 66, stage: [540, 850], ts: .96, ls: .98, small: [540, 1050, .46], orb: [540, 620],
-      fs: { chapter: 23, title: 60, body: 30, rail: 15, tag: 19 }, tag: [70, 278], railY: 1290, zoom: 1.55, zoomY: 860 };
+  ? { cap: [90, 0, 700], capY: 300, stage: [1330, 520], ts: 1.13, ls: 1.0, small: [1330, 780, .5], orb: [1330, 250],
+      fs: { chapter: 26, title: 78, body: 33, rail: 20, tag: 22, by: 44 }, tag: [90, 690], railY: 1012, zoom: 1.5, zoomY: 500,
+      logo: [80, 40, 124], intro: [990, 150, 680], cards: 176, end: [620, 50] }
+  : { cap: [70, 0, 940], capY: 150, stage: [540, 850], ts: .96, ls: .98, small: [540, 1050, .46], orb: [540, 690],
+      fs: { chapter: 24, title: 66, body: 29, rail: 16, tag: 19, by: 46 }, tag: [70, 394], railY: 1290, zoom: 1.55, zoomY: 860,
+      logo: [62, 26, 108], intro: [150, 470, 780], cards: 140, end: [700, 60] };
 const rs = document.documentElement.style;
 for (const [k, v] of Object.entries(L.fs)) rs.setProperty(`--fs-${k}`, v + "px");
 const cap = document.getElementById("cap");
 Object.assign(cap.style, { left: L.cap[0] + "px", top: L.capY + "px", width: L.cap[2] + "px" });
 document.getElementById("rail").style.top = L.railY + "px";
-Object.assign(document.getElementById("cards").style, LAND ? { left: "90px", top: "130px", width: "600px" } : { left: "70px", top: "56px", width: "940px" });
+Object.assign(document.getElementById("cards").style, LAND ? { left: "90px", top: L.cards + "px", width: "600px" } : { left: "70px", top: L.cards + "px", width: "940px" });
+rs.setProperty("--end-logo", L.end[0] + "px"); rs.setProperty("--end-gap", L.end[1] + "px");
+const corner = document.getElementById("corner"), intro = document.getElementById("intro");
+Object.assign(corner.style, { left: L.logo[0] + "px", top: L.logo[1] + "px", height: L.logo[2] + "px" });
+Object.assign(intro.style, { left: L.intro[0] + "px", top: L.intro[1] + "px", width: L.intro[2] + "px" });
+if (!LAND) document.getElementById("capBack").style.height = "420px";
 for (const [k, v] of Object.entries(LAND ? { stack: 210, lay: 18, fact: 21, li: 29 } : { stack: 200, lay: 16, fact: 19, li: 25 })) rs.setProperty("--" + k.replace("stack", "stack").replace("lay", "fs-lay").replace("fact", "fs-fact").replace("li", "fs-li"), v + "px");
 const tag = document.getElementById("tag"), tagName = tag.children[0], tagScore = tag.children[1];
 Object.assign(tag.style, { left: L.tag[0] + "px", top: L.tag[1] + "px" });
@@ -119,21 +143,21 @@ const wrap = (parent, text, x, y, width, size, attrs = {}) => {
 const T = { sketch: 4, ask: 13, ai: 16.5, r01: 21.5, alt: 25, pick: 40.2, r02: 47, ext: 54, end: 57.4 };
 const OPT = 3.8; // seconds per alternative
 window.DURATION = 60;
-const STEPS = [["Skiss", T.sketch], ["Rita rent", T.ask], ["AI ritar", T.ai], ["Frågor", T.r01], ["A", T.alt], ["B", T.alt + OPT], ["C", T.alt + 2 * OPT], ["D", T.alt + 3 * OPT], ["Välj", T.pick], ["r02", T.r02], ["Bygget", T.ext]];
+const STEPS = [["Ritning", T.sketch], ["Rita digitalt", T.ask], ["AI ritar", T.ai], ["Frågor", T.r01], ["A", T.alt], ["B", T.alt + OPT], ["C", T.alt + 2 * OPT], ["D", T.alt + 3 * OPT], ["Välj", T.pick], ["r02", T.r02], ["Bygget", T.ext]];
 const rail = document.getElementById("rail");
 const railEls = STEPS.map(([n]) => { const d = document.createElement("div"); d.textContent = n; rail.appendChild(d); return d; });
 
 const BEATS = [
   [.5, 3.7, "En tomt, en bil", "Garaget ska stå\nhär.", "Men hur tjock ska bottenplattan vara?"],
-  [T.sketch + .2, T.ask, "1 · Skiss", "Rita för hand.\nFråga på sidan.", "6 × 4,5 meter och en fråga: hur tjock, och vilka alternativ finns?"],
-  [T.ask + .2, T.ai, "2 · Rita rent", "En mening\ntill Claude.", "Skissen och frågan synkar från plattan."],
-  [T.r01 + .2, T.alt, "3 · Frågor", "Ren ritning,\nnya frågor.", "Bottenplattan har fått en egen sida."],
+  [T.sketch + .2, T.ask, "1 · Ritning", "Rita för hand.\nFråga på sidan.", "6 × 4,5 meter och en fråga: hur tjock, och vilka alternativ finns?"],
+  [T.ask + .2, T.ai, "2 · Rita digitalt", "En mening\ntill Claude.", "Ritningen och frågan synkar från plattan."],
+  [T.r01 + .2, T.alt, "3 · Frågor", "Digital ritning,\nnya frågor.", "Bottenplattan har fått en egen sida."],
   [T.pick + .2, T.r02, "4 · Välj", "Svara med pennan.", "Isolerat, uppvärmt till 5 grader, alternativ B. Och tio meter till tomtgränsen."],
   [T.r02 + 2.6, T.ext, "5 · r02", "B står på\nritningen.", "Lagren är inritade, och två nya frågor väntar."],
   [T.ext + .3, T.end, "6 · Bygget", "Från fråga\ntill underlag.", "Konstruktören bestämmer tjocklek och armering."],
 ];
 const scrim = document.getElementById("scrim");
-scrim.style.background = LAND ? "linear-gradient(90deg, rgb(12 14 24 / .66) 30%, rgb(12 14 24 / 0) 46%)" : "linear-gradient(rgb(12 14 24 / .8) 24%, rgb(12 14 24 / 0) 34%)";
+scrim.style.background = LAND ? "linear-gradient(90deg, rgb(11 31 58 / .78) 30%, rgb(11 31 58 / 0) 46%)" : "linear-gradient(rgb(11 31 58 / .86) 30%, rgb(11 31 58 / 0) 40%)";
 const beatEls = BEATS.map(([, , c, t, b]) => {
   const d = document.createElement("div"); d.className = "beat";
   d.innerHTML = `<div class="chapter"></div><div class="title"></div><div class="body"></div>`;
@@ -141,8 +165,8 @@ const beatEls = BEATS.map(([, , c, t, b]) => {
   cap.appendChild(d); return d;
 });
 const aiBeat = document.createElement("div"); aiBeat.className = "beat";
-aiBeat.innerHTML = `<div class="chapter">2 · Rita rent</div><div class="title">Claude tar fram\nalternativen.</div>`
-  + `<div id="checks"><div><i></i>Läser skissen och frågan</div><div><i></i>Slår upp bottenplattor</div><div><i></i>Räknar U-värde och vikt</div><div><i></i>Ritar A, B, C och D</div></div>`;
+aiBeat.innerHTML = `<div class="chapter">2 · Rita digitalt</div><div class="title">Claude tar fram\nalternativen.</div>`
+  + `<div id="checks"><div><i></i>Läser ritningen och frågan</div><div><i></i>Slår upp bottenplattor</div><div><i></i>Räknar U-värde och vikt</div><div><i></i>Ritar A, B, C och D</div></div>`;
 cap.appendChild(aiBeat);
 const checks = [...aiBeat.querySelectorAll("#checks div")];
 
@@ -180,10 +204,10 @@ const grad = (id, stops, attrs = {}, tag = "radialGradient") => {
   const g = el(tag, { id, ...attrs }, defs);
   stops.forEach(([o, c, a = 1]) => el("stop", { offset: o, "stop-color": c, "stop-opacity": a }, g));
 };
-grad("pool", [[0, "#ffcf8a", .55], [.5, "#e0914a", .16], [1, "#000", 0]]);
-grad("wood", [[0, "#3b2a1e"], [.5, "#2f2118"], [1, "#3a281c"]], { x1: 0, y1: 0, x2: 1, y2: 0 }, "linearGradient");
-grad("night", [[0, "#1b2c5e"], [1, "#090d1f"]]);
-grad("orb", [[0, "#ffffff"], [.3, "#c6d6ff"], [.62, "#6d8fff", .75], [1, "#6d8fff", 0]]);
+grad("pool", [[0, "#7FA8DE", .34], [.5, "#3A6DB5", .12], [1, "#0E1A2B", 0]]);
+grad("wood", [[0, "#0E1A2B"], [.5, "#0B1F3A"], [1, "#0E1A2B"]], { x1: 0, y1: 0, x2: 1, y2: 0 }, "linearGradient");
+grad("night", [[0, "#24456E"], [1, "#0B1F3A"]]);
+grad("orb", [[0, "#ffffff"], [.3, "#C9D8EC"], [.62, "#7FA8DE", .75], [1, "#7FA8DE", 0]]);
 grad("cone", [[0, "#ffd089", .5], [1, "#ffd089", 0]], { x1: 0, y1: 0, x2: 0, y2: 1 }, "linearGradient");
 grad("dusk", [[0, "#1d2a55"], [.65, "#6a4a7a"], [1, "#e78f63"]], { x1: 0, y1: 0, x2: 0, y2: 1 }, "linearGradient");
 const blur = el("filter", { id: "soft", x: "-30%", y: "-30%", width: "160%", height: "160%" }, defs);
@@ -195,7 +219,7 @@ const table = group();
 el("rect", { width: W, height: H, fill: "url(#wood)" }, table);
 for (let i = 0; i < 26; i++) {
   const y = i * H / 26 + rnd() * 18;
-  el("path", { d: `M0 ${y} C${W * .3} ${y + rnd() * 26 - 13} ${W * .6} ${y + rnd() * 26 - 13} ${W} ${y + rnd() * 16 - 8}`, fill: "none", stroke: "#1f150e", "stroke-width": 1 + rnd() * 2, opacity: .32 }, table);
+  el("path", { d: `M0 ${y} C${W * .3} ${y + rnd() * 26 - 13} ${W * .6} ${y + rnd() * 26 - 13} ${W} ${y + rnd() * 16 - 8}`, fill: "none", stroke: "#16253A", "stroke-width": 1 + rnd() * 2, opacity: .5 }, table);
 }
 el("ellipse", { cx: L.stage[0], cy: L.stage[1], rx: W * .62, ry: H * .68, fill: "url(#pool)" }, table);
 
@@ -243,7 +267,7 @@ for (let r = 0; r < 3; r++) for (let c = 0; c < 15; c++) {
 }
 const bubbles = group(lap);
 const chat = [
-  { from: "me", text: "Rita rent skissen Garage." },
+  { from: "me", text: "Rita ritningen Garage digitalt." },
   { from: "ai", text: "Klar! Garage r01 ligger på plattan, med fyra alternativ för plattan." },
   { from: "me", text: "Jag har svarat. Kör nästa varv." },
   { from: "ai", text: "Klar! Alternativ B är inritat i r02." },
@@ -260,7 +284,7 @@ const bub = chat.map(({ from, text }, i) => {
   const ts = lines.map((l, j) => el("text", { x: x + 26, y: 42 + j * 40, "font-size": 30, fill: me ? "#fff" : "#1d1d1b", text: l }, g));
   return { g, h, text, lines, ts };
 });
-const lapFinger = fingerHand(lap, "#3f5f7a", "#e7b48f");
+const lapFinger = fingerHand(lap, "#1F4E8C", "#e7b48f");
 
 const tab = group();
 // reMarkable 2: light grey frame, thin bezels, a darker metal spine down the left.
@@ -279,6 +303,30 @@ el("rect", { width: 600, height: 800 }, pclip);
 const shown = group(pageG, { "clip-path": "url(#screen)" });
 el("rect", { width: 600, height: 800, fill: PAPER }, shown);
 const PAGES = [["bygg/r01-p01-blank", 1872], ["bygg/r01-p02", 2429], ["bygg/r02-p01", 1872]].map(([f, h]) => el("image", { href: `../out/${f}.png`, width: 600, height: h * K, style: "mix-blend-mode:multiply", opacity: 0 }, shown));
+// rmink 2.30 signs what it draws: the title block of a drawing closes with "RMINK AV",
+// the shield and HEGWALDR, and a page that follows the drawing has the small shield in
+// its bottom left corner (rmink.drawing.render: _SIGN 56 px, _MINI 52 px, 60 px under
+// the content). These pages were made before 2.30, so the marks are laid on them here,
+// in ink, where 2.30 puts them. On r01 the title block's sign falls below the screen.
+const MARK = ["M32 2 L60 16 L60 46 L55 66 L32 84 L9 66 L4 46 L4 16 Z M32 7.03 L8.5 18.78 L8.5 45.45 L12.99 63.41 L32 78.29 L51.01 63.41 L55.5 45.45 L55.5 18.78 Z",
+  "M15 19 L18 13 L6 13 L9 19 L9 61 L6 67 L18 67 L15 61 L15 49.37 L32 37.37 L49 49.37 L49 61 L46 67 L58 67 L55 61 L55 19 L58 13 L46 13 L49 19 L49 42.63 L32 30.63 L15 42.63 Z"];
+const shield = (parent, x, y, h) => {   // page pixels: top left corner and height
+  const k = h / 86, g = group(parent, { transform: `translate(${x - 2 * k} ${y}) scale(${k})`, fill: "#1d1d1b" });
+  el("path", { d: MARK[0], "fill-rule": "evenodd" }, g);
+  const inner = group(g, { transform: "translate(10.24 12.8) scale(0.68)" });
+  el("path", { d: MARK[1] }, inner);
+  el("circle", { cx: 25, cy: 26, r: 3.2 }, inner); el("circle", { cx: 39, cy: 26, r: 3.2 }, inner);
+  el("path", { d: "M26 53 L32 58 L39 51", fill: "none", stroke: "#1d1d1b", "stroke-width": 3.5, "stroke-linecap": "round", "stroke-linejoin": "round" }, inner);
+};
+const P2_BOTTOM = 2429, P2_END = P2_BOTTOM + 60 + 52 + 24;   // the alternatives page with its corner mark
+const p2mark = group(shown, { opacity: 0 });
+const p2in = group(p2mark, { transform: `scale(${K})` });
+shield(p2in, 60, P2_BOTTOM + 60, 52);
+const r2sign = group(shown, { opacity: 0, transform: `scale(${K})` });
+const signText = { fill: "#1d1d1b", "font-weight": 300, "letter-spacing": 2.2 };
+el("text", { x: 60, y: 1818 + 36, "font-size": 19, text: "RMINK AV", ...signText }, r2sign);
+shield(r2sign, 60 + 120, 1818, 56);
+el("text", { x: 60 + 120 + 56 * 60 / 86 + 12, y: 1818 + 36, "font-size": 26, text: "HEGWALDR", ...signText }, r2sign);
 const ink = group(pageG, { transform: `scale(${K})`, fill: "none", stroke: INK, "stroke-linecap": "round", "stroke-linejoin": "round" });
 // A pen stroke revealed along its length
 const stroke = (parent, d, w = 6, dash = "") => {
@@ -338,13 +386,8 @@ icon(670, ["M0 -10 L10 -5 L0 0 L-10 -5 Z", "M-10 0 L0 5 L10 0", "M-10 5 L0 10 L1
 const barMini = group(tab, { transform: "translate(23 30)", fill: PAPER, stroke: INK, "stroke-width": 2, "stroke-linecap": "round" });
 el("circle", { r: 12 }, barMini);
 el("path", { d: "M-5 -4 H5 M-5 0 H5 M-5 4 H5", fill: "none" }, barMini);
-const myHand = penHand(tab, "#2f5f8a", "#e8e2d2", "#e7b48f");
-const swipe = fingerHand(tab, "#2f5f8a", "#e7b48f");
-const mugX = LAND ? 480 : 90, mugY = LAND ? 880 : 1170;
-el("circle", { cx: mugX, cy: mugY, r: 62, fill: "#f1eee6" }, table);
-el("circle", { cx: mugX, cy: mugY, r: 62, fill: "none", stroke: "#2f5f8a", "stroke-width": 5 }, table);
-el("circle", { cx: mugX, cy: mugY, r: 47, fill: "#3a2415" }, table);
-el("path", { d: `M${mugX + 60} ${mugY - 13} h32 a12 12 0 0 1 0 26 h-32`, fill: "none", stroke: "#f1eee6", "stroke-width": 12 }, table);
+const myHand = penHand(tab, "#1F4E8C", "#3A6DB5", "#e7b48f");
+const swipe = fingerHand(tab, "#1F4E8C", "#e7b48f");
 
 // ------------------------------------------------------------- the AI scene
 const night = group();
@@ -352,9 +395,9 @@ el("rect", { width: W, height: H, fill: "url(#night)" }, night);
 for (let i = 0; i < 70; i++) el("circle", { cx: rnd() * W, cy: rnd() * H, r: .8 + rnd() * 1.8, fill: "#c9d6ff", opacity: .15 + rnd() * .5 }, night);
 const orbG = group(night, { transform: `translate(${L.orb[0]} ${L.orb[1]})` });
 const halo = el("circle", { r: 200, fill: "url(#orb)", opacity: .75 }, orbG);
-const rings = [0, 1, 2].map((i) => el("circle", { r: 110 + i * 44, fill: "none", stroke: "#a9c1ff", "stroke-width": 2.4, "stroke-dasharray": "14 26", opacity: .55 - i * .12 }, orbG));
+const rings = [0, 1, 2].map((i) => el("circle", { r: 110 + i * 44, fill: "none", stroke: "#7FA8DE", "stroke-width": 2.4, "stroke-dasharray": "14 26", opacity: .55 - i * .12 }, orbG));
 el("circle", { r: 62, fill: "#fff" }, orbG);
-el("text", { y: 12, "text-anchor": "middle", "font-size": 34, "font-weight": 800, fill: "#1a2a66", text: "AI" }, orbG);
+el("text", { y: 12, "text-anchor": "middle", "font-size": 34, "font-weight": 800, fill: "#0F2240", text: "AI" }, orbG);
 const orbLabel = el("text", { y: LAND ? -190 : -176, "text-anchor": "middle", "font-size": 24, fill: "#c9d6ff", class: "mono", text: "Claude" }, orbG);
 const motes = group(night);
 const MOTES = Array.from({ length: 74 }, () => ({ o: rnd(), a: rnd() * 2 - 1, b: rnd() * 2 - 1, r: 2 + rnd() * 4 }));
@@ -368,18 +411,18 @@ el("path", { d: "M-22 -6 L-6 12 L28 -28", fill: "none", stroke: "#1d1d1b", "stro
 
 // ------------------------------------------------------------- the plot: staked out, then built
 const ext = group();
-grad("eve", [[0, "#233a63"], [.6, "#7a5a7c"], [1, "#eea06a"]], { x1: 0, y1: 0, x2: 0, y2: 1 }, "linearGradient");
+grad("eve", [[0, "#0B1F3A"], [.62, "#1F4E8C"], [1, "#C9D8EC"]], { x1: 0, y1: 0, x2: 0, y2: 1 }, "linearGradient");
 el("rect", { width: W, height: H, fill: "url(#eve)" }, ext);
 for (let i = 0; i < 26; i++) {
   const x = i * W / 25 + rnd() * 30 - 15, h = H * (.22 + rnd() * .22), w = 70 + rnd() * 50, b = H * .8;
-  el("path", { d: `M${x} ${b - h} L${x + w} ${b} H${x - w} Z`, fill: "#1b2e24" }, ext);
+  el("path", { d: `M${x} ${b - h} L${x + w} ${b} H${x - w} Z`, fill: "#0E1A2B" }, ext);
 }
-el("rect", { y: H * .78, width: W, height: H * .22, fill: "#3a4f33" }, ext);
+el("rect", { y: H * .78, width: W, height: H * .22, fill: "#16253A" }, ext);
 const lot = group(ext, { transform: LAND ? "translate(1190 760) scale(1)" : "translate(450 1000) scale(.78)" });
 el("ellipse", { cx: 0, cy: 150, rx: 450, ry: 26, fill: "#000", opacity: .26 }, lot);
 const stakes = group(lot);
 for (const x of [-320, 0, 320]) el("path", { d: `M${x} 150 V70`, stroke: "#e9e2d2", "stroke-width": 8 }, stakes);
-el("path", { d: "M-320 84 H320", stroke: "#e2574c", "stroke-width": 4 }, stakes);
+el("path", { d: "M-320 84 H320", stroke: "#FFCC00", "stroke-width": 4 }, stakes);
 const built = group(lot);
 el("rect", { x: -330, y: -110, width: 660, height: 260, fill: "#c9c3b2" }, built);
 el("path", { d: "M-370 -102 L0 -220 L370 -102 Z", fill: "#c9c3b2" }, built);
@@ -388,7 +431,7 @@ el("rect", { x: -230, y: -60, width: 460, height: 210, fill: "#ece8dc" }, built)
 for (let y = -24; y < 150; y += 36) el("line", { x1: -230, y1: y, x2: 230, y2: y, stroke: "#c2bda9", "stroke-width": 4 }, built);
 el("rect", { x: -350, y: 150, width: 700, height: 12, fill: "#8d8a80" }, built);
 const car = group(lot, { transform: "translate(490 96)" });
-el("path", { d: "M-150 40 C-160 4 -140 -6 -100 -10 L-62 -56 C-40 -66 44 -66 66 -54 L104 -10 C146 -6 164 8 156 40 Z", fill: "#b23a2e" }, car);
+el("path", { d: "M-150 40 C-160 4 -140 -6 -100 -10 L-62 -56 C-40 -66 44 -66 66 -54 L104 -10 C146 -6 164 8 156 40 Z", fill: "#1F4E8C" }, car);
 el("path", { d: "M-48 -48 L-76 -12 H-6 V-50 Z M6 -50 V-12 H84 L54 -46 C38 -52 20 -52 6 -50 Z", fill: "#c8dbe6" }, car);
 for (const x of [-92, 96]) { el("circle", { cx: x, cy: 40, r: 30, fill: "#1d1d1b" }, car); el("circle", { cx: x, cy: 40, r: 13, fill: "#b9bcc0" }, car); }
 
@@ -447,12 +490,15 @@ function seek(t) {
   const r2 = T.r02 + 2.4;
   const page = t < T.r01 - .6 ? -1 : t < T.alt ? 0 : t < T.pick ? 1 : t < r2 ? 0 : 2;
   PAGES.forEach((p, i) => p.setAttribute("opacity", i === page ? 1 : 0));
+  p2mark.setAttribute("opacity", page === 1 ? 1 : 0);
+  r2sign.setAttribute("opacity", page === 2 ? 1 : 0);
   // Page 2 is taller than the screen: zoomed in and scrolled, one alternative at a time
-  const SC = [30, 270, 330, 363];
+  const SC = [30, 270, 330, Math.ceil(P2_END * K * 1.12 - 800)];
   let sc = SC[0];
   for (let i = 1; i < 4; i++) sc = mix(sc, SC[i], eIO(P(t, T.alt + i * OPT - .3, T.alt + i * OPT + .2)));
   const zoomIn = eIO(P(t, T.alt + .1, T.alt + .6));
-  set(PAGES[1], { transform: `translate(0 ${-sc * zoomIn}) scale(${mix(1, 1.12, zoomIn)})` });
+  const p2t = `translate(0 ${-sc * zoomIn}) scale(${mix(1, 1.12, zoomIn)})`;
+  set(PAGES[1], { transform: p2t }); set(p2mark, { transform: p2t });
   const blink = (a) => Math.abs(t - a) < .07 ? .9 : 0;
   flash.setAttribute("opacity", Math.max(blink(T.r01 - .6), blink(T.alt), blink(T.pick), blink(r2)));
   const open = page < 0;
@@ -536,6 +582,11 @@ function seek(t) {
   scrim.style.opacity = eo;
   document.getElementById("capBack").style.opacity = LAND ? 0 : Math.max(Math.min(P(t, T.pick, T.pick + .6), 1 - P(t, T.r02 - .3, T.r02 + .1)), Math.min(P(t, T.alt - .3, T.alt + .1), 1 - P(t, T.pick - .3, T.pick + .1)));
 
+  // Hegwaldr: large over the plot at the start, then along the top
+  intro.style.opacity = fade(t, .3, 2.9, .45);
+  intro.style.transform = `scale(${mix(.96, 1, eOut(P(t, .3, 1.2)))})`;
+  corner.style.opacity = P(t, 2.7, 3.3);
+
   // Captions and rail
   BEATS.forEach(([a, b], i) => {
     beatEls[i].style.opacity = fade(t, a, b, .35);
@@ -556,7 +607,7 @@ function seek(t) {
 window.seek = seek;
 // Draw order: table, night sky, laptop, tablet, then the plot.
 s.appendChild(table); s.appendChild(night); s.appendChild(lap); s.appendChild(tab); s.appendChild(ext);
-Promise.all([document.fonts.load('700 40px "Caveat"'), fetch("../out/bygg/r01-p01-ink.json").then((r) => r.json()), ...PAGES.map((p) => new Promise((ok) => { const i = new Image(); i.onload = ok; i.onerror = ok; i.src = p.getAttribute("href"); }))]).then(async ([, strokes]) => {
+Promise.all([Promise.all(['700 40px "Caveat"', '800 40px "Barlow Semi Condensed"', '700 40px "Barlow Semi Condensed"', '500 20px "Inter"', '600 20px "Inter"', '700 20px "Inter"'].map((f) => document.fonts.load(f))), fetch("../out/bygg/r01-p01-ink.json").then((r) => r.json()), ...PAGES.map((p) => new Promise((ok) => { const i = new Image(); i.onload = ok; i.onerror = ok; i.src = p.getAttribute("href"); }))]).then(async ([, strokes]) => {
   await document.fonts.ready;
   for (const st of strokes) realInk.push(Object.assign(stroke(ink, st.d, st.w), { len: 0 }));
   realInk.forEach((o) => { o.len = o.path.getTotalLength(); });

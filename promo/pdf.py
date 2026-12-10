@@ -67,8 +67,8 @@ class Part:
 
 VIDEO = [
     Chapter("foto", "Från foto till bläck", [
-        Step("Dina handskrivna anteckningar …", "Utgångspunkten är ett vanligt foto av en handskriven lapp: en lista, en skiss av ett hus och en sol. Papperet är grått, ljuset ojämnt och bilden lite sned.",
-             ["Foton, skannade sidor, whiteboards och skisser fungerar likadant."], t=3),
+        Step("Dina handskrivna anteckningar …", "Utgångspunkten är ett vanligt foto av en handskriven lapp: en lista, en handritning av ett hus och en sol. Papperet är grått, ljuset ojämnt och bilden lite sned.",
+             ["Foton, skannade sidor, whiteboards och handritningar fungerar likadant."], t=3),
         Step("… som riktigt reMarkable-bläck", "rmink lägger inte fotot som en bild bakom anteckningarna. Varje linje blir ett eget pennstreck i plattans format, så resultatet går att sudda, flytta och färga om som om du skrivit det själv.",
              ["Pappersskuggor tas bort och bläcket tunnas ut till en mittlinje.", "Varje linje blir ett streck längs mitten, med linjens bredd."], t=11),
     ]),
@@ -103,7 +103,7 @@ VIDEO = [
         Step("Klart på några sekunder", "Be Claude göra om en bild till en anteckningsbok för din platta. Claude visar förhandsbilden och skapar filen, som du sedan lägger över via USB eller appen.", t=77),
     ]),
     Chapter("gratis", "Gratis och öppet", [
-        Step("Foton, skisser, logotyper, PDF:er", "Samma verktyg för allt som ska bli bläck: handskrift, skisser, logotyper, porträtt och PDF:er, både vektor och skannade. Det fungerar på reMarkable 2, Paper Pure, Paper Pro och Paper Pro Move.", t=81),
+        Step("Foton, handritningar, logotyper, PDF:er", "Samma verktyg för allt som ska bli bläck: handskrift, handritningar, logotyper, porträtt och PDF:er, både vektor och skannade. Det fungerar på reMarkable 2, Paper Pure, Paper Pro och Paper Pro Move.", t=81),
         Step("Prova gratis", "rmink är gratis och öppen källkod. Det finns inga betalväggar, bara ett frivilligt stöd på 100 kr.",
              ["Appen: rmink.vercel.app", "Källkod: github.com/thagvall/rmink"], t=95),
     ]),
@@ -147,8 +147,8 @@ def examples(tmp: Path) -> list[Chapter]:
     note = HERE / "out" / "note-sv.jpg"
     r = render([note], ConvertOptions(device="pro", mode=Mode.centerline))
     hand = Step(
-        "Handskrift och skiss", "Fotot av lappen körs som handskrift: papperet tas bort, bläcket tunnas ut och varje linje blir ett streck längs mitten. Färgerna mappas till Paper Pros pennfärger.",
-        ["Läge: Handskrift / skiss (centerline)", "Platta: Paper Pro, färg"],
+        "Handskrift och handritning", "Fotot av lappen körs som handskrift: papperet tas bort, bläcket tunnas ut och varje linje blir ett streck längs mitten. Färgerna mappas till Paper Pros pennfärger.",
+        ["Läge: Handskrift / handritning (centerline)", "Platta: Paper Pro, färg"],
         images=[("Foto", note), ("rmink, Paper Pro", save(r.images[0], "note.png"))],
         stats=[(f"{len(r.document.pages[0].strokes):,}".replace(",", " "), "streck"),
                (f"{r.document.pages[0].point_count:,}".replace(",", " "), "punkter")],
@@ -421,7 +421,7 @@ def main() -> None:
         doc = tmp / "doc.html"
         meta = Meta(
             "bild till bläck", "Från bild till<br>reMarkable-bläck",
-            "Foton av handskrift, skisser, logotyper, porträtt och PDF:er blir riktiga pennstreck som går att sudda, flytta och färga om. Del 1 följer demovideon steg för steg, och del 2 visar konturerna och skuggstilarna i full storlek.",
+            "Foton av handskrift, handritningar, logotyper, porträtt och PDF:er blir riktiga pennstreck som går att sudda, flytta och färga om. Del 1 följer demovideon steg för steg, och del 2 visar konturerna och skuggstilarna i full storlek.",
             [frames[3], frames[11]], '<a href="https://rmink.vercel.app/video/sv">videon</a>', "Bilderna i del 2 är rminks riktiga utdata.",
         )
         doc.write_text(build(parts, frames, version, meta))

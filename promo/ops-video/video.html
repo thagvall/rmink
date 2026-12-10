@@ -4,36 +4,56 @@
 <meta charset="utf-8">
 <title>rmink: ritningen på bygget</title>
 <style>
-:root { --warm: #ffd089; --ops: #f0a03c; }
+@font-face { font-family: "Barlow Semi Condensed"; src: url("../brand/barlow-semi-condensed-latin-700-normal.woff2"); font-weight: 700; }
+@font-face { font-family: "Barlow Semi Condensed"; src: url("../brand/barlow-semi-condensed-latin-800-normal.woff2"); font-weight: 800; }
+@font-face { font-family: "Inter"; src: url("../brand/inter-latin-500-normal.woff2"); font-weight: 500; }
+@font-face { font-family: "Inter"; src: url("../brand/inter-latin-600-normal.woff2"); font-weight: 600; }
+@font-face { font-family: "Inter"; src: url("../brand/inter-latin-700-normal.woff2"); font-weight: 700; }
+/* Hegwaldr's colours (brand/tokens.json in the hegwaldr repository) */
+:root { --yta: #0E1A2B; --raised: #16253A; --marin: #0B1F3A; --text: #E8EEF6; --muted: #9DAEC4; --havsbla: #1F4E8C; --gul: #FFD633; --on-gul: #0F2240; --ops: #FFCC00;
+  --display: "Barlow Semi Condensed", "Arial Narrow", sans-serif; --sans: Inter, -apple-system, sans-serif; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
-html, body { overflow: hidden; background: #191714; }
-body { position: relative; font-family: -apple-system, "SF Pro Display", "Helvetica Neue", sans-serif; -webkit-font-smoothing: antialiased; }
+html, body { overflow: hidden; background: #0E1A2B; }
+body { position: relative; font-family: var(--sans); font-weight: 500; -webkit-font-smoothing: antialiased; }
 svg { position: absolute; inset: 0; }
-svg text { font-family: -apple-system, "SF Pro Text", "Helvetica Neue", sans-serif; }
+svg text { font-family: -apple-system, "SF Pro Text", "Helvetica Neue", sans-serif; font-weight: 400; }
 #cap { position: absolute; color: #fff; }
 .beat { position: absolute; left: 0; width: 100%; opacity: 0; will-change: transform; }
-.chapter { font: 600 var(--fs-chapter)/1 "SF Mono", Menlo, monospace; color: var(--warm); letter-spacing: .04em; margin-bottom: .55em; }
-.title { font-size: var(--fs-title); font-weight: 800; letter-spacing: -.028em; line-height: 1.02; white-space: pre-line; }
-.body { font-size: var(--fs-body); line-height: 1.3; color: #d9d4c9; margin-top: .6em; white-space: pre-line; }
-.body b { color: #fff; font-weight: 700; }
-#rail { position: absolute; display: flex; gap: 6px; justify-content: center; left: 50%; transform: translateX(-50%); padding: 6px 10px; border-radius: 999px; background: rgb(12 10 8 / .72); }
-#rail div { font: 600 var(--fs-rail) "SF Mono", Menlo, monospace; color: rgb(255 255 255 / .42); padding: .32em .7em; border-radius: 999px; white-space: nowrap; }
-#rail .done { color: rgb(255 255 255 / .82); }
-#rail .on { color: #17140f; background: var(--warm); }
-#tag { position: absolute; padding: .45em .8em; border-radius: 12px; background: rgb(12 10 8 / .78); color: #d9d4c9; font: 600 var(--fs-tag) "SF Mono", Menlo, monospace; opacity: 0; white-space: nowrap; transform: translateX(-50%); }
-#end { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; gap: 26px; background: #f4f2ec; color: #1d1d1b; opacity: 0; padding: 0 60px; }
-#end .big { font-size: calc(var(--fs-title) * 1.25); font-weight: 830; letter-spacing: -.035em; line-height: 1.04; }
-#end .big span { color: #2b5fd9; display: block; white-space: nowrap; }
-#end .url { font: 650 var(--fs-body) "SF Mono", Menlo, monospace; color: #2b5fd9; }
-#end .small { font-size: calc(var(--fs-body) * .82); color: #6b6a65; line-height: 1.4; }
+.chapter { font: 800 var(--fs-chapter)/1 var(--display); color: var(--gul); letter-spacing: .08em; text-transform: uppercase; margin-bottom: .5em; }
+.title { font: 800 var(--fs-title)/1 var(--display); letter-spacing: .01em; text-transform: uppercase; color: var(--text); white-space: pre-line; }
+.body { font-size: var(--fs-body); line-height: 1.3; color: var(--muted); margin-top: .55em; white-space: pre-line; }
+.body b { color: var(--gul); font-weight: 700; }
+#capBack { position: absolute; left: 0; right: 0; top: 0; opacity: 0; background: linear-gradient(#0E1A2B 90%, rgb(14 26 43 / 0)); }
+#corner { position: absolute; opacity: 0; }
+#intro { position: absolute; text-align: center; opacity: 0; }
+#intro img { width: var(--intro-w); display: block; margin: 0 auto 34px; }
+#intro .by { font: 800 var(--intro-by)/1 var(--display); letter-spacing: .06em; text-transform: uppercase; color: var(--text); }
+#intro .by b { color: var(--gul); font-weight: 800; }
+#intro .slogan { font-size: calc(var(--intro-by) * .63); color: var(--muted); margin-top: 22px; }
+#rail { position: absolute; display: flex; gap: 6px; justify-content: center; left: 50%; transform: translateX(-50%); padding: 6px 10px; border-radius: 999px; background: rgb(11 31 58 / .92); border: 1px solid #2A3A52; }
+#rail div { font: 700 var(--fs-rail) var(--display); letter-spacing: .06em; text-transform: uppercase; color: rgb(232 238 246 / .45); padding: .32em .7em; border-radius: 999px; white-space: nowrap; }
+#rail .done { color: rgb(232 238 246 / .85); }
+#rail .on { color: var(--on-gul); background: var(--gul); }
+/* The tag holds file names, so it is not set in capitals. */
+#tag { position: absolute; padding: .4em .8em; border-radius: 6px; background: rgb(22 37 58 / .95); border: 1px solid #2A3A52; color: var(--text); font: 700 var(--fs-tag) var(--display); letter-spacing: .04em; opacity: 0; white-space: nowrap; transform: translateX(-50%); }
+#end { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; text-align: center; gap: 30px; background: #F5F7FA; color: #0F2240; opacity: 0; padding: 0 60px; }
+#end .big { font: 800 80px/1 var(--display); letter-spacing: .01em; text-transform: uppercase; }
+#end .big span { color: #1F4E8C; display: block; white-space: nowrap; }
+#end .url { font: 700 var(--fs-body) var(--sans); color: #1F4E8C; }
+#end .small { font-size: calc(var(--fs-body) * .82); color: #4A5A72; line-height: 1.4; }
+#end .by { font: 800 40px/1 var(--display); letter-spacing: .08em; text-transform: uppercase; color: #4A5A72; margin-top: var(--end-gap); }
+#end img { width: var(--end-logo); margin-top: -8px; }
 </style>
 </head>
 <body>
 <svg id="s" xmlns="http://www.w3.org/2000/svg"></svg>
+<div id="capBack"></div>
 <div id="cap"></div>
 <div id="tag"></div>
 <div id="rail"></div>
-<div id="end"><div class="big">Rita på plattan.<span>Mät i Open PDF Studio.</span></div><div class="url">rmink.vercel.app/bygg</div><div class="small">rmink är gratis och öppen källkod.<br>Open PDF Studio är fri programvara från OpenAEC.</div></div>
+<img id="corner" src="../brand/hegwaldr-lockup-color-dark.svg" alt="Hegwaldr">
+<div id="intro"><img src="../brand/hegwaldr-lockup-color-dark.svg" alt="Hegwaldr"><div class="by"><b>rmink</b> – av Hegwaldr</div><div class="slogan">Ristat för att hålla.</div></div>
+<div id="end"><div class="big">Rita på plattan.<span>Mät i Open PDF Studio.</span></div><div class="url">rmink.vercel.app/bygg</div><div class="small">rmink är gratis och öppen källkod.<br>Open PDF Studio är fri programvara från OpenAEC.</div><div class="by">rmink – av</div><img src="../brand/hegwaldr-lockup-color.svg" alt="Hegwaldr"></div>
 <script>
 const Q = new URLSearchParams(location.search);
 const W = +(Q.get("w") || 1920), H = +(Q.get("h") || 1080), LAND = W > H, PHONE = H / W > 1.5;
@@ -44,16 +64,24 @@ s.setAttribute("viewBox", `0 0 ${W} ${H}`); s.setAttribute("width", W); s.setAtt
 
 // Layout: the caption and a stage box where everything is shown.
 const L = LAND
-  ? { cap: [90, 150, 560], stage: [700, 70, 1150, 900], fs: { chapter: 25, title: 70, body: 32, rail: 19, tag: 22 }, railY: 1006 }
+  ? { cap: [90, 210, 560], stage: [700, 70, 1150, 900], fs: { chapter: 27, title: 80, body: 31, rail: 21, tag: 24 }, railY: 1006,
+      logo: [84, 52, 104], intro: [760, 54], end: [110, 620, 40] }
   : PHONE
-  ? { cap: [64, 120, 952], stage: [24, 560, 1032, 1150], fs: { chapter: 28, title: 76, body: 37, rail: 17, tag: 24 }, railY: H - 150 }
-  : { cap: [64, 60, 952], stage: [24, 400, 1032, 840], fs: { chapter: 23, title: 60, body: 30, rail: 15, tag: 19 }, railY: 1290 };
+  ? { cap: [64, 196, 952], stage: [24, 570, 1032, 1140], fs: { chapter: 30, title: 86, body: 36, rail: 20, tag: 26 }, railY: H - 150,
+      logo: [56, 44, 116], intro: [860, 54], end: [84, 760, 70] }
+  : { cap: [64, 138, 952], stage: [24, 410, 1032, 830], fs: { chapter: 24, title: 66, body: 29, rail: 18, tag: 21 }, railY: 1290,
+      logo: [56, 30, 90], intro: [800, 50], end: [84, 700, 40] };
 const rs = document.documentElement.style;
 for (const [k, v] of Object.entries(L.fs)) rs.setProperty(`--fs-${k}`, v + "px");
 const cap = document.getElementById("cap");
 Object.assign(cap.style, { left: L.cap[0] + "px", top: L.cap[1] + "px", width: L.cap[2] + "px" });
 document.getElementById("rail").style.top = L.railY + "px";
-document.querySelector("#end .big").style.fontSize = (LAND ? 88 : 78) + "px";
+// Hegwaldr: [left, top, height] of the logo along the top, the large one at the start, the end card
+const corner = document.getElementById("corner"), intro = document.getElementById("intro");
+Object.assign(corner.style, { left: L.logo[0] + "px", top: L.logo[1] + "px", height: L.logo[2] + "px" });
+rs.setProperty("--intro-w", L.intro[0] + "px"); rs.setProperty("--intro-by", L.intro[1] + "px");
+rs.setProperty("--end-logo", L.end[1] + "px"); rs.setProperty("--end-gap", L.end[2] + "px");
+document.querySelector("#end .big").style.fontSize = L.end[0] + "px";
 const [SX, SY, SW, SH] = L.stage, SCX = SX + SW / 2, SCY = SY + SH / 2;
 
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -100,8 +128,8 @@ const defs = el("defs");
 const shadow = el("filter", { id: "drop", x: "-20%", y: "-20%", width: "140%", height: "150%" }, defs);
 el("feDropShadow", { dx: 0, dy: 22, stdDeviation: 26, "flood-color": "#000", "flood-opacity": .55 }, shadow);
 const pool = el("radialGradient", { id: "pool" }, defs);
-el("stop", { offset: 0, "stop-color": "#3a3128" }, pool); el("stop", { offset: 1, "stop-color": "#191714" }, pool);
-el("rect", { width: W, height: H, fill: "#191714" });
+el("stop", { offset: 0, "stop-color": "#1F3A63" }, pool); el("stop", { offset: 1, "stop-color": "#0E1A2B" }, pool);
+el("rect", { width: W, height: H, fill: "#0E1A2B" });
 el("ellipse", { cx: SCX, cy: SCY, rx: SW * .75, ry: SH * .7, fill: "url(#pool)" });
 
 // 1. The sheet as a sheet of paper (A3, 420 x 297)
@@ -175,7 +203,7 @@ function fitBox(cw, ch) {
 function seek(t) {
   // Sheet: lies on the table, then shrinks away as it goes to the tablet.
   const sk = Math.min(SW / SHW, SH / SHH) * .98;
-  const sIn = eOut(P(t, .2, 1.4)), sOut = eIO(P(t, T.tab - .4, T.tab + .9));
+  const sIn = eOut(P(t, 2.5, 3.7)), sOut = eIO(P(t, T.tab - .4, T.tab + .9));
   const sScale = sk * mix(.92, 1, sIn) * mix(1, .3, sOut);
   set(sheetG, { transform: `translate(${SCX} ${SCY + (1 - sIn) * 60 + sOut * (PHONE ? -320 : -260)}) rotate(${mix(-2, 0, sIn) + sOut * -6}) scale(${sScale}) translate(${-SHW / 2} ${-SHH / 2})`,
     opacity: Math.min(sIn, 1 - P(t, T.tab + .4, T.tab + 1)), display: t < T.tab + 1 ? "inline" : "none" });
@@ -263,6 +291,14 @@ function seek(t) {
   });
   rail.style.opacity = P(t, T.sheet, T.sheet + .5) * (1 - P(t, T.end - .1, T.end + .3));
 
+  // Hegwaldr: large at the start, then along the top
+  Object.assign(intro.style, { left: SX + "px", width: SW + "px", top: (SCY - L.intro[0] * .2) + "px" });
+  intro.style.opacity = fade(t, .3, 2.7, .45);
+  intro.style.transform = `scale(${mix(.96, 1, eOut(P(t, .3, 1.2)))})`;
+  corner.style.opacity = P(t, 2.5, 3.1);
+  // The page comes close under the caption: a backdrop keeps the text clear
+  Object.assign(document.getElementById("capBack").style, { height: (SY + 10) + "px", opacity: LAND ? 0 : zoomOn });
+
   const end = P(t, T.end, T.end + .55);
   const e = document.getElementById("end");
   e.style.opacity = end;
@@ -275,9 +311,10 @@ fetch(A + "tab-p03-ink.json").then((r) => r.json()).then((paths) => {
   lens = strokes.map((p) => p.getTotalLength());
   total = lens.reduce((x, y) => x + y, 0);
   strokes.forEach((p, i) => set(p, { "stroke-dasharray": `${lens[i]} ${lens[i]}` }));
-  const imgs = [...document.querySelectorAll("image")].map((i) => new Promise((ok) => { const im = new Image(); im.onload = ok; im.onerror = ok; im.src = i.getAttribute("href"); }));
+  const imgs = [...document.querySelectorAll("image")].map((i) => new Promise((ok) => { const im = new Image(); (window.kept = window.kept || []).push(im); im.onload = () => im.decode().then(ok, ok); im.onerror = ok; im.src = i.getAttribute("href"); }));
   return Promise.all(imgs);
-}).then(() => { seek(0); window.ready = true; });
+}).then(() => Promise.all(['800 40px "Barlow Semi Condensed"', '700 40px "Barlow Semi Condensed"', '500 20px "Inter"', '600 20px "Inter"', '700 20px "Inter"'].map((f) => document.fonts.load(f))))
+  .then(() => document.fonts.ready).then(() => { seek(0); window.ready = true; });
 </script>
 </body>
 </html>

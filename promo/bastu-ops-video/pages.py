@@ -10,6 +10,10 @@ Writes OUT_DIR/Bastu r10.pdf, sheet.png (150 dpi) and sheet.json (scale, layers)
 With the hand sketch (Bastu r00 skiss, downloaded from the tablet) it also
 writes OUT_DIR/sketch-ink.json: every stroke as an SVG path in page px, in the
 order written, so the video can draw the sketch again.
+
+  python promo/bastu-ops-video/pages.py --brand OUT_DIR
+writes only OUT_DIR/brand-ink.json: the Hegwaldr mark in pen strokes, as rmink 2.30
+draws it on a drawing's pages, for the video to lay over the older notebooks.
 """
 
 import importlib.util
@@ -86,6 +90,27 @@ def sketch(out: Path, notebook: Path) -> None:
     print(len(paths), "sketch strokes")
 
 
+def brand_ink(out: Path) -> None:
+    """The Hegwaldr mark as rmink 2.30 draws it in pen strokes: the line that closes a
+    drawing's title block ("RMINK AV", the shield, "HEGWALDR") and the small shield in
+    the corner of a page after the drawing. Page px with the origin at the top left of
+    each, for the video to lay over the notebooks made before 2.30."""
+    from rmink import brand
+    from rmink.drawing.font import text_paths, text_width
+    from rmink.drawing.render import _MINI, _SIGN
+
+    def d(paths, w):
+        return [{"d": "M" + " L".join(f"{x:.1f} {y:.1f}" for x, y in q), "w": w} for q in paths if len(q) > 1]
+
+    lead = brand.LEAD.upper()
+    x = text_width(lead, 16) + 14
+    sign = d(text_paths(lead, (0, 36), 16), 1.5) + d(brand.mark_paths((x, 0), _SIGN, 1.5), 1.5)
+    sign += d(text_paths("HEGWALDR", (x + brand.width("mark", _SIGN) + 12, 36), 22), 1.5)
+    ink = {"sign": sign, "sign_height": _SIGN, "mini": d(brand.mark_paths((0, 0), _MINI, 1.5), 1.5), "mini_height": _MINI}
+    (out / "brand-ink.json").write_text(json.dumps(ink))
+    print(len(sign), "strokes in the title block's line,", len(ink["mini"]), "in the corner shield")
+
+
 def main(out: Path, notebook: Path | None = None) -> None:
     out.mkdir(parents=True, exist_ok=True)
     if notebook:
@@ -101,4 +126,7 @@ def main(out: Path, notebook: Path | None = None) -> None:
 
 
 if __name__ == "__main__":
+    if sys.argv[1] == "--brand":  # only brand-ink.json, the sheet left as it is
+        brand_ink(Path(sys.argv[2]))
+        sys.exit()
     main(Path(sys.argv[1]), Path(sys.argv[2]) if len(sys.argv) > 2 else None)

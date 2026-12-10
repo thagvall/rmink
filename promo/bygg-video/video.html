@@ -4,19 +4,33 @@
 <meta charset="utf-8">
 <title>rmink bygg på riktigt</title>
 <style>
-:root { --paper: #f4f2ec; --ink: #1d1d1b; --muted: #6b6a65; --accent: #2b5fd9; --ok: #1f9d55; }
+@font-face { font-family: "Barlow Semi Condensed"; src: url("../brand/barlow-semi-condensed-latin-700-normal.woff2"); font-weight: 700; }
+@font-face { font-family: "Barlow Semi Condensed"; src: url("../brand/barlow-semi-condensed-latin-800-normal.woff2"); font-weight: 800; }
+@font-face { font-family: "Inter"; src: url("../brand/inter-latin-500-normal.woff2"); font-weight: 500; }
+@font-face { font-family: "Inter"; src: url("../brand/inter-latin-600-normal.woff2"); font-weight: 600; }
+@font-face { font-family: "Inter"; src: url("../brand/inter-latin-700-normal.woff2"); font-weight: 700; }
+/* Hegwaldr's colours (brand/tokens.json in the hegwaldr repository): the dark theme
+   on the stage, the light one on the end card. */
+:root { --paper: #0E1A2B; --raised: #16253A; --line: #2A3A52; --ink: #E8EEF6; --muted: #9DAEC4; --accent: #FFD633; --on-accent: #0F2240; --havsbla: #1F4E8C; --ok: #FFD633;
+  --display: "Barlow Semi Condensed", "Arial Narrow", sans-serif; --sans: Inter, -apple-system, sans-serif; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { overflow: hidden; }
 body { position: relative; background: var(--paper); color: var(--ink);
-  font-family: -apple-system, "SF Pro Display", "Helvetica Neue", sans-serif; -webkit-font-smoothing: antialiased; }
+  font-family: var(--sans); font-weight: 500; -webkit-font-smoothing: antialiased; }
 .scene { position: absolute; inset: 0; opacity: 0; }
 .cap { position: absolute; }
 .beat { position: absolute; left: 0; top: 0; width: 100%; opacity: 0; }
-.chapter { font: 600 var(--fs-chapter)/1 "SF Mono", Menlo, monospace; color: var(--accent); letter-spacing: .04em; margin-bottom: var(--gap-s); }
-.title { font-size: var(--fs-title); font-weight: 780; letter-spacing: -0.025em; line-height: 1.04; }
-.body { font-size: var(--fs-body); line-height: 1.32; color: #3e3d39; margin-top: var(--gap-s); }
-.real { display: inline-block; margin-top: var(--gap-m); font: 650 var(--fs-chip) "SF Mono", Menlo, monospace; color: var(--muted);
-  border: 2px solid #d6d3ca; border-radius: 999px; padding: .3em .9em; background: #fff; }
+.chapter { font: 800 var(--fs-chapter)/1 var(--display); color: var(--accent); letter-spacing: .08em; text-transform: uppercase; margin-bottom: var(--gap-s); }
+.title { font: 800 var(--fs-title)/1 var(--display); letter-spacing: .01em; text-transform: uppercase; }
+.body { font-size: var(--fs-body); line-height: 1.32; color: var(--muted); margin-top: var(--gap-s); }
+.real { display: inline-block; margin-top: var(--gap-m); font: 800 var(--fs-chip)/1.2 var(--display); letter-spacing: .06em; text-transform: uppercase; color: var(--ink);
+  border: 2px solid var(--line); border-radius: 6px; padding: .3em .8em; background: var(--raised); }
+#corner { position: absolute; opacity: 0; }
+#intro { position: absolute; text-align: center; opacity: 0; }
+#intro img { display: block; margin: 0 auto; }
+#intro .by { font: 800 1em/1 var(--display); letter-spacing: .06em; text-transform: uppercase; margin-top: .55em; }
+#intro .by b { color: var(--accent); font-weight: 800; }
+#intro .slogan { font-size: .62em; color: var(--muted); margin-top: .6em; }
 .stage { position: absolute; }
 .dev { position: absolute; }
 /* reMarkable 2, as in promo/laxa-video: light grey frame, thin bezels, a darker
@@ -26,7 +40,7 @@ body { position: relative; background: var(--paper); color: var(--ink);
 .tablet::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: calc(30 * var(--u)); border-radius: calc(16 * var(--u)) 0 0 calc(16 * var(--u)); background: linear-gradient(90deg, #3e4044, #6a6c70 45%, #4a4c50); }
 .screen { background: #ecebe6; overflow: hidden; position: relative; outline: calc(2 * var(--u)) solid #bdbbb5; }
 .mini { position: absolute; left: calc(11 * var(--u)); top: calc(18 * var(--u)); width: calc(24 * var(--u)); height: calc(24 * var(--u)); z-index: 2; overflow: visible; }
-.name { position: absolute; left: 0; right: 0; top: 100%; margin-top: 10px; text-align: center; font: 500 16px "SF Mono", Menlo, monospace; color: #55544f; white-space: nowrap; }
+.name { position: absolute; left: 0; right: 0; top: 100%; margin-top: 10px; text-align: center; font: 700 18px var(--display); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
 .vp { position: relative; overflow: hidden; background: #ecebe6; }
 .sheet { position: absolute; left: 0; top: 0; transform-origin: 0 0; background: #fff; }
 .sheet img, .sheet svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
@@ -50,13 +64,16 @@ body { position: relative; background: var(--paper); color: var(--ink);
 .step.on { opacity: 1; }
 .step.done .dot { background: var(--ok); border-color: var(--ok); }
 .step.done .dot::after { content: "✓"; font-weight: 900; }
-.end { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; gap: var(--gap-m); }
-.end .big { font-size: calc(var(--fs-title) * 1.25); font-weight: 820; letter-spacing: -0.035em; line-height: 1.02; }
-.end .url { font: 650 var(--fs-body) "SF Mono", Menlo, monospace; color: var(--accent); }
-.end .small { font-size: var(--fs-chip); color: var(--muted); }
+.end { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; text-align: center; gap: var(--gap-m); background: #F5F7FA; color: #0F2240; }
+.end .big { font: 800 calc(var(--fs-title) * 1.4)/1 var(--display); letter-spacing: .01em; text-transform: uppercase; }
+.end .big span { color: #1F4E8C; }
+.end .url { font: 700 var(--fs-body) var(--sans); color: #1F4E8C; }
+.end .small { font-size: var(--fs-chip); color: #4A5A72; }
+.end .by { font: 800 calc(var(--fs-chip) * 1.3)/1 var(--display); letter-spacing: .08em; text-transform: uppercase; color: #4A5A72; margin-top: calc(var(--gap-m) * 1.6); }
+.end img { width: var(--end-logo); margin-top: calc(var(--gap-m) * -.4); }
 #rail { position: absolute; display: flex; gap: 10px; justify-content: center; }
-#rail div { font: 600 var(--fs-rail) "SF Mono", Menlo, monospace; color: #a3a097; padding: .35em .75em; border-radius: 999px; border: 2px solid transparent; white-space: nowrap; }
-#rail div.on { color: var(--accent); border-color: var(--accent); background: #fff; }
+#rail div { font: 700 var(--fs-rail) var(--display); letter-spacing: .06em; text-transform: uppercase; color: rgb(232 238 246 / .42); padding: .35em .75em; border-radius: 999px; border: 2px solid transparent; white-space: nowrap; }
+#rail div.on { color: var(--on-accent); border-color: var(--accent); background: var(--accent); }
 #rail div.done { color: var(--ink); }
 #bg { position: absolute; inset: 0; }
 </style>
@@ -64,28 +81,33 @@ body { position: relative; background: var(--paper); color: var(--ink);
 <body>
 <svg id="bg"></svg>
 <div id="rail"></div>
+<img id="corner" src="../brand/hegwaldr-lockup-color-dark.svg" alt="Hegwaldr">
+<div id="intro"><img src="../brand/hegwaldr-lockup-color-dark.svg" alt="Hegwaldr"><div class="by"><b>rmink</b> – av Hegwaldr</div><div class="slogan">Ristat för att hålla.</div></div>
 <script>
 const Q = new URLSearchParams(location.search);
 const W = +(Q.get("w") || 1920), H = +(Q.get("h") || 1080), LAND = W > H;
 Object.assign(document.body.style, { width: W + "px", height: H + "px" });
 const L = LAND ? {
-  cap: [110, 200, 600, 700], stage: [740, 30, 1120, 960], rail: [0, 1004, 1920, 50],
-  fs: { chapter: 26, title: 72, body: 34, chip: 26, rail: 20 }, gap: { s: 16, m: 30 },
+  cap: [110, 236, 600, 700], stage: [740, 30, 1120, 960], rail: [0, 1004, 1920, 50],
+  fs: { chapter: 28, title: 82, body: 33, chip: 26, rail: 21 }, gap: { s: 16, m: 30 },
+  logo: [100, 62, 110], intro: [820, 62, 400], endLogo: 620,
 } : {
-  cap: [70, 56, 940, 360], stage: [40, 400, 1000, 870], rail: [0, 1282, 1080, 50],
-  fs: { chapter: 24, title: 58, body: 29, chip: 24, rail: 18 }, gap: { s: 12, m: 22 },
+  cap: [70, 184, 940, 330], stage: [40, 500, 1000, 770], rail: [0, 1282, 1080, 50],
+  fs: { chapter: 25, title: 66, body: 28, chip: 23, rail: 19 }, gap: { s: 11, m: 18 },
+  logo: [62, 40, 116], intro: [760, 54, 250], endLogo: 620,
 };
 const rs = document.documentElement.style;
 for (const [k, v] of Object.entries(L.fs)) rs.setProperty(`--fs-${k}`, v + "px");
 for (const [k, v] of Object.entries(L.gap)) rs.setProperty(`--gap-${k}`, v + "px");
+rs.setProperty("--end-logo", L.endLogo + "px");
 const place = (el, [x, y, w, h]) => Object.assign(el.style, { left: x + "px", top: y + "px", width: w + "px", height: h + "px" });
 
 const T = {
-  ch: ["Skiss", "Ren ritning", "Alternativ", "Svara", "r02", "Varv", "Nya svar", "r08"],
-  intro_t: "rmink bygg\npå riktigt", intro_b: "Ett garage från handskiss till revision 8. Riktiga sidor från en reMarkable, varv för varv.",
+  ch: ["Ritning", "Digital ritning", "Alternativ", "Svara", "r02", "Varv", "Nya svar", "r08"],
+  intro_t: "rmink bygg\npå riktigt", intro_b: "Ett garage från handritning till revision 8. Riktiga sidor från en reMarkable, varv för varv.",
   real: "Riktiga sidor · inget mockup",
-  sketch_t: "Skissa för hand", sketch_b: "6000 × 4500 och en fråga: hur tjock ska bottenplattan vara?",
-  r01_t: "Ren ritning, r01", r01_b: "rmink ritar rent med mått och ställer frågor på SVAR-rader. Bottenplattan har egna alternativ på sida 2.",
+  sketch_t: "Rita för hand", sketch_b: "6000 × 4500 och en fråga: hur tjock ska bottenplattan vara?",
+  r01_t: "Digital ritning, r01", r01_b: "rmink ritar digitalt med mått och ställer frågor på SVAR-rader. Bottenplattan har egna alternativ på sida 2.",
   alt_t: "Alternativ\nA, B, C, D", alt_b: "Fyra uppbyggnader av bottenplattan: lager, tjocklek, U-värde, vikt, kostnad och för- och nackdelar.",
   alt_pick: "B: förstärkt, 150 betong på 300 EPS 200",
   ans_t: "Välj med pennan", ans_b: "På SVAR-raden: isolerat, uppvärmt till 5°, alternativ B. Och 10 meter till tomtgränsen.",
@@ -93,7 +115,7 @@ const T = {
   laps_t: "Varv för varv", laps_b: "Varje varv blir en ny revision. De äldre ligger kvar i Tidigare.",
   new_t: "Nya frågor,\nnya svar", new_b: "Nockhöjd, avstånd och exponeringsklass, besvarat för hand på sida 2 i r07.",
   r08_t: "r08", r08_b: "Svaren är inritade: nockhöjd 4,5 m och 5 m till tomtgränsen. Loggen visar varje steg.",
-  end_t: "Skissa du.\nrmink ritar rent.", end_s: "Gratis och öppen källkod",
+  end_t: "Rita du.\nrmink ritar digitalt.", end_s: "Gratis och öppen källkod",
 };
 const NS = "http://www.w3.org/2000/svg";
 function h(html) { const t = document.createElement("template"); t.innerHTML = html.trim(); return t.content.firstElementChild; }
@@ -115,7 +137,7 @@ function path(t, keys) {  // smooth through [time, value...] keys
 
 const bg = document.getElementById("bg");
 bg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-for (let i = 0; i < 5; i++) { const c = document.createElementNS(NS, "circle"); c.setAttribute("r", 240 + i * 60); c.setAttribute("fill", ["#2b5fd9", "#d9622b", "#1f9d55"][i % 3]); c.setAttribute("opacity", ".045"); c._i = i; bg.appendChild(c); }
+for (let i = 0; i < 5; i++) { const c = document.createElementNS(NS, "circle"); c.setAttribute("r", 240 + i * 60); c.setAttribute("fill", ["#1F4E8C", "#3A6DB5", "#24456E"][i % 3]); c.setAttribute("opacity", ".16"); c._i = i; bg.appendChild(c); }
 const bgAt = t => [...bg.children].forEach(c => { const i = c._i; c.setAttribute("cx", W * (0.2 + 0.6 * (0.5 + 0.5 * Math.sin(t * 0.08 + i * 2.1)))); c.setAttribute("cy", H * (0.2 + 0.6 * (0.5 + 0.5 * Math.cos(t * 0.1 + i * 1.3)))); });
 
 /* A tablet showing real page images (1404 x 1872 px, the rm2 screen), with a camera. */
@@ -129,7 +151,7 @@ function tablet(parent, screenW, bar, pages) {
   const vp = d.querySelector(".vp"); vp.style.height = vh + "px";
   const sheet = d.querySelector(".sheet"); Object.assign(sheet.style, { width: PW + "px", height: PH + "px" });
   d.querySelector(".name").textContent = bar;
-  const imgs = pages.map(src => { const im = h(`<img src="../out/bygg/${src}">`); sheet.appendChild(im); return im; });
+  const imgs = pages.map(src => { const im = h(`<img src="../out/bygg/${page(src)}">`); sheet.appendChild(im); return im; });
   parent.appendChild(d);
   return { d, vp, sheet, imgs, s, name: d.querySelector(".name"), w: screenW * FRAME_W, h: vh + screenW * 48 / 600 };
 }
@@ -173,7 +195,10 @@ const chap = i => `${i + 1} · ${T.ch[i]}`;
 function ring(tb, cls) { const r = h(`<div class="ring ${cls || ""}"></div>`); tb.sheet.appendChild(r); return r; }
 function ringAt(r, x, y, w, hh, o) { Object.assign(r.style, { left: x + "px", top: y + "px", width: w + "px", height: hh + "px", opacity: o, borderWidth: 6 + "px" }); }
 
-let INK = {};
+let INK = {}, SIGNED = {};
+// The copy of a page with the Hegwaldr mark where rmink 2.30 prints it (sign.py), if there is one.
+const page = src => (SIGNED[src] || { src }).src;
+const grown = src => (SIGNED[src] || { grown: 1 }).grown;
 // Write the user's strokes again over a page, in the order they were made.
 function writer(tb, ink) {
   const svg = document.createElementNS(NS, "svg");
@@ -196,34 +221,36 @@ function build() {
   // Intro: the sketch comes in.
   t = scene(t, 4.5, -1, s => {
     beat(s, 0, cap("", T.intro_t, T.intro_b, `<div class="real">${T.real}</div>`));
-    const tb = tablet(s.stage, fitW() * 0.92, "Garage r00 skiss", ["r00-p01.png"]);
+    const tb = tablet(s.stage, fitW() * 0.92, "Garage r00 ritning", ["r00-p01.png"]);
     at(tb, (SW - tb.w) / 2, (SH - tb.h) / 2); cam(tb, 1, 0, 0);
     s.stage.style.perspective = "1800px";
     return lt => {
       beats(s, lt);
-      const p = out3(prog(lt, 0.1, 1.6));
+      const p = out3(prog(lt, 2.1, 3.5));
       tb.d.style.transform = `translateY(${(1 - p) * 120}px) rotateX(${(1 - p) * 18}deg) rotateZ(${(1 - p) * -4}deg) scale(${lerp(0.9, 1, p)})`;
       tb.d.style.opacity = p;
     };
   });
-  t = pageScene(5, 0, T.sketch_t, T.sketch_b, "Garage r00 skiss", ["r00-p01.png"], tb => {
+  t = pageScene(5, 0, T.sketch_t, T.sketch_b, "Garage r00 ritning", ["r00-p01.png"], tb => {
     const r = ring(tb);
     return lt => ringAt(r, 215, 1085, 780, 150, win(lt, 1.6, 4.6, 0.3));
   })(t);
-  t = pageScene(5.5, 1, T.r01_t, T.r01_b, "Garage r00 skiss", ["r00-p01.png", "r01-p01-blank.png"], tb => {
+  t = pageScene(5.5, 1, T.r01_t, T.r01_b, "Garage r00 ritning", ["r00-p01.png", "r01-p01-blank.png"], tb => {
     const r = ring(tb);
     return lt => {
       const x = ramp(lt, 0.8, 1.8); tb.imgs[1].style.opacity = x;
-      tb.name.textContent = x > 0.5 ? "Garage r01 · 2 frågor" : "Garage r00 skiss";
+      tb.name.textContent = x > 0.5 ? "Garage r01 · 2 frågor" : "Garage r00 ritning";
       ringAt(r, 540, 868, 520, 72, win(lt, 2.6, 5.2, 0.3));
     };
   })(t);
   // The alternatives page: A to D in turn, then B chosen.
   t = pageScene(8, 2, T.alt_t, T.alt_b, "Garage r01 · sida 2", ["r01-p02.png"], (tb, s) => {
-    const rs = [[40, 175, 1300, 500], [40, 690, 1300, 520], [40, 1235, 1300, 525], [40, 1770, 1300, 100]].map(() => ring(tb));
-    const box = [[40, 175, 1300, 500], [40, 690, 1300, 520], [40, 1235, 1300, 525], [40, 1770, 1300, 100]];
+    // The signed page is a little taller, and is shown at the same height.
+    const g = grown("r01-p02.png");
+    const box = [[40, 175, 1300, 500], [40, 690, 1300, 520], [40, 1235, 1300, 525], [40, 1770, 1300, 100]].map(([x, y, w, hh]) => [x, y / g, w, hh / g]);
+    const rs = box.map(() => ring(tb));
     const ok = ring(tb, "ok");
-    const pick = h(`<div class="real" style="opacity:0;color:var(--ok);border-color:var(--ok)">✓ ${T.alt_pick}</div>`);
+    const pick = h(`<div class="real" style="opacity:0;color:var(--on-accent);background:var(--accent);border-color:var(--accent)">✓ ${T.alt_pick}</div>`);
     s.cap.firstElementChild.appendChild(pick);
     return lt => {
       [0.9, 1.9, 2.9, 3.9].forEach((a, i) => ringAt(rs[i], ...box[i], win(lt, a, a + 1.0, 0.25)));
@@ -251,8 +278,8 @@ function build() {
     const revs = ["r01", "r02", "r03", "r04", "r05", "r06", "r07", "r08"];
     const cols = LAND ? 4 : 4, gap = 24, cw = (SW - gap * (cols + 1)) / cols, ch = cw * PH / PW;
     const grid = revs.map((r, i) => {
-      const c = h(`<div class="dev" style="width:${cw}px"><div style="background:#fff;border-radius:8px;overflow:hidden;box-shadow:0 10px 26px rgb(0 0 0 / .16),0 0 0 1px #e1ded5">
-        <img src="../out/bygg/${r}-p01.png" style="display:block;width:100%"></div><div style="font:650 ${L.fs.chip * 0.8}px SF Mono,Menlo,monospace;color:#6b6a65;text-align:center;margin-top:8px">Garage ${r}</div></div>`);
+      const c = h(`<div class="dev" style="width:${cw}px"><div style="background:#fff;border-radius:8px;overflow:hidden;box-shadow:0 10px 26px rgb(0 0 0 / .35)">
+        <img src="../out/bygg/${page(r + "-p01.png")}" style="display:block;width:100%"></div><div style="font:800 ${L.fs.chip * 0.85}px var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:center;margin-top:8px">Garage ${r}</div></div>`);
       s.stage.appendChild(c);
       const rows = Math.ceil(revs.length / cols), top = (SH - rows * (ch + 40) - (rows - 1) * gap) / 2;
       Object.assign(c.style, { left: gap + (i % cols) * (cw + gap) + "px", top: top + Math.floor(i / cols) * (ch + 40 + gap) + "px" });
@@ -278,7 +305,8 @@ function build() {
   })(t);
   t = scene(t, 4, -2, s => {
     s.cap.remove(); s.stage.remove();
-    const e = h(`<div class="end"><div class="big">${T.end_t.replace(/\n/g, "<br>")}</div><div class="url">rmink.vercel.app/bygg</div><div class="small">${T.end_s}</div></div>`);
+    const [e1, e2] = T.end_t.split("\n");
+    const e = h(`<div class="end"><div class="big">${e1}<br><span>${e2}</span></div><div class="url">rmink.vercel.app/bygg</div><div class="small">${T.end_s}</div><div class="by">rmink – av</div><img src="../brand/hegwaldr-lockup-color.svg" alt="Hegwaldr"></div>`);
     s.root.appendChild(e);
     const parts = [...e.children];
     return lt => parts.forEach((p, i) => { const q = out3(prog(lt, 0.15 + i * 0.25, 0.9 + i * 0.25)); p.style.opacity = q; p.style.transform = `translateY(${(1 - q) * 30}px)`; });
@@ -290,8 +318,17 @@ const rail = document.getElementById("rail");
 place(rail, L.rail);
 T.ch.forEach(c => rail.appendChild(h(`<div>${c}</div>`)));
 const FADE = 0.5;
+// Hegwaldr: large over the stage in the opening seconds, then along the top
+const corner = document.getElementById("corner"), intro = document.getElementById("intro");
+Object.assign(corner.style, { left: L.logo[0] + "px", top: L.logo[1] + "px", height: L.logo[2] + "px" });
+Object.assign(intro.style, { left: SX + "px", width: SW + "px", top: SY + L.intro[2] + "px", fontSize: L.intro[1] + "px" });
+intro.firstElementChild.style.width = L.intro[0] + "px";
 function seek(t) {
   bgAt(t);
+  const last = scenes[scenes.length - 1];
+  corner.style.opacity = Math.min(ramp(t, 0.2, 0.8), 1 - ramp(t, last.start - FADE / 2, last.start + FADE / 2));
+  intro.style.opacity = win(t, 0.3, 2.3, 0.45);
+  intro.style.transform = `scale(${lerp(0.96, 1, out3(prog(t, 0.3, 1.2)))})`;
   let chapter = -1, railOp = 0;
   for (const s of scenes) {
     const a = ramp(t, s.start - FADE / 2, s.start + FADE / 2), b = 1 - ramp(t, s.end - FADE / 2, s.end + FADE / 2);
@@ -305,10 +342,21 @@ function seek(t) {
   [...rail.children].forEach((d, i) => { d.classList.toggle("on", i === chapter); d.classList.toggle("done", chapter >= 0 && i < chapter); });
 }
 
-Promise.all(["r01-p01", "r07-p02"].map(n => fetch(`../out/bygg/${n}-ink.json`).then(r => r.json()))).then(async ([a, b]) => {
-  INK = { r01: a, r07: b };
+const fonts = ['800 40px "Barlow Semi Condensed"', '700 40px "Barlow Semi Condensed"', '500 20px "Inter"', '600 20px "Inter"', '700 20px "Inter"'].map(f => document.fonts.load(f));
+Promise.all([...["r01-p01-ink", "r07-p02-ink", "signed"].map(n => fetch(`../out/bygg/${n}.json`).then(r => r.ok ? r.json() : {})), ...fonts]).then(async ([a, b, c]) => {
+  INK = { r01: a, r07: b }; SIGNED = c;
   window.DURATION = build();
-  await Promise.all([...document.images].map(im => im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; })));
+  // A busy machine can drop a request: ask again before giving up on a picture.
+  const loaded = async im => {
+    for (let n = 0; n < 6; n++) {
+      if (!im.complete) await new Promise(r => { im.onload = im.onerror = r; });
+      if (im.naturalWidth) return;
+      await new Promise(r => setTimeout(r, 300 * (n + 1)));
+      const src = im.getAttribute("src").split("?")[0]; im.src = `${src}?again=${n}`;
+    }
+    throw new Error("missing picture: " + im.getAttribute("src"));
+  };
+  await Promise.all([...document.images].map(loaded));
   window.seek = seek;
   seek(+(Q.get("t") || 0));
   window.ready = true;

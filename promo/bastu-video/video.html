@@ -5,38 +5,54 @@
 <title>rmink: bastun</title>
 <style>
 @font-face { font-family: "Caveat"; src: url("../out/assets/Caveat.ttf"); font-weight: 400 700; }
-:root { --warm: #ffd089; --ok: #2fbf71; --bad: #ff6b5e; --facit: #3f6fd8; --ai: #8fb0ff; }
+@font-face { font-family: "Barlow Semi Condensed"; src: url("../brand/barlow-semi-condensed-latin-700-normal.woff2"); font-weight: 700; }
+@font-face { font-family: "Barlow Semi Condensed"; src: url("../brand/barlow-semi-condensed-latin-800-normal.woff2"); font-weight: 800; }
+@font-face { font-family: "Inter"; src: url("../brand/inter-latin-500-normal.woff2"); font-weight: 500; }
+@font-face { font-family: "Inter"; src: url("../brand/inter-latin-600-normal.woff2"); font-weight: 600; }
+@font-face { font-family: "Inter"; src: url("../brand/inter-latin-700-normal.woff2"); font-weight: 700; }
+/* Hegwaldr's colours (brand/tokens.json in the hegwaldr repository) */
+:root { --warm: #FFD633; --ok: #2fbf71; --bad: #ff6b5e; --facit: #3f6fd8; --ai: #7FA8DE;
+  --text: #E8EEF6; --muted: #9DAEC4; --gul: #FFD633; --on-gul: #0F2240;
+  --display: "Barlow Semi Condensed", "Arial Narrow", sans-serif; --sans: Inter, -apple-system, sans-serif; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
-html, body { overflow: hidden; background: #17140f; }
-body { position: relative; font-family: -apple-system, "SF Pro Display", "Helvetica Neue", sans-serif; -webkit-font-smoothing: antialiased; }
+html, body { overflow: hidden; background: #0E1A2B; }
+body { position: relative; font-family: var(--sans); font-weight: 500; -webkit-font-smoothing: antialiased; }
 svg { position: absolute; inset: 0; }
-svg text { font-family: -apple-system, "SF Pro Text", "Helvetica Neue", sans-serif; }
+svg text { font-family: -apple-system, "SF Pro Text", "Helvetica Neue", sans-serif; font-weight: 400; }
 .mono { font-family: "SF Mono", Menlo, monospace !important; }
 .script { font-family: "Caveat", cursive !important; font-weight: 700; }
 #cap { position: absolute; color: #fff; }
 .beat { position: absolute; left: 0; width: 100%; opacity: 0; will-change: transform; }
-.chapter { font: 600 var(--fs-chapter)/1 "SF Mono", Menlo, monospace; color: var(--warm); letter-spacing: .04em; margin-bottom: .55em; }
-.title { font-size: var(--fs-title); font-weight: 800; letter-spacing: -.028em; line-height: 1.02; white-space: pre-line; }
-.body { font-size: var(--fs-body); line-height: 1.3; color: #d9d4c9; margin-top: .6em; white-space: pre-line; }
-#checks { margin-top: 1em; display: grid; gap: .45em; font-size: var(--fs-body); font-weight: 650; }
+.chapter { font: 800 var(--fs-chapter)/1 var(--display); color: var(--gul); letter-spacing: .08em; text-transform: uppercase; margin-bottom: .5em; }
+.title { font: 800 var(--fs-title)/1 var(--display); letter-spacing: .01em; text-transform: uppercase; color: var(--text); white-space: pre-line; }
+.body { font-size: var(--fs-body); line-height: 1.3; color: #C3CFDF; margin-top: .55em; white-space: pre-line; }
+#corner { position: absolute; opacity: 0; }
+#intro { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; text-align: center; background: radial-gradient(ellipse at 50% 45%, #16305a, #0E1A2B 70%); opacity: 0; }
+#intro img { display: block; margin-bottom: 34px; }
+#intro .by { font: 800 54px/1 var(--display); letter-spacing: .06em; text-transform: uppercase; color: var(--text); }
+#intro .by b { color: var(--gul); font-weight: 800; }
+#intro .slogan { font-size: 34px; color: var(--muted); margin-top: 22px; }
+#checks { margin-top: 1em; display: grid; gap: .45em; font-size: var(--fs-body); font-weight: 600; color: var(--text); }
 #checks div { display: flex; gap: .55em; align-items: center; opacity: .22; }
-#checks i { width: 1.05em; height: 1.05em; border-radius: 50%; border: 3px solid #7f8bb0; flex: none; display: grid; place-items: center; font-size: .8em; font-style: normal; color: #0f1630; }
+#checks i { width: 1.05em; height: 1.05em; border-radius: 50%; border: 3px solid #7FA8DE; flex: none; display: grid; place-items: center; font-size: .8em; font-style: normal; color: #0f1630; }
 #checks .on { opacity: 1; }
 #checks .done i { background: var(--ai); border-color: var(--ai); }
 #checks .done i::after { content: "✓"; font-weight: 900; }
-#capBack { position: absolute; left: 0; right: 0; top: 0; height: 330px; opacity: 0; background: linear-gradient(#2b1e15 88%, rgb(43 30 21 / 0)); }
-#rail { position: absolute; display: flex; gap: 6px; justify-content: center; left: 50%; transform: translateX(-50%); padding: 6px 10px; border-radius: 999px; background: rgb(12 10 8 / .72); }
-#rail div { font: 600 var(--fs-rail) "SF Mono", Menlo, monospace; color: rgb(255 255 255 / .42); padding: .32em .7em; border-radius: 999px; border: 2px solid transparent; white-space: nowrap; }
+#capBack { position: absolute; left: 0; right: 0; top: 0; height: 420px; opacity: 0; background: linear-gradient(#0E1A2B 88%, rgb(14 26 43 / 0)); }
+#rail { position: absolute; display: flex; gap: 6px; justify-content: center; left: 50%; transform: translateX(-50%); padding: 6px 10px; border-radius: 999px; background: rgb(11 31 58 / .92); border: 1px solid #2A3A52; }
+#rail div { font: 700 var(--fs-rail) var(--display); letter-spacing: .06em; text-transform: uppercase; color: rgb(232 238 246 / .45); padding: .32em .7em; border-radius: 999px; border: 2px solid transparent; white-space: nowrap; }
 #rail .done { color: rgb(255 255 255 / .82); }
-#rail .on { color: #17140f; background: var(--warm); }
-#tag { position: absolute; display: flex; gap: .7em; align-items: baseline; padding: .5em .8em; border-radius: 14px; background: rgb(12 10 8 / .78); color: #fff; opacity: 0; white-space: nowrap; }
-#tag .name { font: 600 var(--fs-tag) "SF Mono", Menlo, monospace; color: #d9d4c9; }
-#tag .score { font-size: calc(var(--fs-tag) * 1.7); font-weight: 800; letter-spacing: -.02em; color: var(--warm); transform-origin: left center; display: inline-block; }
-#end { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; gap: 26px; background: #f4f2ec; color: #1d1d1b; opacity: 0; }
-#end .big { font-size: calc(var(--fs-title) * 1.35); font-weight: 830; letter-spacing: -.035em; line-height: 1.02; }
-#end .big span { color: #2b5fd9; display: block; }
-#end .url { font: 650 var(--fs-body) "SF Mono", Menlo, monospace; color: #2b5fd9; }
-#end .small { font-size: calc(var(--fs-body) * .82); color: #6b6a65; }
+#rail .on { color: var(--on-gul); background: var(--gul); }
+#tag { position: absolute; display: flex; gap: .7em; align-items: baseline; padding: .5em .8em; border-radius: 6px; background: rgb(22 37 58 / .95); border: 1px solid #2A3A52; color: #fff; opacity: 0; white-space: nowrap; }
+#tag .name { font: 800 var(--fs-tag) var(--display); letter-spacing: .08em; text-transform: uppercase; color: var(--text); }
+#tag .score { font-size: calc(var(--fs-tag) * 1.4); font-weight: 700; color: var(--gul); transform-origin: left center; display: inline-block; }
+#end { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; text-align: center; gap: 26px; background: #F5F7FA; color: #0F2240; opacity: 0; }
+#end .big { font: 800 calc(var(--fs-title) * 1.5)/1 var(--display); letter-spacing: .01em; text-transform: uppercase; }
+#end .big span { color: #1F4E8C; display: block; }
+#end .url { font: 700 var(--fs-body) var(--sans); color: #1F4E8C; }
+#end .small { font-size: calc(var(--fs-body) * .82); color: #4A5A72; }
+#end .by { font: 800 calc(var(--fs-body) * 1.1)/1 var(--display); letter-spacing: .08em; text-transform: uppercase; color: #4A5A72; margin-top: 44px; }
+#end img { margin-top: -6px; }
 #scrim { position: absolute; inset: 0; opacity: 0; }
 </style>
 </head>
@@ -47,7 +63,9 @@ svg text { font-family: -apple-system, "SF Pro Text", "Helvetica Neue", sans-ser
 <div id="cap"></div>
 <div id="tag"><span class="name"></span><span class="score"></span></div>
 <div id="rail"></div>
-<div id="end"><div class="big">Skissa du.<span>rmink ritar rent.</span></div><div class="url">rmink.vercel.app/bygg</div><div class="small">Gratis och öppen källkod. Med din egen Claude.</div></div>
+<img id="corner" src="../brand/hegwaldr-lockup-color-dark.svg" alt="Hegwaldr">
+<div id="intro"><img src="../brand/hegwaldr-lockup-color-dark.svg" alt="Hegwaldr"><div class="by"><b>rmink</b> – av Hegwaldr</div><div class="slogan">Ristat för att hålla.</div></div>
+<div id="end"><div class="big">Rita du.<span>rmink ritar digitalt.</span></div><div class="url">rmink.vercel.app/bygg</div><div class="small">Gratis och öppen källkod. Med din egen Claude.</div><div class="by">rmink – av</div><img src="../brand/hegwaldr-lockup-color.svg" alt="Hegwaldr"></div>
 <script>
 const Q = new URLSearchParams(location.search);
 const W = +(Q.get("w") || 1920), H = +(Q.get("h") || 1080), LAND = W > H;
@@ -58,9 +76,9 @@ s.setAttribute("viewBox", `0 0 ${W} ${H}`); s.setAttribute("width", W); s.setAtt
 
 const L = LAND
   ? { cap: [90, 0, 570], capY: 300, stage: [1330, 520], ts: 1.13, ls: 1.0, small: [1330, 780, .5], orb: [1330, 250],
-      fs: { chapter: 25, title: 76, body: 34, rail: 19, tag: 22 }, tag: [90, 690], railY: 1012, zoom: 1.5, zoomY: 500 }
-  : { cap: [70, 0, 940], capY: 66, stage: [540, 850], ts: .96, ls: .98, small: [540, 1050, .46], orb: [540, 620],
-      fs: { chapter: 23, title: 60, body: 30, rail: 15, tag: 19 }, tag: [70, 278], railY: 1290, zoom: 1.55, zoomY: 860 };
+      fs: { chapter: 27, title: 68, body: 32, rail: 20, tag: 22 }, tag: [90, 690], railY: 1012, logo: [84, 64, 104], introW: 900, zoom: 1.5, zoomY: 500 }
+  : { cap: [70, 0, 940], capY: 158, stage: [540, 850], ts: .96, ls: .98, small: [540, 1050, .46], orb: [540, 690],
+      fs: { chapter: 24, title: 66, body: 29, rail: 16, tag: 19 }, tag: [70, 402], railY: 1290, logo: [58, 26, 112], introW: 820, zoom: 1.55, zoomY: 860 };
 const rs = document.documentElement.style;
 for (const [k, v] of Object.entries(L.fs)) rs.setProperty(`--fs-${k}`, v + "px");
 const cap = document.getElementById("cap");
@@ -68,6 +86,10 @@ Object.assign(cap.style, { left: L.cap[0] + "px", top: L.capY + "px", width: L.c
 document.getElementById("rail").style.top = L.railY + "px";
 const tag = document.getElementById("tag"), tagName = tag.children[0], tagScore = tag.children[1];
 Object.assign(tag.style, { left: L.tag[0] + "px", top: L.tag[1] + "px" });
+const corner = document.getElementById("corner"), intro = document.getElementById("intro");
+Object.assign(corner.style, { left: L.logo[0] + "px", top: L.logo[1] + "px", height: L.logo[2] + "px" });
+intro.querySelector("img").style.width = L.introW + "px";
+document.querySelector("#end img").style.width = (LAND ? 620 : 640) + "px";
 
 // Helpers. Everything is a pure function of t, so any frame can be rendered.
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -101,15 +123,15 @@ const wrap = (parent, text, x, y, width, size, attrs = {}) => {
 // ------------------------------------------------------------- timeline
 const T = { sketch: 4.5, ask: 13.5, ai: 17, r01: 23, ans: 27, r02: 33.5, meet: 38, mark: 42, r03: 49, ext: 54, end: 57.4 };
 window.DURATION = 60;
-const STEPS = [["Skiss", T.sketch], ["Rita rent", T.ask], ["AI ritar", T.ai], ["Frågor", T.r01], ["Svar", T.ans], ["Mötet", T.meet], ["Justering", T.mark], ["r03", T.r03], ["Bygget", T.ext]];
+const STEPS = [["Ritning", T.sketch], ["Rita digitalt", T.ask], ["AI ritar", T.ai], ["Frågor", T.r01], ["Svar", T.ans], ["Mötet", T.meet], ["Justering", T.mark], ["r03", T.r03], ["Bygget", T.ext]];
 const rail = document.getElementById("rail");
 const railEls = STEPS.map(([n]) => { const d = document.createElement("div"); d.textContent = n; rail.appendChild(d); return d; });
 
 const BEATS = [
-  [.5, 4.2, "Lördag på landet", "Bastun ska stå\nvid skogsbrynet.", "Kim sitter inne vid bordet, med plattan och en kopp kaffe."],
-  [T.sketch + .2, T.ask, "1 · Skiss", "Snabbskiss\nmed pennan.", "Väggar, dörrar, kamin och lave. Två mått räcker."],
-  [T.ask + .2, T.ai, "2 · Rita rent", "Kim ber Claude\nrita rent.", "Skissen synkar. En mening på datorn räcker."],
-  [T.r01 + .2, T.ans, "3 · Frågor", "Ren ritning,\noch två frågor.", "Det som saknas blir frågor, med en SVAR-rad per fråga."],
+  [.5, 4.2, "Lördag på landet", "Bastun ska stå\nvid skogsbrynet.", "Kim sitter inne vid bordet, med plattan och pennan."],
+  [T.sketch + .2, T.ask, "1 · Ritning", "Snabb ritning\nmed pennan.", "Väggar, dörrar, kamin och lave. Två mått räcker."],
+  [T.ask + .2, T.ai, "2 · Rita digitalt", "Kim ber Claude\nrita digitalt.", "Ritningen synkar. En mening på datorn räcker."],
+  [T.r01 + .2, T.ans, "3 · Frågor", "Digital ritning,\noch två frågor.", "Det som saknas blir frågor, med en SVAR-rad per fråga."],
   [T.ans + .2, T.r02, "4 · Svar", "Kim svarar\nmed pennan.", "Ved, och tolv meter till tomtgränsen."],
   [T.r02 + .2, T.meet, "4 · Svar", "r02 är klar.", "Svaren är inritade. Ändringsloggen påminner om att en ny eldstad ska anmälas."],
   [T.meet + .3, T.mark, "5 · Mötet", "Två veckor senare.", "Snickaren från byggfirman kommer förbi. Ritningen ligger på bordet."],
@@ -118,7 +140,7 @@ const BEATS = [
   [T.ext + .3, T.end, "8 · Bygget", "Firman bygger\nefter r03.", "Samma ritning för beställaren och firman."],
 ];
 const scrim = document.getElementById("scrim");
-scrim.style.background = LAND ? "linear-gradient(90deg, rgb(18 11 6 / .6) 28%, rgb(18 11 6 / 0) 44%)" : "linear-gradient(rgb(18 11 6 / .86) 24%, rgb(18 11 6 / 0) 34%)";
+scrim.style.background = LAND ? "linear-gradient(90deg, rgb(11 22 40 / .78) 28%, rgb(11 22 40 / 0) 46%)" : "linear-gradient(rgb(11 22 40 / .9) 31%, rgb(11 22 40 / 0) 41%)";
 const beatEls = BEATS.map(([, , c, t, b]) => {
   const d = document.createElement("div"); d.className = "beat";
   d.innerHTML = `<div class="chapter"></div><div class="title"></div><div class="body"></div>`;
@@ -126,7 +148,7 @@ const beatEls = BEATS.map(([, , c, t, b]) => {
   cap.appendChild(d); return d;
 });
 const aiBeat = document.createElement("div"); aiBeat.className = "beat";
-aiBeat.innerHTML = `<div class="chapter">2 · Rita rent</div><div class="title">Claude tolkar\nskissen.</div>`
+aiBeat.innerHTML = `<div class="chapter">2 · Rita digitalt</div><div class="title">Claude tolkar\nritningen.</div>`
   + `<div id="checks"><div><i></i>Läser streck och mått</div><div><i></i>Rätar väggar och hörn</div><div><i></i>Kollar måtten</div><div><i></i>Skriver frågor</div></div>`;
 cap.appendChild(aiBeat);
 const checks = [...aiBeat.querySelectorAll("#checks div")];
@@ -138,8 +160,8 @@ const grad = (id, stops, attrs = {}, tag = "radialGradient") => {
   const g = el(tag, { id, ...attrs }, defs);
   stops.forEach(([o, c, a = 1]) => el("stop", { offset: o, "stop-color": c, "stop-opacity": a }, g));
 };
-grad("pool", [[0, "#ffcf8a", .55], [.5, "#e0914a", .16], [1, "#000", 0]]);
-grad("wood", [[0, "#3b2a1e"], [.5, "#2f2118"], [1, "#3a281c"]], { x1: 0, y1: 0, x2: 1, y2: 0 }, "linearGradient");
+grad("pool", [[0, "#7FA8DE", .34], [.5, "#3A6DB5", .12], [1, "#0E1A2B", 0]]);
+grad("wood", [[0, "#0E1A2B"], [.5, "#0B1F3A"], [1, "#0E1A2B"]], { x1: 0, y1: 0, x2: 1, y2: 0 }, "linearGradient");
 grad("night", [[0, "#1b2c5e"], [1, "#090d1f"]]);
 grad("orb", [[0, "#ffffff"], [.3, "#c6d6ff"], [.62, "#6d8fff", .75], [1, "#6d8fff", 0]]);
 grad("cone", [[0, "#ffd089", .5], [1, "#ffd089", 0]], { x1: 0, y1: 0, x2: 0, y2: 1 }, "linearGradient");
@@ -153,7 +175,7 @@ const table = group();
 el("rect", { width: W, height: H, fill: "url(#wood)" }, table);
 for (let i = 0; i < 26; i++) {
   const y = i * H / 26 + rnd() * 18;
-  el("path", { d: `M0 ${y} C${W * .3} ${y + rnd() * 26 - 13} ${W * .6} ${y + rnd() * 26 - 13} ${W} ${y + rnd() * 16 - 8}`, fill: "none", stroke: "#1f150e", "stroke-width": 1 + rnd() * 2, opacity: .32 }, table);
+  el("path", { d: `M0 ${y} C${W * .3} ${y + rnd() * 26 - 13} ${W * .6} ${y + rnd() * 26 - 13} ${W} ${y + rnd() * 16 - 8}`, fill: "none", stroke: "#16253A", "stroke-width": 1 + rnd() * 2, opacity: .5 }, table);
 }
 el("ellipse", { cx: L.stage[0], cy: L.stage[1], rx: W * .62, ry: H * .68, fill: "url(#pool)" }, table);
 
@@ -201,7 +223,7 @@ for (let r = 0; r < 3; r++) for (let c = 0; c < 15; c++) {
 }
 const bubbles = group(lap);
 const chat = [
-  { from: "me", text: "Rita rent skissen Bastu." },
+  { from: "me", text: "Rita ritningen Bastu digitalt." },
   { from: "ai", text: "Klar! Bastu r01 ligger på plattan, med två frågor." },
   { from: "me", text: "Snickaren har ritat på r02. Kör nästa varv." },
   { from: "ai", text: "Klar! I r03 öppnar dörren utåt." },
@@ -268,9 +290,9 @@ const SKETCH = [
 for (const [text, x, y, size, dur] of [["3600", 640, 286, 66, .45], ["2400", 1160, 606, 66, .45], ["bastu", 770, 610, 78, .45], ["omkl", 320, 440, 66, .35], ["kamin", 606, 412, 46, .4], ["lave", 985, 610, 58, .3]]) {
   SKETCH.push({ s: script(sketchG, text, x, y, size), dur });
 }
-const ans1 = script(ink, "Ved", 175, 1320, 76), ans2 = script(ink, "12 m", 175, 1562, 76);
-const ring = stroke(ink, "M700 432 C775 428 826 490 822 552 C818 625 765 668 690 666 C620 664 580 610 584 540 C588 480 630 430 712 434", 7);
-const word = script(ink, "utåt", 852, 668, 92);
+const ans1 = script(ink, "Ved", 270, 1251, 76), ans2 = script(ink, "12 m", 270, 1493, 76);
+const ring = stroke(ink, "M750 404 C819 400 865 457 862 513 C858 580 810 619 741 618 C677 616 641 566 644 503 C648 448 686 402 761 406", 7);
+const word = script(ink, "utåt", 889, 619, 84);
 const flash = el("rect", { width: 600, height: 800, fill: INK, opacity: 0 }, tab);
 
 const bar = group(tab);
@@ -312,11 +334,6 @@ const tableProps = group();
 const ruleX = LAND ? 110 : 760, ruleY = LAND ? 860 : 130;
 el("path", { d: `M${ruleX} ${ruleY} l150 -70 l150 70 l-60 40`, fill: "none", stroke: "#e9b949", "stroke-width": 20, "stroke-linejoin": "miter" }, tableProps);
 for (let i = 1; i < 12; i++) el("line", { x1: ruleX + i * 12.5, y1: ruleY - i * 5.8 - 8, x2: ruleX + i * 12.5, y2: ruleY - i * 5.8 + 6, stroke: "#6e5412", "stroke-width": 1.5 }, tableProps);
-const mugX = LAND ? 480 : 90, mugY = LAND ? 880 : 1170;
-el("circle", { cx: mugX, cy: mugY, r: 62, fill: "#f1eee6" }, table);
-el("circle", { cx: mugX, cy: mugY, r: 62, fill: "none", stroke: "#2f5f8a", "stroke-width": 5 }, table);
-el("circle", { cx: mugX, cy: mugY, r: 47, fill: "#3a2415" }, table);
-el("path", { d: `M${mugX + 60} ${mugY - 13} h32 a12 12 0 0 1 0 26 h-32`, fill: "none", stroke: "#f1eee6", "stroke-width": 12 }, table);
 table.appendChild(tableProps);
 
 // ------------------------------------------------------------- the AI scene
@@ -439,7 +456,7 @@ function poseTablet(t) {
   const [cx, cy] = L.stage, B = { x: cx, y: cy, s: L.ts };
   const hide = { x: cx + (LAND ? 300 : 0), y: cy + 900, s: L.ts * .92 };
   const small = { x: L.small[0], y: L.small[1], s: L.small[2] };
-  const R = look(300, 620, LAND ? 1.6 : 1.42), D = look(LAND ? 310 : 300, 215, LAND ? 1.7 : 1.45), O = look(300, 330, LAND ? 1.24 : 1.06);
+  const R = look(300, 590, LAND ? 1.6 : 1.42), D = look(LAND ? 330 : 320, 215, LAND ? 1.7 : 1.45), O = look(300, 330, LAND ? 1.24 : 1.06);
   return hold(t, [[T.sketch - 1.2, hide], [T.sketch - .2, B], [T.ask + .1, B], [T.ask + .9, small], [T.r01 - .6, small], [T.r01 + .4, B], [T.ans, B], [T.ans + .8, R], [T.r02 - .3, R], [T.r02 + .5, O], [T.mark - .8, O], [T.mark + .6, D], [T.r03, D], [T.r03 + .7, small], [T.r03 + 2.1, small], [T.r03 + 2.7, O], [T.end, O]]);
 }
 const inkAt = (t, list) => { let tip = null; for (const [o, a, b] of list) { const f = P(t, a, b); const q = o.draw(f); if (t >= a && t <= b) tip = q; } return tip; };
@@ -587,6 +604,12 @@ function seek(t) {
   });
   rail.style.opacity = P(t, T.sketch, T.sketch + .5) * (1 - P(t, T.end - .1, T.end + .3));
 
+  // Hegwaldr: large over the opening, then along the top
+  intro.style.opacity = 1 - P(t, 1.9, 2.6);
+  intro.style.display = t < 2.6 ? "grid" : "none";
+  intro.firstElementChild.style.transform = `scale(${mix(.96, 1, eOut(P(t, 0, 1)))})`;
+  corner.style.opacity = P(t, 2.3, 2.9);
+
   // End
   const end = P(t, T.end, T.end + .55);
   const e = document.getElementById("end");
@@ -596,7 +619,7 @@ function seek(t) {
 window.seek = seek;
 // Draw order: table, night sky, laptop, tablet, then the two full-frame scenes.
 s.appendChild(table); s.appendChild(night); s.appendChild(lap); s.appendChild(tab); s.appendChild(k); s.appendChild(ext);
-Promise.all([document.fonts.load('700 40px "Caveat"'), ...PAGES.map((p) => new Promise((ok) => { const i = new Image(); i.onload = ok; i.onerror = ok; i.src = p.getAttribute("href"); }))]).then(() => document.fonts.ready).then(() => { seek(0); window.ready = true; });
+Promise.all([...['700 40px "Caveat"', '800 40px "Barlow Semi Condensed"', '700 40px "Barlow Semi Condensed"', '500 20px "Inter"', '600 20px "Inter"', '700 20px "Inter"'].map((f) => document.fonts.load(f)), ...PAGES.map((p) => new Promise((ok) => { const i = new Image(); i.onload = ok; i.onerror = ok; i.src = p.getAttribute("href"); }))]).then(() => document.fonts.ready).then(() => { seek(0); window.ready = true; });
 </script>
 </body>
 </html>

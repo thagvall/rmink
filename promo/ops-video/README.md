@@ -22,3 +22,16 @@ python promo/ops-video/render.py sv wide    # → promo/out/rmink-ops-sv-16x9.mp
 ```
 
 Ring positions in `video.html` are in screenshot px (2x the OPS window, 1470×832).
+
+## The brand
+
+The video wears Hegwaldr's identity, as `promo/kalender-video` does: night blue for
+the stage, yellow as the one accent (chapter, active step, the rings on the Open PDF
+Studio pictures), Barlow Semi Condensed in capitals for headings and Inter for text.
+The logo is large in the opening seconds with "rmink – av Hegwaldr", lies along the
+top through the video and closes the light end card. Logos and fonts are read from
+`promo/brand/` (copies from the hegwaldr repository). The tag under the stage holds
+file names and is not set in capitals.
+
+Nothing is added on the tablet: a sheet is the user's own content and rmink prints no
+logo on it (2.30.0). The tablet pages, the ink and the screenshots are untouched.

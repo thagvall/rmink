@@ -19,7 +19,7 @@ TEXT = {
     },
     "sv": {
         "title": "Helgens plan",
-        "items": ["ringa mamma", "köpa surdeg", "laga cykeln", "skissa stugan"],
+        "items": ["ringa mamma", "köpa surdeg", "laga cykeln", "rita stugan"],
     },
 }
 

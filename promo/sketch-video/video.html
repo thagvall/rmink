@@ -5,15 +5,23 @@
 <title>rmink sketch to drawing</title>
 <style>
 @font-face { font-family: "Caveat"; src: url("../out/assets/Caveat.ttf"); font-weight: 400 700; }
+@font-face { font-family: "Barlow Semi Condensed"; src: url("../brand/barlow-semi-condensed-latin-700-normal.woff2"); font-weight: 700; }
+@font-face { font-family: "Barlow Semi Condensed"; src: url("../brand/barlow-semi-condensed-latin-800-normal.woff2"); font-weight: 800; }
+@font-face { font-family: "Inter"; src: url("../brand/inter-latin-500-normal.woff2"); font-weight: 500; }
+@font-face { font-family: "Inter"; src: url("../brand/inter-latin-600-normal.woff2"); font-weight: 600; }
+@font-face { font-family: "Inter"; src: url("../brand/inter-latin-700-normal.woff2"); font-weight: 700; }
+/* Hegwaldr's colours, light theme (brand/tokens.json in the hegwaldr repository).
+   --mark, --group and --ok are rmink's own: what its pages and reports show. */
 :root {
-  --paper: #f4f2ec; --ink: #1d1d1b; --muted: #6b6a65; --accent: #2b5fd9;
-  --mark: #a33a9c; --group: #d3352c; --ok: #1f9d55; --line: #dcd8cd;
+  --paper: #F5F7FA; --ink: #0F2240; --muted: #4A5A72; --accent: #1F4E8C; --gul: #FFCC00;
+  --mark: #a33a9c; --group: #d3352c; --ok: #1f9d55; --line: #D5DDE8;
+  --display: "Barlow Semi Condensed", "Arial Narrow", sans-serif; --sans: Inter, -apple-system, sans-serif;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { overflow: hidden; }
 body {
   position: relative; background: var(--paper); color: var(--ink);
-  font-family: -apple-system, "SF Pro Display", "Helvetica Neue", sans-serif;
+  font-family: var(--sans); font-weight: 500;
   -webkit-font-smoothing: antialiased;
 }
 .scene { position: absolute; inset: 0; display: none; }
@@ -22,15 +30,15 @@ body {
 /* Caption column (landscape) or band (portrait). */
 .cap { position: absolute; }
 .beat { position: absolute; left: 0; top: 0; width: 100%; opacity: 0; }
-.chapter { font: 600 var(--fs-chapter)/1 "SF Mono", Menlo, monospace; color: var(--accent); letter-spacing: .04em; margin-bottom: var(--gap-s); }
-.title { font-size: var(--fs-title); font-weight: 780; letter-spacing: -0.025em; line-height: 1.04; }
-.body { font-size: var(--fs-body); line-height: 1.32; color: #3e3d39; margin-top: var(--gap-s); }
+.chapter { font: 800 var(--fs-chapter)/1 var(--display); color: var(--accent); letter-spacing: .08em; text-transform: uppercase; margin-bottom: var(--gap-s); }
+.title { font: 800 var(--fs-title)/1.02 var(--display); letter-spacing: .01em; text-transform: uppercase; }
+.body { font-size: var(--fs-body); line-height: 1.32; color: var(--muted); margin-top: var(--gap-s); }
 .bullets { margin-top: var(--gap-m); display: grid; gap: var(--gap-s); }
-.bullet { font-size: var(--fs-body); font-weight: 650; display: flex; gap: .55em; align-items: baseline; opacity: 0; }
-.bullet i { font-style: normal; color: var(--accent); font-family: "SF Mono", Menlo, monospace; font-size: .8em; }
+.bullet { font-size: var(--fs-body); font-weight: 600; display: flex; gap: .55em; align-items: baseline; opacity: 0; }
+.bullet i { font-style: normal; color: var(--ink); background: var(--gul); font: 800 .8em/1 var(--display); padding: .18em .5em; border-radius: 2px; }
 .chips { margin-top: var(--gap-m); display: grid; gap: calc(var(--gap-s) * .7); }
-.chip { font-size: var(--fs-chip); display: flex; gap: .6em; align-items: baseline; background: #fff; border: 2px solid #e2dfd6;
-  border-radius: 12px; padding: .38em .7em; opacity: .35; }
+.chip { font-size: var(--fs-chip); display: flex; gap: .6em; align-items: baseline; background: #fff; border: 2px solid var(--line);
+  border-radius: 6px; padding: .38em .7em; opacity: .35; }
 .chip.on { opacity: 1; border-color: var(--group); }
 .chip.done { opacity: 1; }
 .chip code { font: 600 .78em "SF Mono", Menlo, monospace; color: var(--group); white-space: nowrap; }
@@ -38,15 +46,15 @@ body {
 .stamp { display: inline-flex; gap: .5em; align-items: center; margin-top: var(--gap-m); font-size: var(--fs-chip); font-weight: 700;
   color: var(--ok); background: #e3f3e8; border-radius: 999px; padding: .35em .9em; opacity: 0; }
 table.cmp { margin-top: var(--gap-m); border-collapse: collapse; font-size: var(--fs-chip); font-variant-numeric: tabular-nums; }
-table.cmp td, table.cmp th { padding: .3em .7em; border-bottom: 2px solid #e2dfd6; text-align: right; }
+table.cmp td, table.cmp th { padding: .3em .7em; border-bottom: 2px solid var(--line); text-align: right; }
 table.cmp td:first-child, table.cmp th:first-child { text-align: left; padding-left: 0; }
-table.cmp th { font: 600 .7em "SF Mono", Menlo, monospace; color: var(--muted); }
+table.cmp th { font: 800 .8em var(--display); letter-spacing: .08em; color: var(--muted); }
 table.cmp .win { color: var(--ok); font-weight: 750; }
 
 /* Stage and devices */
 .stage { position: absolute; display: flex; justify-content: center; align-items: center; gap: var(--gap-dev); }
 .dev { display: flex; flex-direction: column; align-items: center; gap: 12px; flex: none; }
-.dev .lbl { font: 600 var(--fs-label) "SF Mono", Menlo, monospace; color: var(--muted); white-space: nowrap; }
+.dev .lbl { font: 700 var(--fs-label) var(--display); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
 .tablet { background: #262624; border-radius: 26px; padding: 18px 16px 24px; box-shadow: 0 26px 50px rgb(0 0 0 / .25), inset 0 0 0 2px #3a3a37; }
 .screen { background: #fbfaf6; border-radius: 6px; overflow: hidden; position: relative; }
 .bar { display: flex; justify-content: space-between; gap: 10px; padding: 6px 12px; font: 500 var(--fs-bar) "SF Mono", Menlo, monospace;
@@ -74,29 +82,43 @@ table.cmp .win { color: var(--ok); font-weight: 750; }
 .badge.next { color: var(--muted); background: #ebe9e2; }
 
 /* Loop diagram, status lists, end card */
-.loop text { font-family: -apple-system, "Helvetica Neue", sans-serif; font-weight: 700; }
+.loop text { font-family: "Barlow Semi Condensed", sans-serif; font-weight: 800; text-transform: uppercase; letter-spacing: .03em; }
 .lists { position: absolute; display: grid; gap: var(--gap-m) calc(var(--gap-m) * 2); align-content: start; }
 body.tall .chips { grid-template-columns: 1fr 1fr; }
 body.tall .chip { font-size: calc(var(--fs-chip) * .9); }
-.list h3 { font-size: var(--fs-body); font-weight: 780; margin-bottom: var(--gap-s); }
+.list h3 { font: 800 var(--fs-body) var(--display); letter-spacing: .04em; text-transform: uppercase; margin-bottom: var(--gap-s); }
 .list li { list-style: none; font-size: var(--fs-chip); margin-top: .45em; opacity: 0; display: flex; gap: .55em; }
 .list li b { font-weight: 800; }
 .list.built b { color: var(--ok); }
 .list.next b { color: var(--accent); }
-.end { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; gap: var(--gap-m); }
-.end .big { font-size: calc(var(--fs-title) * 1.15); font-weight: 800; letter-spacing: -0.03em; line-height: 1.05; }
-.end .url { font: 650 var(--fs-body) "SF Mono", Menlo, monospace; color: var(--accent); }
+.end { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; text-align: center; gap: var(--gap-m); background: var(--paper); }
+.end .big { font: 800 calc(var(--fs-title) * 1.3)/1 var(--display); letter-spacing: .01em; text-transform: uppercase; }
+.end .big span { color: var(--accent); }
+.end .url { font: 700 var(--fs-body) var(--sans); color: var(--accent); }
 .end .small { font-size: var(--fs-chip); color: var(--muted); }
+.end .by { font: 800 calc(var(--fs-chapter) * 1.3)/1 var(--display); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-top: calc(var(--gap-m) * 1.6); }
+.end img { width: var(--end-logo); margin-top: calc(var(--gap-s) * -1); }
+
+/* Hegwaldr: the logo large at the start, then in the top left corner */
+#corner { position: absolute; z-index: 5; }
+#intro { position: absolute; inset: 0; z-index: 6; display: grid; place-content: center; justify-items: center; text-align: center; background: var(--paper); opacity: 0; }
+#intro img { width: var(--intro-logo); margin-bottom: calc(var(--gap-m) * 1.1); }
+#intro .by { font: 800 calc(var(--fs-title) * .72)/1 var(--display); letter-spacing: .06em; text-transform: uppercase; }
+#intro .by b { color: var(--accent); font-weight: 800; }
+#intro .slogan { font-size: var(--fs-body); color: var(--muted); margin-top: var(--gap-m); }
+.sign text { font-family: -apple-system, "Helvetica Neue", sans-serif; fill: #1d1d1b; }
 
 /* Chapter rail */
 #rail { position: absolute; display: flex; gap: 10px; justify-content: center; }
-#rail div { font: 600 var(--fs-rail) "SF Mono", Menlo, monospace; color: #a3a097; padding: .35em .75em; border-radius: 999px; border: 2px solid transparent; white-space: nowrap; }
-#rail div.on { color: var(--accent); border-color: var(--accent); background: #fff; }
+#rail div { font: 700 var(--fs-rail) var(--display); letter-spacing: .06em; text-transform: uppercase; color: #9DAEC4; padding: .35em .75em; border-radius: 6px; border: 2px solid transparent; white-space: nowrap; }
+#rail div.on { color: var(--ink); border-color: var(--gul); background: var(--gul); }
 #rail div.done { color: var(--ink); }
 </style>
 </head>
 <body>
 <div id="rail"></div>
+<img id="corner" src="../brand/hegwaldr-lockup-color.svg" alt="Hegwaldr">
+<div id="intro"><img src="../brand/hegwaldr-lockup-color.svg" alt="Hegwaldr"><div class="by"></div><div class="slogan"></div></div>
 <script>
 const Q = new URLSearchParams(location.search);
 const LANG = Q.get("lang") === "en" ? "en" : "sv";
@@ -109,30 +131,31 @@ document.body.classList.add(LAND ? "wide" : "tall");
 
 // Layout per format: caption box, stage box, chapter rail, type sizes.
 const L = LAND ? {
-  cap: [100, 150, 640, 760], stage: [760, 70, 1100, 900], rail: [0, 1000, 1920, 50],
-  fs: { chapter: 26, title: 74, body: 35, chip: 27, label: 21, bar: 15, rail: 20 }, gap: { s: 16, m: 30, dev: 44 },
+  cap: [100, 200, 640, 740], stage: [760, 70, 1100, 900], rail: [0, 1000, 1920, 50], logo: [94, 52, 96], intro: 820, end: 560,
+  fs: { chapter: 27, title: 80, body: 34, chip: 27, label: 21, bar: 15, rail: 21 }, gap: { s: 16, m: 30, dev: 44 },
 } : {
-  cap: [70, 60, 940, 420], stage: [40, 500, 1000, 760], rail: [0, 1278, 1080, 50],
-  fs: { chapter: 24, title: 60, body: 30, chip: 25, label: 20, bar: 14, rail: 17 }, gap: { s: 12, m: 22, dev: 30 },
+  cap: [70, 152, 940, 380], stage: [40, 572, 1000, 690], rail: [0, 1278, 1080, 50], logo: [62, 28, 104], intro: 800, end: 600,
+  fs: { chapter: 25, title: 64, body: 30, chip: 25, label: 20, bar: 14, rail: 18 }, gap: { s: 12, m: 22, dev: 30 },
 };
 const rs = document.documentElement.style;
 for (const [k, v] of Object.entries(L.fs)) rs.setProperty(`--fs-${k}`, v + "px");
 for (const [k, v] of Object.entries(L.gap)) rs.setProperty(`--gap-${k === "dev" ? "dev" : k}`, v + "px");
+rs.setProperty("--intro-logo", L.intro + "px"); rs.setProperty("--end-logo", L.end + "px");
 const place = (el, [x, y, w, h]) => Object.assign(el.style, { left: x + "px", top: y + "px", width: w + "px", height: h + "px" });
 
 const TX = {
   sv: {
-    intro_t: "Från handskiss\ntill ren ritning", intro_b: "En idé för rmink, och hur långt vi har kommit.",
+    intro_t: "Från handritning\ntill digital ritning", intro_b: "En idé för rmink, och hur långt vi har kommit.",
     prob_t: "Ritningar diskuteras i omgångar",
-    prob_1: "Någon skissar för hand", prob_2: "Man pratar om en del i taget", prob_3: "Sedan ritas allt om. Igen.",
-    idea_t: "Tänk tvärtom", idea_b: "Skissa på plattan och få tillbaka en ren ritning. Markera den, så kommer nästa revision.",
-    loop: ["Skissa", "Renritas", "Markera", "Ny revision"],
-    ch: ["Renritning", "Granskning", "Varianter", "Nedslag", "Pappersskiss", "Export"],
-    c1a_t: "Skissen blir data", c1a_b: "rmink läser varje streck och delar upp skissen i grupper. Långa streck blir linjer och cirklar med exakta koordinater.",
+    prob_1: "Någon ritar för hand", prob_2: "Man pratar om en del i taget", prob_3: "Sedan ritas allt om. Igen.",
+    idea_t: "Tänk tvärtom", idea_b: "Rita på plattan och få tillbaka en digital ritning. Markera den, så kommer nästa revision.",
+    loop: ["Rita", "Digitalt", "Markera", "Ny revision"],
+    ch: ["Digital ritning", "Granskning", "Varianter", "Nedslag", "Pappersritning", "Export"],
+    c1a_t: "Ritningen blir data", c1a_b: "rmink läser varje streck och delar upp ritningen i grupper. Långa streck blir linjer och cirklar med exakta koordinater.",
     c1b_t: "Claude tolkar", c1b_b: "Vad är vägg, mått, pelare? Legenden i hörnet säger vad symbolerna betyder.",
     m_walls: "Väggar V1–V4", m_dims: "Mått 4800 och 3600", m_cols: "Pelare P1–P4", m_drain: "Brunn, blå penna = VVS", m_el: "Eluttag, röd penna = el", m_leg: "Legend",
-    c1c_t: "Ren ritning, revision 1", c1c_b: "Raka linjer och hörn, måttlinjer med pilar, symboler, legend och revisionsruta. Som riktiga pennstreck på plattan.",
-    c1c_ok: "✓ 4800 och 3600 stämmer med skissen",
+    c1c_t: "Digital ritning, revision 1", c1c_b: "Raka linjer och hörn, måttlinjer med pilar, symboler, legend och revisionsruta. Som riktiga pennstreck på plattan.",
+    c1c_ok: "✓ 4800 och 3600 stämmer med ritningen",
     c1d_t: "Med och utan färg", c1d_b: "Paper Pro visar kategorierna i färg. rm2 och Paper Pure skiljer dem åt med linjetyp och tjocklek.",
     c2a_t: "Markera med pennan", c2a_b: "Ring in pelaren och skriv en fråga. Kryssa över brunnen. Inga formulär.",
     c2b_t: "Bara det nya läses", c2b_b: "rmink känner igen sina egna streck och lämnar dina markeringar åt Claude.",
@@ -144,18 +167,18 @@ const TX = {
     c3c_t: "Välj med pennan", c3c_b: "Kryss på A, bock på B. B blir revision 3, och loggen säger varför.",
     c4a_t: "Zooma in på ett hörn", c4a_b: "Ring in hörnet vid pelaren och skriv DETALJ.",
     c4b_t: "En detaljsida i skala 1:5", c4b_b: "Pelaren 90 × 90 och väggarna 45 mm i riktiga mått. Översikten får en ring A som pekar dit.",
-    c4c_t: "Fortsätt i detaljen", c4c_b: "Skissa ett vinkelbeslag. Det ritas rent, och frågan om typ blir en anmärkning.",
-    c5a_t: "Ingen platta med?", c5a_b: "Fota pappersskissen med mobilen, direkt i rmink.",
+    c4c_t: "Fortsätt i detaljen", c4c_b: "Rita ett vinkelbeslag. Det ritas digitalt, och frågan om typ blir en anmärkning.",
+    c5a_t: "Ingen platta med?", c5a_b: "Fota pappersritningen med mobilen, direkt i rmink.",
     c5b_t: "Bläck ur fotot", c5b_b: "Samma fotokonvertering som rmink har i dag. Bordet och papperskanten blir inte bläck.",
-    c5c_t: "Ren ritning på plattan", c5c_b: "Fotot tolkas som en skiss från plattan och skickas till din reMarkable.",
+    c5c_t: "Digital ritning på plattan", c5c_b: "Fotot tolkas som en ritning från plattan och skickas till din reMarkable.",
     c6a_t: "Dela utan platta", c6a_b: "Alla format ritas ur samma modell, så nästa revision följer med överallt.",
     svg: "SVG · dela direkt", pdf: "PDF · 1:25 på A4", dxf: "DXF · lager i mm",
     built: "finns", next: "nästa steg",
     st_t: "Var står vi?", st_built: "Finns i fas 1", st_next: "Nästa steg",
-    b1: "Läsa sidor från plattan och molnet", b2: "Gruppering och renritning", b3: "Granskningsrundor och revisioner", b4: "Färg och gråskala", b5: "SVG-export och mobilfoto",
-    n1: "Testa på en riktig rm2", n2: "Riktiga skisser från dig", n3: "Rita rent i webbappen", n4: "Varianter, nedslag, PDF och DXF",
-    end_t: "Skissa du.\nVi ritar rent.", end_s: "rmink är gratis och öppen källkod",
-    concept: "koncept",
+    b1: "Läsa sidor från plattan och molnet", b2: "Gruppering och digital ritning", b3: "Granskningsrundor och revisioner", b4: "Färg och gråskala", b5: "SVG-export och mobilfoto",
+    n1: "Testa på en riktig rm2", n2: "Riktiga ritningar från dig", n3: "Rita digitalt i webbappen", n4: "Varianter, nedslag, PDF och DXF",
+    end_t: "Rita du.\nVi ritar digitalt.", end_s: "rmink är gratis och öppen källkod",
+    concept: "koncept", by: "av", slogan: "Ristat för att hålla.",
   },
   en: {
     intro_t: "From hand sketch\nto clean drawing", intro_b: "An idea for rmink, and how far we have come.",
@@ -191,7 +214,7 @@ const TX = {
     b1: "Reading pages from the tablet and cloud", b2: "Grouping and clean drawing", b3: "Review rounds and revisions", b4: "Colour and greyscale", b5: "SVG export and phone photos",
     n1: "Test on a real rm2", n2: "Real sketches from you", n3: "Clean drawings in the web app", n4: "Variants, detail views, PDF and DXF",
     end_t: "You sketch.\nWe draw it clean.", end_s: "rmink is free and open source",
-    concept: "concept",
+    concept: "concept", by: "by", slogan: "Carved to last.",
   },
 };
 const T = TX[LANG];
@@ -243,6 +266,27 @@ function boxes(svg, groups, cls) {
 }
 function pop(g, p) { const n = g._i.length; g._i.forEach((it, i) => it.setAttribute("opacity", clamp((p * (n + 2) - i) / 2))); }
 function hot(g, ids) { g._i.forEach(it => it.classList.toggle("hot", ids.includes(it._id))); }
+
+const SHIELD = ["M32 2 L60 16 L60 46 L55 66 L32 84 L9 66 L4 46 L4 16 Z", "M32 7.03 L8.5 18.78 L8.5 45.45 L12.99 63.41 L32 78.29 L51.01 63.41 L55.5 45.45 L55.5 18.78 Z"];
+const HW = "M15 19 L18 13 L6 13 L9 19 L9 61 L6 67 L18 67 L15 61 L15 49.37 L32 37.37 L49 49.37 L49 61 L46 67 L58 67 L55 61 L55 19 L58 13 L46 13 L49 19 L49 42.63 L32 30.63 L15 42.63 Z";
+function shield(parent, x, y, height, stroke, sw) {
+  const k = height / 86, g = el("g", { transform: `translate(${x - 2 * k} ${y}) scale(${k})`, fill: "none", stroke, "stroke-width": sw / k, "stroke-linejoin": "round", "stroke-linecap": "round" }, parent);
+  SHIELD.forEach(d => el("path", { d }, g));
+  const m = el("g", { transform: "translate(10.24 12.8) scale(0.68)" }, g);
+  el("path", { d: HW }, m);
+  for (const cx of [25, 39]) el("circle", { cx, cy: 26, r: 2.4 }, m);
+  el("path", { d: "M26 53 L32 58 L39 51" }, m);
+  return g;
+}
+// `bottom` is where the title block's last line ends on the page (device px).
+function sign(svg, bottom, x0 = 60) {
+  const y = bottom + 36, g = el("g", { class: "sign", opacity: 0 }, svg);
+  el("text", { x: x0, y: y + 36, "font-size": 17, "letter-spacing": 1.5 }, g).textContent = "RMINK AV";
+  shield(g, x0 + 104, y, 56, "#1d1d1b", 2);
+  el("text", { x: x0 + 104 + 39 + 12, y: y + 36, "font-size": 23, "letter-spacing": 2 }, g).textContent = "HEGWALDR";
+  return g;
+}
+const bottomOf = paths => Math.max(...paths.flatMap(p => (p.d.match(/-?\d+\.?\d*/g) || []).filter((_, i) => i % 2).map(Number)));
 
 // Device sizes: fit `aspects` (w/h incl. frame) side by side in the stage.
 function sizes(aspects, extraH = 46) {
@@ -329,13 +373,13 @@ function build() {
     const size = Math.min(L.stage[2], L.stage[3]) * 0.92;
     const svg = el("svg", { viewBox: "-300 -300 600 600", width: size, height: size, class: "loop" }, s.stage);
     const R = 190, nodes = [];
-    el("circle", { cx: 0, cy: 0, r: R, fill: "none", stroke: "#dcd8cd", "stroke-width": 6 }, svg);
-    const arc = el("path", { d: `M0 ${-R} A${R} ${R} 0 1 1 -0.01 ${-R}`, fill: "none", stroke: "#2b5fd9", "stroke-width": 8, "stroke-linecap": "round", pathLength: 1, "stroke-dasharray": 1, "stroke-dashoffset": 1 }, svg);
+    el("circle", { cx: 0, cy: 0, r: R, fill: "none", stroke: "#D5DDE8", "stroke-width": 6 }, svg);
+    const arc = el("path", { d: `M0 ${-R} A${R} ${R} 0 1 1 -0.01 ${-R}`, fill: "none", stroke: "#1F4E8C", "stroke-width": 8, "stroke-linecap": "round", pathLength: 1, "stroke-dasharray": 1, "stroke-dashoffset": 1 }, svg);
     T.loop.forEach((label, i) => {
       const a = -Math.PI / 2 + i * Math.PI / 2, x = R * Math.cos(a), y = R * Math.sin(a);
       const g = el("g", { opacity: 0.25 }, svg);
-      el("circle", { cx: x, cy: y, r: 62, fill: "#fff", stroke: "#2b5fd9", "stroke-width": 5 }, g);
-      el("text", { x, y: y + 8, "text-anchor": "middle", "font-size": label.length > 9 ? 19 : 23, fill: "#1d1d1b" }, g).textContent = label;
+      el("circle", { cx: x, cy: y, r: 62, fill: "#fff", stroke: "#1F4E8C", "stroke-width": 5 }, g);
+      el("text", { x, y: y + 8, "text-anchor": "middle", "font-size": label.length > 9 ? 20 : 24, fill: "#0F2240" }, g).textContent = label;
       nodes.push(g);
     });
     return lt => {
@@ -376,11 +420,13 @@ function build() {
     const tb = tablet(s.stage, w, [LANG === "sv" ? "Altan r1 · sida 1" : "Altan r1 · page 1", LANG === "sv" ? "Ritning r1" : "Drawing r1"]);
     const sk = ink(tb.svg, D.sketch); draw(sk, 1);
     const c1 = ink(tb.svg, D.clean1.pro);
+    const sg = sign(tb.svg, bottomOf(D.clean1.pro));
     const stamp = s.cap.querySelector(".stamp");
     return lt => {
       beats(s, lt);
       sk.style.opacity = 0.35 * (1 - ramp(lt, 2, 5));
       draw(c1, ramp(lt, 0.6, 7));
+      sg.setAttribute("opacity", ramp(lt, 6.6, 7.2));
       stamp.style.opacity = ramp(lt, 7.5, 8.2);
     };
   });
@@ -393,7 +439,9 @@ function build() {
     const b = tablet(s.stage, ws[1], ["reMarkable 2", ""], "rm2 · Paper Pure");
     const ca = ink(a.svg, D.clean1.pro), cb = ink(b.svg, D.clean1.rm2, "mono");
     draw(ca, 1);
-    return lt => { beats(s, lt); draw(cb, ramp(lt, 0.8, 5)); };
+    sign(a.svg, bottomOf(D.clean1.pro)).setAttribute("opacity", 1);
+    const sb = sign(b.svg, bottomOf(D.clean1.rm2));
+    return lt => { beats(s, lt); draw(cb, ramp(lt, 0.8, 5)); sb.setAttribute("opacity", ramp(lt, 4.6, 5.2)); };
   });
 
   // 2 · review round.
@@ -407,11 +455,13 @@ function build() {
     const mk = ink(tb.svg, D.marks);
     const nb = boxes(tb.svg, D.newGroups, "new");
     const c2 = ink(tb.svg, D.clean2.pro);
+    const s1 = sign(tb.svg, bottomOf(D.clean1.pro)), s2 = sign(tb.svg, bottomOf(D.clean2.pro));
     return lt => {
       beats(s, lt);
       draw(mk, ramp(lt, 1, 5));
       const fadeOld = 1 - 0.7 * ramp(lt, 6.2, 7);
       const gone = 1 - ramp(lt, 11.2, 11.8);
+      s1.setAttribute("opacity", fadeOld * gone); s2.setAttribute("opacity", ramp(lt, 16, 16.6));
       c1.style.opacity = fadeOld * gone;
       mk.style.opacity = gone;
       pop(nb, ramp(lt, 7, 9)); nb.style.opacity = gone;
@@ -468,8 +518,10 @@ function build() {
     const d4 = ink(b.svg, D3.det4.pro);
     const m2 = ink(b.svg, D3.marks2);
     const d5 = ink(b.svg, D3.det5.pro.new);
+    const s4 = sign(b.svg, bottomOf(D3.det4.pro)), s5 = sign(b.svg, bottomOf(D3.det5.pro.new));
     return lt => {
       beats(s, lt);
+      s4.setAttribute("opacity", Math.min(ramp(lt, 9.2, 9.8), 1 - ramp(lt, 13.4, 14))); s5.setAttribute("opacity", ramp(lt, 15.2, 15.8));
       draw(m1, ramp(lt, 0.8, 3.6));
       m1.style.opacity = 1 - ramp(lt, 5, 5.6);
       draw(o4, ramp(lt, 5.4, 7));
@@ -541,7 +593,7 @@ function build() {
     beat(s, 0, capHTML("", T.st_t, ""));
     const lists = h(`<div class="lists"><div class="list built"><h3>${T.st_built}</h3><ul>${[T.b1, T.b2, T.b3, T.b4, T.b5].map(x => `<li><b>✓</b>${x}</li>`).join("")}</ul></div>
       <div class="list next"><h3>${T.st_next}</h3><ul>${[T.n1, T.n2, T.n3, T.n4].map(x => `<li><b>→</b>${x}</li>`).join("")}</ul></div></div>`);
-    if (LAND) place(lists, [760, 220, 1060, 700]); else place(lists, [70, 300, 940, 900]);
+    if (LAND) place(lists, [760, 250, 1060, 700]); else place(lists, [70, 330, 940, 900]);
     if (LAND) lists.style.gridTemplateColumns = "1fr 1fr";
     s.root.appendChild(lists);
     const items = [...lists.querySelectorAll("li")];
@@ -551,7 +603,7 @@ function build() {
   // End card.
   t = scene(t, 7, -1, s => {
     s.stage.remove(); s.cap.remove();
-    const e = h(`<div class="end"><div class="big">${T.end_t.replace(/\n/g, "<br>")}</div><div class="url">rmink.vercel.app</div><div class="url" style="color:var(--muted)">github.com/thagvall/rmink</div><div class="small">${T.end_s}</div></div>`);
+    const e = h(`<div class="end"><div class="big">${T.end_t.split("\n")[0]}<br><span>${T.end_t.split("\n")[1]}</span></div><div class="url">rmink.vercel.app</div><div class="url" style="color:var(--muted)">github.com/thagvall/rmink</div><div class="small">${T.end_s}</div><div class="by">rmink – ${T.by}</div><img src="../brand/hegwaldr-lockup-color.svg" alt="Hegwaldr"></div>`);
     s.root.appendChild(e);
     return () => {};
   });
@@ -593,6 +645,9 @@ function pdfSheet(svg) {
   for (const d of ["M10 50 H287 V240 H10 Z", "M240 196 H287", "M240 196 V240", "M240 212 H287"]) el("path", { d, stroke: "#111", "stroke-width": 0.4, pathLength: 1 }, g);
   el("text", { x: 243, y: 207, "font-size": 7, "font-weight": 700, fill: "#111" }, svg).textContent = "ALTAN";
   el("text", { x: 243, y: 224, "font-size": 4, fill: "#111" }, svg).textContent = "REV 5 · 1:25 · A4";
+  el("text", { x: 243, y: 235.4, "font-size": 2.6, fill: "#111" }, svg).textContent = "rmink av";
+  shield(svg, 255.5, 230.6, 6.4, "#111", 0.35);
+  el("text", { x: 261.6, y: 235.4, "font-size": 3.5, "font-weight": 800, "letter-spacing": 0.2, fill: "#111" }, svg).textContent = "HEGWALDR";
   svg.querySelectorAll("text").forEach(x => x.setAttribute("font-family", "-apple-system, Helvetica, sans-serif"));
   g._p = [...g.querySelectorAll("path")];
   return g;
@@ -614,6 +669,10 @@ function cadView(svg) {
 }
 
 /* ---------- chapter rail and seek ---------- */
+const corner = document.getElementById("corner"), intro = document.getElementById("intro");
+Object.assign(corner.style, { left: L.logo[0] + "px", top: L.logo[1] + "px", height: L.logo[2] + "px" });
+intro.querySelector(".by").innerHTML = `<b>rmink</b> – ${T.by} Hegwaldr`;
+intro.querySelector(".slogan").textContent = T.slogan;
 function buildRail() {
   const rail = document.getElementById("rail");
   place(rail, L.rail);
@@ -631,6 +690,10 @@ window.seek = function (t) {
     s.update(lt);
     chapter = s.chapter;
   }
+  const last = scenes[scenes.length - 1];
+  intro.style.opacity = t < 0.3 ? 1 : 1 - ramp(t, 2.2, 2.8);
+  intro.style.display = t < 2.8 ? "grid" : "none";
+  corner.style.opacity = Math.min(ramp(t, 2.3, 2.9), 1 - ramp(t, last.start - FADE, last.start));
   const rail = document.getElementById("rail");
   rail.style.opacity = chapter >= 0 && chapter < 6 ? 1 : 0;
   [...rail.children].forEach((d, i) => { d.classList.toggle("on", i === chapter); d.classList.toggle("done", i < chapter); });
@@ -639,6 +702,7 @@ window.seek = function (t) {
 (async () => {
   const load = n => fetch(`../sketch-demo/${n}`).then(r => r.json());
   [D, D2, D3, D4, D5] = await Promise.all(["data.json", "data2.json", "data3.json", "data4.json", "data5.json"].map(load));
+  await Promise.all(['800 40px "Barlow Semi Condensed"', '700 40px "Barlow Semi Condensed"', '500 20px "Inter"', '600 20px "Inter"', '700 20px "Inter"', '650 40px "Caveat"'].map(f => document.fonts.load(f)));
   await document.fonts.ready;
   buildRail();
   build();

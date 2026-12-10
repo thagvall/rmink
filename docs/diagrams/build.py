@@ -243,7 +243,7 @@ def d01_overview() -> Diagram:
         350,
         "Statiska sidor på Vercel",
         [
-            "/sketch, /skiss, /sketch/video: demo av skiss → ritning",
+            "/sketch, /skiss, /sketch/video: demo av handritning → ritning",
             "/video: reklamfilm",
             "index.html, rounds.html, thanks.html",
         ],
@@ -264,7 +264,7 @@ def d01_overview() -> Diagram:
         ),
         ("ingest · extract · geometry · shade", ["PDF/SVG/bild → linjer, konturer, skuggning"]),
         ("writer/rm_v6 · package/rmdoc · render", [".rm v6, .rmdoc-paket, förhandsbilder"]),
-        ("drawing", ["skiss → ritning: fit, workflow, agent, render, store, model, symbols"]),
+        ("drawing", ["handritning → ritning: fit, workflow, agent, render, store, model, symbols"]),
         (
             "knowledge",
             [
@@ -474,7 +474,7 @@ def d02_convert() -> Diagram:
             "repair: städar ett .rmdoc som macOS packat om (__MACOSX, ._*)",
             "inspect: sidor, lager och streck i en fil",
             "calibrate: mm-linjal och 50 mm-kvadrat för att kontrollera skalan",
-            "ingest/rm.read_rmdoc: läser tillbaka streck med lager och CRDT-id (används av skiss → ritning)",
+            "ingest/rm.read_rmdoc: läser tillbaka streck med lager och CRDT-id (används av handritning → ritning)",
         ],
         "note",
     )
@@ -487,8 +487,8 @@ def d02_convert() -> Diagram:
 def d03_round() -> Diagram:
     d = Diagram(
         "03-skiss-till-ritning",
-        "3. Skiss → ritning: ett varv",
-        "Från handritad skiss på plattan till renritad revision i samma mapp. Senare varv läser bara det användaren ritat sedan förra revisionen.",
+        "3. Handritning → ritning: ett varv",
+        "Från handritning på plattan till digitalt ritad revision i samma mapp. Senare varv läser bara det användaren ritat sedan förra revisionen.",
     )
     lanes = ["Platta", "reMarkable Cloud", "rmink", "Claude", "Lagring"]
     kinds = ["device", "external", "core", "claude", "data"]
@@ -514,7 +514,7 @@ def d03_round() -> Diagram:
     s1 = step(
         "Platta",
         0,
-        "1 Skissa",
+        "1 Rita",
         ["i rmink/ eller rmink/<Mapp>/", "mått, symboler, förklaring"],
         "device",
     )
@@ -553,7 +553,7 @@ def d03_round() -> Diagram:
         "rmink",
         6,
         "7 build_revision",
-        ["ren sida, alternativ,", "skissen sist,", "lagret Kommentarer"],
+        ["ren sida, alternativ,", "handritningen sist,", "lagret Kommentarer"],
         "core",
     )
     s8 = step(
@@ -631,7 +631,7 @@ def d04_tools() -> Diagram:
         120,
         label(
             "Claude (Opus)",
-            ["väljer verktyg", "tolkar skiss och markeringar", "frågar hellre än gissar"],
+            ["väljer verktyg", "tolkar handritning och markeringar", "frågar hellre än gissar"],
         ),
         "claude",
     )
@@ -711,9 +711,9 @@ def d05_folders() -> Diagram:
     )
     tree = [
         (0, "rmink/", "", "external"),
-        (1, "Garage", "ny skiss, väntar på första varvet", "device"),
+        (1, "Garage", "ny handritning, väntar på första varvet", "device"),
         (1, "Bastu/", "mapp som användaren gjort", "external"),
-        (2, "Bastuskiss", "skiss i egen mapp → ritningen heter Bastu", "device"),
+        (2, "Bastuskiss", "handritning i egen mapp → ritningen heter Bastu", "device"),
         (1, "Altan/", "ritningens mapp", "external"),
         (2, "Altan r03 · 2 frågor", "revisionen att markera", "core"),
         (2, "Tidigare/", "äldre revisioner, äldst först", "external"),
@@ -731,7 +731,7 @@ def d05_folders() -> Diagram:
         ("r00 skiss", ["handritad", "i rmink/ eller rmink/<Mapp>/"], "device"),
         (
             "r01 · 2 frågor",
-            ["ren ritning", "ringar 1, 2 + ANMÄRKNINGAR", "SVAR-rad per fråga"],
+            ["digital ritning", "ringar 1, 2 + ANMÄRKNINGAR", "SVAR-rad per fråga"],
             "core",
         ),
         (
@@ -754,12 +754,12 @@ def d05_folders() -> Diagram:
             "Ritningens namn",
             "länkad ritning; annars mappen i rmink/<Mapp>/; annars bokens namn utan rNN och · frågor",
         ],
-        ["Skissen", 'flyttas till Tidigare/ som "<namn> r00 skiss" (bara inom rmink/)'],
+        ["Handritningen", 'flyttas till Tidigare/ som "<namn> r00 skiss" (bara inom rmink/)'],
         ["Krock", 'rmapi döper om till "namn_2", "namn_3" …'],
         ["Egna böcker", "böcker utanför rmink/ flyttas aldrig"],
         ["Tecken", "/ * ? [ ] \\ byts mot - (rmapi tolkar dem som mönster)"],
         ["Lager", '"Ritning rNN" med rmink:s streck + tomt "Kommentarer" för användaren'],
-        ["Sidor", "1 ren ritning · 2 alternativ (om några) · 3 skissen"],
+        ["Sidor", "1 digital ritning · 2 alternativ (om några) · 3 handritningen"],
     ]
     table_box(d, 680, 260, "Regler för namn och flytt", ["", ""], rows, [140, 560], "core")
     return d
@@ -1763,7 +1763,7 @@ def d16_symbols() -> Diagram:
     d = Diagram(
         "16-symboler",
         f"16. Symboler ({len(k)} st)",
-        "Ritade med rmink:s egen geometri (drawing/symbols.py), som på plattan. Etikett = standardtext vid symbolen; handskrivet = det Claude känner igen i skissen.",
+        "Ritade med rmink:s egen geometri (drawing/symbols.py), som på plattan. Etikett = standardtext vid symbolen; handskrivet = det Claude känner igen i handritningen.",
     )
     groups: dict[str, list[dict]] = {}
     for s in k:

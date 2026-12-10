@@ -132,8 +132,8 @@ a { color: var(--accent); text-decoration: none; }
 JS = r"""
 (() => {
   const WM = __WM__;
-  const NAMES = { flode: "Skiss till revision 2", varianter: "Varianter A och B", nedslag: "Nedslag i en detalj",
-                  pappersskiss: "Pappersskiss via mobilen", export: "Export och delning" };
+  const NAMES = { flode: "Handritning till revision 2", varianter: "Varianter A och B", nedslag: "Nedslag i en detalj",
+                  pappersskiss: "Pappersritning via mobilen", export: "Export och delning" };
   const header = document.querySelector("header");
   const strip = node => { node.querySelectorAll('[opacity="0"]').forEach(n => n.remove()); return node; };
   const demos = players.map((p, i) => {
@@ -159,7 +159,7 @@ JS = r"""
   const flat = demos.flatMap(d => d.steps.map((s, k) => ({ a: `${d.id}-${k + 1}` })));
   const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
   const hdr = crumb => `<div class="hdr">${WM}<span class="crumb">${crumb}</span><a class="home" href="#innehall">☰ Innehåll</a></div>`;
-  const ftr = (p, nav = "") => `<div class="ftr"><span>rmink · skiss till ritning</span><span class="nav">${nav}</span><span>${p} / ${total}</span></div>`;
+  const ftr = (p, nav = "") => `<div class="ftr"><span>rmink · handritning till ritning</span><span class="nav">${nav}</span><span>${p} / ${total}</span></div>`;
   const chips = (d, cur) => `<nav class="chips">${d.steps.map((s, k) =>
     `<a class="chip" href="#${d.id}-${k + 1}"${k === cur ? ' aria-current="step"' : ""}><b>${k + 1}</b>${esc(s.chip)}</a>`).join("")}</nav>`;
   const scenLink = href => { const d = demos.find(x => "#" + x.id === href); return d ? `#${d.id}` : "#scenarier"; };

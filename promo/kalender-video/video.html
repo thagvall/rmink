@@ -1,0 +1,603 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<title>rmink: kalendern</title>
+<style>
+@font-face { font-family: "Caveat"; src: url("../out/assets/Caveat.ttf"); font-weight: 400 700; }
+@font-face { font-family: "Barlow Semi Condensed"; src: url("../brand/barlow-semi-condensed-latin-700-normal.woff2"); font-weight: 700; }
+@font-face { font-family: "Barlow Semi Condensed"; src: url("../brand/barlow-semi-condensed-latin-800-normal.woff2"); font-weight: 800; }
+@font-face { font-family: "Inter"; src: url("../brand/inter-latin-500-normal.woff2"); font-weight: 500; }
+@font-face { font-family: "Inter"; src: url("../brand/inter-latin-600-normal.woff2"); font-weight: 600; }
+@font-face { font-family: "Inter"; src: url("../brand/inter-latin-700-normal.woff2"); font-weight: 700; }
+/* Hegwaldr's colours (brand/tokens.json in the hegwaldr repository) */
+:root { --yta: #0E1A2B; --raised: #16253A; --marin: #0B1F3A; --text: #E8EEF6; --muted: #9DAEC4; --havsbla: #1F4E8C; --gul: #FFD633; --on-gul: #0F2240;
+  --display: "Barlow Semi Condensed", "Arial Narrow", sans-serif; --sans: Inter, -apple-system, sans-serif; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { overflow: hidden; background: #0E1A2B; }
+body { position: relative; font-family: var(--sans); font-weight: 500; -webkit-font-smoothing: antialiased; }
+svg { position: absolute; inset: 0; }
+svg text { font-family: -apple-system, "SF Pro Text", "Helvetica Neue", sans-serif; font-weight: 400; }
+.mono { font-family: "SF Mono", Menlo, monospace !important; }
+.script { font-family: "Caveat", cursive !important; font-weight: 700; }
+#cap { position: absolute; color: #fff; }
+.beat { position: absolute; left: 0; width: 100%; opacity: 0; will-change: transform; }
+.chapter { font: 800 var(--fs-chapter)/1 var(--display); color: var(--gul); letter-spacing: .08em; text-transform: uppercase; margin-bottom: .5em; }
+.title { font: 800 var(--fs-title)/1 var(--display); letter-spacing: .01em; text-transform: uppercase; color: var(--text); white-space: pre-line; }
+.body { font-size: var(--fs-body); line-height: 1.3; color: var(--muted); margin-top: .55em; white-space: pre-line; }
+#capBack { position: absolute; left: 0; right: 0; top: 0; opacity: 0; background: linear-gradient(#0E1A2B 90%, rgb(14 26 43 / 0)); }
+#corner { position: absolute; opacity: 0; }
+#intro { position: absolute; left: 0; right: 0; text-align: center; opacity: 0; }
+#intro img { width: 860px; display: block; margin: 0 auto 34px; }
+#intro .by { font: 800 54px/1 var(--display); letter-spacing: .06em; text-transform: uppercase; color: var(--text); }
+#intro .by b { color: var(--gul); font-weight: 800; }
+#intro .slogan { font-size: 34px; color: var(--muted); margin-top: 22px; }
+#rail { position: absolute; display: flex; gap: 6px; justify-content: center; left: 50%; transform: translateX(-50%); padding: 6px 10px; border-radius: 999px; background: rgb(11 31 58 / .92); border: 1px solid #2A3A52; }
+#rail div { font: 700 var(--fs-rail) var(--display); letter-spacing: .06em; text-transform: uppercase; color: rgb(232 238 246 / .45); padding: .32em .7em; border-radius: 999px; border: 2px solid transparent; white-space: nowrap; }
+#rail .done { color: rgb(255 255 255 / .82); }
+#rail .on { color: var(--on-gul); background: var(--gul); }
+#tag { position: absolute; display: flex; gap: .7em; align-items: baseline; padding: .5em .8em; border-radius: 6px; background: rgb(22 37 58 / .95); border: 1px solid #2A3A52; color: #fff; opacity: 0; white-space: nowrap; }
+#tag .name { font: 800 var(--fs-tag) var(--display); letter-spacing: .08em; text-transform: uppercase; color: var(--text); }
+#tag .score { font-size: calc(var(--fs-tag) * 1.35); font-weight: 700; color: var(--gul); transform-origin: left center; display: inline-block; }
+#end { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; text-align: center; gap: 30px; background: #F5F7FA; color: #0F2240; opacity: 0; }
+#end .big { font: 800 calc(var(--fs-title) * 1.5)/1 var(--display); letter-spacing: .01em; text-transform: uppercase; }
+#end .big span { color: #1F4E8C; display: block; }
+#end .url { font: 700 var(--fs-body) var(--sans); color: #1F4E8C; }
+#end .small { font-size: calc(var(--fs-body) * .82); color: #4A5A72; }
+#end .by { font: 800 40px/1 var(--display); letter-spacing: .08em; text-transform: uppercase; color: #4A5A72; margin-top: 70px; }
+#end img { width: 760px; margin-top: -8px; }
+</style>
+</head>
+<body>
+<svg id="s" xmlns="http://www.w3.org/2000/svg"></svg>
+<div id="capBack"></div>
+<div id="cap"></div>
+<div id="tag"><span class="name"></span><span class="score"></span></div>
+<div id="rail"></div>
+<img id="corner" src="../brand/hegwaldr-lockup-color-dark.svg" alt="Hegwaldr">
+<div id="intro"><img src="../brand/hegwaldr-lockup-color-dark.svg" alt="Hegwaldr"><div class="by"><b>rmink</b> – av Hegwaldr</div><div class="slogan">Ristat för att hålla.</div></div>
+<div id="end"><div class="big">Skriv för hand.<span>rmink bokar.</span></div><div class="url">rmink.vercel.app</div><div class="small">Gratis och öppen källkod. Med din egen Claude.</div><div class="by">rmink – av</div><img src="../brand/hegwaldr-lockup-color.svg" alt="Hegwaldr"></div>
+<script>
+// The calendar video. Made for the phone (1080×1920); the pages on the tablet are
+// rmink's own, rendered by pages.py into ../out/kalender/.
+const Q = new URLSearchParams(location.search);
+const W = +(Q.get("w") || 1080), H = +(Q.get("h") || 1920);
+Object.assign(document.body.style, { width: W + "px", height: H + "px" });
+const SVGNS = "http://www.w3.org/2000/svg";
+const s = document.getElementById("s");
+s.setAttribute("viewBox", `0 0 ${W} ${H}`); s.setAttribute("width", W); s.setAttribute("height", H);
+
+const L = { cap: [70, 940], capY: 196, stage: [540, 1090], ts: 1.3, zs: 1.75, capBack: 590,
+  fs: { chapter: 30, title: 86, body: 36, rail: 19, tag: 22 }, tag: [70, 1668], railY: H - 150 };
+const rs = document.documentElement.style;
+for (const [k, v] of Object.entries(L.fs)) rs.setProperty(`--fs-${k}`, v + "px");
+const cap = document.getElementById("cap");
+Object.assign(cap.style, { left: L.cap[0] + "px", top: L.capY + "px", width: L.cap[1] + "px" });
+document.getElementById("rail").style.top = L.railY + "px";
+document.getElementById("capBack").style.height = L.capBack + "px";
+const tag = document.getElementById("tag"), tagName = tag.children[0], tagScore = tag.children[1];
+Object.assign(tag.style, { right: L.tag[0] + "px", top: L.tag[1] + "px" });
+const corner = document.getElementById("corner"), intro = document.getElementById("intro");
+Object.assign(corner.style, { left: "62px", top: "44px", height: "116px" });
+intro.style.top = "800px";
+
+// Helpers. Everything is a pure function of t, so any frame can be rendered.
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const P = (t, a, b) => clamp((t - a) / (b - a));
+const eOut = (x) => 1 - Math.pow(1 - x, 3);
+const eIO = (x) => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const eBack = (x) => { const c = 1.9; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const mix = (a, b, x) => a + (b - a) * x;
+const fade = (t, a, b, f = .4) => Math.min(P(t, a, a + f), 1 - P(t, b - f, b));
+const el = (tag, attrs = {}, parent = s) => {
+  const e = document.createElementNS(SVGNS, tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "text") e.textContent = v; else e.setAttribute(k, v);
+  }
+  parent.appendChild(e);
+  return e;
+};
+const group = (parent = s, attrs = {}) => el("g", attrs, parent);
+const set = (e, attrs) => { for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); };
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+// A point that travels between waypoints [time, x, y]
+const along = (t, pts) => {
+  let [, x, y] = pts[0];
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [a, x1, y1] = pts[i], [b, x2, y2] = pts[i + 1];
+    if (t >= a) { const f = eIO(P(t, a, b)); x = mix(x1, x2, f); y = mix(y1, y2, f); }
+  }
+  return [x, y];
+};
+
+// ------------------------------------------------------------- timeline
+const T = { nav: 4.5, book: 14, task: 32, read: 37.5, back: 49.5, tick: 58.5, google: 68.5, end: 80.5 };
+window.DURATION = 86.5;
+const STEPS = [["Kalendern", T.nav], ["Boka", T.book], ["Uppgift", T.task], ["Läs av", T.read], ["Nästa varv", T.back], ["Bocka av", T.tick], ["Google", T.google]];
+const rail = document.getElementById("rail");
+const railEls = STEPS.map(([n]) => { const d = document.createElement("div"); d.textContent = n; rail.appendChild(d); return d; });
+// When things happen inside the steps
+const TAP = [6.4, 8.6, 10.8];            // December, week 51, Monday
+const WRITE = { lunch: [15.2, 17.3], span: [20.3, 21.3], clock: [23.9, 26.5], kund: [28.9, 30.9], task: [33.3, 35.3] };
+const PH = { in: T.read + .3, read: T.read + 2.1, found: T.read + 4.2, send: T.read + 8.9, done: T.read + 10.3, out: T.read + 11.3 };
+const CROSS = { task: [T.tick + 1.5, T.tick + 2.2], kund: [T.tick + 3.9, T.tick + 4.6] };
+const R3 = T.tick + 6.2;                 // the next reading: r03
+const GO = { lap: T.google + .2, ask: T.google + 1, sent: T.google + 3.4, answer: T.google + 4.4, cal: T.google + 6.3, lunch: T.google + 7.6, clock: T.google + 8.2, kund: T.google + 8.8 };
+
+const BEATS = [
+  [.5, 4.2, "Söndag kväll", "Veckan ska\nplaneras.", "Kalendern ligger på plattan. Du skriver i den som i en vanlig."],
+  [T.nav + .2, T.book, "1 · Kalendern", "År, månad,\nvecka och dag.", "Sidorna är länkade. Ett tryck med pennan hoppar dit."],
+  [T.book + .2, 19, "2 · Boka", "Skriv på\ntimraden.", "Lunch med Anna klockan tolv. En rad, en bokning."],
+  [19, 23, "2 · Boka", "Ett streck\nger längden.", "Dra nedåt i den smala kolumnen: tolv till halv två."],
+  [23, 28, "2 · Boka", "Eller skriv\nklockslagen.", "Start och slut först, sedan texten: 14 till 14.45, offert."],
+  [28, T.task, "2 · Boka", "Osäker? Börja\nmed frågetecken.", "Då blir bokningen preliminär."],
+  [T.task + .2, T.read, "3 · Uppgift", "Uppgifter\nlängst ner.", "Varje uppgift har en ruta att kryssa när den är klar."],
+  [T.read + .2, T.read + 6, "4 · Läs av", "Läs av\nfrån mobilen.", "Plattan synkar. Öppna kalendersidan och tryck Läs plattan."],
+  [T.read + 6, T.back, "4 · Läs av", "Claude läser\nhandstilen.", "Rätta om något blev fel. Google Kalender hämtas samtidigt."],
+  [T.back + .2, T.back + 4.6, "5 · Nästa varv", "Bläcket har\nblivit bokningar.", "Lunch till halv två, offert till kvart i tre. Kundmötet har streckad ram: preliminärt."],
+  [T.back + 4.6, T.tick, "5 · Nästa varv", "Googles möten\nstår där också.", "Ståuppmöte och Budget 2027 kom från Google Kalender."],
+  [T.tick + .2, T.tick + 5.4, "6 · Bocka av", "Kryssa\nmed pennan.", "En ruta för uppgiften som är klar. En ruta i ramen för mötet som blir av."],
+  [T.tick + 5.4, T.google, "6 · Bocka av", "Nästa läsning:\navbockat.", "Uppgiften är klar och kundmötet bekräftat."],
+  [T.google + .2, GO.cal, "7 · Google", "Och tillbaka\ntill Google.", "Be Claude lägga in det du bokat på plattan."],
+  [GO.cal, T.end, "7 · Google", "Samma kalender\növerallt.", "Lunch, offert och kundmöte ligger nu i Google Kalender."],
+];
+const beatEls = BEATS.map(([, , c, t, b]) => {
+  const d = document.createElement("div"); d.className = "beat";
+  d.innerHTML = `<div class="chapter"></div><div class="title"></div><div class="body"></div>`;
+  d.children[0].textContent = c; d.children[1].textContent = t; d.children[2].textContent = b;
+  cap.appendChild(d); return d;
+});
+
+// ------------------------------------------------------------- background
+const defs = el("defs");
+const grad = (id, stops, attrs = {}, tag = "radialGradient") => {
+  const g = el(tag, { id, ...attrs }, defs);
+  stops.forEach(([o, c, a = 1]) => el("stop", { offset: o, "stop-color": c, "stop-opacity": a }, g));
+};
+grad("pool", [[0, "#7FA8DE", .34], [.5, "#3A6DB5", .12], [1, "#0E1A2B", 0]]);
+grad("wood", [[0, "#0E1A2B"], [.5, "#0B1F3A"], [1, "#0E1A2B"]], { x1: 0, y1: 0, x2: 1, y2: 0 }, "linearGradient");
+const blur = el("filter", { id: "soft", x: "-30%", y: "-30%", width: "160%", height: "160%" }, defs);
+el("feGaussianBlur", { stdDeviation: 22 }, blur);
+const shadow = el("filter", { id: "drop", x: "-20%", y: "-20%", width: "140%", height: "150%" }, defs);
+el("feDropShadow", { dx: 0, dy: 24, stdDeviation: 26, "flood-color": "#000", "flood-opacity": .55 }, shadow);
+
+const table = group();
+el("rect", { width: W, height: H, fill: "url(#wood)" }, table);
+for (let i = 0; i < 30; i++) {
+  const y = i * H / 30 + rnd() * 18;
+  el("path", { d: `M0 ${y} C${W * .3} ${y + rnd() * 26 - 13} ${W * .6} ${y + rnd() * 26 - 13} ${W} ${y + rnd() * 16 - 8}`, fill: "none", stroke: "#16253A", "stroke-width": 1 + rnd() * 2, opacity: .5 }, table);
+}
+el("ellipse", { cx: L.stage[0], cy: L.stage[1], rx: W * .62, ry: H * .68, fill: "url(#pool)" }, table);
+// ------------------------------------------------------------- hands
+// Each hand's origin is the point that touches: the pen tip or the fingertip.
+function penHand(parent, sleeve, sleeve2, skin) {
+  const g = group(parent);
+  el("path", { d: "M92 74 C170 150 260 240 420 400", fill: "none", stroke: sleeve, "stroke-width": 92, "stroke-linecap": "round" }, g);
+  for (const d of [165, 235, 305]) {
+    el("path", { d: `M${60 + d} ${50 + d} l40 -42 M${60 + d} ${50 + d} l-40 42`, stroke: sleeve2, "stroke-width": 20, "stroke-linecap": "round" }, g);
+  }
+  el("path", { d: "M46 22 C74 -8 124 6 138 42 C150 74 124 112 90 112 C54 110 26 60 46 22Z", fill: skin }, g);
+  el("line", { x1: 3, y1: -4, x2: 148, y2: -128, stroke: "#3b3c3f", "stroke-width": 12, "stroke-linecap": "round" }, g);
+  el("line", { x1: 138, y1: -119, x2: 150, y2: -130, stroke: "#5a5c60", "stroke-width": 12, "stroke-linecap": "round" }, g);
+  el("path", { d: "M0 0 L9 -15 L20 -2 Z", fill: "#1d1d1b" }, g);
+  el("path", { d: "M34 12 C46 -6 66 -22 82 -14", fill: "none", stroke: skin, "stroke-width": 25, "stroke-linecap": "round" }, g);
+  el("path", { d: "M44 30 C56 14 78 -2 100 2", fill: "none", stroke: skin, "stroke-width": 25, "stroke-linecap": "round" }, g);
+  el("path", { d: "M58 46 C78 44 100 30 118 30", fill: "none", stroke: skin, "stroke-width": 23, "stroke-linecap": "round" }, g);
+  el("path", { d: "M66 -26 C80 -8 62 22 40 26", fill: "none", stroke: "#000", "stroke-opacity": .1, "stroke-width": 3 }, g);
+  return g;
+}
+function fingerHand(parent, sleeve, skin) {
+  const g = group(parent);
+  el("path", { d: "M104 130 C170 200 240 280 380 430", fill: "none", stroke: sleeve, "stroke-width": 104, "stroke-linecap": "round" }, g);
+  el("path", { d: "M58 72 C100 44 160 74 158 124 C154 166 108 186 76 158 C48 132 38 92 58 72Z", fill: skin }, g);
+  el("path", { d: "M2 2 L66 86", stroke: skin, "stroke-width": 27, "stroke-linecap": "round" }, g);
+  for (const [x, y, x2, y2] of [[96, 66, 66, 92], [126, 76, 88, 110], [146, 100, 104, 132]]) {
+    el("path", { d: `M${x} ${y} L${x2} ${y2}`, stroke: skin, "stroke-width": 27, "stroke-linecap": "round" }, g);
+    el("path", { d: `M${x + 8} ${y - 8} L${x2 + 2} ${y2 - 6}`, stroke: "#000", "stroke-opacity": .08, "stroke-width": 2 }, g);
+  }
+  return g;
+}
+const SLEEVE = "#1F4E8C", SLEEVE2 = "#3A6DB5", SKIN = "#e7b48f";
+
+// ------------------------------------------------------------- tablet
+const tab = group();
+// reMarkable 2: light grey frame, thin bezels, a darker metal spine down the left.
+// The screen is e-paper: the page is rmink's own, in shades of grey.
+const PAPER = "#ecebe6", INK = "#1d1d1b";
+const K = 600 / 447.292;   // pt on the page → units on the 600 × 800 screen
+grad("spine", [[0, "#3e4044"], [.45, "#6a6c70"], [1, "#4a4c50"]], { x1: 0, y1: 0, x2: 1, y2: 0 }, "linearGradient");
+el("rect", { x: -70, y: -24, width: 694, height: 848, rx: 16, fill: "#d6d4ce", filter: "url(#drop)" }, tab);
+el("path", { d: "M-40 -24 H-54 a16 16 0 0 0 -16 16 V808 a16 16 0 0 0 16 16 H-40 Z", fill: "url(#spine)" }, tab);
+el("rect", { x: -2, y: -2, width: 604, height: 804, fill: "#bdbbb5" }, tab);
+el("rect", { width: 600, height: 800, fill: PAPER }, tab);
+const DAYKEY = "2026-12-14";
+const SHOTS = ["r01-2026", "r01-2026-12", "r01-2026-W51", "r01-" + DAYKEY, "r02-" + DAYKEY, "r03-" + DAYKEY];
+const src = (name) => `../out/kalender/${name}.png`;
+const pageG = group(tab, { style: "mix-blend-mode: multiply" });
+const shots = Object.fromEntries(SHOTS.map((n) => [n, el("image", { href: src(n), width: 600, height: 800, preserveAspectRatio: "none" }, pageG)]));
+
+// What the pen leaves on the day's page. Built twice: on the tablet, and in the
+// picture of the page that the phone shows.
+function inkLayer(parent) {
+  const g = group(parent);
+  const word = (text, x, y, size = 27) => {
+    const id = "ink" + (inkLayer.n = (inkLayer.n || 0) + 1);
+    const clip = el("clipPath", { id }, defs);
+    const r = el("rect", { x: x - 4, y: y - size, width: 0, height: size * 1.5 }, clip);
+    const tx = el("text", { x, y, "font-size": size, class: "script", fill: INK, "clip-path": `url(#${id})`, text }, g);
+    // Reveal by fraction f; returns the pen tip.
+    return (f) => {
+      const w = tx.getComputedTextLength() + 8;
+      r.setAttribute("width", w * f);
+      return { x: x - 4 + w * f, y: y - 7 + Math.sin(f * 46) * 5 };
+    };
+  };
+  const stroke = (d, width = 2.2) => {
+    const p = el("path", { d, fill: "none", stroke: INK, "stroke-width": width, "stroke-linecap": "round", "stroke-linejoin": "round" }, g);
+    const len = p.getTotalLength();
+    set(p, { "stroke-dasharray": len, "stroke-dashoffset": len });
+    return (f) => { p.setAttribute("stroke-dashoffset", len * (1 - f)); const pt = p.getPointAtLength(len * f); return { x: pt.x, y: pt.y }; };
+  };
+  return {
+    g,
+    lunch: word("Lunch Anna", 334, 343),
+    span: stroke("M312 319 C313.5 334 311.5 350 313 366", 2.6),   // 12.00 down to 13.30
+    clock: word("14–14.45 Offert", 334, 408, 26),               // start and end in digits, then the text
+    kund: word("? Kundmöte", 334, 440),
+    task: word("Ring banken", 104, 692),
+  };
+}
+const ink = inkLayer(tab);
+// Crosses on the next revision: the task's box and the box in the tentative frame
+const crossG = group(tab);
+const crossOf = (cx, cy, r) => {
+  const mk = (d) => {
+    const p = el("path", { d, fill: "none", stroke: INK, "stroke-width": 2.4, "stroke-linecap": "round" }, crossG);
+    const len = p.getTotalLength(); set(p, { "stroke-dasharray": len, "stroke-dashoffset": len }); return [p, len];
+  };
+  const a = mk(`M${cx - r} ${cy - r} L${cx + r} ${cy + r}`), b = mk(`M${cx + r} ${cy - r} L${cx - r} ${cy + r}`);
+  return (f) => {
+    a[0].setAttribute("stroke-dashoffset", a[1] * (1 - P(f, 0, .45)));
+    b[0].setAttribute("stroke-dashoffset", b[1] * (1 - P(f, .55, 1)));
+    const seg = f < .5 ? a : b, ff = f < .5 ? P(f, 0, .45) : P(f, .55, 1);
+    const pt = seg[0].getPointAtLength(seg[1] * ff);
+    return { x: pt.x, y: pt.y };
+  };
+};
+const BOXTASK = [59 * K, 509 * K], BOXKUND = [216.5 * K, 316 * K];
+const crossTask = crossOf(...BOXTASK, 8), crossKund = crossOf(...BOXKUND, 5.5);
+// A tap with the pen leaves a dot
+const dots = [[347 * K, 454 * K], [52.5 * K, 309.5 * K], [65 * K, 75 * K]].map(([x, y]) => el("circle", { cx: x, cy: y, r: 2.2, fill: INK, opacity: 0 }, tab));
+// E-paper turns a page with a flash
+const flash = el("rect", { width: 600, height: 800, fill: "#1d1d1b", opacity: 0 }, tab);
+
+// The toolbar down the left of the screen
+const bar = group(tab);
+el("rect", { width: 46, height: 800, fill: PAPER }, bar);
+el("line", { x1: 46, y1: 0, x2: 46, y2: 800, stroke: INK, "stroke-width": 1.5 }, bar);
+const icon = (y, paths) => {
+  const g = group(bar, { transform: `translate(23 ${y})`, fill: "none", stroke: INK, "stroke-width": 2, "stroke-linecap": "round", "stroke-linejoin": "round" });
+  paths.forEach((d) => el("path", { d }, g));
+};
+[
+  [30, ["M-7 -7 L7 7 M7 -7 L-7 7", "M-11 0 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0"]],
+  [86, ["M-9 10 L-6 1 L5 -10 L11 -4 L0 7 Z", "M2 -7 L8 -1"]],
+  [132, ["M-8 -8 H8 M0 -8 V9 M-3 9 H3"]],
+  [178, ["M-9 3 L2 -8 L10 0 L-1 10 H-6 Z", "M-4 -2 L4 6"]],
+  [224, ["M-9 -5 V-9 H-5 M-1 -9 H3 M7 -9 H9 V-5 M9 -1 V3 M9 7 V9 H5 M1 9 H-3 M-7 9 H-9 V5 M-9 1 V-2"]],
+  [270, ["M-8 -2 C-2 -9 9 -6 9 4", "M-8 -9 V-2 H-1"]],
+  [316, ["M8 -2 C2 -9 -9 -6 -9 4", "M8 -9 V-2 H1"]],
+  [578, ["M-9 -9 H-2 V-2 H-9 Z M2 -9 H9 V-2 H2 Z M-9 2 H-2 V9 H-9 Z M2 2 H9 V9 H2 Z"]],
+  [624, ["M-9 -9 H1 L10 0 L0 10 L-9 1 Z", "M-4 -4 h.1"]],
+  [670, ["M0 -10 L10 -5 L0 0 L-10 -5 Z", "M-10 0 L0 5 L10 0", "M-10 5 L0 10 L10 5"]],
+  [716, ["M0 5 V-9 M-5 -5 L0 -10 L5 -5", "M-9 1 V9 H9 V1"]],
+  [762, ["M-8 0 h.1 M0 0 h.1 M8 0 h.1"]],
+].forEach(([y, d]) => icon(y, d));
+
+// Notes laid over the page: where each booking came from. Not on the e-paper.
+const notes = group(tab);
+const note = (rect, label, side) => {
+  const [x0, y0, x1, y1] = rect.map((v) => v * K);
+  const g = group(notes, { opacity: 0 });
+  el("rect", { x: x0 - 4, y: y0 - 4, width: x1 - x0 + 8, height: y1 - y0 + 8, rx: 5, fill: "#FFCC00", "fill-opacity": .16, stroke: "#1F4E8C", "stroke-width": 3 }, g);
+  if (label) {
+    const w = label.length * 9.4 + 22, x = side === "right" ? 330 : x1 + 12, y = (y0 + y1) / 2 - 13;
+    el("rect", { x, y, width: w, height: 26, rx: 5, fill: "#FFCC00", stroke: "#1F4E8C", "stroke-width": 1.5 }, g);
+    el("text", { x: x + w / 2, y: y + 18, "text-anchor": "middle", "font-size": 15, "font-weight": 700, fill: "#0F2240", text: label }, g);
+  }
+  return g;
+};
+const N = {
+  lunch: note([75, 238, 223, 272], "skrivet på plattan", "right"),
+  clock: note([75, 286, 223, 302], "skrivna klockslag", "right"),
+  kund: note([75, 310, 223, 332], "preliminär", "right"),
+  task: note([47, 497, 150, 521], "uppgift", "right"),
+  g1: note([75, 166, 223, 176], "", "right"),
+  g2: note([75, 190, 223, 212], "från Google Kalender", "right"),
+  done: note([47, 497, 150, 521], "klar", "right"),
+  conf: note([75, 310, 223, 332], "bekräftad", "right"),
+  // The small shield rmink prints in the corner of every page
+  shield: note([40.5, 577, 54.5, 594.5], "rmink av Hegwaldr", "beside"),
+};
+const hand = penHand(tab, SLEEVE, SLEEVE2, SKIN);
+
+// ------------------------------------------------------------- the phone
+// The web app's /kalender page, as static/calendar.html lays it out.
+const C = { paper: "#f4f2ec", surface: "#fff", ink: "#1d1d1b", muted: "#6b6a65", line: "#dcd8cd", accent: "#2b5fd9", ok: "#1f9d55" };
+function phone() {
+  const g = group();
+  el("rect", { x: -22, y: -22, width: 444, height: 904, rx: 58, fill: "#1b1c1f", filter: "url(#drop)" }, g);
+  const id = "scr" + (phone.n = (phone.n || 0) + 1);
+  el("rect", { width: 400, height: 860, rx: 40 }, el("clipPath", { id }, defs));
+  const scr = group(g, { "clip-path": `url(#${id})` });
+  const bg = el("rect", { width: 400, height: 860, fill: C.paper }, scr);
+  const body = group(scr);
+  const top = group(g);
+  el("rect", { x: 150, y: 10, width: 100, height: 26, rx: 13, fill: "#1b1c1f" }, top);
+  return { g, scr: body, bg };
+}
+const text = (parent, x, y, t, size, attrs = {}) => el("text", { x, y, "font-size": size, fill: C.ink, text: t, ...attrs }, parent);
+const card = (parent, y, h) => el("rect", { x: 16, y, width: 368, height: h, rx: 14, fill: C.surface, stroke: C.line, "stroke-width": 1 }, parent);
+const pill = (parent, x, y, w, label, primary = true) => {
+  const g = group(parent);
+  el("rect", { x, y, width: w, height: 40, rx: 20, fill: primary ? C.accent : C.surface, stroke: primary ? C.accent : C.line }, g);
+  text(g, x + w / 2, y + 26, label, 16, { "text-anchor": "middle", "font-weight": 600, fill: primary ? "#fff" : C.ink });
+  return g;
+};
+
+const ph = phone();
+text(ph.scr, 26, 84, "Kalender", 28, { "font-weight": 750 });
+text(ph.scr, 26, 110, "Skriv på plattan och låt den synka. Läs sedan här,", 13.5, { fill: C.muted });
+text(ph.scr, 26, 129, "rätta det som lästs fel och skicka nästa varv.", 13.5, { fill: C.muted });
+const startCard = card(ph.scr, 148, 68);
+const readBtn = pill(ph.scr, 30, 162, 132, "Läs plattan");
+text(ph.scr, 370, 188, "Till varven", 15, { "text-anchor": "end", fill: C.accent });
+const readStatus = text(ph.scr, 30, 226, "Hämtar från plattan och läser handskriften …", 14.5, { fill: C.muted });
+// Read: the page as written, a field per place
+const found = group(ph.scr);
+card(found, 232, 604);
+text(found, 30, 264, "Kalender: läst", 17, { "font-weight": 700 });
+text(found, 36, 290, "•  Längd 2026-12-14/h12: 12.00–13.30", 14.5);
+el("rect", { x: 28, y: 304, width: 344, height: 418, rx: 12, fill: C.paper, stroke: C.line }, found);
+text(found, 40, 330, "Mån 14 dec 2026", 15.5, { "font-weight": 700 });
+// The picture of the page: the same page and the same ink, cut to the rows written in
+const thumb = el("svg", { x: 40, y: 340, width: 320, height: 150, viewBox: "56 290 544 255", preserveAspectRatio: "xMidYMid slice" }, found);
+el("rect", { x: 0, y: 0, width: 600, height: 800, fill: "#fff" }, thumb);
+el("image", { href: src("r01-" + DAYKEY), width: 600, height: 800, preserveAspectRatio: "none" }, thumb);
+const thumbInk = inkLayer(thumb);
+el("rect", { x: 40, y: 340, width: 320, height: 150, rx: 8, fill: "none", stroke: C.line }, found);
+const FIELDS = [["12.00", "Lunch Anna"], ["14.00", "14–14.45 Offert"], ["15.00", "? Kundmöte"], ["Uppgift 1", "Ring banken"]];
+const fieldEls = FIELDS.map(([label, value], i) => {
+  const y = 498 + i * 58;
+  text(found, 40, y + 13, label, 13, { fill: C.muted });
+  el("rect", { x: 40, y: y + 19, width: 320, height: 34, rx: 10, fill: C.surface, stroke: C.line }, found);
+  return text(found, 52, y + 42, value, 16);
+});
+text(found, 30, 746, "Hämtas samtidigt: google.", 13.5, { fill: C.muted });
+const sendBtn = pill(found, 30, 760, 168, "Spara och skicka");
+const sendStatus = text(found, 208, 786, "Skickar nästa varv …", 13.5, { fill: C.muted });
+// Sent
+const doneG = group(ph.scr);
+card(doneG, 232, 196);
+text(doneG, 30, 266, "Kalender r02 är skickad", 17, { "font-weight": 700 });
+["7 bokningar och 1 uppgifter.", "Från google: 4 nya, 0 ändrade, 0 borttagna.", "3 bokningar från plattan finns inte i någon", "annan kalender än."]
+  .forEach((t, i) => text(doneG, i === 3 ? 50 : 36, 298 + i * 28, (i === 3 ? "" : "•  ") + t, 14.5));
+const phFinger = fingerHand(ph.g, SLEEVE, SKIN);
+
+// ------------------------------------------------------------- the laptop: Claude with rmink and Google Calendar
+const lap = group();
+el("rect", { x: -30, y: -30, width: 960, height: 620, rx: 26, fill: "#25262a", filter: "url(#drop)" }, lap);
+el("rect", { width: 900, height: 560, fill: "#f7f5f0", rx: 6 }, lap);
+el("rect", { width: 900, height: 58, fill: "#fff" }, lap);
+el("line", { x1: 0, y1: 58, x2: 900, y2: 58, stroke: "#e4e0d6", "stroke-width": 2 }, lap);
+el("text", { x: 30, y: 38, "font-size": 24, "font-weight": 720, fill: "#1d1d1b", text: "Claude" }, lap);
+el("text", { x: 870, y: 37, "font-size": 18, fill: "#8a887f", "text-anchor": "end", class: "mono", text: "rmink · Google Kalender" }, lap);
+el("rect", { x: -70, y: 590, width: 1040, height: 150, rx: 22, fill: "#35363b" }, lap);
+for (let r = 0; r < 3; r++) for (let c = 0; c < 15; c++) {
+  el("rect", { x: -42 + c * 66, y: 606 + r * 38, width: 60, height: 32, rx: 6, fill: "#1f2024" }, lap);
+}
+const chat = [
+  { from: "me", text: "Lägg in mina nya bokningar från plattan i Google Kalender." },
+  { from: "ai", text: "Klart! Lunch Anna, Offert och Kundmöte ligger nu i din Google Kalender. Nästa varv känner igen dem." },
+];
+const bub = chat.map(({ from, text: tx }) => {
+  const g = group(lap);
+  const me = from === "me";
+  const lines = []; let line = "";
+  for (const w of tx.split(" ")) { if ((line + " " + w).length > 34 && line) { lines.push(line); line = w; } else line = line ? line + " " + w : w; }
+  lines.push(line);
+  const h = lines.length * 40 + 30, bw = 640, x = me ? 900 - bw - 30 : 30;
+  el("rect", { x, y: 0, width: bw, height: h, rx: 20, fill: me ? "#2b5fd9" : "#ece8de" }, g);
+  const ts = lines.map((l, j) => el("text", { x: x + 26, y: 42 + j * 40, "font-size": 30, fill: me ? "#fff" : "#1d1d1b", text: l }, g));
+  return { g, h, text: tx, lines, ts, me };
+});
+const lapFinger = fingerHand(lap, SLEEVE, SKIN);
+
+// ------------------------------------------------------------- Google Calendar on the phone
+// A plain day view, not a copy of the app: the same Monday, with what came from the tablet.
+const gc = phone();
+ph.g.setAttribute("display", "none");
+gc.bg.setAttribute("fill", "#fff");
+text(gc.scr, 26, 84, "Mån 14 december", 25, { "font-weight": 720 });
+text(gc.scr, 26, 110, "Google Kalender", 14.5, { fill: C.muted });
+el("line", { x1: 0, y1: 128, x2: 400, y2: 128, stroke: "#e6e6e6" }, gc.scr);
+const GC0 = 150, GCH = 66;   // 08.00 at the top, an hour tall
+for (let h = 8; h <= 18; h++) {
+  const y = GC0 + (h - 8) * GCH;
+  text(gc.scr, 52, y + 5, String(h).padStart(2, "0") + ".00", 12.5, { fill: "#8a8a8a", "text-anchor": "end" });
+  el("line", { x1: 62, y1: y, x2: 400, y2: y, stroke: "#e9e9e9" }, gc.scr);
+}
+const gcEvent = (a, b, label, time, fill, dashed = false) => {
+  const y = GC0 + (a - 8) * GCH, h = (b - a) * GCH - 3;
+  const g = group(gc.scr);
+  const inner = group(g);
+  el("rect", { x: 68, y: y + 1, width: 316, height: h, rx: 8, fill, ...(dashed ? { "fill-opacity": .18, stroke: fill, "stroke-width": 2, "stroke-dasharray": "6 5" } : {}) }, inner);
+  const col = dashed ? "#1d4fbf" : "#fff";
+  if (h < 40) text(inner, 80, y + h / 2 + 6, `${label}, ${time}`, 14.5, { fill: col, "font-weight": 600 });
+  else { text(inner, 80, y + 23, label, 16, { fill: col, "font-weight": 650 }); text(inner, 80, y + 43, time, 13, { fill: col, opacity: .9 }); }
+  return { g, inner, cx: 226, cy: y + h / 2, y, h };
+};
+gcEvent(9, 9.5, "Ståuppmöte", "09.00", "#3b74e8");
+gcEvent(10, 11, "Budget 2027", "10.00–11.00", "#3b74e8", true);
+const gcLunch = gcEvent(12, 13.5, "Lunch Anna", "12.00–13.30", "#3b74e8");
+const gcClock = gcEvent(14, 14.75, "Offert", "14.00–14.45", "#3b74e8");
+const gcKund = gcEvent(15, 16, "Kundmöte", "15.00–16.00", "#3b74e8");
+const gcNew = [gcLunch, gcClock, gcKund].map((e) => {
+  const g = group(gc.scr, { opacity: 0 });
+  el("rect", { x: 232, y: e.y + 10, width: 140, height: 26, rx: 5, fill: "#FFCC00" }, g);
+  text(g, 302, e.y + 28, "från plattan", 14, { fill: "#0F2240", "font-weight": 700, "text-anchor": "middle" });
+  return g;
+});
+
+// ------------------------------------------------------------- render one frame
+const PX = (cx, cy, sc, px, py) => ({ x: cx - (px - 300) * sc, y: cy - (py - 400) * sc, s: sc });
+function poseTablet(t) {
+  const [cx, cy] = L.stage, B = { x: cx, y: cy, s: L.ts };
+  const hide = { x: cx, y: cy + 1500, s: L.ts * .92 };
+  const Z = PX(540, 1110, L.zs, 300, 430);       // close on the hours and the tasks
+  const keys = [[2.5, hide], [3.7, B], [12.3, B], [13.7, Z], [T.read + .1, Z], [T.read + 1.1, hide], [T.back - .9, hide], [T.back + .1, B], [T.back + 1.3, B], [T.back + 2.4, Z], [T.google + .1, Z], [T.google + 1, hide]];
+  let p = keys[0][1];
+  for (let i = 0; i < keys.length - 1; i++) {
+    const [a, A] = keys[i], [b, Bb] = keys[i + 1];
+    if (t >= a) { const x = eIO(P(t, a, b)); p = { x: mix(A.x, Bb.x, x), y: mix(A.y, Bb.y, x), s: mix(A.s, Bb.s, x) }; }
+  }
+  return p;
+}
+const FLIPS = [...TAP.map((x) => x + .25), T.back - .9, R3];
+
+function seek(t) {
+  // Tablet and its page
+  const pose = poseTablet(t);
+  const shown = t >= 2.5 && t < T.google + 1;
+  set(tab, { transform: `translate(${pose.x} ${pose.y}) scale(${pose.s}) translate(-300 -400)`, display: shown ? "inline" : "none" });
+  const page = t < FLIPS[0] ? "r01-2026" : t < FLIPS[1] ? "r01-2026-12" : t < FLIPS[2] ? "r01-2026-W51" : t < FLIPS[3] ? "r01-" + DAYKEY : t < R3 ? "r02-" + DAYKEY : "r03-" + DAYKEY;
+  for (const [name, img] of Object.entries(shots)) img.setAttribute("display", name === page ? "inline" : "none");
+  flash.setAttribute("opacity", Math.max(...FLIPS.map((f) => Math.exp(-Math.pow((t - f - .05) * 16, 2)))) * .8);
+  dots.forEach((d, i) => d.setAttribute("opacity", t >= TAP[i] && t < TAP[i] + .25 ? 1 : 0));
+
+  // Ink on r01: stays until the page is read and comes back as print
+  const onR01 = t < FLIPS[3] ? 1 : 0;
+  ink.g.setAttribute("opacity", onR01);
+  const tips = [
+    [WRITE.lunch, ink.lunch(P(t, ...WRITE.lunch))],
+    [WRITE.span, ink.span(eIO(P(t, ...WRITE.span)))],
+    [WRITE.clock, ink.clock(P(t, ...WRITE.clock))],
+    [WRITE.kund, ink.kund(P(t, ...WRITE.kund))],
+    [WRITE.task, ink.task(P(t, ...WRITE.task))],
+  ];
+  crossG.setAttribute("opacity", t < R3 ? 1 : 0);
+  tips.push([CROSS.task, crossTask(P(t, ...CROSS.task))], [CROSS.kund, crossKund(P(t, ...CROSS.kund))]);
+  // The pen: at the tip while it draws, otherwise on its way to the next place
+  const REST = [
+    [4.2, 700, 900], [5.4, 520, 700], [TAP[0], 347 * K, 454 * K], [TAP[0] + .5, 347 * K, 454 * K], [TAP[1], 52.5 * K, 309.5 * K], [TAP[1] + .5, 52.5 * K, 309.5 * K],
+    [TAP[2], 65 * K, 75 * K], [TAP[2] + .5, 65 * K, 75 * K], [12, 420, 300], [WRITE.lunch[0], 330, 336], [WRITE.lunch[1], 470, 336], [WRITE.lunch[1] + .9, 520, 400], [WRITE.span[0], 312, 319],
+    [WRITE.span[1], 313, 366], [WRITE.span[1] + .8, 400, 420], [WRITE.clock[0], 330, 401], [WRITE.clock[1], 530, 401], [WRITE.clock[1] + .9, 500, 480], [WRITE.kund[0], 330, 433], [WRITE.kund[1], 470, 433], [WRITE.kund[1] + .9, 420, 560], [WRITE.task[0], 100, 685],
+    [WRITE.task[1], 220, 685], [WRITE.task[1] + 1, 330, 720], [T.read, 420, 760],
+    [T.back + 2.4, 700, 900], [T.tick + .4, 330, 720], [CROSS.task[0], BOXTASK[0] - 8, BOXTASK[1] - 8], [CROSS.task[1], BOXTASK[0] - 8, BOXTASK[1] + 8], [CROSS.task[1] + .7, 200, 600],
+    [CROSS.kund[0], BOXKUND[0] - 5.5, BOXKUND[1] - 5.5], [CROSS.kund[1], BOXKUND[0] - 5.5, BOXKUND[1] + 5.5], [CROSS.kund[1] + .9, 430, 560], [R3, 700, 900],
+  ];
+  let [hx, hy] = along(t, REST), down = false;
+  for (const [[a, b], tip] of tips) if (t >= a && t <= b) { hx = tip.x; hy = tip.y; down = true; }
+  const tapDip = Math.max(...TAP.map((x) => Math.exp(-Math.pow((t - x) * 9, 2))));
+  const there = Math.max(Math.min(P(t, 4.4, 5.2), 1 - P(t, T.read - .3, T.read + .3)), Math.min(P(t, T.tick, T.tick + .6), 1 - P(t, R3 - .9, R3 - .3)));
+  const away = (1 - eOut(there));
+  set(hand, { transform: `translate(${hx + away * 520} ${hy + away * 420 - (down ? 0 : 7 * (1 - tapDip))}) scale(.62)`, display: there > 0 ? "inline" : "none" });
+
+  // Where each booking came from
+  const nt = (a, b) => fade(t, a, b, .3);
+  N.lunch.setAttribute("opacity", nt(T.back + 2.3, T.back + 4.7));
+  N.clock.setAttribute("opacity", nt(T.back + 2.65, T.back + 4.7));
+  N.kund.setAttribute("opacity", nt(T.back + 3, T.back + 4.7));
+  N.task.setAttribute("opacity", nt(T.back + 3.5, T.back + 4.7));
+  N.g1.setAttribute("opacity", nt(T.back + 5, T.tick));
+  N.g2.setAttribute("opacity", nt(T.back + 5, T.tick));
+  N.shield.setAttribute("opacity", nt(T.task + 3.5, T.read + .1));
+  N.done.setAttribute("opacity", nt(R3 + .5, T.google + .1));
+  N.conf.setAttribute("opacity", nt(R3 + 1, T.google + .1));
+
+  // Name and count beside the device, as the reading reports them
+  const rev = t < FLIPS[3] ? "r01" : t < R3 ? "r02" : "r03";
+  tagName.textContent = `Kalender ${rev}`;
+  const said = rev === "r01" ? ["dec 2026 – feb 2027", 3.9] : rev === "r02" ? ["7 bokningar · 1 uppgift", T.back + .5] : ["1 uppgift klar · 1 bekräftad", R3 + .3];
+  tagScore.textContent = said[0];
+  tagScore.style.transform = `scale(${eBack(P(t, said[1], said[1] + .4))})`;
+  tag.style.opacity = Math.min(P(t, 3.7, 4.2), 1 - P(t, T.read, T.read + .4)) + Math.min(P(t, T.back, T.back + .4), 1 - P(t, T.google, T.google + .4));
+
+  // The phone: read the tablet, correct, send
+  const phIn = eOut(P(t, PH.in, PH.in + .8)) * (1 - eIO(P(t, PH.out, PH.out + .7)));
+  set(ph.g, { transform: `translate(${540 - 200 * 1.28} ${590 + (1 - phIn) * 1500}) scale(1.28)`, display: phIn > .001 ? "inline" : "none" });
+  const reading = t >= PH.read && t < PH.found, sending = t >= PH.send && t < PH.done;
+  readStatus.setAttribute("opacity", reading ? 1 : 0);
+  readBtn.setAttribute("opacity", reading || sending ? .5 : 1);
+  found.setAttribute("opacity", t >= PH.found && t < PH.done ? 1 : 0);
+  set(found, { transform: `translate(0 ${(1 - eOut(P(t, PH.found, PH.found + .35))) * 18})` });
+  [thumbInk.lunch, thumbInk.span, thumbInk.clock, thumbInk.kund, thumbInk.task].forEach((f) => f(1));
+  fieldEls.forEach((f, i) => f.setAttribute("opacity", P(t, PH.found + .5 + i * .5, PH.found + .7 + i * .5)));
+  sendBtn.setAttribute("opacity", sending ? .5 : 1);
+  sendStatus.setAttribute("opacity", sending ? 1 : 0);
+  doneG.setAttribute("opacity", t >= PH.done ? 1 : 0);
+  set(doneG, { transform: `translate(0 ${(1 - eOut(P(t, PH.done, PH.done + .35))) * 18})` });
+  const [fx, fy] = along(t, [[PH.in + .6, 330, 620], [PH.read - .1, 110, 190], [PH.read + .5, 110, 190], [PH.read + 1.6, 330, 640], [PH.send - 1.2, 360, 700], [PH.send - .1, 130, 786], [PH.send + .5, 130, 786], [PH.done + .4, 330, 720]]);
+  const dipP = Math.max(Math.exp(-Math.pow((t - PH.read) * 8, 2)), Math.exp(-Math.pow((t - PH.send) * 8, 2)));
+  const finP = Math.max(Math.min(P(t, PH.in + .5, PH.in + 1), 1 - P(t, PH.read + 1.2, PH.read + 1.8)), Math.min(P(t, PH.send - 1.2, PH.send - .6), 1 - P(t, PH.send + .9, PH.send + 1.5)));
+  set(phFinger, { transform: `translate(${fx + (1 - eOut(finP)) * 300} ${fy + (1 - eOut(finP)) * 260 + dipP * 5}) scale(${.8 - dipP * .02})`, display: finP > 0 ? "inline" : "none" });
+
+  // The laptop: ask Claude to put the new bookings in Google Calendar
+  const lapOn = eOut(P(t, GO.lap, GO.lap + .8)) * (1 - eIO(P(t, GO.cal - .5, GO.cal + .2)));
+  const ls = .98;
+  set(lap, { transform: `translate(${540 - 450 * ls} ${700 + (1 - lapOn) * 1500}) scale(${ls})`, display: lapOn > .001 ? "inline" : "none" });
+  let y = 96;
+  [[0, GO.ask, GO.sent - .3], [1, GO.answer, GO.answer + .1]].forEach(([i, a, b]) => {
+    const m = bub[i], on = P(t, a, a + .3);
+    set(m.g, { transform: `translate(0 ${y + (1 - eOut(on)) * 20})`, opacity: on });
+    if (m.me) {
+      const n = Math.floor(P(t, a, b) * m.text.length); let used = 0;
+      m.ts.forEach((tx, j) => { const l = m.lines[j]; tx.textContent = l.slice(0, Math.max(0, n - used)); used += l.length + 1; });
+    }
+    y += m.h + 22;
+  });
+  const lf = fade(t, GO.sent - 1, GO.sent + .7, .35), dipL = Math.exp(-Math.pow((t - GO.sent) * 7, 2));
+  set(lapFinger, { transform: `translate(${880 - dipL * 4} ${655 + dipL * 6 + (1 - lf) * 300}) scale(${1 - dipL * .02})`, opacity: lf > 0 ? 1 : 0 });
+
+  // Google Calendar: the bookings from the tablet are there
+  const gcIn = eOut(P(t, GO.cal, GO.cal + .8)) * (1 - P(t, T.end + .3, T.end + .6));
+  set(gc.g, { transform: `translate(${540 - 200 * 1.28} ${590 + (1 - gcIn) * 1500}) scale(1.28)`, display: gcIn > .001 ? "inline" : "none" });
+  [[gcLunch, GO.lunch], [gcClock, GO.clock], [gcKund, GO.kund]].forEach(([e, a], i) => {
+    const f = P(t, a, a + .45), sc = f > 0 ? eBack(f) : 0;
+    set(e.inner, { transform: `translate(${e.cx} ${e.cy}) scale(${sc}) translate(${-e.cx} ${-e.cy})`, opacity: f > 0 ? 1 : 0 });
+    gcNew[i].setAttribute("opacity", P(t, a + .4, a + .7));
+  });
+
+  // Hegwaldr: large at the start, then along the top
+  intro.style.opacity = fade(t, .3, 2.7, .45);
+  intro.style.transform = `scale(${mix(.96, 1, eOut(P(t, .3, 1.2)))})`;
+  corner.style.opacity = P(t, 2.5, 3.1);
+
+  // Captions, their backdrop when the page is close, and the rail
+  const close = Math.max(Math.min(P(t, 12.3, 13.4), 1 - P(t, T.read + .1, T.read + .9)), Math.min(P(t, T.back + 1.3, T.back + 2.2), 1 - P(t, T.google + .1, T.google + .9)));
+  document.getElementById("capBack").style.opacity = close;
+  BEATS.forEach(([a, b], i) => {
+    beatEls[i].style.opacity = fade(t, a, b, .35);
+    beatEls[i].style.transform = `translateY(${(1 - eOut(P(t, a, a + .5))) * 26}px)`;
+  });
+  STEPS.forEach(([, a], i) => {
+    const next = i < STEPS.length - 1 ? STEPS[i + 1][1] : T.end;
+    railEls[i].className = t >= a && t < next ? "on" : t >= next ? "done" : "";
+  });
+  rail.style.opacity = P(t, T.nav, T.nav + .5) * (1 - P(t, T.end - .1, T.end + .3));
+
+  // End
+  const end = P(t, T.end, T.end + .55);
+  const e = document.getElementById("end");
+  e.style.opacity = end;
+  e.style.transform = `scale(${mix(1.04, 1, eOut(end))})`;
+}
+window.seek = seek;
+ph.g.removeAttribute("display");
+// Draw order: table, tablet, laptop, the phones on top.
+s.appendChild(table); s.appendChild(tab); s.appendChild(lap); s.appendChild(ph.g); s.appendChild(gc.g);
+const loaded = SHOTS.map((n) => new Promise((ok, bad) => { const i = new Image(); i.onload = ok; i.onerror = () => bad(new Error("missing " + n + ": run pages.py")); i.src = src(n); }));
+Promise.all([Promise.all(['700 40px "Caveat"', '800 40px "Barlow Semi Condensed"', '700 40px "Barlow Semi Condensed"', '500 20px "Inter"', '600 20px "Inter"', '700 20px "Inter"'].map((f) => document.fonts.load(f))).then(() => document.fonts.ready), ...loaded]).then(() => { seek(0); window.ready = true; });
+</script>
+</body>
+</html>

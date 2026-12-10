@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<title>rmink: foto till bläck</title>
+<style>
+@font-face { font-family: "Caveat"; src: url("../out/assets/Caveat.ttf"); font-weight: 400 700; }
+@font-face { font-family: "Barlow Semi Condensed"; src: url("../brand/barlow-semi-condensed-latin-700-normal.woff2"); font-weight: 700; }
+@font-face { font-family: "Barlow Semi Condensed"; src: url("../brand/barlow-semi-condensed-latin-800-normal.woff2"); font-weight: 800; }
+@font-face { font-family: "Inter"; src: url("../brand/inter-latin-500-normal.woff2"); font-weight: 500; }
+@font-face { font-family: "Inter"; src: url("../brand/inter-latin-600-normal.woff2"); font-weight: 600; }
+@font-face { font-family: "Inter"; src: url("../brand/inter-latin-700-normal.woff2"); font-weight: 700; }
+/* Hegwaldr's colours (brand/tokens.json in the hegwaldr repository) */
+:root { --warm: #FFD633; --on-gul: #0F2240; --text: #E8EEF6; --muted: #9DAEC4; --ok: #2fbf71; --bad: #ff6b5e; --facit: #3f6fd8; --ai: #8fb0ff;
+  --display: "Barlow Semi Condensed", "Arial Narrow", sans-serif; --sans: Inter, -apple-system, sans-serif; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { overflow: hidden; background: #0E1A2B; }
+body { position: relative; font-family: var(--sans); font-weight: 500; -webkit-font-smoothing: antialiased; }
+svg { position: absolute; inset: 0; }
+svg text { font-family: -apple-system, "SF Pro Text", "Helvetica Neue", sans-serif; font-weight: 400; }
+.mono { font-family: "SF Mono", Menlo, monospace !important; }
+.script { font-family: "Caveat", cursive !important; font-weight: 700; }
+#cap { position: absolute; color: #fff; }
+.beat { position: absolute; left: 0; width: 100%; opacity: 0; will-change: transform; }
+.chapter { font: 800 var(--fs-chapter)/1 var(--display); color: var(--warm); letter-spacing: .08em; text-transform: uppercase; margin-bottom: .5em; }
+.title { font: 800 var(--fs-title)/1 var(--display); letter-spacing: .01em; text-transform: uppercase; color: var(--text); white-space: pre-line; }
+.body { font-size: var(--fs-body); line-height: 1.3; color: var(--muted); margin-top: .55em; white-space: pre-line; }
+#corner { position: absolute; opacity: 0; }
+#intro { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; text-align: center; background: radial-gradient(#0B1F3A, #0E1A2B 70%); opacity: 0; }
+#intro img { width: 860px; display: block; margin: 0 auto 34px; }
+#intro .by { font: 800 54px/1 var(--display); letter-spacing: .06em; text-transform: uppercase; color: var(--text); }
+#intro .by b { color: var(--warm); font-weight: 800; }
+#intro .slogan { font-size: 34px; color: var(--muted); margin-top: 22px; }
+#checks { margin-top: 1em; display: grid; gap: .45em; font-size: var(--fs-body); font-weight: 650; }
+#checks div { display: flex; gap: .55em; align-items: center; opacity: .22; }
+#checks i { width: 1.05em; height: 1.05em; border-radius: 50%; border: 3px solid #7f8bb0; flex: none; display: grid; place-items: center; font-size: .8em; font-style: normal; color: #0f1630; }
+#checks .on { opacity: 1; }
+#checks .done i { background: var(--ai); border-color: var(--ai); }
+#checks .done i::after { content: "✓"; font-weight: 900; }
+#capBack { position: absolute; left: 0; right: 0; top: 0; height: 330px; opacity: 0; background: linear-gradient(#0E1A2B 88%, rgb(14 26 43 / 0)); }
+#rail { position: absolute; display: flex; gap: 6px; justify-content: center; left: 50%; transform: translateX(-50%); padding: 6px 10px; border-radius: 999px; background: rgb(11 31 58 / .92); border: 1px solid #2A3A52; }
+#rail div { font: 700 var(--fs-rail) var(--display); letter-spacing: .06em; text-transform: uppercase; color: rgb(232 238 246 / .45); padding: .32em .7em; border-radius: 999px; border: 2px solid transparent; white-space: nowrap; }
+#rail .done { color: rgb(255 255 255 / .82); }
+#rail .on { color: var(--on-gul); background: var(--warm); }
+#tag { position: absolute; display: flex; gap: .7em; align-items: baseline; padding: .5em .8em; border-radius: 6px; background: rgb(22 37 58 / .95); border: 1px solid #2A3A52; color: #fff; opacity: 0; white-space: nowrap; }
+#tag .name { font: 800 var(--fs-tag) var(--display); letter-spacing: .08em; text-transform: uppercase; color: var(--text); }
+#tag .score { font-size: calc(var(--fs-tag) * 1.5); font-weight: 700; color: var(--warm); transform-origin: left center; display: inline-block; }
+#end { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; text-align: center; gap: 30px; background: #F5F7FA; color: #0F2240; opacity: 0; }
+#end .big { font: 800 calc(var(--fs-title) * 1.5)/1 var(--display); letter-spacing: .01em; text-transform: uppercase; }
+#end .big span { color: #1F4E8C; display: block; }
+#end .url { font: 700 var(--fs-body) var(--sans); color: #1F4E8C; }
+#end .small { font-size: calc(var(--fs-body) * .82); color: #4A5A72; }
+#end .by { font: 800 40px/1 var(--display); letter-spacing: .08em; text-transform: uppercase; color: #4A5A72; margin-top: 50px; }
+#end img.lock { width: 760px; margin-top: -8px; }
+#end img.qr { width: 190px; border-radius: 10px; margin-top: 6px; }
+</style>
+</head>
+<body>
+<svg id="s" xmlns="http://www.w3.org/2000/svg"></svg>
+<div id="capBack"></div>
+<div id="cap"></div>
+<div id="tag"><span class="name"></span><span class="score"></span></div>
+<div id="rail"></div>
+<img id="corner" src="../brand/hegwaldr-lockup-color-dark.svg" alt="Hegwaldr">
+<div id="intro"><img src="../brand/hegwaldr-lockup-color-dark.svg" alt="Hegwaldr"><div class="by"><b>rmink</b> – av Hegwaldr</div><div class="slogan">Ristat för att hålla.</div></div>
+<div id="end"><div class="big">Skriv på papper.<span>rmink gör bläck av det.</span></div><div class="url">rmink.vercel.app</div><img class="qr" src="../out/qr-app.svg" alt=""><div class="small">Gratis och öppen källkod. Gillar du det? Stöd med 100 kr.<br>rmink är ett fristående projekt utan koppling till reMarkable AS.</div><div class="by">rmink – av</div><img class="lock" src="../brand/hegwaldr-lockup-color.svg" alt="Hegwaldr"></div>
+<script>
+const Q = new URLSearchParams(location.search);
+const W = +(Q.get("w") || 1920), H = +(Q.get("h") || 1080), LAND = W > H;
+Object.assign(document.body.style, { width: W + "px", height: H + "px" });
+const SVGNS = "http://www.w3.org/2000/svg";
+const s = document.getElementById("s");
+s.setAttribute("viewBox", `0 0 ${W} ${H}`); s.setAttribute("width", W); s.setAttribute("height", H);
+
+const L = LAND
+  ? { cap: [90, 0, 660], capY: 300, stage: [1330, 520], ts: 1.13, ls: 1.0, small: [1330, 780, .5], orb: [1330, 250], logo: [84, 56, 104],
+      fs: { chapter: 27, title: 64, body: 33, rail: 20, tag: 22 }, tag: [90, 690], railY: 1012, zoom: 1.5, zoomY: 500 }
+  : { cap: [70, 0, 940], capY: 150, stage: [540, 850], ts: .96, ls: .98, small: [540, 1050, .46], orb: [540, 620], logo: [62, 30, 104],
+      fs: { chapter: 25, title: 64, body: 29, rail: 17, tag: 19 }, tag: [70, 58], railY: 1290, zoom: 1.55, zoomY: 860 };
+// Phone (9:16): the 4:5 layout moved down under a taller caption, with bigger type.
+const PHONE = H / W > 1.5, OY = PHONE ? H - 1350 - 230 : 0;
+if (PHONE) Object.assign(L, { capY: 196, stage: [540, 1130], ts: 1.26, small: [540, 1050 + OY, .46], orb: [540, 620 + OY], logo: [62, 44, 116],
+  fs: { chapter: 30, title: 86, body: 36, rail: 19, tag: 22 }, tag: [70, 74], railY: H - 150, zoom: 1.03, zoomY: 1010 + OY });
+const rs = document.documentElement.style;
+for (const [k, v] of Object.entries(L.fs)) rs.setProperty(`--fs-${k}`, v + "px");
+const cap = document.getElementById("cap");
+Object.assign(cap.style, { left: L.cap[0] + "px", top: L.capY + "px", width: L.cap[2] + "px" });
+document.getElementById("rail").style.top = L.railY + "px";
+const tag = document.getElementById("tag"), tagName = tag.children[0], tagScore = tag.children[1];
+// The name and score: under the caption in 16:9, to the right of the logo in the standing formats
+Object.assign(tag.style, { [LAND ? "left" : "right"]: L.tag[0] + "px", top: L.tag[1] + "px" });
+if (!LAND && !PHONE) document.getElementById("capBack").style.height = "400px";   // the caption starts lower, under the logo
+const corner = document.getElementById("corner"), intro = document.getElementById("intro");
+if (!LAND) document.querySelector("#end .big").style.fontSize = L.fs.title * 1.28 + "px";
+Object.assign(corner.style, { left: L.logo[0] + "px", top: L.logo[1] + "px", height: L.logo[2] + "px" });
+
+// Helpers. Everything is a pure function of t, so any frame can be rendered.
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const P = (t, a, b) => clamp((t - a) / (b - a));
+const eOut = (x) => 1 - Math.pow(1 - x, 3);
+const eIO = (x) => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const eBack = (x) => { const c = 1.9; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const mix = (a, b, x) => a + (b - a) * x;
+const fade = (t, a, b, f = .4) => Math.min(P(t, a, a + f), 1 - P(t, b - f, b));
+const el = (tag, attrs = {}, parent = s) => {
+  const e = document.createElementNS(SVGNS, tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "text") e.textContent = v; else e.setAttribute(k, v);
+  }
+  parent.appendChild(e);
+  return e;
+};
+const group = (parent = s, attrs = {}) => el("g", attrs, parent);
+const set = (e, attrs) => { for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); };
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const wrap = (parent, text, x, y, width, size, attrs = {}) => {
+  const lines = []; let line = "";
+  for (const word of text.split(" ")) {
+    const next = line ? line + " " + word : word;
+    if (next.length * size * .5 > width && line) { lines.push(line); line = word; } else line = next;
+  }
+  lines.push(line);
+  return lines.map((l, i) => el("text", { x, y: y + i * size * 1.28, "font-size": size, text: l, ...attrs }, parent));
+};
+
+// ------------------------------------------------------------- timeline
+const T = { hook: 2.4, what: 7, photo: 13, device: 18.5, usb: 23, erase: 30, color: 36, face: 42, edit: 46, shade: 51.5, claude: 57, all: 64.5, free: 70, end: 75.5 };
+window.DURATION = 84;
+const STEPS = [["Foto", T.photo], ["Platta", T.device], ["Överför", T.usb], ["Redigera", T.erase], ["Färg", T.color], ["Ansikten", T.face], ["Skuggor", T.shade], ["Claude", T.claude], ["Allt", T.all]];
+const rail = document.getElementById("rail");
+const railEls = STEPS.map(([n]) => { const d = document.createElement("div"); d.textContent = n; rail.appendChild(d); return d; });
+
+const BEATS = [
+  [T.hook, T.what, "rmink", "Handskrivet blir\nriktigt bläck.", "Dina anteckningar på papper, som pennstreck på din reMarkable."],
+  [T.what + .2, T.photo, "Inte en bild", "Riktiga\npennstreck.", "Varje linje är ett eget streck som du kan redigera på plattan."],
+  [T.photo + .2, T.device, "1 · Foto", "Släpp in\nett foto.", "I webbappen ser du bläcket direkt, innan något laddas ner."],
+  [T.device + .2, T.usb, "2 · Platta", "Välj din platta.", "Ladda sedan ner anteckningsboken."],
+  [T.usb + .2, T.erase, "3 · Överför", "Till plattan.", "Ladda upp via USB, eller dra in filen i reMarkable-appen."],
+  [T.erase + .2, T.color, "4 · Redigera", "Sudda\noch flytta.", "Strecken är dina. Ta bort en rad och flytta teckningen."],
+  [T.color + .2, T.face, "5 · Färg", "Färga om\npå Paper Pro.", "Precis som med dina egna pennstreck."],
+  [T.face + .2, T.edit, "6 · Ansikten", "Ansikten\nfungerar också.", "Ett porträttfoto blir 1 676 pennstreck."],
+  [T.edit + .2, T.shade, "6 · Ansikten", "Ändra storlek,\nsudda, rita vidare.", "Fotot har blivit en teckning som går att ändra."],
+  [T.shade + .2, T.claude, "7 · Skuggor", "Behåll\nskuggorna.", "Välj stil, penna och tjocklek innan du laddar ner."],
+  [T.claude + .2, T.all, "8 · Claude", "Eller be Claude.", "rmink finns som verktyg i Claude. En mening räcker."],
+  [T.all + .2, T.free, "9 · Allt", "Foton, ritningar\noch logotyper.", "reMarkable 2, Paper Pure, Paper Pro och Paper Pro Move."],
+  [T.free + .2, T.end, "rmink", "Gratis och\nöppen källkod.", "Fungerar även med Claude."],
+];
+const beatEls = BEATS.map(([, , c, t, b]) => {
+  const d = document.createElement("div"); d.className = "beat";
+  d.innerHTML = `<div class="chapter"></div><div class="title"></div><div class="body"></div>`;
+  d.children[0].textContent = c; d.children[1].textContent = t; d.children[2].textContent = b;
+  cap.appendChild(d); return d;
+});
+// ------------------------------------------------------------- backgrounds
+const defs = el("defs");
+const grad = (id, stops, attrs = {}, tag = "radialGradient") => {
+  const g = el(tag, { id, ...attrs }, defs);
+  stops.forEach(([o, c, a = 1]) => el("stop", { offset: o, "stop-color": c, "stop-opacity": a }, g));
+};
+grad("pool", [[0, "#7FA8DE", .34], [.5, "#3A6DB5", .12], [1, "#0E1A2B", 0]]);
+grad("wood", [[0, "#0E1A2B"], [.5, "#0B1F3A"], [1, "#0E1A2B"]], { x1: 0, y1: 0, x2: 1, y2: 0 }, "linearGradient");
+grad("night", [[0, "#1b2c5e"], [1, "#090d1f"]]);
+grad("orb", [[0, "#ffffff"], [.3, "#c6d6ff"], [.62, "#6d8fff", .75], [1, "#6d8fff", 0]]);
+grad("cone", [[0, "#ffd089", .5], [1, "#ffd089", 0]], { x1: 0, y1: 0, x2: 0, y2: 1 }, "linearGradient");
+grad("dusk", [[0, "#1d2a55"], [.65, "#6a4a7a"], [1, "#e78f63"]], { x1: 0, y1: 0, x2: 0, y2: 1 }, "linearGradient");
+const blur = el("filter", { id: "soft", x: "-30%", y: "-30%", width: "160%", height: "160%" }, defs);
+el("feGaussianBlur", { stdDeviation: 22 }, blur);
+const shadow = el("filter", { id: "drop", x: "-20%", y: "-20%", width: "140%", height: "150%" }, defs);
+el("feDropShadow", { dx: 0, dy: 24, stdDeviation: 26, "flood-color": "#000", "flood-opacity": .55 }, shadow);
+
+const table = group();
+el("rect", { width: W, height: H, fill: "url(#wood)" }, table);
+for (let i = 0; i < 26; i++) {
+  const y = i * H / 26 + rnd() * 18;
+  el("path", { d: `M0 ${y} C${W * .3} ${y + rnd() * 26 - 13} ${W * .6} ${y + rnd() * 26 - 13} ${W} ${y + rnd() * 16 - 8}`, fill: "none", stroke: "#16253A", "stroke-width": 1 + rnd() * 2, opacity: .5 }, table);
+}
+el("ellipse", { cx: L.stage[0], cy: L.stage[1], rx: W * .62, ry: H * .68, fill: "url(#pool)" }, table);
+// ------------------------------------------------------------- hands
+// Each hand's origin is the point that touches: the pen tip or the fingertip.
+function penHand(parent, sleeve, sleeve2, skin) {
+  const g = group(parent);
+  el("path", { d: "M92 74 C170 150 260 240 420 400", fill: "none", stroke: sleeve, "stroke-width": 92, "stroke-linecap": "round" }, g);
+  for (const d of [165, 235, 305]) {
+    el("path", { d: `M${60 + d} ${50 + d} l40 -42 M${60 + d} ${50 + d} l-40 42`, stroke: sleeve2, "stroke-width": 20, "stroke-linecap": "round" }, g);
+  }
+  el("path", { d: "M46 22 C74 -8 124 6 138 42 C150 74 124 112 90 112 C54 110 26 60 46 22Z", fill: skin }, g);
+  el("line", { x1: 3, y1: -4, x2: 148, y2: -128, stroke: "#3b3c3f", "stroke-width": 12, "stroke-linecap": "round" }, g);
+  el("line", { x1: 138, y1: -119, x2: 150, y2: -130, stroke: "#5a5c60", "stroke-width": 12, "stroke-linecap": "round" }, g);
+  el("path", { d: "M0 0 L9 -15 L20 -2 Z", fill: "#1d1d1b" }, g);
+  el("path", { d: "M34 12 C46 -6 66 -22 82 -14", fill: "none", stroke: skin, "stroke-width": 25, "stroke-linecap": "round" }, g);
+  el("path", { d: "M44 30 C56 14 78 -2 100 2", fill: "none", stroke: skin, "stroke-width": 25, "stroke-linecap": "round" }, g);
+  el("path", { d: "M58 46 C78 44 100 30 118 30", fill: "none", stroke: skin, "stroke-width": 23, "stroke-linecap": "round" }, g);
+  el("path", { d: "M66 -26 C80 -8 62 22 40 26", fill: "none", stroke: "#000", "stroke-opacity": .1, "stroke-width": 3 }, g);
+  return g;
+}
+function fingerHand(parent, sleeve, skin) {
+  const g = group(parent);
+  el("path", { d: "M104 130 C170 200 240 280 380 430", fill: "none", stroke: sleeve, "stroke-width": 104, "stroke-linecap": "round" }, g);
+  el("path", { d: "M58 72 C100 44 160 74 158 124 C154 166 108 186 76 158 C48 132 38 92 58 72Z", fill: skin }, g);
+  el("path", { d: "M2 2 L66 86", stroke: skin, "stroke-width": 27, "stroke-linecap": "round" }, g);
+  for (const [x, y, x2, y2] of [[96, 66, 66, 92], [126, 76, 88, 110], [146, 100, 104, 132]]) {
+    el("path", { d: `M${x} ${y} L${x2} ${y2}`, stroke: skin, "stroke-width": 27, "stroke-linecap": "round" }, g);
+    el("path", { d: `M${x + 8} ${y - 8} L${x2 + 2} ${y2 - 6}`, stroke: "#000", "stroke-opacity": .08, "stroke-width": 2 }, g);
+  }
+  return g;
+}
+const OUTDIR = "../out/promo/";
+const STYLES = [["none", "Linjer"], ["hatch", "Hatchning"], ["crosshatch", "Korshatch"], ["stipple", "Prickar"], ["pencil", "Blyerts"]];
+const PICS = ["note-thumb.jpg", "face-thumb.jpg", ...STYLES.map(([s]) => `shade-${s}.png`)];
+
+async function build() {
+  const DATA = await (await fetch(OUTDIR + "data.json")).json();
+  const PIC = {};
+  await Promise.all(PICS.map(async (name) => {       // as data, so no frame waits for a picture
+    const blob = await (await fetch(OUTDIR + name)).blob();
+    PIC[name] = await new Promise((ok) => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(blob); });
+    const im = new Image(); im.src = PIC[name]; await im.decode();
+  }));
+
+  // The converter's strokes, in page units (1620 × 2160 on a Paper Pro)
+  const strokes = (parent, key, widen = 1.5) => DATA[key].strokes.map((st) => {
+    const p = el("path", { d: st.d, fill: "none", stroke: st.c === "#000000" ? "#1d1d1b" : st.c, "stroke-width": Math.max(st.w * widen, 3.2), "stroke-linecap": "round", "stroke-linejoin": "round" }, parent);
+    return { p, ...st, cx: (st.bbox[0] + st.bbox[2]) / 2, cy: (st.bbox[1] + st.bbox[3]) / 2 };
+  });
+
+  // ----------------------------------------------------------- the photo on the table
+  const photo = group();
+  el("rect", { x: -252, y: -312, width: 504, height: 624, fill: "#fff", filter: "url(#drop)" }, photo);
+  el("image", { href: PIC["note-thumb.jpg"], x: -240, y: -300, width: 480, height: 600 }, photo);
+
+  // ----------------------------------------------------------- laptop: the web app, later Claude
+  const lap = group();
+  el("rect", { x: -30, y: -30, width: 960, height: 620, rx: 26, fill: "#25262a", filter: "url(#drop)" }, lap);
+  el("rect", { width: 900, height: 560, fill: "#f7f5f0", rx: 6 }, lap);
+  el("rect", { x: -70, y: 590, width: 1040, height: 150, rx: 22, fill: "#35363b" }, lap);
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 15; c++) el("rect", { x: -42 + c * 66, y: 606 + r * 38, width: 60, height: 32, rx: 6, fill: "#1f2024" }, lap);
+  const web = group(lap), chatG = group(lap);
+  // The web app, redrawn in Swedish (the real one is in English)
+  el("rect", { width: 900, height: 58, fill: "#fff" }, web);
+  el("line", { x1: 0, y1: 58, x2: 900, y2: 58, stroke: "#e4e0d6", "stroke-width": 2 }, web);
+  el("text", { x: 30, y: 39, "font-size": 27, "font-weight": 800, fill: "#1d1d1b", text: "rmink" }, web);
+  el("text", { x: 122, y: 38, "font-size": 17, fill: "#6b6a64", text: "Foton, ritningar, logotyper och PDF:er → redigerbart bläck" }, web);
+  el("text", { x: 870, y: 37, "font-size": 16, fill: "#8a887f", "text-anchor": "end", class: "mono", text: "rmink.vercel.app" }, web);
+  const drop = el("rect", { x: 30, y: 84, width: 400, height: 150, rx: 12, fill: "#fff", stroke: "#b9b6ab", "stroke-width": 2.5, "stroke-dasharray": "10 8" }, web);
+  const dropText = el("text", { x: 230, y: 152, "font-size": 24, "font-weight": 700, fill: "#1d1d1b", "text-anchor": "middle", text: "Släpp filer här" }, web);
+  const dropSub = el("text", { x: 230, y: 184, "font-size": 16, fill: "#8a887f", "text-anchor": "middle", text: "JPG, PNG, HEIC, SVG eller PDF" }, web);
+  const fileRow = group(web, { opacity: 0 });
+  el("rect", { x: 30, y: 246, width: 400, height: 44, rx: 8, fill: "#fff", stroke: "#e4e0d6", "stroke-width": 2 }, fileRow);
+  el("text", { x: 46, y: 275, "font-size": 18, fill: "#1d1d1b", text: "helgens-plan.jpg" }, fileRow);
+  el("text", { x: 414, y: 275, "font-size": 16, fill: "#8a887f", "text-anchor": "end", text: "1,0 MB" }, fileRow);
+  el("text", { x: 30, y: 326, "font-size": 18, "font-weight": 700, fill: "#1d1d1b", text: "Platta" }, web);
+  const DEV = [["rM2", "svartvit"], ["Pure", "svartvit"], ["Pro", "färg"], ["Move", "färg"]];
+  const devBtns = DEV.map(([n, sub], i) => {
+    const g = group(web, { transform: `translate(${30 + i * 101} 340)` });
+    const r = el("rect", { width: 95, height: 58, rx: 9, fill: "#ece8de" }, g);
+    const a = el("text", { x: 47, y: 26, "font-size": 18, "font-weight": 700, "text-anchor": "middle", fill: "#1d1d1b", text: n }, g);
+    const b = el("text", { x: 47, y: 46, "font-size": 13, "text-anchor": "middle", fill: "#6b6a64", text: sub }, g);
+    return { r, a, b };
+  });
+  const dl = el("rect", { x: 30, y: 424, width: 400, height: 54, rx: 10, fill: "#2b5fd9" }, web);
+  el("text", { x: 230, y: 458, "font-size": 20, "font-weight": 700, fill: "#fff", "text-anchor": "middle", text: "Ladda ner anteckningsbok" }, web);
+  const saved = el("text", { x: 230, y: 512, "font-size": 17, fill: "#2a7a4b", "font-weight": 700, "text-anchor": "middle", opacity: 0, text: "✓ Helgens plan.rmdoc sparad i Hämtade filer" }, web);
+  const stat = el("text", { x: 470, y: 104, "font-size": 15, fill: "#6b6a64", opacity: 0, text: "1 sida · 168 streck" }, web);
+  el("rect", { x: 470, y: 116, width: 318, height: 424, rx: 4, fill: "#fff", stroke: "#e4e0d6", "stroke-width": 2 }, web);
+  const prevG = group(web, { transform: "translate(470 116) scale(.1963)" });
+  const prev = strokes(prevG, "note", 2.2);
+  const flyPhoto = el("image", { href: PIC["note-thumb.jpg"], width: 96, height: 120 }, web);
+  // Claude
+  el("rect", { width: 900, height: 58, fill: "#fff" }, chatG);
+  el("line", { x1: 0, y1: 58, x2: 900, y2: 58, stroke: "#e4e0d6", "stroke-width": 2 }, chatG);
+  el("text", { x: 30, y: 38, "font-size": 24, "font-weight": 720, fill: "#1d1d1b", text: "Claude" }, chatG);
+  el("text", { x: 870, y: 37, "font-size": 18, fill: "#8a887f", "text-anchor": "end", class: "mono", text: "rmink ansluten" }, chatG);
+  const chat = [
+    { from: "me", text: "Gör om det här till en anteckningsbok för min Paper Pro.", pic: true },
+    { from: "ai", text: "Klart! Lägg över den till plattan via USB eller med reMarkable-appen." },
+  ];
+  const bub = chat.map(({ from, text, pic }) => {
+    const g = group(chatG), me = from === "me", lines = [];
+    let line = ""; for (const w of text.split(" ")) { if ((line + " " + w).length > (pic ? 27 : 34) && line) { lines.push(line); line = w; } else line = line ? line + " " + w : w; } lines.push(line);
+    const h = Math.max(lines.length * 40 + 30, pic ? 176 : 0), bw = 640, x = me ? 900 - bw - 30 : 30, tx = x + (pic ? 150 : 26);
+    el("rect", { x, y: 0, width: bw, height: h, rx: 20, fill: me ? "#2b5fd9" : "#ece8de" }, g);
+    if (pic) el("image", { href: PIC["note-thumb.jpg"], x: x + 22, y: 18, width: 112, height: 140 }, g);
+    const ts = lines.map((l, j) => el("text", { x: tx, y: 46 + j * 40, "font-size": 30, fill: me ? "#fff" : "#1d1d1b", text: l }, g));
+    return { g, h, text, lines, ts };
+  });
+  const lapFinger = fingerHand(lap, "#1F4E8C", "#e7b48f");
+
+  // ----------------------------------------------------------- tablet
+const tab = group();
+// reMarkable 2: light grey frame, thin bezels, a darker metal spine down the left.
+// The screen is e-paper, so everything on it is shades of grey.
+const PAPER = "#ecebe6", INK = "#1d1d1b";
+grad("spine", [[0, "#3e4044"], [.45, "#6a6c70"], [1, "#4a4c50"]], { x1: 0, y1: 0, x2: 1, y2: 0 }, "linearGradient");
+el("rect", { x: -70, y: -24, width: 694, height: 848, rx: 16, fill: "#d6d4ce", filter: "url(#drop)" }, tab);
+el("path", { d: "M-40 -24 H-54 a16 16 0 0 0 -16 16 V808 a16 16 0 0 0 16 16 H-40 Z", fill: "url(#spine)" }, tab);
+el("rect", { x: -2, y: -2, width: 604, height: 804, fill: "#bdbbb5" }, tab);
+el("rect", { width: 600, height: 800, fill: PAPER }, tab);
+  const K = 554 / 1620, PX = 46, PY = (800 - 2160 * K) / 2;       // the page beside the toolbar
+  const pg = (x, y) => [PX + x * K, PY + y * K];
+  const clip = el("clipPath", { id: "screen" }, defs); el("rect", { x: 46, width: 554, height: 800 }, clip);
+  const pages = group(tab, { "clip-path": "url(#screen)" });
+  const sheet = () => group(pages, { transform: `translate(${PX} ${PY}) scale(${K})` });
+  const noteG = sheet(), noteRest = group(noteG), noteMove = group(noteG);
+  const note = strokes(noteRest, "note");
+  note.filter((n) => n.tag === "sketch").forEach((n) => noteMove.appendChild(n.p));
+  const nodes = group(noteG);
+  note.filter((n) => n.tag === "title").slice(0, 26).forEach((n) => {
+    const pts = n.d.slice(1).split(" L").map((q) => q.split(",").map(Number));
+    for (let i = 0; i < pts.length; i += Math.max(3, Math.floor(pts.length / 6))) el("circle", { cx: pts[i][0], cy: pts[i][1], r: 5, fill: "#fff", stroke: "#2b5fd9", "stroke-width": 2.5 }, nodes);
+  });
+  const selNote = el("rect", { fill: "none", stroke: "#1d1d1b", "stroke-width": 5, "stroke-dasharray": "22 16", rx: 6 }, noteG);
+  const faceG = sheet(), faceIn = group(faceG);
+  const face = strokes(faceIn, "face", 1.25);
+  const [eyeL, eyeR, mouth] = DATA.face.marks;
+  const glasses = [
+    el("circle", { cx: eyeL[0], cy: eyeL[1], r: 150 }, faceIn), el("circle", { cx: eyeR[0], cy: eyeR[1], r: 150 }, faceIn),
+    el("path", { d: `M${eyeL[0] + 150} ${eyeL[1] - 14} Q${(eyeL[0] + eyeR[0]) / 2} ${eyeR[1] - 60} ${eyeR[0] - 150} ${eyeR[1] + 10}` }, faceIn),
+  ];
+  glasses.forEach((g) => { set(g, { fill: "none", stroke: "#2850c8", "stroke-width": 13, "stroke-linecap": "round" }); g.len = g.getTotalLength(); g.setAttribute("stroke-dasharray", g.len); });
+  const selFace = el("rect", { x: 30, y: 100, width: 1560, height: 1960, fill: "none", stroke: "#1d1d1b", "stroke-width": 5, "stroke-dasharray": "22 16", rx: 6 }, faceIn);
+  const helloG = group(faceG, { transform: "translate(900 1390) scale(.92) translate(-170 -893)" });
+  const hello = strokes(helloG, "hello", 2.6); hello.forEach((h) => h.p.setAttribute("stroke", "#2850c8"));
+  const shadeG = group(pages);
+  const shades = STYLES.map(([st]) => el("image", { href: PIC[`shade-${st}.png`], x: 68, y: 66, width: 510, height: 637 }, shadeG));
+  const logoG = sheet(), logo = strokes(logoG, "logo", 2);
+  const wordG = sheet(); el("g", {}, wordG);
+  const wordIn = group(wordG, { transform: "translate(810 1000) scale(1.5) translate(-600 -1065)" }); strokes(wordIn, "wordmark", 3);
+  const flash = el("rect", { x: 46, width: 554, height: 800, fill: "#1d1d1b", opacity: 0 }, pages);
+  const docName = el("text", { x: 66, y: 786, "font-size": 12.5, fill: "#77766f", text: "" }, pages);
+// The toolbar down the left of the screen, and the layers panel it opens
+const bar = group(tab);
+el("rect", { width: 46, height: 800, fill: PAPER }, bar);
+el("line", { x1: 46, y1: 0, x2: 46, y2: 800, stroke: INK, "stroke-width": 1.5 }, bar);
+const icon = (y, paths) => {
+  const g = group(bar, { transform: `translate(23 ${y})`, fill: "none", stroke: INK, "stroke-width": 2, "stroke-linecap": "round", "stroke-linejoin": "round" });
+  paths.forEach((d) => el("path", { d }, g));
+  return g;
+};
+const ICONS = [
+  [30, ["M-7 -7 L7 7 M7 -7 L-7 7", "M-11 0 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0"]],
+  [86, ["M-9 10 L-6 1 L5 -10 L11 -4 L0 7 Z", "M2 -7 L8 -1"]],
+  [132, ["M-8 -8 H8 M0 -8 V9 M-3 9 H3"]],
+  [178, ["M-9 3 L2 -8 L10 0 L-1 10 H-6 Z", "M-4 -2 L4 6"]],
+  [224, ["M-9 -5 V-9 H-5 M-1 -9 H3 M7 -9 H9 V-5 M9 -1 V3 M9 7 V9 H5 M1 9 H-3 M-7 9 H-9 V5 M-9 1 V-2"]],
+  [270, ["M-8 -2 C-2 -9 9 -6 9 4", "M-8 -9 V-2 H-1"]],
+  [316, ["M8 -2 C2 -9 -9 -6 -9 4", "M8 -9 V-2 H1"]],
+  [578, ["M-9 -9 H-2 V-2 H-9 Z M2 -9 H9 V-2 H2 Z M-9 2 H-2 V9 H-9 Z M2 2 H9 V9 H2 Z"]],
+  [624, ["M-9 -9 H1 L10 0 L0 10 L-9 1 Z", "M-4 -4 h.1"]],
+  [716, ["M0 5 V-9 M-5 -5 L0 -10 L5 -5", "M-9 1 V9 H9 V1"]],
+  [762, ["M-8 0 h.1 M0 0 h.1 M8 0 h.1"]],
+];
+ICONS.forEach(([y, d]) => icon(y, d));
+icon(670, ["M0 -10 L10 -5 L0 0 L-10 -5 Z", "M-10 0 L0 5 L10 0", "M-10 5 L0 10 L10 5"]);
+  const fileChip = group(tab);
+  el("rect", { x: -150, y: -34, width: 300, height: 68, rx: 12, fill: "#fff", stroke: "#2A3A52", "stroke-width": 2, filter: "url(#drop)" }, fileChip);
+  el("text", { x: 0, y: 8, "font-size": 24, "font-weight": 700, "text-anchor": "middle", fill: "#0F2240", text: "Helgens plan.rmdoc" }, fileChip);
+  const hand = penHand(tab, "#1F4E8C", "#16335f", "#e7b48f");
+
+  // ----------------------------------------------------------- one frame
+  const SWITCH = [T.usb + 2.5, T.face, T.shade, T.all, T.all + 1.8, T.all + 3.6, T.free + .3];
+  const sk = { x0: 242, y0: 1310, x1: 1222, y1: 1950 }, MOVE = [300, 130];
+  function poseTablet(t) {
+    const [cx, cy] = L.stage, B = { x: cx, y: cy, s: L.ts };
+    const hide = { x: cx + (LAND ? 300 : 0), y: cy + H, s: L.ts * .92 };
+    const z = L.zoom * L.ts, Z = { x: cx + (LAND ? 130 : 30), y: LAND ? cy - 150 + 170 * z : (PHONE ? 610 : 450) + 424 * z, s: z };
+    const keys = [[T.hook + 1.5, hide], [T.hook + 2.5, B], [T.what + .3, B], [T.what + 1.3, Z], [T.photo - 1.1, Z], [T.photo - .2, hide], [T.usb + .3, hide], [T.usb + 1.2, B],
+      [T.claude - 1, B], [T.claude - .2, hide], [T.all - .7, hide], [T.all + .1, B], [T.end + .5, B]];
+    let p = keys[0][1];
+    for (let i = 0; i < keys.length - 1; i++) {
+      const [a, A] = keys[i], [b, Bb] = keys[i + 1];
+      if (t >= a) { const x = eIO(P(t, a, b)); p = { x: mix(A.x, Bb.x, x), y: mix(A.y, Bb.y, x), s: mix(A.s, Bb.s, x) }; }
+    }
+    return p;
+  }
+  const along = (t, keys) => { let x = keys[0][1], y = keys[0][2]; for (let i = 0; i < keys.length - 1; i++) if (t >= keys[i][0]) { const f = eIO(P(t, keys[i][0], keys[i + 1][0])); x = mix(keys[i][1], keys[i + 1][1], f); y = mix(keys[i][2], keys[i + 1][2], f); } return [x, y]; };
+
+  function seek(t) {
+    // The photo: on the table, then gone as the tablet shows the same note in ink
+    const [cx, cy] = L.stage, ps = (LAND ? 1.05 : PHONE ? 1.35 : .98);
+    const pin = eOut(P(t, 2.0, 2.8)), pout = eIO(P(t, T.hook + 1.5, T.hook + 2.5));
+    set(photo, { transform: `translate(${cx - pout * (LAND ? 620 : 700)} ${cy + (1 - pin) * H * .8}) rotate(${-4 - pout * 10}) scale(${ps})`, opacity: 1 - P(t, T.hook + 2, T.hook + 2.5), display: t < T.hook + 2.5 ? "inline" : "none" });
+
+    // Laptop
+    const webOn = eOut(P(t, T.photo - .5, T.photo + .4)) * (1 - eIO(P(t, T.usb + .1, T.usb + .9)));
+    const chatOn = eOut(P(t, T.claude - .5, T.claude + .4)) * (1 - eIO(P(t, T.all - .8, T.all - .1)));
+    const lapOn = Math.max(webOn, chatOn), ls = L.ls * (LAND ? .92 : PHONE ? 1.02 : .86);
+    set(lap, { transform: `translate(${cx - 450 * ls} ${(LAND ? 250 : PHONE ? 760 : 560) + (1 - lapOn) * H}) scale(${ls})`, display: lapOn > .001 ? "inline" : "none" });
+    const isWeb = t < T.claude - 1;
+    web.setAttribute("display", isWeb ? "inline" : "none"); chatG.setAttribute("display", isWeb ? "none" : "inline");
+    const a = T.photo, inDrop = eIO(P(t, a + .6, a + 1.5)), took = t >= a + 1.9;
+    set(flyPhoto, { x: mix(560, 182, inDrop), y: mix(-190, 98, inDrop), opacity: t >= a + .5 && !took ? 1 : 0 });
+    set(drop, { stroke: inDrop > .6 && !took ? "#2b5fd9" : "#b9b6ab" });
+    set(dropText, { opacity: inDrop > .5 && !took ? .15 : 1 }); set(dropSub, { opacity: inDrop > .5 && !took ? .15 : 1 });
+    fileRow.setAttribute("opacity", took ? 1 : 0);
+    const shownPrev = P(t, a + 2.3, a + 3.3) * prev.length;
+    prev.forEach((s, i) => s.p.setAttribute("opacity", i < shownPrev ? 1 : 0));
+    stat.setAttribute("opacity", t >= a + 3.3 ? 1 : 0);
+    const pro = t >= T.device + 1.2;
+    devBtns.forEach((d, i) => { const on = pro ? i === 2 : i === 0; set(d.r, { fill: on ? "#1d1d1b" : "#ece8de" }); set(d.a, { fill: on ? "#fff" : "#1d1d1b" }); set(d.b, { fill: on ? "#d9d6cc" : "#6b6a64" }); });
+    prev.forEach((s) => s.p.setAttribute("stroke", pro || s.c === "#000000" ? (s.c === "#000000" ? "#1d1d1b" : s.c) : "#77766f"));
+    const pressDl = T.device + 3;
+    set(dl, { fill: t >= pressDl && t < pressDl + .25 ? "#1e46a8" : "#2b5fd9" });
+    saved.setAttribute("opacity", P(t, pressDl + .3, pressDl + .6));
+    let fx = 600, fy = 700, fop = 0, dip = 0;
+    if (isWeb) {
+      [fx, fy] = along(t, [[T.device + .3, 620, 700], [T.device + 1.1, 290, 380], [T.device + 1.6, 290, 380], [T.device + 2.8, 330, 462], [T.device + 3.6, 330, 462], [T.device + 4.3, 620, 720]]);
+      fop = fade(t, T.device + .2, T.device + 4.3, .3);
+      dip = Math.exp(-Math.pow((t - T.device - 1.2) * 7, 2)) + Math.exp(-Math.pow((t - pressDl) * 7, 2));
+    } else {
+      const c = T.claude;
+      let y = 86;
+      [[0, c + .8, c + 3.6], [1, c + 4.8, c + 4.9]].forEach(([i, s0, s1]) => {
+        const m = bub[i], on = P(t, s0, s0 + .3);
+        set(m.g, { transform: `translate(0 ${y + (1 - eOut(on)) * 20})`, opacity: on });
+        if (chat[i].from === "me") { const n = Math.floor(P(t, s0, s1) * m.text.length); let used = 0; m.ts.forEach((tx, j) => { const l = m.lines[j]; tx.textContent = l.slice(0, Math.max(0, n - used)); used += l.length + 1; }); }
+        y += m.h + 22;
+      });
+      fx = 880; fy = 655; fop = fade(t, c + 3.2, c + 4.9, .35); dip = Math.exp(-Math.pow((t - c - 4.1) * 7, 2));
+    }
+    set(lapFinger, { transform: `translate(${fx - dip * 4} ${fy + dip * 6 + (1 - fop) * 300}) scale(${1 - dip * .02})`, opacity: fop > 0 ? 1 : 0 });
+
+    // Tablet
+    const pose = poseTablet(t);
+    const shown = (t >= T.hook + 1.5 && t < T.photo - .2) || (t >= T.usb + .3 && t < T.claude - .2) || (t >= T.all - .7 && t < T.end + .5);
+    set(tab, { transform: `translate(${pose.x} ${pose.y}) scale(${pose.s}) translate(-300 -400)`, display: shown ? "inline" : "none" });
+    const page = t < T.usb ? "note" : t < T.usb + 2.5 ? "blank" : t < T.face ? "note" : t < T.shade ? "face" : t < T.all ? "shade" : t < T.all + 1.8 ? "face" : t < T.all + 3.6 ? "note" : t < T.free + .3 ? "logo" : "word";
+    noteG.setAttribute("display", page === "note" ? "inline" : "none");
+    faceG.setAttribute("display", page === "face" ? "inline" : "none");
+    shadeG.setAttribute("display", page === "shade" ? "inline" : "none");
+    logoG.setAttribute("display", page === "logo" ? "inline" : "none");
+    wordG.setAttribute("display", page === "word" ? "inline" : "none");
+    flash.setAttribute("opacity", Math.max(...SWITCH.map((s) => t >= s - .04 && t < s + .1 ? .85 : 0)));
+    const NAME = { note: "Helgens plan", blank: "", face: "Porträtt", shade: "Porträtt", logo: "Logotyp", word: "rmink" }[page];
+    docName.textContent = NAME ? NAME + " · sida 1 av 1" : "";
+
+    // The note: ink appears, is erased, moved and recoloured
+    const later = t >= T.usb;
+    const drawn = later ? note.length : P(t, T.hook + 2.6, T.hook + 4.2) * note.length;
+    let tip = null, handOn = 0;
+    const eA = T.erase + .7, eB = T.erase + 2.5, ex = mix(330, 760, P(t, eA, eB));
+    const gone = t >= T.erase && t < T.all;
+    note.forEach((n, i) => {
+      let o = i < drawn ? 1 : 0;
+      if (gone && (n.tag === "item2" || n.tag === "box2") && n.cx < ex) o = 0;
+      n.p.setAttribute("opacity", o);
+    });
+    if (t > eA - .6 && t < eB + .5) { tip = pg(ex, 1128 + Math.sin(t * 16) * 26); handOn = Math.min(P(t, eA - .6, eA - .1), 1 - P(t, eB, eB + .5)); }
+    const mA = T.erase + 3.3, mB = T.erase + 4.9, mv = t >= T.all ? 0 : eIO(P(t, mA, mB));
+    noteMove.setAttribute("transform", `translate(${MOVE[0] * mv} ${MOVE[1] * mv})`);
+    const selOn = (t >= mA - .5 && t < T.color + 2.6) || (t >= T.color + 3.1 && t < T.face - .5);
+    const onTitle = t >= T.color + 3.1;
+    set(selNote, onTitle ? { x: 200, y: 296, width: 716, height: 250 } : { x: sk.x0 - 24 + MOVE[0] * mv, y: sk.y0 - 24 + MOVE[1] * mv, width: sk.x1 - sk.x0 + 48, height: sk.y1 - sk.y0 + 48 });
+    selNote.setAttribute("opacity", selOn ? 1 : 0);
+    if (t > mA - .6 && t < mB + .5) { tip = pg(sk.x1 - 200 + MOVE[0] * mv, sk.y1 - 250 + MOVE[1] * mv); handOn = Math.min(P(t, mA - .6, mA - .1), 1 - P(t, mB, mB + .5)); }
+    const recol = t >= T.color + 1.3 && t < T.all, retitle = t >= T.color + 3.7 && t < T.all;
+    note.forEach((n) => {
+      const base = n.c === "#000000" ? "#1d1d1b" : n.c;
+      n.p.setAttribute("stroke", n.tag === "sketch" && recol && n.c !== "#000000" ? "#c82828" : n.tag === "title" && retitle ? "#2850c8" : base);
+    });
+    nodes.setAttribute("opacity", fade(t, T.what + 1.6, T.photo - 1, .3));
+
+    // The face: smaller, the shirt erased, glasses and a greeting drawn on
+    const e = T.edit, small = t >= T.all ? 0 : eIO(P(t, e + .5, e + 1.6)), fs = mix(1, .66, small);
+    faceIn.setAttribute("transform", `translate(${810 - 230 * small} ${1080 - 330 * small}) scale(${fs}) translate(-810 -1080)`);
+    selFace.setAttribute("opacity", t >= e + .2 && t < e + 2 ? 1 : 0);
+    const fpt = (x, y) => pg(810 - 230 * small + (x - 810) * fs, 1080 - 330 * small + (y - 1080) * fs);
+    const sA = e + 2.1, sB = e + 3.2, sx = mix(0, 1640, P(t, sA, sB)), cut = t >= sA && t < T.all;
+    face.forEach((f) => f.p.setAttribute("opacity", cut && f.tag === "shirt" && f.cx < sx ? 0 : 1));
+    if (t > sA - .5 && t < sB + .3) { tip = fpt(sx, 1880 + Math.sin(t * 14) * 90); handOn = Math.min(P(t, sA - .5, sA - .1), 1 - P(t, sB, sB + .3)); }
+    const gA = e + 3.5, gB = e + 4.6, gf = t >= T.all ? 0 : P(t, gA, gB) * 3;
+    glasses.forEach((g, i) => { const f = clamp(gf - i); g.setAttribute("stroke-dashoffset", g.len * (1 - f)); g.setAttribute("opacity", f > 0 ? 1 : 0);
+      if (f > 0 && f < 1) { const q = g.getPointAtLength(g.len * f); tip = fpt(q.x, q.y); handOn = 1; } });
+    const hf = t >= T.all ? 0 : P(t, gB + .1, gB + .8) * hello.length;
+    hello.forEach((h, i) => h.p.setAttribute("opacity", i < hf ? 1 : 0));
+    if (t >= gB && t < gB + 1.1) { tip = pg(900 + P(t, gB, gB + .8) * 560, 1560); handOn = 1 - P(t, gB + .8, gB + 1.1); }
+
+    // Shading styles, one after the other
+    const si = Math.min(STYLES.length - 1, Math.max(0, Math.floor((t - T.shade) / 1.05)));
+    shades.forEach((im, i) => im.setAttribute("opacity", i === si ? 1 : 0));
+
+    // Into the tablet: the notebook file
+    const drp = eIO(P(t, T.usb + 1.4, T.usb + 2.3));
+    set(fileChip, { transform: `translate(323 ${mix(-420, 360, drp)}) scale(${mix(1.15, .8, drp)})`, opacity: t >= T.usb + 1.2 ? 1 - P(t, T.usb + 2.3, T.usb + 2.6) : 0 });
+
+    set(hand, { transform: tip ? `translate(${tip[0] + (1 - eOut(handOn)) * 420} ${tip[1] + (1 - eOut(handOn)) * 340}) scale(.86)` : "", display: tip && handOn > 0 ? "inline" : "none" });
+
+    // Name and what is going on, beside the device
+    tagName.textContent = NAME || "Helgens plan";
+    tagScore.textContent = t < T.usb ? "" : t < T.usb + 4 ? "via USB" : t < T.erase ? "via appen" : page === "shade" ? STYLES[si][1] : t >= T.color && t < T.face ? "Paper Pro" : "";
+    tag.style.opacity = Math.max(fade(t, T.hook + 2.6, T.photo - .8), fade(t, T.usb + 1, T.claude - .8), fade(t, T.all, T.end + .3));
+
+    // Hegwaldr: large for a moment at the start, then along the top
+    intro.style.opacity = 1 - P(t, 1.5, 2.1);
+    intro.style.display = t < 2.1 ? "grid" : "none";
+    corner.style.opacity = P(t, 1.6, 2.2);
+
+    BEATS.forEach(([a, b], i) => {
+      beatEls[i].style.opacity = fade(t, a, b, .35);
+      beatEls[i].style.transform = `translateY(${(1 - eOut(P(t, a, a + .5))) * 26}px)`;
+    });
+    STEPS.forEach(([, a], i) => {
+      const next = i < STEPS.length - 1 ? STEPS[i + 1][1] : T.free;
+      railEls[i].className = t >= a && t < next ? "on" : t >= next ? "done" : "";
+    });
+    rail.style.opacity = P(t, T.photo, T.photo + .5) * (1 - P(t, T.end - .1, T.end + .3));
+
+    const end = P(t, T.end, T.end + .55), en = document.getElementById("end");
+    en.style.opacity = end;
+    en.style.transform = `scale(${mix(1.04, 1, eOut(end))})`;
+  }
+  window.seek = seek;
+  // Draw order: table, photo, laptop, tablet
+  s.appendChild(table); s.appendChild(photo); s.appendChild(lap); s.appendChild(tab);
+  await Promise.all(['700 40px "Caveat"', '800 40px "Barlow Semi Condensed"', '700 40px "Barlow Semi Condensed"', '500 20px "Inter"', '600 20px "Inter"', '700 20px "Inter"'].map((f) => document.fonts.load(f)));
+  await document.fonts.ready;
+  await Promise.all([...document.images].map((im) => im.decode().catch(() => {})));
+  seek(0); window.ready = true;
+}
+build();
+</script>
+</body>
+</html>

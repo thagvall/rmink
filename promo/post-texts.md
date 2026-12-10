@@ -34,7 +34,7 @@ Feedback and ideas are very welcome. Tell me what you'd like to convert!
 Jag har byggt ett gratis verktyg som gör om foton av handskrivna anteckningar
 till **riktigt, redigerbart reMarkable-bläck**, inte en bild bakom anteckningarna ✍️
 
-📸 Fota dina pappersanteckningar, en skiss, en whiteboard, ett porträtt, en logga eller en PDF
+📸 Fota dina pappersanteckningar, en handritning, en whiteboard, ett porträtt, en logga eller en PDF
 ➡️ rmink spårar om det till riktiga pennstreck
 📲 Lägg över anteckningsboken till plattan och sudda, lassa, flytta och färga om som om du skrivit själv
 
@@ -77,7 +77,7 @@ https://rmink.vercel.app/video/sv (Swedish).
 
 Jag skriver mycket för hand, men anteckningarna hamnade alltid som platta bilder i min reMarkable. Så jag byggde ett verktyg som gör om dem till riktigt bläck. ✍️
 
-**rmink** gör om ett foto av anteckningar, en skiss, ett porträtt eller en PDF till riktiga pennstreck i reMarkable. Inte en bild bakom texten, utan streck du kan sudda, lassa, flytta, ändra storlek på och rita vidare på, precis som om du skrivit dem själv.
+**rmink** gör om ett foto av anteckningar, en handritning, ett porträtt eller en PDF till riktiga pennstreck i reMarkable. Inte en bild bakom texten, utan streck du kan sudda, lassa, flytta, ändra storlek på och rita vidare på, precis som om du skrivit dem själv.
 
 Så går det till:
 📸 Släpp in ett foto på rmink.vercel.app

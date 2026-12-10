@@ -25,6 +25,15 @@ python promo/make_share.py    # → deploy/vercel/public: /video and /video/sv p
 in `i18n.json`. The QR codes in the end card are generated with `segno`.
 Facebook copy is in `post-texts.md`.
 
+## The brand
+
+The video wears Hegwaldr's light theme (`promo/brand/`, copies from the hegwaldr
+repository): Barlow Semi Condensed for headings, Inter for text, sea blue and a
+little yellow, night blue for the dark scene. The lockup lies along the top and the
+end card is signed "rmink – av" (`by` in `i18n.json`) with it. The app, the tablet
+and the chat window are shown as they are; converted ink is the user's own content
+and carries no logo.
+
 ## The public site
 
 `promo/site/build.py` generates the home page, `/skola` and `/bygg` into

@@ -4,74 +4,100 @@
 <meta charset="utf-8">
 <title>rmink skola på riktigt</title>
 <style>
-:root { --paper: #f4f2ec; --ink: #1d1d1b; --muted: #6b6a65; --accent: #2b5fd9; --ok: #1f9d55; }
+@font-face { font-family: "Barlow Semi Condensed"; src: url("../brand/barlow-semi-condensed-latin-700-normal.woff2"); font-weight: 700; }
+@font-face { font-family: "Barlow Semi Condensed"; src: url("../brand/barlow-semi-condensed-latin-800-normal.woff2"); font-weight: 800; }
+@font-face { font-family: "Inter"; src: url("../brand/inter-latin-500-normal.woff2"); font-weight: 500; }
+@font-face { font-family: "Inter"; src: url("../brand/inter-latin-600-normal.woff2"); font-weight: 600; }
+@font-face { font-family: "Inter"; src: url("../brand/inter-latin-700-normal.woff2"); font-weight: 700; }
+/* Hegwaldr's colours (brand/tokens.json in the hegwaldr repository): the dark theme
+   around the devices, the light one on the end card. */
+:root { --yta: #0E1A2B; --raised: #16253A; --line: #2A3A52; --text: #E8EEF6; --muted: #9DAEC4; --havsbla: #1F4E8C; --gul: #FFD633; --gul-fill: #FFCC00; --on-gul: #0F2240; --ok: #1f9d55;
+  --display: "Barlow Semi Condensed", "Arial Narrow", sans-serif; --sans: Inter, -apple-system, sans-serif; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { overflow: hidden; }
-body { position: relative; background: var(--paper); color: var(--ink);
-  font-family: -apple-system, "SF Pro Display", "Helvetica Neue", sans-serif; -webkit-font-smoothing: antialiased; }
+body { position: relative; background: var(--yta); color: var(--text);
+  font-family: var(--sans); font-weight: 500; -webkit-font-smoothing: antialiased; }
 .scene { position: absolute; inset: 0; opacity: 0; }
 .cap { position: absolute; }
 .beat { position: absolute; left: 0; top: 0; width: 100%; opacity: 0; }
-.chapter { font: 600 var(--fs-chapter)/1 "SF Mono", Menlo, monospace; color: var(--accent); letter-spacing: .04em; margin-bottom: var(--gap-s); }
-.title { font-size: var(--fs-title); font-weight: 780; letter-spacing: -0.025em; line-height: 1.04; }
-.body { font-size: var(--fs-body); line-height: 1.32; color: #3e3d39; margin-top: var(--gap-s); }
-.real { display: inline-block; margin-top: var(--gap-m); font: 650 var(--fs-chip) "SF Mono", Menlo, monospace; color: var(--muted);
-  border: 2px solid #d6d3ca; border-radius: 999px; padding: .3em .9em; background: #fff; }
+.chapter { font: 800 var(--fs-chapter)/1 var(--display); color: var(--gul); letter-spacing: .08em; text-transform: uppercase; margin-bottom: var(--gap-s); }
+.title { font: 800 var(--fs-title)/1 var(--display); letter-spacing: .01em; text-transform: uppercase; }
+.body { font-size: var(--fs-body); line-height: 1.32; color: var(--muted); margin-top: var(--gap-s); }
+.real { display: inline-block; margin-top: var(--gap-m); font: 800 var(--fs-chip) var(--display); letter-spacing: .08em; text-transform: uppercase; color: var(--text);
+  border: 2px solid var(--line); border-radius: 6px; padding: .3em .9em; background: var(--raised); }
 .stage { position: absolute; }
 .dev { position: absolute; }
-.tablet { background: #262624; border-radius: 26px; padding: 16px 15px 22px; box-shadow: 0 30px 60px rgb(0 0 0 / .25), inset 0 0 0 2px #3a3a37; }
+.tablet { background: #262624; border-radius: 26px; padding: 16px 15px 22px; box-shadow: 0 30px 60px rgb(0 0 0 / .45), inset 0 0 0 2px #3a3a37; }
 .screen { background: #fff; border-radius: 6px; overflow: hidden; position: relative; }
 .bar { display: flex; justify-content: space-between; gap: 10px; padding: 0 12px; height: 32px; align-items: center;
   font: 500 15px "SF Mono", Menlo, monospace; color: #55544f; background: #fff; border-bottom: 1px solid #e6e3da; white-space: nowrap; overflow: hidden; }
 .vp { position: relative; overflow: hidden; background: #fff; }
 .sheet { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
 .sheet img, .sheet svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+/* What rmink 2.30 prints on its pages: the shield in the corner, the signature on the cover */
+.sheet img.mini { left: 117px; top: 1598px; width: auto; height: 44.4px; }
+.sheet .signed { position: absolute; right: 62px; top: 1568px; height: 44.4px; display: flex; align-items: flex-start; gap: 13px; color: #000; }
+.sheet .signed span { font: 400 22.2px/1 Helvetica, Arial, sans-serif; margin-top: 10px; white-space: nowrap; }
+.sheet .signed img { position: static; width: auto; height: 44.4px; }
 .sheet path { fill: none; stroke: #1a1a1a; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
-.win { background: #f8f5ef; border-radius: 12px; overflow: hidden; box-shadow: 0 30px 60px rgb(0 0 0 / .22), 0 0 0 1px rgb(0 0 0 / .1); }
+.win { background: #f8f5ef; border-radius: 12px; overflow: hidden; box-shadow: 0 30px 60px rgb(0 0 0 / .4), 0 0 0 1px rgb(0 0 0 / .1); }
 .win .tb { height: 34px; background: #ebe7df; display: flex; align-items: center; gap: 8px; padding: 0 14px; font: 600 14px -apple-system, sans-serif; color: #6b6a65; }
 .win .tb i { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
-.ring { position: absolute; border: 5px solid var(--accent); border-radius: 14px; opacity: 0; pointer-events: none; }
-.ring.ok { border-color: var(--ok); }
+.ring { position: absolute; border: 5px solid var(--havsbla); border-radius: 8px; opacity: 0; pointer-events: none; box-shadow: 0 0 0 4px var(--gul-fill); }
+.ring.ok { border-color: var(--ok); box-shadow: none; }
 .flow { position: absolute; display: flex; flex-direction: column; align-items: center; gap: 26px; }
-.doc { background: #fff; border-radius: 10px; box-shadow: 0 10px 30px rgb(0 0 0 / .14), 0 0 0 1px #e1ded5; padding: 14px 18px; display: flex; gap: 14px; align-items: center; font-size: var(--fs-chip); font-weight: 650; }
-.doc img { width: 70px; border: 1px solid #ddd; }
-.doc small { display: block; font: 500 calc(var(--fs-chip) * .7) "SF Mono", Menlo, monospace; color: var(--muted); margin-top: 4px; }
-.pill { background: var(--accent); color: #fff; font-weight: 750; font-size: var(--fs-chip); padding: .55em 1.3em; border-radius: 14px; position: relative; }
-.arrow { font-size: 44px; color: var(--accent); line-height: 1; }
+.doc { background: #F5F7FA; color: #0F2240; border-radius: 6px; box-shadow: 0 10px 30px rgb(0 0 0 / .3); padding: 14px 18px; display: flex; gap: 14px; align-items: center; font-size: var(--fs-chip); font-weight: 700; }
+.doc img { width: 70px; border: 1px solid #D5DDE8; }
+.doc small { display: block; font: 500 calc(var(--fs-chip) * .7) var(--sans); color: #4A5A72; margin-top: 4px; }
+.pill { background: var(--gul-fill); color: var(--on-gul); font-weight: 700; font-size: var(--fs-chip); padding: .55em 1.3em; border-radius: 6px; position: relative; }
+.arrow { font-size: 44px; color: var(--gul); line-height: 1; }
 .steps { display: grid; gap: 10px; }
-.step { font-size: calc(var(--fs-chip) * .85); font-weight: 650; display: flex; gap: .6em; align-items: center; opacity: .25; }
-.step .dot { width: 1.2em; height: 1.2em; border-radius: 50%; border: 3px solid #c9c5b9; display: grid; place-items: center; font-size: .8em; color: #fff; }
+.step { font-size: calc(var(--fs-chip) * .85); font-weight: 600; display: flex; gap: .6em; align-items: center; opacity: .3; }
+.step .dot { width: 1.2em; height: 1.2em; border-radius: 50%; border: 3px solid var(--muted); display: grid; place-items: center; font-size: .8em; color: #fff; }
 .step.on { opacity: 1; }
 .step.done .dot { background: var(--ok); border-color: var(--ok); }
 .step.done .dot::after { content: "✓"; font-weight: 900; }
-.end { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; gap: var(--gap-m); }
-.end .big { font-size: calc(var(--fs-title) * 1.25); font-weight: 820; letter-spacing: -0.035em; line-height: 1.02; }
-.end .url { font: 650 var(--fs-body) "SF Mono", Menlo, monospace; color: var(--accent); }
-.end .small { font-size: var(--fs-chip); color: var(--muted); }
+.end { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; text-align: center; gap: var(--gap-m); background: #F5F7FA; color: #0F2240; }
+.end .big { font: 800 calc(var(--fs-title) * 1.45)/1 var(--display); letter-spacing: .01em; text-transform: uppercase; }
+.end .big span { color: #1F4E8C; }
+.end .url { font: 700 var(--fs-body) var(--sans); color: #1F4E8C; }
+.end .small { font-size: var(--fs-chip); color: #4A5A72; }
+.end .by { font: 800 calc(var(--fs-chip) * 1.4)/1 var(--display); letter-spacing: .08em; text-transform: uppercase; color: #4A5A72; margin-top: calc(var(--gap-m) * 2); }
+.end img { width: var(--end-logo); }
 #rail { position: absolute; display: flex; gap: 10px; justify-content: center; }
-#rail div { font: 600 var(--fs-rail) "SF Mono", Menlo, monospace; color: #a3a097; padding: .35em .75em; border-radius: 999px; border: 2px solid transparent; white-space: nowrap; }
-#rail div.on { color: var(--accent); border-color: var(--accent); background: #fff; }
-#rail div.done { color: var(--ink); }
+#rail div { font: 700 var(--fs-rail) var(--display); letter-spacing: .06em; text-transform: uppercase; color: rgb(232 238 246 / .45); padding: .35em .75em; border-radius: 6px; border: 2px solid transparent; white-space: nowrap; }
+#rail div.on { color: var(--on-gul); border-color: var(--gul); background: var(--gul); }
+#rail div.done { color: var(--text); }
 #bg { position: absolute; inset: 0; }
+#corner { position: absolute; opacity: 0; }
+.hello { position: absolute; left: 0; right: 0; text-align: center; opacity: 0; }
+.hello img { display: block; margin: 0 auto .5em; width: var(--hello-logo); }
+.hello .by { font: 800 var(--fs-hello)/1 var(--display); letter-spacing: .06em; text-transform: uppercase; }
+.hello .by b { color: var(--gul); font-weight: 800; }
+.hello .slogan { font-size: calc(var(--fs-hello) * .62); color: var(--muted); margin-top: .7em; }
 </style>
 </head>
 <body>
 <svg id="bg"></svg>
+<img id="corner" src="../brand/hegwaldr-lockup-color-dark.svg" alt="Hegwaldr">
 <div id="rail"></div>
 <script>
 const Q = new URLSearchParams(location.search);
 const W = +(Q.get("w") || 1920), H = +(Q.get("h") || 1080), LAND = W > H;
 Object.assign(document.body.style, { width: W + "px", height: H + "px" });
 const L = LAND ? {
-  cap: [110, 200, 600, 700], stage: [740, 30, 1120, 960], rail: [0, 1004, 1920, 50],
-  fs: { chapter: 26, title: 72, body: 34, chip: 26, rail: 20 }, gap: { s: 16, m: 30 },
+  cap: [110, 250, 600, 700], stage: [740, 30, 1120, 960], rail: [0, 1004, 1920, 50], logo: [100, 60, 120],
+  fs: { chapter: 28, title: 82, body: 33, chip: 26, rail: 22, hello: 50 }, gap: { s: 16, m: 30 }, hello: 720, endLogo: 620,
 } : {
-  cap: [70, 56, 940, 360], stage: [40, 400, 1000, 870], rail: [0, 1282, 1080, 50],
-  fs: { chapter: 24, title: 58, body: 29, chip: 24, rail: 18 }, gap: { s: 12, m: 22 },
+  cap: [70, 172, 940, 300], stage: [40, 470, 1000, 800], rail: [0, 1284, 1080, 50], logo: [62, 36, 116],
+  fs: { chapter: 26, title: 66, body: 28, chip: 23, rail: 20, hello: 46 }, gap: { s: 10, m: 18 }, hello: 700, endLogo: 600,
 };
 const rs = document.documentElement.style;
 for (const [k, v] of Object.entries(L.fs)) rs.setProperty(`--fs-${k}`, v + "px");
 for (const [k, v] of Object.entries(L.gap)) rs.setProperty(`--gap-${k}`, v + "px");
+rs.setProperty("--hello-logo", L.hello + "px"); rs.setProperty("--end-logo", L.endLogo + "px");
+const corner = document.getElementById("corner");
+Object.assign(corner.style, { left: L.logo[0] + "px", top: L.logo[1] + "px", height: L.logo[2] + "px" });
 const place = (el, [x, y, w, h]) => Object.assign(el.style, { left: x + "px", top: y + "px", width: w + "px", height: h + "px" });
 
 const T = {
@@ -110,7 +136,7 @@ function path(t, keys) {  // smooth through [time, value...] keys
 
 const bg = document.getElementById("bg");
 bg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-for (let i = 0; i < 5; i++) { const c = document.createElementNS(NS, "circle"); c.setAttribute("r", 240 + i * 60); c.setAttribute("fill", ["#2b5fd9", "#d9622b", "#1f9d55"][i % 3]); c.setAttribute("opacity", ".045"); c._i = i; bg.appendChild(c); }
+for (let i = 0; i < 5; i++) { const c = document.createElementNS(NS, "circle"); c.setAttribute("r", 240 + i * 60); c.setAttribute("fill", ["#1F4E8C", "#3A6DB5", "#7FA8DE"][i % 3]); c.setAttribute("opacity", ".09"); c._i = i; bg.appendChild(c); }
 const bgAt = t => [...bg.children].forEach(c => { const i = c._i; c.setAttribute("cx", W * (0.2 + 0.6 * (0.5 + 0.5 * Math.sin(t * 0.08 + i * 2.1)))); c.setAttribute("cy", H * (0.2 + 0.6 * (0.5 + 0.5 * Math.cos(t * 0.1 + i * 1.3)))); });
 
 /* A tablet showing real page images (1243 x 1657 px renders), with a camera. */
@@ -123,6 +149,10 @@ function tablet(parent, screenW, bar, pages) {
   const sheet = d.querySelector(".sheet"); Object.assign(sheet.style, { width: PW + "px", height: PH + "px" });
   d.querySelector(".name").textContent = bar;
   const imgs = pages.map(src => { const im = h(`<img src="../out/real/${src}">`); sheet.appendChild(im); return im; });
+  // The pages were made before 2.30: the logo is laid on where rmink prints it now.
+  sheet.appendChild(/-p01/.test(pages[0])
+    ? h(`<div class="signed"><span>rmink av</span><img src="hegwaldr-lockup.svg"></div>`)
+    : h(`<img class="mini" src="hegwaldr-mark.svg">`));
   parent.appendChild(d);
   return { d, vp, sheet, imgs, s, name: d.querySelector(".name"), w: screenW + 30, h: vh + 32 + 38 };
 }
@@ -176,9 +206,15 @@ function build() {
     at(tb, (SW - tb.w) / 2, (SH - tb.h) / 2);
     s.stage.style.perspective = "1800px";
     cam(tb, 1, PW / 2, PH / 2);
+    // Hegwaldr first, large; then the tablet, and the logo along the top
+    const hello = h(`<div class="hello"><img src="../brand/hegwaldr-lockup-color-dark.svg" alt="Hegwaldr"><div class="by"><b>rmink</b> – av Hegwaldr</div><div class="slogan">Ristat för att hålla.</div></div>`);
+    s.stage.appendChild(hello);
+    hello.style.top = SH * 0.3 + "px";
     return lt => {
       beats(s, lt);
-      const p = out3(prog(lt, 0.1, 1.6));
+      hello.style.opacity = win(lt, 0.2, 2.4, 0.45);
+      hello.style.transform = `scale(${lerp(0.96, 1, out3(prog(lt, 0.2, 1.1)))})`;
+      const p = out3(prog(lt, 2.2, 3.6));
       tb.d.style.transform = `translateY(${(1 - p) * 120}px) rotateX(${(1 - p) * 18}deg) rotateZ(${(1 - p) * -4}deg) scale(${lerp(0.9, 1, p)})`;
       tb.d.style.opacity = p;
     };
@@ -318,7 +354,7 @@ function build() {
   // End card.
   t = scene(t, 4, -2, s => {
     s.cap.remove(); s.stage.remove();
-    const e = h(`<div class="end"><div class="big">${T.end_t.replace(/\n/g, "<br>")}</div><div class="url">rmink.vercel.app/skola</div><div class="small">${T.end_s}</div></div>`);
+    const e = h(`<div class="end"><div class="big">${T.end_t.split("\n").map((l, i) => i ? `<span>${l}</span>` : l).join("<br>")}</div><div class="url">rmink.vercel.app/skola</div><div class="small">${T.end_s}</div><div class="by">rmink – av</div><img src="../brand/hegwaldr-lockup-color.svg" alt="Hegwaldr"></div>`);
     s.root.appendChild(e);
     const parts = [...e.children];
     return lt => parts.forEach((p, i) => { const q = out3(prog(lt, 0.15 + i * 0.25, 0.9 + i * 0.25)); p.style.opacity = q; p.style.transform = `translateY(${(1 - q) * 30}px)`; });
@@ -342,12 +378,15 @@ function seek(t) {
     if (t >= s.start && t < s.end) chapter = s.chapter;
   }
   rail.style.opacity = railOp;
+  corner.style.opacity = ramp(t, 2.2, 2.9);
   [...rail.children].forEach((d, i) => { d.classList.toggle("on", i === chapter); d.classList.toggle("done", chapter >= 0 && i < chapter); });
 }
 
 fetch("../out/real/r01-p02-ink.json").then(r => r.json()).then(async ink => {
   INK = ink;
   window.DURATION = build();
+  await Promise.all(['800 40px "Barlow Semi Condensed"', '700 40px "Barlow Semi Condensed"', '500 20px "Inter"', '600 20px "Inter"', '700 20px "Inter"'].map(f => document.fonts.load(f)));
+  await document.fonts.ready;
   await Promise.all([...document.images].map(im => im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; })));
   window.seek = seek;
   seek(+(Q.get("t") || 0));
