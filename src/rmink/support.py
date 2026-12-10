@@ -12,8 +12,7 @@ import os
 
 DEFAULT_SUPPORT_URL = "https://buy.stripe.com/7sY4gy4b1aQo0iI0SB1sQ00"
 DEFAULT_SOURCE_URL = "https://github.com/thagvall/rmink"
-# {lang} is "en" or "sv".
-DEFAULT_DEMO_URL = "https://rmink.vercel.app/promo/rmink-promo-{lang}.mp4"
+DEFAULT_DEMO_URL = "https://rmink.vercel.app/promo/rmink-promo-sv.mp4"
 
 
 def support_url() -> str:
@@ -25,5 +24,5 @@ def source_url() -> str:
 
 
 def demo_url() -> str:
-    """URL template of the demo video; "{lang}" is replaced by en or sv."""
+    """URL of the demo video. A "{lang}" in it, from older settings, is read as sv."""
     return os.environ.get("RMINK_DEMO_URL", DEFAULT_DEMO_URL).strip()

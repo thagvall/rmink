@@ -154,9 +154,9 @@ def _metadata(name: str, now_ms: int) -> dict:
 def size_warnings(size_bytes: int) -> list[str]:
     mb = size_bytes / 1_000_000
     if size_bytes > UPLOAD_LIMIT_BYTES:
-        return [f"{mb:.1f} MB exceeds the 100 MB USB web interface limit; split the input."]
+        return [f"{mb:.1f} MB är över USB-gränssnittets gräns på 100 MB; dela upp filerna."]
     if size_bytes > UPLOAD_LIMIT_BYTES - UPLOAD_WARN_MARGIN:
-        return [f"{mb:.1f} MB is close to the 100 MB USB web interface limit."]
+        return [f"{mb:.1f} MB är nära USB-gränssnittets gräns på 100 MB."]
     return []
 
 

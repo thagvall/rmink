@@ -5,14 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>rmink: skriv för hand, rmink gör resten</title>
 <meta name="description" content="Gratis och öppen källkod. Foton blir riktiga reMarkable-pennstreck, handritningar blir digitala ritningar och arbetsböcker rättas, direkt på din platta.">
-<link rel="canonical" href="https://rmink.vercel.app/sv">
-<link rel="alternate" hreflang="en" href="https://rmink.vercel.app/">
-<link rel="alternate" hreflang="sv" href="https://rmink.vercel.app/sv">
+<link rel="canonical" href="https://rmink.vercel.app/">
 <meta property="og:type" content="website">
+<meta property="og:locale" content="sv_SE">
 <meta property="og:site_name" content="rmink">
 <meta property="og:title" content="rmink: skriv för hand, rmink gör resten">
 <meta property="og:description" content="Gratis och öppen källkod. Foton blir riktiga reMarkable-pennstreck, handritningar blir digitala ritningar och arbetsböcker rättas, direkt på din platta.">
-<meta property="og:url" content="https://rmink.vercel.app/sv">
+<meta property="og:url" content="https://rmink.vercel.app/">
 <meta property="og:image" content="https://rmink.vercel.app/og.jpg">
 <meta property="og:image:secure_url" content="https://rmink.vercel.app/og.jpg">
 <meta property="og:image:type" content="image/jpeg">
@@ -26,34 +25,14 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="/site.css">
-<script>
-(function () {
-  var q = new URLSearchParams(location.search), lang = q.get("lang"), demo = q.get("demo"), saved = null;
-  try {
-    if (lang) localStorage.setItem("rmink.lang", lang);
-    saved = localStorage.getItem("rmink.lang");
-  } catch (e) {}
-  if (false && (demo === "sv" || (demo !== "en" && lang !== "en" && saved !== "en"
-      && (saved === "sv" || navigator.language.indexOf("sv") === 0)))) {
-    q.delete("lang");
-    var s = q.toString();
-    location.replace("/sv" + (s ? "?" + s : "") + location.hash);
-  } else if (lang) {
-    q.delete("lang");
-    var t = q.toString();
-    history.replaceState(null, "", location.pathname + (t ? "?" + t : "") + location.hash);
-  }
-})();
-</script>
 </head>
 <body data-video="/promo/rmink-promo-sv.mp4" data-poster="/promo/poster-sv.jpg">
 <header class="bar"><div class="wrap">
-  <a class="brand" href="/sv">rmink</a>
+  <a class="brand" href="/">rmink</a>
   <nav>
-    <a href="/sv#abilities">Förmågor</a>
-    <a href="/sv#for">rmink för</a>
+    <a href="/#abilities">Förmågor</a>
+    <a href="/#for">rmink för</a>
     <button type="button" data-video="default">Film</button>
-    <a class="lang" href="/?lang=en" lang="en">English</a>
   </nav>
   <a class="btn primary small" href="/app">Öppna verktyget</a>
 </div></header>
@@ -189,9 +168,9 @@
   <div class="cols">
     <div><b>Verktyg</b><ul>
       <li><a href="/app">Bild till bläck</a></li>
-      <li><a href="/sketch/sv">Handritning till ritning</a></li>
-      <li><a href="/sv#claude">rmink i din egen Claude</a></li>
-      <li><a href="/sv#open">Utan molnet, och plugin</a></li>
+      <li><a href="/sketch">Handritning till ritning</a></li>
+      <li><a href="/#claude">rmink i din egen Claude</a></li>
+      <li><a href="/#open">Utan molnet, och plugin</a></li>
     </ul></div>
     <div><b>rmink för</b><ul>
       <li><a href="/skola">rmink skola</a></li>

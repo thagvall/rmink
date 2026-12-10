@@ -1,5 +1,5 @@
 // Shared by the home page, /skola and /bygg. ?demo opens the page's video, which
-// is what the links in posts rely on (/video redirects to /?demo=en).
+// is what the links in posts rely on (/video sends people on to /?demo=sv).
 (() => {
   const dialog = document.querySelector("#video-dialog");
   if (dialog) {

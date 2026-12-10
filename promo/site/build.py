@@ -1,5 +1,5 @@
-"""Build the public site pages into deploy/vercel/public: the home page in both
-languages, /skola and /bygg. Run from the repo root:
+"""Build the public site pages into deploy/vercel/public: the home page, /skola
+and /bygg, in Swedish. Run from the repo root:
 
     python promo/site/build.py            # pages
     python promo/site/build.py --images   # also the pictures, from promo/out
@@ -35,110 +35,10 @@ FONTS = """<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=IBM+Plex+Mono:wght@400;500&display=swap">"""
 ICON = """<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23222'/%3E%3Cpath d='M7 22c4-9 7-12 9-6s5 3 9-6' stroke='%23fff' stroke-width='2.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">"""
 
-# Runs before the page paints. Picks the language for / and /sv: an explicit
-# choice wins (?demo=sv from a link, ?lang= from the switch), then a saved one,
-# then the browser's.
-LANG_SCRIPT = """<script>
-(function () {
-  var q = new URLSearchParams(location.search), lang = q.get("lang"), demo = q.get("demo"), saved = null;
-  try {
-    if (lang) localStorage.setItem("rmink.lang", lang);
-    saved = localStorage.getItem("rmink.lang");
-  } catch (e) {}
-  if (%(english)s && (demo === "sv" || (demo !== "en" && lang !== "en" && saved !== "en"
-      && (saved === "sv" || navigator.language.indexOf("sv") === 0)))) {
-    q.delete("lang");
-    var s = q.toString();
-    location.replace("/sv" + (s ? "?" + s : "") + location.hash);
-  } else if (lang) {
-    q.delete("lang");
-    var t = q.toString();
-    history.replaceState(null, "", location.pathname + (t ? "?" + t : "") + location.hash);
-  }
-})();
-</script>"""
-
 TEXT = {
-    "en": {
-        "file": "home.html", "path": "/", "other": "Svenska", "other_lang": "sv", "other_href": "/sv?lang=sv",
-        "home": "/", "sketch": "/sketch", "skola": "/skola", "bygg": "/bygg",
-        "title": "rmink: write by hand, rmink does the rest",
-        "desc": "Free and open source. Photos become real reMarkable pen strokes, sketches become clean "
-                "drawings and workbooks get marked, right on your tablet.",
-        "image_alt": "rmink on a reMarkable",
-        "nav": ("What it does", "rmink for", "Video"),
-        "open_tool": "Open the tool", "copy": "Copy", "copied": "Copied", "close": "Close",
-        "h1": ("Write by hand.", "rmink does the rest."),
-        "lede": "Photos become real pen strokes, sketches become clean drawings and workbooks get marked, "
-                "right on your reMarkable. Not a picture behind your notes.",
-        "try": "Try it free", "watch": "Watch the video",
-        "free_note": "Free and open source. No account needed.",
-        "photo": "a photo", "ink": "real, editable ink on the tablet",
-        "abilities_eyebrow": "What it does",
-        "abilities_h": "Three things your pen can do with rmink",
-        "abilities_lede": "The first works in your browser right now. The other two run in your own Claude.",
-        "open_tag": "Open in your browser", "claude_tag": "With your Claude",
-        "cards": [
-            ("Image to ink", "Notes, sketches, logos and PDFs become strokes you can erase, lasso, move and "
-             "recolour, like your own handwriting.", "open", "/app", "Open the tool", "note-ink-en.png"),
-            ("Sketch to drawing", "Sketch on the tablet and get a clean drawing with dimensions, symbols and "
-             "a title block. Mark it up with the pen and the next revision comes back.",
-             "claude", "/sketch", "See the interactive demo", "bygg-r08.png"),
-            ("Workbooks", "Claude writes a linked workbook. You answer by hand, your handwriting becomes "
-             "text and the answers are marked, with the solutions on a hidden layer.",
-             "claude", "/skola", "Read more (in Swedish)", "skola-marked.png"),
-        ],
-        "also": ["Five grey-tone styles", "PDF and SVG as vectors", "Send straight to your reMarkable",
-                 "Take a photo with your phone", "Several files in one notebook"],
-        "for_eyebrow": "rmink for",
-        "for_h": "Made for a particular job",
-        "for_lede": "The same pen, aimed at one audience and one need. These are in Swedish for now, "
-                    "because their content follows Swedish school years and building rules.",
-        "audience": [
-            ("skola", "/skola", "Teachers, parents and pupils", "Practise by hand, with no screens to tap.",
-             "8 groups · 65 topics · years 1–9", "Read more (in Swedish)", "skola-answers.png"),
-            ("bygg", "/bygg", "Anyone who builds, draws or reviews small buildings",
-             "From hand sketch to drawing, in revision rounds.",
-             "33 drawing symbols · 53 review rules · 43 materials", "Read more (in Swedish)", "bygg-r00.png"),
-        ],
-        "how_eyebrow": "Image to ink",
-        "how_h": "From photo to tablet",
-        "how": [
-            ("Drop in a photo", "A photo of your notes, a sketch, a logo or a PDF. On a phone you can take the photo right there."),
-            ("See the ink", "Pick your tablet and a style. The preview shows exactly what you will get."),
-            ("Put it on the tablet", "Send it straight to reMarkable, or download the notebook and copy it over."),
-        ],
-        "claude_h": "rmink in your own Claude",
-        "claude_p": "Sketches, drawings and workbooks run in your own Claude, on your own Claude account. "
-                    "Add rmink as an MCP server in Claude Code or Claude Desktop and ask.",
-        "claude_note": "To reach your tablet you need rmapi and a reMarkable subscription, or just the USB "
-                       "cable. You run a few commands in a terminal.",
-        "open_eyebrow": "Open at both ends",
-        "usb_h": "No subscription? Use the cable",
-        "usb_p": "Sketches, drawings and workbooks have to reach your tablet and come back. That goes "
-                 "through the reMarkable Cloud, or over the USB cable: plug the tablet in, turn on its USB "
-                 "web interface and tell rmink once.",
-        "usb_note": "Over the cable rmink cannot make or move folders on the tablet. You make them there, "
-                    "and rmink names the one it needs. This is for rmink in your Claude and on the command "
-                    "line; the tool in the browser sends through the cloud or gives you a file.",
-        "plugin_h": "Bring your own parts",
-        "plugin_p": "Other packages can add to rmink: another way to reach the tablet, file formats in and "
-                    "out, commands, and tools for Claude. Content packs add symbols, materials, rules and "
-                    "workbook topics as plain text files, with no code.",
-        "plugin_docs": "How to write a plugin", "plugin_example": "See the example",
-        "foot_open": "Without the cloud, and plugins",
-        "free_h": "Free, and it stays that way",
-        "free_p": "rmink is open source under AGPL-3.0. If it saves you time, you are welcome to support it with 100 kr.",
-        "source": "Source code", "support": "Support rmink · 100 kr",
-        "foot_tools": "Tools", "foot_for": "rmink for", "foot_about": "About",
-        "foot_image": "Image to ink", "foot_sketch": "Sketch to drawing", "foot_video": "Watch the video",
-        "devices": "Tested on reMarkable 2. Paper Pro, Paper Pure and Move are in beta.",
-        "legal": "rmink is free software (AGPL-3.0). Not affiliated with or endorsed by reMarkable AS.",
-        "video": "/promo/rmink-promo-en.mp4", "poster": "/promo/poster-en.jpg",
-    },
     "sv": {
-        "file": "home-sv.html", "path": "/sv", "other": "English", "other_lang": "en", "other_href": "/?lang=en",
-        "home": "/sv", "sketch": "/sketch/sv", "skola": "/skola", "bygg": "/bygg",
+        "file": "home-sv.html", "path": "/",
+        "home": "/", "sketch": "/sketch", "skola": "/skola", "bygg": "/bygg",
         "title": "rmink: skriv för hand, rmink gör resten",
         "desc": "Gratis och öppen källkod. Foton blir riktiga reMarkable-pennstreck, handritningar blir digitala "
                 "ritningar och arbetsböcker rättas, direkt på din platta.",
@@ -218,16 +118,17 @@ def e(text: str) -> str:
     return html.escape(text, quote=True)
 
 
-def head(t: dict, *, lang: str, title: str, desc: str, path: str, image: str, extra: str = "") -> str:
+def head(t: dict, *, title: str, desc: str, path: str, image: str) -> str:
     return f"""<!doctype html>
-<html lang="{lang}">
+<html lang="sv">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{e(title)}</title>
 <meta name="description" content="{e(desc)}">
 <link rel="canonical" href="{SITE}{path}">
-{extra}<meta property="og:type" content="website">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="sv_SE">
 <meta property="og:site_name" content="rmink">
 <meta property="og:title" content="{e(title)}">
 <meta property="og:description" content="{e(desc)}">
@@ -246,17 +147,13 @@ def head(t: dict, *, lang: str, title: str, desc: str, path: str, image: str, ex
 """
 
 
-def bar(t: dict, lang_link: bool = True) -> str:
-    switch = (
-        f'<a class="lang" href="{t["other_href"]}" lang="{t["other_lang"]}">{t["other"]}</a>' if lang_link else ""
-    )
+def bar(t: dict) -> str:
     return f"""<header class="bar"><div class="wrap">
   <a class="brand" href="{t["home"]}">rmink</a>
   <nav>
     <a href="{t["home"]}#abilities">{t["nav"][0]}</a>
     <a href="{t["home"]}#for">{t["nav"][1]}</a>
     <button type="button" data-video="default">{t["nav"][2]}</button>
-    {switch}
   </nav>
   <a class="btn primary small" href="/app">{t["open_tool"]}</a>
 </div></header>
@@ -310,12 +207,8 @@ def cmd(t: dict, command: str) -> str:
     )
 
 
-def home(lang: str) -> str:
-    t = TEXT[lang]
-    alternate = (
-        f'<link rel="alternate" hreflang="en" href="{SITE}/">\n'
-        f'<link rel="alternate" hreflang="sv" href="{SITE}/sv">\n'
-    )
+def home() -> str:
+    t = TEXT["sv"]
     cards = "\n".join(
         f"""    <article class="card">
       <div class="sheet"><img src="/home/{img}" alt="" loading="lazy" width="800" height="1067"></div>
@@ -342,10 +235,8 @@ def home(lang: str) -> str:
     also = "".join(f"<li>{x}</li>" for x in t["also"])
     how = "\n".join(f"    <li><h3>{a}</h3><p>{b}</p></li>" for a, b in t["how"])
     return (
-        head(t, lang=lang, title=t["title"], desc=t["desc"], path=t["path"], image="/og.jpg", extra=alternate)
-        + LANG_SCRIPT % {"english": "true" if lang == "en" else "false"}
-        + f"""
-</head>
+        head(t, title=t["title"], desc=t["desc"], path=t["path"], image="/og.jpg")
+        + f"""</head>
 <body data-video="{t["video"]}" data-poster="{t["poster"]}">
 {bar(t)}
 <main>
@@ -360,8 +251,8 @@ def home(lang: str) -> str:
     <p class="note">{t["free_note"]}</p>
   </div>
   <figure class="stack">
-    <img class="photo" src="/home/note-photo-{lang}.jpg" alt="{t["photo"]}" width="480" height="600">
-    <div class="tablet"><img src="/home/note-ink-{lang}.png" alt="{t["ink"]}" width="800" height="1067"></div>
+    <img class="photo" src="/home/note-photo-sv.jpg" alt="{t["photo"]}" width="480" height="600">
+    <div class="tablet"><img src="/home/note-ink-sv.png" alt="{t["ink"]}" width="800" height="1067"></div>
   </figure>
 </div></section>
 
@@ -469,10 +360,10 @@ def vertical(*, path: str, title: str, desc: str, eyebrow: str, h1: tuple[str, s
              folder: str, video: str, watch: str, steps: str, steps_h: str, body: str, image: str) -> str:  # fmt: skip
     t = dict(TEXT["sv"])
     return (
-        head(t, lang="sv", title=title, desc=desc, path=path, image=image)
+        head(t, title=title, desc=desc, path=path, image=image)
         + f"""</head>
 <body data-video="/promo/{folder}/{video}.mp4" data-poster="/promo/{folder}/poster.jpg">
-{bar(t, lang_link=False)}
+{bar(t)}
 <main>
 <section class="hero"><div class="wrap">
   <div class="text">
@@ -574,7 +465,7 @@ def bygg() -> str:
     <div><b>33 ritsymboler</b><span>Även handritade varianter känns igen.</span></div>
   </div>
   <p class="warn" style="margin-top:28px">Ritningarna är ett underlag, inte konstruktionshandlingar. Konstruktör och kommun har sista ordet.</p>
-  <p style="margin-top:20px"><a href="/sketch/sv">Prova den interaktiva demon →</a></p>
+  <p style="margin-top:20px"><a href="/sketch">Prova den interaktiva demon →</a></p>
 </div></section>
 """
         + get_started(
@@ -612,11 +503,10 @@ def images() -> None:
         # A few greys are enough for black ink on white, and far smaller.
         im.quantize(32).save(dest / name, optimize=True)
 
-    for lang in ("en", "sv"):
-        page(OUT / f"note-{lang}-preview.png", f"note-ink-{lang}.png")
-        photo = Image.open(OUT / f"note-{lang}.jpg").convert("RGB")
-        photo.thumbnail((480, 600))
-        photo.save(dest / f"note-photo-{lang}.jpg", quality=82, optimize=True)
+    page(OUT / "note-sv-preview.png", "note-ink-sv.png")
+    photo = Image.open(OUT / "note-sv.jpg").convert("RGB")
+    photo.thumbnail((480, 600))
+    photo.save(dest / "note-photo-sv.jpg", quality=82, optimize=True)
     for src, name in {
         "bygg/r00-p01.png": "bygg-r00.png",
         "bygg/r01-p01.png": "bygg-r01.png",
@@ -634,8 +524,7 @@ def main() -> None:
     if "--images" in sys.argv:
         images()
     pages = {
-        "home.html": home("en"),
-        "home-sv.html": home("sv"),
+        "home-sv.html": home(),
         "skola.html": skola(),
         "bygg.html": bygg(),
     }

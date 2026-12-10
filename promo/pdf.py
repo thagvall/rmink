@@ -78,7 +78,7 @@ VIDEO = [
         Step("3 · Välj din platta", "reMarkable 2, Paper Pure, Paper Pro eller Paper Pro Move. Plattan avgör sidans storlek och om färgerna behålls: Paper Pro och Move visar färg, rm2 och Pure gråskala.", t=19),
         Step("4 · Ladda ner anteckningsboken", "Du får en .rmdoc, en vanlig reMarkable-anteckningsbok. Den hamnar i Hämtade filer.", t=21),
         Step("5 · Ladda upp till plattan via USB", "Anslut plattan med kabel och öppna USB-webbgränssnittet. Dra in filen, så ligger anteckningsboken bland dina andra.",
-             ["Send to reMarkable i webbappen skickar den också direkt via molnet."], t=27),
+             ["Skicka till reMarkable i webbappen skickar den också direkt via molnet."], t=27),
         Step("… eller dra in den i reMarkable-appen", "Filen går lika bra att dra in i reMarkables egen app på datorn. Den synkar sedan till plattan.", t=31),
     ]),
     Chapter("redigera", "Redigera på plattan", [
@@ -422,7 +422,7 @@ def main() -> None:
         meta = Meta(
             "bild till bläck", "Från bild till<br>reMarkable-bläck",
             "Foton av handskrift, handritningar, logotyper, porträtt och PDF:er blir riktiga pennstreck som går att sudda, flytta och färga om. Del 1 följer demovideon steg för steg, och del 2 visar konturerna och skuggstilarna i full storlek.",
-            [frames[3], frames[11]], '<a href="https://rmink.vercel.app/video/sv">videon</a>', "Bilderna i del 2 är rminks riktiga utdata.",
+            [frames[3], frames[11]], '<a href="https://rmink.vercel.app/video">videon</a>', "Bilderna i del 2 är rminks riktiga utdata.",
         )
         doc.write_text(build(parts, frames, version, meta))
         subprocess.run(

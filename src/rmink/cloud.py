@@ -109,7 +109,7 @@ def _cold(home: Path) -> bool:
 def _run(args: list[str], home: Path, stdin: str | None = None) -> subprocess.CompletedProcess:
     exe = find_rmapi()
     if not exe:
-        raise CloudError("rmapi is not installed on this server")
+        raise CloudError("rmapi är inte installerat på den här servern")
     try:
         return subprocess.run(
             [exe, *args],
@@ -121,7 +121,7 @@ def _run(args: list[str], home: Path, stdin: str | None = None) -> subprocess.Co
             timeout=_COLD_TIMEOUT_S if _cold(home) else _TIMEOUT_S,
         )
     except subprocess.TimeoutExpired as e:
-        raise CloudError("reMarkable Cloud did not answer in time; try again") from e
+        raise CloudError("reMarkable Cloud svarade inte i tid; försök igen") from e
 
 
 def _message(proc: subprocess.CompletedProcess) -> str:
@@ -142,14 +142,14 @@ def connect(code: str) -> str:
     """Register this app with the user's account; returns the device token."""
     code = code.strip().lower()
     if not _CODE.match(code):
-        raise ValueError("The one-time code has 8 characters; get one at " + CONNECT_URL)
+        raise ValueError("Engångskoden har 8 tecken; hämta en på " + CONNECT_URL)
     with tempfile.TemporaryDirectory(prefix="rmink-cloud-") as tmp:
         home = Path(tmp)
         proc = _run(["ls", "/"], home, stdin=code + "\n")
         conf = home / "rmapi.conf"
         token = _read_token(conf) if conf.exists() else None
         if proc.returncode != 0 or not token:
-            raise CloudAuthError("reMarkable did not accept the code; get a new one and try again")
+            raise CloudAuthError("reMarkable godtog inte koden; hämta en ny och försök igen")
         return token
 
 
@@ -158,7 +158,7 @@ def _session(device_token: str) -> Iterator[Path]:
     """A temp rmapi home holding only this token, whose cache dir links to the
     token's lasting one, used by one rmapi run at a time."""
     if not _TOKEN.match(device_token or ""):
-        raise CloudAuthError("Not connected to reMarkable")
+        raise CloudAuthError("Inte ansluten till reMarkable")
     with tempfile.TemporaryDirectory(prefix="rmink-cloud-") as tmp:
         home = Path(tmp)
         (home / "rmapi.conf").write_text(f"devicetoken: {device_token}\n", encoding="utf-8")
@@ -218,7 +218,7 @@ def _locked(cache: Path) -> Iterator[None]:
 def _check_auth(proc: subprocess.CompletedProcess) -> None:
     output = proc.stdout + proc.stderr
     if "missing token" in output or "Unauthorized" in output:
-        raise CloudAuthError("The reMarkable connection has expired; connect again")
+        raise CloudAuthError("Anslutningen till reMarkable har gått ut; anslut igen")
 
 
 def _failed(proc: subprocess.CompletedProcess) -> bool:
@@ -240,8 +240,8 @@ def ls(device_token: str, path: str = "/") -> list[Entry]:
     _check_auth(proc)
     if proc.returncode != 0:
         if _missing(proc):
-            raise CloudNotFoundError(f'"{path}" does not exist')
-        raise CloudError("Listing failed: " + _message(proc))
+            raise CloudNotFoundError(f'"{path}" finns inte')
+        raise CloudError("Det gick inte att lista innehållet: " + _message(proc))
     entries = []
     for line in proc.stdout.splitlines():
         # rmapi prints "[d]\tname" for folders and "[f]\tname" for documents.
@@ -260,7 +260,7 @@ def get(device_token: str, path: str) -> bytes:
         # are the same archive layout.
         files = [f for f in home.iterdir() if f.suffix in (".rmdoc", ".zip")]
         if proc.returncode != 0 or not files:
-            raise CloudError(f'Could not download "{path}": ' + _message(proc))
+            raise CloudError(f'Det gick inte att hämta "{path}": ' + _message(proc))
         return max(files, key=lambda f: f.stat().st_mtime).read_bytes()
 
 
@@ -284,7 +284,7 @@ def put(
                 return upload.stem
             except CloudExistsError:
                 upload = upload.rename(upload.with_name(f"{stem}_{n}{path.suffix}"))
-    raise CloudExistsError(f'Too many notebooks named "{stem}"; pick another name')
+    raise CloudExistsError(f'För många anteckningsböcker heter "{stem}"; välj ett annat namn')
 
 
 def _without_thumbnails(src: Path, dst: Path) -> None:
@@ -303,10 +303,10 @@ def _put_once(path: Path, home: Path, folder: str = "/") -> None:
     if "already exists" in proc.stdout + proc.stderr:
         raise CloudExistsError(path.stem)
     if _missing(proc):
-        raise CloudNotFoundError(f'The folder "{folder}" does not exist')
+        raise CloudNotFoundError(f'Mappen "{folder}" finns inte')
     # rmapi reports some command errors on stderr but still exits 0.
     if proc.returncode != 0 or "OK" not in proc.stdout:
-        raise CloudError("Upload failed: " + _message(proc))
+        raise CloudError("Uppladdningen misslyckades: " + _message(proc))
 
 
 def mkdir(device_token: str, path: str) -> None:
@@ -318,7 +318,7 @@ def mkdir(device_token: str, path: str) -> None:
     if "already exists" in proc.stdout + proc.stderr:
         return
     if _failed(proc):
-        raise CloudError(f'Could not create "{path}": ' + _message(proc))
+        raise CloudError(f'Det gick inte att skapa "{path}": ' + _message(proc))
 
 
 def mv(device_token: str, src: str, dst: str) -> None:
@@ -330,7 +330,7 @@ def mv(device_token: str, src: str, dst: str) -> None:
     if "already exists" in proc.stdout + proc.stderr:
         raise CloudExistsError(dst)
     if _failed(proc):
-        raise CloudError(f'Could not move "{src}": ' + _message(proc))
+        raise CloudError(f'Det gick inte att flytta "{src}": ' + _message(proc))
 
 
 def rmdir(device_token: str, path: str) -> None:
@@ -340,7 +340,7 @@ def rmdir(device_token: str, path: str) -> None:
         proc = _run(["-ni", "rm", path], home)
     _check_auth(proc)
     if _failed(proc):
-        raise CloudError(f'Could not remove "{path}": ' + _message(proc))
+        raise CloudError(f'Det gick inte att ta bort "{path}": ' + _message(proc))
 
 
 def _read_token(conf: Path) -> str | None:

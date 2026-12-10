@@ -381,7 +381,7 @@ footer { color: var(--muted); font-size: 0.86rem; border-top: 1px solid var(--ru
       <span class="eyebrow">Scenario 6 · delvis byggt</span>
       <h2>Pappersritning via mobilen</h2>
       <p>Alla har inte plattan med sig. En handritning på papper från ett möte fotas med mobilen i webbappen och går in i samma tolkning som handritningarna från plattan. Den rena ritningen hamnar på plattan, och därifrån fortsätter omgångarna som vanligt.</p>
-      <p class="concept"><b>Delvis byggt.</b> Kameraknappen, fotokonverteringen och Send to reMarkable finns redan i webbappen, och bläcket nedan kommer från just den konverteringen. Tolkningen till en digital ritning finns i dag via Claude och MCP. I webbappen är den fas 2.</p>
+      <p class="concept"><b>Delvis byggt.</b> Kameraknappen, fotokonverteringen och Skicka till reMarkable finns redan i webbappen, och bläcket nedan kommer från just den konverteringen. Tolkningen till en digital ritning finns i dag via Claude och MCP. I webbappen är den fas 2.</p>
     </div>
     <div class="duo phone-duo">
       <div>
@@ -966,8 +966,8 @@ const STEPS4 = [
   },
   {
     title: "Fota i webbappen", chip: "Fota", actors: ["phone"],
-    doc: [["rmink.vercel.app", "Take a photo"], ["Plattan", "ingen anteckningsbok än"]],
-    text: "I rmink på mobilen trycker du på “Take a photo”. Bilden hamnar i fillistan med datum och tid som namn, precis som i dag.",
+    doc: [["rmink.vercel.app", "Ta ett foto"], ["Plattan", "ingen anteckningsbok än"]],
+    text: "I rmink på mobilen trycker du på “Ta ett foto”. Bilden hamnar i fillistan med datum och tid som namn, precis som i dag.",
     run() { phone(this, "Photo 2026-10-27 14.12.jpg"); },
     detail: () => row("finns", "<b>Kameraknappen</b> <span>· i webbappen sedan 2.1.1</span>", "plain"),
   },
@@ -1003,7 +1003,7 @@ const STEPS4 = [
     doc: [["rmink.vercel.app", "Förhandsvisning"], ["Förråd r1 · sida 1", "Ritning r1 · Kommentarer"]],
     text: "Fotot var taget lite snett, men linjerna rätas upp och hörnen sätts ihop. Dörren får sin slagbåge, fönstret sin dubbellinje, och taklutningen följer med som text. Måtten kontrolleras mot varandra som vanligt.",
     run(a) {
-      phone(this, "Send to reMarkable", { dim: true });
+      phone(this, "Skicka till reMarkable", { dim: true });
       this.set(this.L.ink, a ? 0.15 : 0, "show");
       if (a) this.later(() => this.set(this.L.ink, 0, "show"), 2400);
       this.set(this.L.clean.cur, 1, a ? "draw" : "show", 2800);
@@ -1015,7 +1015,7 @@ const STEPS4 = [
     doc: [["rmink.vercel.app", "Skickad"], ["Förråd r1 · sida 1", "Ritning r1 · Kommentarer"]],
     text: "Ritningen landar på plattan. Därifrån går det som handritningarna från plattan: markera, få nästa revision, prova varianter eller gör ett nedslag.",
     run() { phone(this, "Skickad till reMarkable ✓"); this.set(this.L.clean.cur, 1, "show"); },
-    detail: () => row("finns", "<b>Send to reMarkable</b> <span>· i webbappen sedan 2.2.0</span>", "plain")
+    detail: () => row("finns", "<b>Skicka till reMarkable</b> <span>· i webbappen sedan 2.2.0</span>", "plain")
       + row("nästa", '<b>Granskningsrunda</b> <span>· <a href="#flode">som i demon överst</a></span>', "plain"),
   },
 ];

@@ -1,31 +1,9 @@
 # Facebook posts for rmink
 
-Attach `out/rmink-promo-en.mp4` (or `-sv`) and use `out/cover-en.png` as the
+Attach `out/rmink-promo-sv-4x5-tommy.mp4` and use `out/cover-sv.png` as the
 thumbnail when the group allows it. Read each group's rules first. Many
 reMarkable groups only allow self-promotion on certain days or in a pinned
 thread.
-
----
-
-## English
-
-I made a free tool that turns photos of handwritten notes into **real, editable
-reMarkable ink**, not a picture behind your notes ✍️
-
-📸 Snap your paper notes, a sketch, a whiteboard, a portrait, a logo or a PDF
-➡️ rmink traces it into native pen strokes
-📲 Copy the notebook to your tablet, then erase, lasso, move and recolour like your own writing
-
-✅ Free, nothing to install: https://rmink.vercel.app
-✅ Open source: https://github.com/thagvall/rmink
-✅ Tested on reMarkable 2. Paper Pro, Move and Pure are in beta, so I'd love to hear how it works on yours!
-
-If it saves you time, you can support the project with 100 kr (~€9) ♥
-https://buy.stripe.com/7sY4gy4b1aQo0iI0SB1sQ00
-
-Feedback and ideas are very welcome. Tell me what you'd like to convert!
-
-*(rmink is an independent hobby project, not affiliated with reMarkable AS.)*
 
 ---
 
@@ -63,11 +41,10 @@ Tips och idéer tas tacksamt emot. Vad vill du konvertera?
 
 # LinkedIn
 
-Video page with link preview: https://rmink.vercel.app/video (English) and
-https://rmink.vercel.app/video/sv (Swedish).
+Video page with link preview: https://rmink.vercel.app/video
 
 **Two ways to post:**
-- **Most reach:** upload `out/rmink-promo-sv.mp4` (or `-en`) natively as a video,
+- **Most reach:** upload `out/rmink-promo-sv-4x5-tommy.mp4` natively as a video,
   with `out/cover-sv.png` as the thumbnail, and put the link in the first comment.
   LinkedIn shows posts with external links to fewer people.
 - **Simplest:** paste the /video link into the post. LinkedIn shows the preview
@@ -89,28 +66,7 @@ Det fungerar också med Claude: lägg till rmink som MCP-server, och be Claude g
 
 Det är gratis och öppen källkod. Testat på reMarkable 2. Paper Pro, Move och Pure är i beta, så berätta gärna hur det fungerar på din!
 
-🎬 Se demon (100 s): https://rmink.vercel.app/video/sv
+🎬 Se demon (84 s): https://rmink.vercel.app/video
 💻 Källkod: https://github.com/thagvall/rmink
 
 #reMarkable #OpenSource #Python #AI #Claude #Produktivitet
-
-## English
-
-I write a lot by hand, but my notes always ended up as flat pictures on my reMarkable. So I built a tool that turns them into real ink. ✍️
-
-**rmink** turns a photo of notes, a sketch, a portrait or a PDF into native reMarkable pen strokes. Not a picture behind your text: strokes you can erase, lasso, move, resize and draw on, just like your own handwriting.
-
-How it works:
-📸 Drop a photo on rmink.vercel.app
-👀 See the ink instantly and pick your tablet
-⬇️ Download the notebook
-🔌 Copy it over USB or drag it into the reMarkable app
-
-It also works with Claude: add rmink as an MCP server and ask Claude to turn a photo into a notebook.
-
-It's free and open source. Tested on reMarkable 2. Paper Pro, Move and Pure are in beta, so I'd love to hear how it works on yours!
-
-🎬 Watch the demo (100 s): https://rmink.vercel.app/video
-💻 Source: https://github.com/thagvall/rmink
-
-#reMarkable #OpenSource #Python #AI #Claude #Productivity

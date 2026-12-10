@@ -165,7 +165,7 @@ body {
 <div id="intro"><img src="../brand/hegwaldr-lockup-color-dark.svg" alt="Hegwaldr"><div class="by"></div><div class="slogan"></div></div>
 <script>
 const Q = new URLSearchParams(location.search);
-const LANG = Q.get("lang") === "en" ? "en" : "sv";
+const LANG = "sv";
 const W = +(Q.get("w") || 1920), H = +(Q.get("h") || 1080);
 const LAND = W > H;
 document.documentElement.lang = LANG;
@@ -233,50 +233,8 @@ const TX = {
     mini3: ["Geometri åk 6", "Omkretsen av en kvadrat med sidan 5 cm:", "20 cm"], mini3k: "math",
     synced: "synkad",
   },
-  en: {
-    ch: ["Subjects", "Create", "Write", "Hand in", "Marked", "Results", "Mistakes", "Answers"],
-    intro_t: "rmink school", intro_b: "Workbooks on your reMarkable. Claude writes them, the pupil answers by hand, rmink marks them.",
-    subj_t: "Maths, Swedish\nand English", subj_b: "Ready-made topics for years 1–9, each group in its own folder on the tablet.",
-    math: "Maths", sv: "Swedish", en: "English", grade: "Year",
-    g_math: ["Addition", "Fractions", "Percent", "Multiplication", "Geometry"], g_sv: ["Grammar", "Spelling"], g_en: ["Vocabulary"],
-    wp_t: "Maths from\neveryday life", wp_b: "Word problems are about things pupils know. The pupil shows the working, and rmink marks both the answer and the method.",
-    wp_wb: "Multiplication, year 4", wp_sec: "2 · Word problems", wp_how: "Read the problem carefully and show how you work it out.",
-    wp_q: "Class 4B are baking buns for the end of term. One batch makes 16 buns. There are 23 pupils and 2 teachers, and everyone gets 2 buns. How many batches do they need?",
-    wp_a: ["23 + 2 = 25", "25 · 2 = 50 buns", "3 batches = 48, too few", "Answer: 4 batches"],
-    wp_next: "Mira has 120 kr. She buys 3 cinema tickets at 35 kr each. How much is left?",
-    create_t: "Pick subject,\ntopic and year", create_b: "At rmink.vercel.app/rounds, on your phone or computer. Claude writes the test and rmink sends it to the tablet.",
-    write_t: "The pupil writes\nby hand", write_b: "Tick the multiple-choice boxes and write in the answer boxes. No keyboards, no screens to tap.",
-    send_t: "Hand it in\nwith one tap", send_b: "The tablet syncs. Tap Run next round and rmink fetches the pages.",
-    s1: "Fetching the pages from reMarkable", s2: "Reading crosses and handwriting", s3: "Marking against the answers", s4: "Sending r02 to the tablet",
-    graded_t: "Answers become\ntext and get marked", graded_b: "Claude copies exactly what the pupil wrote and marks every answer against the key.",
-    wrong_t: "When an answer\nis wrong", wrong_b: "rmink never fixes the spelling for the pupil. The answer is marked Wrong, a short comment explains and the key shows the right answer.",
-    res_t: "All results\nin one place", res_b: "A results page at the end: the score in total and per question. Every row links to its question.",
-    facit_t: "Show the answers", facit_b: "The answers sit on a hidden layer. In a test they arrive after marking, in practice they are there from the start.",
-    end_t: "Write by hand.\nrmink marks it.", end_s: "Free and open source",
-    by: "by", slogan: "Carved to last.",
-    wb: "Spelling, year 3", sec1: "1 · Double letters", sec1_t: "Short vowel: two consonants (katt). Long vowel: one (tak).",
-    x1: "It is hot and the ice-cream van is here.", x2: "Grandma's new pet purrs on the sofa.", x3: "It is pouring, but inside it is dry.", x4: "In June the whole class was on stage.",
-    q1: "Which word fits? Jag vill ha en ... med jordgubbssmak.", q1k: "Choose one", q1a: "glas", q1b: "glass",
-    q2: "An animal that says miaow: en k _ _ _.", q3: "It keeps the rain off the house: ett t _ _.", q4: "ng or nk? Vi sjö _ _ en sång.",
-    a2: "katt", a3: "tak", a3w: "takk", a4: "boll",
-    f1: "B: GLASS – SHORT A, TWO S", f2: "KATT – SHORT A, TWO T", f3: "TAK – LONG A, ONE K", f4: "SJÖNG – NG SOUND",
-    ok: "Right", bad: "Wrong", c3: "Long a: only one k, tak.",
-    toc: "Contents", toc1: "Double letters", toc2: "The ng and j sounds", toc3: "Correct the text", res: "Results",
-    mode_test: "TEST", cover_sub: "Swedish · Spelling · 4 questions", how: "Write your answers in the boxes. Tick the box of the choice you pick.",
-    back: "<< Contents", next: "Next >>", page: "page",
-    rs_big: "4 of 4 points", rs_pct: "100 %", ans: "Answer",
-    new_wb: "New workbook", f_skola: "School", f_mom: "Topic", f_grade: "Year", f_facit: "Answers",
-    v_skola: "Swedish: Spelling", v_mom: "Mix all topics", v_grade: "3", v_facit: "Test: answers after marking",
-    b_create: "Create workbook", writing: "Claude is writing the test…", sent: "Sent to", run: "Run next round",
-    card_meta: "Test · 4 of 4 questions answered", card_done: "r02 · 4 of 4 p", head: "SCHOOL · SWEDISH · SPELLING",
-    layers: "Layers", layer1: "Layer 1",
-    mini1: ["Fractions, year 5", "Simplify as far as you can: 6/8 =", "3/4"],
-    mini2: ["Grammar, year 4", "Past tense: Hon springer hem.", "sprang"],
-    mini3: ["Vocabulary, year 5", "Write the number in words: 14", "fourteen"], mini3k: "en",
-    synced: "synced",
-  },
 };
-const T = { ...TX.sv, ...TX[LANG] };
+const T = TX.sv;
 
 /* ---------- helpers ---------- */
 const NS = "http://www.w3.org/2000/svg";

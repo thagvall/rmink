@@ -275,7 +275,7 @@ def render(
     device = get_device(opts.device)
     vector = {".pdf", ".svg"} | plugin_suffixes()
     if opts.mode == Mode.vector and any(p.suffix.lower() not in vector for p in inputs):
-        raise ValueError("--mode vector only works for PDF and SVG inputs")
+        raise ValueError("Läget vektor fungerar bara för PDF och SVG")
 
     sources: list[Source] = []
     for path in inputs:
@@ -283,13 +283,13 @@ def render(
             raise FileNotFoundError(path)
         sources.extend(load(path, opts.mode.value, opts.pages))
     if not sources:
-        raise ValueError("No pages to convert")
+        raise ValueError("Inga sidor att omvandla")
 
     warnings = [w for s in sources for w in s.warnings]
     if not device.verified:
         warnings.append(
-            f"{device.name}: coordinate scale is not yet verified on hardware; "
-            "print `rmink calibrate` and check the ruler."
+            f"{device.name}: skalan är ännu inte kontrollerad på en riktig platta; "
+            "skriv ut `rmink calibrate` och mät mot linjalen."
         )
 
     uuids = UuidFactory(opts.seed)
@@ -300,7 +300,7 @@ def render(
         log.info("Converting %s", src.label)
         page = source_to_page(src, device, opts, cache)
         if not page.strokes:
-            warnings.append(f"{src.label}: no ink found")
+            warnings.append(f"{src.label}: inget bläck hittades")
         doc.pages.append(page)
         if write:
             data = write_page(page, device, author)
@@ -310,7 +310,7 @@ def render(
             images.append(render_lines(page_lines(page, device), device, page.height))
         labels.append(src.label)
         if isinstance(src, RasterSource) and opts.fit == Fit.none and not src.dpi:
-            warnings.append(f"{src.label}: image has no DPI; assumed 1 px = 1 device px")
+            warnings.append(f"{src.label}: bilden saknar DPI; 1 px räknas som 1 px på plattan")
     return Rendered(doc, labels, rm_pages, images, warnings, device, uuids, author)
 
 

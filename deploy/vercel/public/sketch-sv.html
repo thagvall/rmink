@@ -5,22 +5,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>rmink: från handritning till digital ritning</title>
 <meta name="description" content="Rita en 2D-ritning på din reMarkable, få tillbaka en digital ritning och markera den i omgångar. En interaktiv demo och en video på 2,5 minuter. Gratis och öppen källkod.">
-<link rel="canonical" href="https://rmink.vercel.app/sketch/sv">
-<link rel="alternate" hreflang="en" href="https://rmink.vercel.app/sketch">
-<link rel="alternate" hreflang="sv" href="https://rmink.vercel.app/sketch/sv">
+<link rel="canonical" href="https://rmink.vercel.app/sketch">
 <meta property="og:type" content="website">
+<meta property="og:locale" content="sv_SE">
 <meta property="og:site_name" content="rmink">
 <meta property="og:title" content="rmink: från handritning till digital ritning">
 <meta property="og:description" content="Rita en 2D-ritning på din reMarkable, få tillbaka en digital ritning och markera den i omgångar. En interaktiv demo och en video på 2,5 minuter. Gratis och öppen källkod.">
-<meta property="og:url" content="https://rmink.vercel.app/sketch/sv">
-<meta property="og:image" content="https://rmink.vercel.app/promo/sketch/og-sv-8b11e51d.jpg">
-<meta property="og:image:secure_url" content="https://rmink.vercel.app/promo/sketch/og-sv-8b11e51d.jpg">
+<meta property="og:url" content="https://rmink.vercel.app/sketch">
+<meta property="og:image" content="https://rmink.vercel.app/promo/sketch/og-sv-ef1be9e1.jpg">
+<meta property="og:image:secure_url" content="https://rmink.vercel.app/promo/sketch/og-sv-ef1be9e1.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="627">
 <meta property="og:image:alt" content="rmink: från handritning till digital ritning">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://rmink.vercel.app/promo/sketch/og-sv-8b11e51d.jpg">
+<meta name="twitter:image" content="https://rmink.vercel.app/promo/sketch/og-sv-ef1be9e1.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -251,13 +250,9 @@ img { max-width: 100%; }
 .videos { display: grid; gap: 10px; }
 .videos .links { display: flex; flex-wrap: wrap; gap: 8px 22px; }
 .videos a { color: var(--accent); }
-.videos span { color: var(--muted); }
 #demo { border: 0; padding: 12px; background: #111; border-radius: 16px; width: min(94vw, calc((92vh - 52px) * .8)); }
 #demo::backdrop { background: rgb(0 0 0 / .72); }
 #demo .vbar2 { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; }
-#demo .seg { background: rgb(255 255 255 / .14); border: 0; }
-#demo .seg button { color: #fff; }
-#demo .seg button[aria-pressed="true"] { background: #fff; color: #111; }
 #demo .close { background: rgb(255 255 255 / .14); color: #fff; border: 0; border-radius: 999px; width: 40px; height: 40px; font-size: 22px; cursor: pointer; }
 #demo video { display: block; width: 100%; aspect-ratio: 4 / 5; background: #000; border-radius: 12px; }
 </style>
@@ -269,12 +264,11 @@ img { max-width: 100%; }
   <header>
 
     <div class="sitebar">
-      <a class="home" href="/sv">rmink</a>
+      <a class="home" href="/">rmink</a>
       <nav>
         <a href="/app">Bild till bläck</a>
         <a href="/skola">rmink skola</a>
         <a href="/bygg">rmink bygg</a>
-        <a href="/sketch" lang="en">English</a>
         <button class="btn primary" type="button" id="watch">▶ Se videon</button>
       </nav>
     </div>
@@ -437,7 +431,7 @@ img { max-width: 100%; }
       <span class="eyebrow">Scenario 6 · delvis byggt</span>
       <h2>Pappersritning via mobilen</h2>
       <p>Alla har inte plattan med sig. En handritning på papper från ett möte fotas med mobilen i webbappen och går in i samma tolkning som handritningarna från plattan. Den rena ritningen hamnar på plattan, och därifrån fortsätter omgångarna som vanligt.</p>
-      <p class="concept"><b>Delvis byggt.</b> Kameraknappen, fotokonverteringen och Send to reMarkable finns redan i webbappen, och bläcket nedan kommer från just den konverteringen. Tolkningen till en digital ritning finns i dag via Claude och MCP. I webbappen är den fas 2.</p>
+      <p class="concept"><b>Delvis byggt.</b> Kameraknappen, fotokonverteringen och Skicka till reMarkable finns redan i webbappen, och bläcket nedan kommer från just den konverteringen. Tolkningen till en digital ritning finns i dag via Claude och MCP. I webbappen är den fas 2.</p>
     </div>
     <div class="duo phone-duo">
       <div>
@@ -577,14 +571,8 @@ img { max-width: 100%; }
   <section class="videos" id="videor">
     <h3>Videor</h3>
     <div class="links">
-      <span>4:5 för mobil och flöden:</span>
-      <a href="/promo/sketch/rmink-sketch-sv-4x5.mp4">Svenska</a>
-      <a href="/promo/sketch/rmink-sketch-en-4x5.mp4">English</a>
-    </div>
-    <div class="links">
-      <span>16:9 för skärm och möten:</span>
-      <a href="/promo/sketch/rmink-sketch-sv-16x9.mp4">Svenska</a>
-      <a href="/promo/sketch/rmink-sketch-en-16x9.mp4">English</a>
+      <a href="/promo/sketch/rmink-sketch-sv-4x5.mp4">Stående, 4:5, för mobil och flöden</a>
+      <a href="/promo/sketch/rmink-sketch-sv-16x9.mp4">Liggande, 16:9, för skärm och möten</a>
     </div>
   </section>
 
@@ -1037,8 +1025,8 @@ const STEPS4 = [
   },
   {
     title: "Fota i webbappen", chip: "Fota", actors: ["phone"],
-    doc: [["rmink.vercel.app", "Take a photo"], ["Plattan", "ingen anteckningsbok än"]],
-    text: "I rmink på mobilen trycker du på “Take a photo”. Bilden hamnar i fillistan med datum och tid som namn, precis som i dag.",
+    doc: [["rmink.vercel.app", "Ta ett foto"], ["Plattan", "ingen anteckningsbok än"]],
+    text: "I rmink på mobilen trycker du på “Ta ett foto”. Bilden hamnar i fillistan med datum och tid som namn, precis som i dag.",
     run() { phone(this, "Photo 2026-10-27 14.12.jpg"); },
     detail: () => row("finns", "<b>Kameraknappen</b> <span>· i webbappen sedan 2.1.1</span>", "plain"),
   },
@@ -1074,7 +1062,7 @@ const STEPS4 = [
     doc: [["rmink.vercel.app", "Förhandsvisning"], ["Förråd r1 · sida 1", "Ritning r1 · Kommentarer"]],
     text: "Fotot var taget lite snett, men linjerna rätas upp och hörnen sätts ihop. Dörren får sin slagbåge, fönstret sin dubbellinje, och taklutningen följer med som text. Måtten kontrolleras mot varandra som vanligt.",
     run(a) {
-      phone(this, "Send to reMarkable", { dim: true });
+      phone(this, "Skicka till reMarkable", { dim: true });
       this.set(this.L.ink, a ? 0.15 : 0, "show");
       if (a) this.later(() => this.set(this.L.ink, 0, "show"), 2400);
       this.set(this.L.clean.cur, 1, a ? "draw" : "show", 2800);
@@ -1086,7 +1074,7 @@ const STEPS4 = [
     doc: [["rmink.vercel.app", "Skickad"], ["Förråd r1 · sida 1", "Ritning r1 · Kommentarer"]],
     text: "Ritningen landar på plattan. Därifrån går det som handritningarna från plattan: markera, få nästa revision, prova varianter eller gör ett nedslag.",
     run() { phone(this, "Skickad till reMarkable ✓"); this.set(this.L.clean.cur, 1, "show"); },
-    detail: () => row("finns", "<b>Send to reMarkable</b> <span>· i webbappen sedan 2.2.0</span>", "plain")
+    detail: () => row("finns", "<b>Skicka till reMarkable</b> <span>· i webbappen sedan 2.2.0</span>", "plain")
       + row("nästa", '<b>Granskningsrunda</b> <span>· <a href="#flode">som i demon överst</a></span>', "plain"),
   },
 ];
@@ -1328,37 +1316,30 @@ if (location.hash) startDemo(location.hash.slice(1));
 
 <dialog id="demo" aria-label="Se videon">
   <div class="vbar2">
-    <div class="seg" role="group" aria-label="Språk">
-      <button type="button" data-vlang="en">English</button><button type="button" data-vlang="sv">Svenska</button>
-    </div>
+    <span></span>
     <button type="button" class="close" aria-label="Stäng" autofocus>×</button>
   </div>
-  <video controls playsinline preload="none"></video>
+  <video controls playsinline preload="none" poster="/promo/sketch/poster-sv.jpg"></video>
 </dialog>
 <script>
 (() => {
-  // The 4:5 video in a dialog, as on the app's start page. ?demo (or ?demo=sv)
-  // opens it on load, so a link can go straight to the video.
+  // The 4:5 video in a dialog, as on the home page. ?demo opens it on load, so
+  // a link can go straight to the video.
   const dlg = document.getElementById("demo"), video = dlg.querySelector("video");
   const params = new URLSearchParams(location.search);
-  const pageLang = document.documentElement.lang;
-  const preferred = () => (["sv", "en"].includes(params.get("demo")) ? params.get("demo") : pageLang);
-  const show = (lang, autoplay) => {
-    for (const b of dlg.querySelectorAll("[data-vlang]")) b.setAttribute("aria-pressed", String(b.dataset.vlang === lang));
-    const src = `/promo/sketch/rmink-sketch-${lang}-4x5.mp4`;
-    if (video.getAttribute("src") !== src) { video.src = src; video.poster = `/promo/sketch/poster-${lang}.jpg`; }
-    if (autoplay) video.play().catch(() => { video.muted = true; video.play().catch(() => {}); });
+  const open = () => {
+    if (!dlg.open) dlg.showModal();
+    if (!video.getAttribute("src")) video.src = "/promo/sketch/rmink-sketch-sv-4x5.mp4";
+    video.play().catch(() => { video.muted = true; video.play().catch(() => {}); });
   };
-  const open = lang => { if (!dlg.open) dlg.showModal(); show(lang, true); };
-  document.getElementById("watch").addEventListener("click", () => open(preferred()));
-  for (const b of dlg.querySelectorAll("[data-vlang]")) b.addEventListener("click", () => show(b.dataset.vlang, true));
+  document.getElementById("watch").addEventListener("click", open);
   dlg.querySelector(".close").addEventListener("click", () => dlg.close());
   dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
   dlg.addEventListener("close", () => {
     video.pause();
     if (params.has("demo")) history.replaceState(null, "", location.pathname + location.hash);
   });
-  if (params.has("demo")) open(preferred());
+  if (params.has("demo")) open();
 })();
 </script>
 </body>

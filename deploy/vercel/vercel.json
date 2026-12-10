@@ -2,17 +2,32 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "regions": ["arn1"],
   "rewrites": [
-    { "source": "/", "destination": "/home.html" },
+    { "source": "/", "destination": "/home-sv.html" },
     { "source": "/sv", "destination": "/home-sv.html" },
     { "source": "/skola", "destination": "/skola.html" },
     { "source": "/bygg", "destination": "/bygg.html" },
-    { "source": "/video", "destination": "/video.html" },
+    { "source": "/video", "destination": "/video-sv.html" },
     { "source": "/video/sv", "destination": "/video-sv.html" },
-    { "source": "/sketch", "destination": "/sketch.html" },
+    { "source": "/sketch", "destination": "/sketch-sv.html" },
     { "source": "/sketch/sv", "destination": "/sketch-sv.html" },
     { "source": "/skiss", "destination": "/sketch-sv.html" },
-    { "source": "/sketch/video", "destination": "/sketch-video.html" },
+    { "source": "/sketch/video", "destination": "/sketch-video-sv.html" },
     { "source": "/sketch/video/sv", "destination": "/sketch-video-sv.html" }
+  ],
+  "redirects": [
+    { "source": "/home.html", "destination": "/", "permanent": true },
+    { "source": "/video.html", "destination": "/video", "permanent": true },
+    { "source": "/sketch.html", "destination": "/sketch", "permanent": true },
+    { "source": "/sketch-video.html", "destination": "/sketch/video", "permanent": true },
+    { "source": "/promo/rmink-promo-en.mp4", "destination": "/promo/rmink-promo-sv.mp4", "permanent": true },
+    { "source": "/promo/poster-en.jpg", "destination": "/promo/poster-sv.jpg", "permanent": true },
+    { "source": "/promo/sketch/rmink-sketch-en-4x5.mp4", "destination": "/promo/sketch/rmink-sketch-sv-4x5.mp4", "permanent": true },
+    { "source": "/promo/sketch/rmink-sketch-en-16x9.mp4", "destination": "/promo/sketch/rmink-sketch-sv-16x9.mp4", "permanent": true },
+    { "source": "/promo/sketch/poster-en.jpg", "destination": "/promo/sketch/poster-sv.jpg", "permanent": true },
+    { "source": "/promo/og-en-7446af05.jpg", "destination": "/promo/og-sv-c6ef40f1.jpg", "permanent": false },
+    { "source": "/promo/og-sv-92100a5e.jpg", "destination": "/promo/og-sv-c6ef40f1.jpg", "permanent": false },
+    { "source": "/promo/sketch/og-en-a0e5c14c.jpg", "destination": "/promo/sketch/og-sv-ef1be9e1.jpg", "permanent": false },
+    { "source": "/promo/sketch/og-sv-8b11e51d.jpg", "destination": "/promo/sketch/og-sv-ef1be9e1.jpg", "permanent": false }
   ],
   "functions": {
     "app.py": {

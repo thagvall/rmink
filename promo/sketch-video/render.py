@@ -2,7 +2,6 @@
 
 Usage (from the repo root, with the project venv):
   python promo/sketch-video/render.py sv wide                 # out/rmink-sketch-sv-16x9.mp4
-  python promo/sketch-video/render.py en tall                 # out/rmink-sketch-en-4x5.mp4
   python promo/sketch-video/render.py sv wide --stills 5,30,60
   python promo/sketch-video/render.py sv wide --cover 50      # out/sketch-cover-sv-16x9.png
 
@@ -121,7 +120,7 @@ def video(lang: str, fmt: str) -> Path:
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("lang", choices=["en", "sv"])
+    ap.add_argument("lang", choices=["sv"])
     ap.add_argument("fmt", choices=list(FORMATS))
     ap.add_argument("--stills", help="comma-separated times in seconds")
     ap.add_argument("--cover", type=float, help="save one full-size frame")

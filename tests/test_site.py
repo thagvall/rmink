@@ -11,7 +11,7 @@ DEPLOY = Path(__file__).parent.parent / "deploy" / "vercel"
 PUBLIC = DEPLOY / "public"
 CONFIG = json.loads((DEPLOY / "vercel.json").read_text())
 REWRITES = {r["source"]: r["destination"] for r in CONFIG["rewrites"]}
-PAGES = ["home.html", "home-sv.html", "skola.html", "bygg.html"]
+PAGES = ["home-sv.html", "skola.html", "bygg.html"]
 # Served by FastAPI rather than public/.
 APP_ROUTES = {"/app", "/rounds", "/thanks"}
 
@@ -43,12 +43,11 @@ def test_the_home_page_does_not_shadow_the_app():
 
 
 def test_video_share_pages_open_the_video():
-    assert 'location.replace("/?demo=en")' in (PUBLIC / "video.html").read_text(encoding="utf-8")
-    swedish = (PUBLIC / "video-sv.html").read_text(encoding="utf-8")
-    assert 'location.replace("/sv?demo=sv")' in swedish
+    page = (PUBLIC / "video-sv.html").read_text(encoding="utf-8")
+    assert 'location.replace("/?demo=sv")' in page
 
 
-@pytest.mark.parametrize("name", PAGES + ["sketch.html", "sketch-sv.html"])
+@pytest.mark.parametrize("name", PAGES + ["sketch-sv.html"])
 def test_page_links_resolve(name):
     text = (PUBLIC / name).read_text(encoding="utf-8")
     links = re.findall(r'(?:href|src|data-video|data-poster)="(/[^"/][^"]*|/)"', text)
@@ -71,7 +70,11 @@ def test_owner_pages_are_not_linked():
         assert "/rounds" not in (PUBLIC / name).read_text(encoding="utf-8")
 
 
-@pytest.mark.parametrize("name", ["home.html", "home-sv.html"])
-def test_home_pages_name_each_other(name):
-    text = (PUBLIC / name).read_text(encoding="utf-8")
-    assert 'hreflang="en"' in text and 'hreflang="sv"' in text
+def test_the_site_is_swedish_only():
+    # The English pages are gone; their addresses and media lead to the Swedish ones.
+    for page in PUBLIC.glob("*.html"):
+        text = page.read_text(encoding="utf-8")
+        assert '<html lang="sv"' in text and "hreflang" not in text, page.name
+    assert REWRITES["/"] == REWRITES["/sv"] == "/home-sv.html"
+    redirects = {r["source"]: r["destination"] for r in CONFIG["redirects"]}
+    assert redirects["/promo/rmink-promo-en.mp4"] == "/promo/rmink-promo-sv.mp4"

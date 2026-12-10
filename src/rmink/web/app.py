@@ -87,14 +87,14 @@ def create_app(limits: Limits | None = None) -> FastAPI:
 
     async def _save_uploads(files: list[UploadFile], workdir: Path) -> list[Path]:
         if not files:
-            raise HTTPException(400, "No files uploaded")
+            raise HTTPException(400, "Inga filer laddades upp")
         if len(files) > limits.max_files:
-            raise HTTPException(413, f"At most {limits.max_files} files per request")
+            raise HTTPException(413, f"Högst {limits.max_files} filer åt gången")
         paths, total = [], 0
         for i, f in enumerate(files):
             suffix = Path(f.filename or "").suffix.lower()
             if suffix not in _ALLOWED:
-                raise HTTPException(415, f"Unsupported file type: {f.filename}")
+                raise HTTPException(415, f"Filtypen stöds inte: {f.filename}")
             # Uploaded names never touch the filesystem; only index + suffix.
             dest = workdir / f"{i:03d}_{_safe_stem(f.filename)[:60]}{suffix}"
             with dest.open("wb") as out:
@@ -102,7 +102,7 @@ def create_app(limits: Limits | None = None) -> FastAPI:
                     total += len(chunk)
                     if total > limits.max_upload_bytes:
                         mb = limits.max_upload_bytes / 1e6
-                        raise HTTPException(413, f"Upload exceeds {mb:.0f} MB")
+                        raise HTTPException(413, f"Uppladdningen är större än {mb:.0f} MB")
                     out.write(chunk)
             paths.append(dest)
         return paths
@@ -115,12 +115,12 @@ def create_app(limits: Limits | None = None) -> FastAPI:
                     with pymupdf.open(p) as doc:
                         count += len(parse_page_ranges(pages, doc.page_count))
                 except Exception as e:
-                    raise HTTPException(422, f"Could not read PDF: {p.name[4:]}") from e
+                    raise HTTPException(422, f"Det gick inte att läsa PDF-filen: {p.name[4:]}") from e
             else:
                 count += 1
         if count > limits.max_pages:
             raise HTTPException(
-                413, f"{count} pages requested; the limit is {limits.max_pages}. Use page ranges."
+                413, f"{count} sidor begärda; gränsen är {limits.max_pages}. Välj sidor under PDF-sidor."
             )
 
     def _options(**kw) -> ConvertOptions:
@@ -134,7 +134,7 @@ def create_app(limits: Limits | None = None) -> FastAPI:
             with anyio.fail_after(limits.timeout_s):
                 return await anyio.to_thread.run_sync(fn, *args, limiter=limiter)
         except TimeoutError as e:
-            raise HTTPException(504, "Conversion took too long; try fewer pages") from e
+            raise HTTPException(504, "Omvandlingen tog för lång tid; prova med färre sidor") from e
         except (ValueError, FileNotFoundError, RuntimeError) as e:
             raise HTTPException(422, str(e)) from e
 
@@ -194,14 +194,14 @@ def create_app(limits: Limits | None = None) -> FastAPI:
                 while chunk := await file.read(1 << 20):
                     size += len(chunk)
                     if size > limits.max_upload_bytes:
-                        raise HTTPException(413, "File is too large")
+                        raise HTTPException(413, "Filen är för stor")
                     out.write(chunk)
             stem = _safe_stem((file.filename or "notebook").removesuffix(".zip"))
             dst = tmp / f"{stem}.rmdoc"
             try:
                 repair_rmdoc(src, dst)
             except (ValueError, zipfile.BadZipFile) as e:
-                raise HTTPException(422, f"Not a reMarkable notebook archive: {e}") from e
+                raise HTTPException(422, f"Inte ett arkiv med en reMarkable-anteckningsbok: {e}") from e
         except BaseException:
             shutil.rmtree(tmp, ignore_errors=True)
             raise
@@ -291,7 +291,7 @@ def create_app(limits: Limits | None = None) -> FastAPI:
         try:
             chosen = [Shading(v) for v in styles.split(",") if v] if styles else list(Shading)
         except ValueError as e:
-            raise HTTPException(422, f"Unknown shading style in {styles!r}") from e
+            raise HTTPException(422, f"Okänd skuggstil i {styles!r}") from e
         opts = _options(
             device=device, mode=mode, colors=colors, fill=fill, fit=fit, threshold=threshold,
             simplify=simplify, pen=pen, width=width, shade_density=shade_density,
@@ -368,7 +368,7 @@ def create_app(limits: Limits | None = None) -> FastAPI:
 
     def _require_cloud() -> None:
         if not cloud.find_rmapi():
-            raise HTTPException(503, "Sending to reMarkable is not set up on this server")
+            raise HTTPException(503, "Skicka till reMarkable är inte inställt på den här servern")
 
     @app.post("/api/cloud/connect")
     async def cloud_connect(code: Annotated[str, Form()]) -> dict:
