@@ -69,19 +69,34 @@ class Canvas:
                      fill=fill)  # fmt: skip
 
     def flame(self, x, y, h: float, fill=MID):
-        """A flame standing on (x, y)."""
-        r = 0.3 * h
-        self.poly(
-            [(x + 0.04 * h, y - h), (x + 0.2 * h, y - 0.62 * h),
-             *_arc(x, y - r, r, r, -10, 190, 10), (x - 0.16 * h, y - 0.66 * h)],
-            fill=fill,
-        )  # fmt: skip
+        """A flame standing on (x, y): a leaning tip, a lick on the side and a pale core, so it
+        is not taken for the drop that means water."""
+        outer = [(0, 0), (-0.22, 0.02), (-0.36, 0.2), (-0.36, 0.4), (-0.22, 0.56), (-0.1, 0.74),
+                 (-0.12, 1.0), (0.1, 0.84), (0.2, 0.66), (0.19, 0.52), (0.31, 0.62), (0.4, 0.4),
+                 (0.38, 0.2), (0.24, 0.03)]  # fmt: skip
+        core = [(0, 0.04), (-0.14, 0.1), (-0.17, 0.26), (-0.06, 0.4), (0.0, 0.56), (0.1, 0.4),
+                (0.17, 0.24), (0.12, 0.08)]  # fmt: skip
+        self.poly([(x + px * h, y - py * h) for px, py in _smooth(outer)], fill=fill)
+        if h >= 12:
+            self.poly([(x + px * h, y - py * h) for px, py in _smooth(core)], fill=WHITE, w=0.6)
 
     def cylinder(self, x0, y0, x1, y1, ry: float = 5.0, fill=PALE, top=WHITE):
         """An upright can seen a little from above."""
         cx, rx = (x0 + x1) / 2, (x1 - x0) / 2
         self.poly([(x0, y0), *_arc(cx, y1, rx, ry, 180, 0), (x1, y0)], fill=fill)
         self.oval(cx, y0, rx, ry, fill=top)
+
+
+def _smooth(pts, times: int = 2):
+    """Round a closed outline by cutting its corners."""
+    for _ in range(times):
+        out = []
+        for i, (ax, ay) in enumerate(pts):
+            bx, by = pts[(i + 1) % len(pts)]
+            out += [(0.75 * ax + 0.25 * bx, 0.75 * ay + 0.25 * by),
+                    (0.25 * ax + 0.75 * bx, 0.25 * ay + 0.75 * by)]  # fmt: skip
+        pts = out
+    return pts
 
 
 def _arc(cx, cy, rx, ry, a0, a1, n: int = 0):
@@ -132,14 +147,15 @@ def dunk(c: Canvas, liter: str = "10"):
 
 
 def hink(c: Canvas):
-    c.poly([(22, 34), *_arc(50, 88, 20, 5, 180, 0), (78, 34)], fill=PALE)
-    c.oval(50, 62, 29, 24, a0=10, a1=170, w=1.1)  # the bail
-    c.rect(43, 83, 57, 89, r=2, fill=WHITE)
-    c.poly([(19, 30), (81, 30), (81, 36), (19, 36)], fill=MID)  # the lid's rim
-    c.oval(50, 30, 31, 7, fill=MID)
-    c.oval(50, 29, 20, 4)
-    c.oval(22, 40, 2.4, fill=DEEP)
-    c.oval(78, 40, 2.4, fill=DEEP)
+    c.oval(50, 50, 34, 40, a0=200, a1=340, w=1.3)  # the bail, up over the lid
+    c.rect(43, 8, 57, 14, r=3, fill=WHITE)  # its grip
+    c.poly([(22, 36), *_arc(50, 88, 20, 5, 180, 0), (78, 36)], fill=PALE)
+    c.line((27, 60), (73, 60), w=0.6, color=MID)
+    c.poly([(19, 32), (81, 32), (81, 38), (19, 38)], fill=MID)  # the lid's rim
+    c.oval(50, 32, 31, 7, fill=MID)
+    c.oval(50, 31, 20, 4)
+    c.oval(20, 40, 2.6, fill=DEEP)
+    c.oval(80, 40, 2.6, fill=DEEP)
 
 
 def tablettror(c: Canvas):
@@ -261,13 +277,14 @@ def kartong(c: Canvas, sort: str = "gryn"):
         for x in (29, 33, 55, 59):
             c.oval(x, 63, 0.9, fill=DEEP)
     elif sort == "knacke":
-        c.rect(26, 30, 82, 78, r=3, fill=WHITE)  # a second slice behind
-        c.rect(18, 38, 74, 86, r=3, fill=PALE)
-        for i in range(6):
-            for j in range(5):
-                c.oval(25 + i * 8.4, 45 + j * 8.5, 1.3, fill=DEEP, w=0.4)
-        c.rect(36, 38, 56, 86, fill=WHITE)  # the wrapper
-        c.line((46, 44), (46, 80), w=0.6, color=MID)
+        c.oval(56, 46, 32, fill=WHITE)  # a round behind
+        c.oval(46, 56, 32, fill=PALE)  # round crispbread with the hole in the middle
+        c.oval(46, 56, 5.5, fill=WHITE)
+        for ring, n in ((13, 8), (20, 13), (27, 18)):
+            for qx, qy in _arc(46, 56, ring, ring, 0, 360, n):
+                c.oval(qx, qy, 1.2, fill=DEEP, w=0.3)
+        c.poly([(46, 56), (78, 56), *_arc(46, 56, 32, 32, 0, 42, 5)], fill=WHITE)  # a piece off
+        c.line((46, 56), (78, 56), w=0.8)
     else:
         c.poly([(26, 30), (38, 20), (76, 20), (64, 30)], fill=WHITE)
         c.poly([(64, 30), (76, 20), (76, 80), (64, 92)], fill=MID)
@@ -608,13 +625,18 @@ def tval(c: Canvas):
 
 
 def paket(c: Canvas):
-    """A soft pack of pads or nappies."""
-    c.rect(22, 20, 78, 92, r=6, fill=PALE)
-    c.line((22, 32), (78, 32), w=0.7)
-    c.oval(50, 26, 8, 3, fill=WHITE)  # the hole to carry it by
-    c.poly([*_arc(50, 46, 9, 6, 180, 360, 6), (61, 58), (59, 66), (61, 74),
-            *_arc(50, 80, 9, 6, 0, 180, 6), (39, 74), (41, 66), (39, 58)], fill=WHITE)  # fmt: skip
-    c.line((50, 48), (50, 78), w=0.6, color=MID, dashes="[1.5 1.5] 0")
+    """A soft pack with a nappy on it, and a pad beside."""
+    c.rect(14, 18, 64, 92, r=6, fill=PALE)
+    c.line((14, 30), (64, 30), w=0.7)
+    c.oval(39, 24, 8, 3, fill=WHITE)  # the hole to carry it by
+    c.poly([(22, 44), (56, 44), (56, 54), (49, 58), (46, 76), (32, 76), (29, 58), (22, 54)],
+           fill=WHITE)  # a nappy, seen from the front  # fmt: skip
+    c.line((22, 49), (28, 49), w=1.6, color=DEEP)  # its tapes
+    c.line((50, 49), (56, 49), w=1.6, color=DEEP)
+    c.rect(72, 30, 90, 92, r=9, fill=WHITE)  # a pad
+    c.rect(77, 40, 85, 82, r=4, fill=PALE, w=0.6)
+    c.poly([(72, 56), (66, 59), (66, 65), (72, 68)], fill=WHITE)  # its wings
+    c.poly([(90, 56), (96, 59), (96, 65), (90, 68)], fill=WHITE)
 
 
 # --- Kommunikation ----------------------------------------------------------
@@ -708,26 +730,37 @@ def kniv(c: Canvas):
 
 
 def multiverktyg(c: Canvas):
-    c.line((38, 62), (12, 52), w=2.4)  # a screwdriver folded out
-    c.poly([(64, 62), (92, 46), (92, 52), (66, 70)], fill=WHITE)  # a blade folded out
-    c.poly([(44, 44), (49, 10), (50, 10), (50, 44)], fill=MID)
-    c.poly([(56, 44), (51, 10), (50, 10), (50, 44)], fill=MID)
-    c.poly([(30, 50), (46, 44), (50, 90), (38, 92)], fill=PALE)
-    c.poly([(70, 50), (54, 44), (50, 90), (62, 92)], fill=PALE)
-    c.oval(50, 44, 5, fill=DEEP)
-    c.line((40, 56), (44, 84), w=0.6, color=DEEP)
-    c.line((60, 56), (56, 84), w=0.6, color=DEEP)
+    """Pliers with the tools folded out of the handles."""
+    c.poly([(30, 96), (40, 96), (50, 50), (43, 46)], fill=PALE)  # the two handles
+    c.poly([(70, 96), (60, 96), (50, 50), (57, 46)], fill=PALE)
+    c.poly([(43, 46), (40, 22), (46, 6), (50, 6), (50, 46)], fill=MID)  # the jaws
+    c.poly([(57, 46), (60, 22), (54, 6), (50, 6), (50, 46)], fill=MID)
+    for y in (14, 19, 24):
+        c.line((46, y), (54, y), w=0.6)
+    c.oval(50, 47, 5, fill=WHITE)
+    c.oval(50, 47, 1.6, fill=DEEP)
+    c.poly([(33, 84), (6, 58), (4, 50), (12, 54), (37, 74)], fill=WHITE)  # a knife blade
+    c.line((64, 78), (90, 60), w=2.6)  # a screwdriver
+    c.poly([(88, 56), (96, 54), (94, 62)], fill=DEEP)
+    c.poly([(66, 88), (92, 82), (93, 87), (67, 93)], fill=WHITE)  # a saw
+    for x in range(70, 92, 4):
+        c.line((x, 92.2 - (x - 66) * 0.23), (x + 1.5, 95 - (x - 66) * 0.23), w=0.6)
 
 
 def rep(c: Canvas):
-    for i in range(4):
-        c.oval(50, 50, 14 + i * 3.5, 38 + i * 1.5, w=2.0, color=DEEP if i % 2 else MID)
-    c.rect(26, 42, 74, 58, r=3, fill=PALE)
-    for x in range(30, 72, 7):
-        c.line((x, 58), (x + 5, 42), w=0.8)
-    c.poly([(74, 52), (84, 60), (80, 76), (86, 92)], close=False, w=2.0, color=DEEP)
-    c.line((84, 92), (88, 96), w=0.8)
-    c.line((86, 92), (84, 97), w=0.8)
+    """A coil of rope, bound in the middle, with an end hanging."""
+    for r in (30, 25, 20):
+        c.oval(46, 46, r, w=3.4, color=DEEP)
+        c.oval(46, 46, r, w=2.0, color=PALE)
+        for qx, qy in _arc(46, 46, r, r, 0, 360, 22):
+            c.line((qx - 1.6, qy - 1.6), (qx + 1.6, qy + 1.6), w=0.5, color=DEEP)
+    c.rect(38, 62, 54, 80, r=2, fill=WHITE)  # the binding
+    for y in (66, 70, 74, 78):
+        c.line((38, y), (54, y - 2), w=0.7)
+    c.poly([(66, 68), (78, 74), (84, 84), (80, 94)], close=False, w=3.4, color=DEEP)
+    c.poly([(66, 68), (78, 74), (84, 84), (80, 94)], close=False, w=2.0, color=PALE)
+    for dx in (-3, 0, 3):
+        c.line((80, 94), (80 + dx, 99), w=0.6)
 
 
 def presenning(c: Canvas):
@@ -778,14 +811,18 @@ def brandvarnare(c: Canvas):
 
 
 def konservoppnare(c: Canvas):
-    c.poly([(8, 62), (60, 46), (63, 53), (11, 70)], fill=MID)
-    c.poly([(8, 82), (60, 60), (63, 67), (11, 90)], fill=MID)
-    c.rect(56, 38, 84, 72, r=4, fill=PALE)
-    c.oval(70, 62, 7, fill=WHITE)
-    c.oval(70, 62, 2, fill=DEEP)
-    c.line((70, 44), (70, 26), w=2.0)
-    c.oval(60, 24, 9, 5, fill=MID)  # the key to turn
-    c.oval(80, 24, 9, 5, fill=MID)
+    """The opener on its tin: two handles, a cutting wheel and a key to turn."""
+    c.cylinder(8, 58, 56, 94, ry=5)
+    c.line((8, 72), (56, 72), w=0.6, color=MID)
+    c.poly([(50, 44), (94, 30), (96, 37), (52, 52)], fill=MID)  # the handles
+    c.poly([(50, 54), (94, 46), (96, 53), (52, 62)], fill=MID)
+    c.rect(36, 40, 58, 64, r=4, fill=PALE)  # the head
+    c.oval(47, 56, 6.5, fill=WHITE)  # the wheel that cuts
+    for qx, qy in _arc(47, 56, 6.5, 6.5, 0, 360, 10):
+        c.line((47 + (qx - 47) * 0.6, 56 + (qy - 56) * 0.6), (qx, qy), w=0.5)
+    c.line((47, 40), (47, 26), w=2.2)
+    c.poly([(47, 26), (30, 16), (30, 26), (47, 30)], fill=WHITE)  # the key's two wings
+    c.poly([(47, 26), (64, 16), (64, 26), (47, 30)], fill=WHITE)
 
 
 # --- Bränsle ----------------------------------------------------------------
