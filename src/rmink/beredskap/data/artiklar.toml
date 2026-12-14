@@ -1,0 +1,866 @@
+# Artikelkatalogen: det man kan ha hemma eller i ett gemensamt lager.
+# Uppgifterna är allmänna. Inga märken, inga priser. Följ alltid förpackningens anvisning.
+# figur: ritningen i rmink.beredskap.figures, "dunk:20" = funktionen dunk med storleken 20.
+
+# --- Vatten -------------------------------------------------------------------
+
+[[artiklar]]
+id = "VAT-05"
+namn = "Vattendunk 5 liter"
+omrade = "vatten"
+kategorier = ["förvaring", "bära"]
+enhet = "st"
+storlek = "5 liter, väger cirka 5 kg full"
+till = "Lätt att bära och hälla ur, även för barn och äldre."
+riktmarke = "3 liter per person och dygn: en dunk räcker en person knappt två dygn."
+forvaring = "Mörkt och svalt. Byt vattnet med jämna mellanrum."
+tank_pa = "Använd dunkar som är avsedda för livsmedel."
+figur = "dunk:5"
+
+[[artiklar]]
+id = "VAT-10"
+namn = "Vattendunk 10 liter"
+omrade = "vatten"
+kategorier = ["förvaring", "bära"]
+enhet = "st"
+storlek = "10 liter, väger cirka 10 kg full"
+till = "Hushållets vanliga dunk: går att bära en bit och ryms under diskbänken."
+riktmarke = "3 liter per person och dygn: en dunk räcker en person drygt tre dygn."
+forvaring = "Mörkt och svalt. Byt vattnet med jämna mellanrum."
+tank_pa = "Använd dunkar som är avsedda för livsmedel."
+figur = "dunk:10"
+
+[[artiklar]]
+id = "VAT-20"
+namn = "Vattendunk 20 liter med tappkran"
+omrade = "vatten"
+kategorier = ["förvaring", "tappkran"]
+enhet = "st"
+storlek = "20 liter, väger cirka 20 kg full"
+till = "Står på bänken som kran när vattnet är borta. Fylls vid tappstället."
+riktmarke = "3 liter per person och dygn: en dunk räcker en person nästan en vecka."
+forvaring = "Mörkt och svalt. Byt vattnet med jämna mellanrum."
+tank_pa = "Tung att bära full: fyll den där den ska stå, eller ta en kärra."
+figur = "dunk:20"
+
+[[artiklar]]
+id = "VAT-FLA"
+namn = "Flaskvatten"
+omrade = "vatten"
+kategorier = ["förvaring", "färdigt att dricka"]
+enhet = "st"
+storlek = "1,5 liter per flaska"
+till = "Vatten som är färdigt att dricka den första dagen."
+riktmarke = "Två flaskor är en persons vatten för ett dygn."
+forvaring = "Mörkt och svalt. Se datum på flaskan."
+tank_pa = "Byt ut i takt med att ni dricker av dem."
+figur = "flaska:pet"
+
+[[artiklar]]
+id = "VAT-TAB"
+namn = "Vattenreningstabletter"
+omrade = "vatten"
+kategorier = ["rening"]
+enhet = "förp"
+storlek = "Liten förpackning"
+till = "Gör vatten från sjö eller brunn säkrare att dricka när det inte går att koka."
+riktmarke = ""
+forvaring = "Torrt. Se datum på förpackningen."
+tank_pa = "Följ doseringen och väntetiden på förpackningen. Grumligt vatten silas först."
+figur = "tablettror"
+
+[[artiklar]]
+id = "VAT-FIL"
+namn = "Vattenfilter"
+omrade = "vatten"
+kategorier = ["rening"]
+enhet = "st"
+storlek = "Handhållet"
+till = "Silar bort partiklar och många smittämnen ur vatten från naturen."
+riktmarke = "Ett per hushåll."
+forvaring = "Torrt och frostfritt."
+tank_pa = "Läs vad filtret klarar. Är du osäker: koka vattnet också."
+figur = "vattenfilter"
+
+[[artiklar]]
+id = "VAT-HIN"
+namn = "Hink med lock"
+omrade = "vatten"
+kategorier = ["bära", "förvaring"]
+enhet = "st"
+storlek = "Cirka 10 liter"
+till = "Hämta vatten till disk, tvätt och spolning. Med lock skvalpar det inte ut."
+riktmarke = "Två per hushåll: en för rent och en för smutsigt."
+forvaring = ""
+tank_pa = "Märk hinkarna, så att dricksvatten inte hamnar i fel hink."
+figur = "hink"
+
+# --- Mat ----------------------------------------------------------------------
+
+[[artiklar]]
+id = "MAT-KON"
+namn = "Konserver"
+omrade = "mat"
+kategorier = ["färdig mat", "lång hållbarhet"]
+enhet = "st"
+storlek = "Burkar om cirka 400 gram"
+till = "Bönor, fisk, soppa, frukt: mat som går att äta kall direkt ur burken."
+riktmarke = "Räkna med flera burkar per person och dygn, tillsammans med annat."
+forvaring = "Torrt och svalt. Håller länge, se datum på burken."
+tank_pa = "Köp sådant ni brukar äta, och ät av förrådet så att det byts ut."
+figur = "burk:konserv"
+
+[[artiklar]]
+id = "MAT-KNA"
+namn = "Knäckebröd"
+omrade = "mat"
+kategorier = ["bröd", "lång hållbarhet"]
+enhet = "förp"
+storlek = "Ett paket"
+till = "Bröd som håller sig utan kyl och frys."
+riktmarke = ""
+forvaring = "Torrt. Stäng paketet väl när det är öppnat."
+tank_pa = "Ha pålägg som klarar rumstemperatur: mjukost på tub, jordnötssmör."
+figur = "kartong:knacke"
+
+[[artiklar]]
+id = "MAT-PAS"
+namn = "Pasta, ris och gryn"
+omrade = "mat"
+kategorier = ["torrvara", "kokas"]
+enhet = "förp"
+storlek = "Påsar om 500 gram till 1 kg"
+till = "Mättande basmat som tar liten plats."
+riktmarke = ""
+forvaring = "Torrt, gärna i burk med lock."
+tank_pa = "Kräver vatten och värme. Välj sorter med kort koktid."
+figur = "pase:pasta"
+
+[[artiklar]]
+id = "MAT-HAV"
+namn = "Havregryn"
+omrade = "mat"
+kategorier = ["torrvara", "frukost"]
+enhet = "förp"
+storlek = "Paket om cirka 750 gram till 1,5 kg"
+till = "Gröt på några minuter, eller kalla i vatten eller mjölk."
+riktmarke = ""
+forvaring = "Torrt."
+tank_pa = "Går att äta utan att koka, bra när bränslet ska sparas."
+figur = "kartong:gryn"
+
+[[artiklar]]
+id = "MAT-FRY"
+namn = "Frystorkad mat"
+omrade = "mat"
+kategorier = ["färdig mat", "lätt"]
+enhet = "förp"
+storlek = "En påse är en portion"
+till = "En hel måltid i påsen: häll på hett vatten och vänta."
+riktmarke = ""
+forvaring = "Torrt. Håller mycket länge, se datum på påsen."
+tank_pa = "Kräver vatten, helst hett. Räkna in det i vattenförrådet."
+figur = "pase:frystorkad"
+
+[[artiklar]]
+id = "MAT-MJO"
+namn = "Mjölkpulver"
+omrade = "mat"
+kategorier = ["torrvara", "dryck"]
+enhet = "förp"
+storlek = "En burk eller påse"
+till = "Mjölk till gröt, kaffe och barn när kylen är avstängd."
+riktmarke = ""
+forvaring = "Torrt och svalt. Stäng väl."
+tank_pa = "Blandas med dricksvatten. Blanda bara det som går åt."
+figur = "burk:pulver"
+
+[[artiklar]]
+id = "MAT-OPP"
+namn = "Konservöppnare"
+omrade = "mat"
+kategorier = ["redskap"]
+enhet = "st"
+storlek = ""
+till = "Öppnar burkar som saknar ring att dra i."
+riktmarke = "En per hushåll, och gärna en i det gemensamma lagret."
+forvaring = ""
+tank_pa = "Lägg den där konserverna står."
+figur = "konservoppnare"
+
+# --- Värme --------------------------------------------------------------------
+
+[[artiklar]]
+id = "VAR-FIL"
+namn = "Filt"
+omrade = "varme"
+kategorier = ["hålla värmen", "sova"]
+enhet = "st"
+storlek = ""
+till = "Extra lager i sängen och över axlarna när elementen kallnar."
+riktmarke = "Minst en extra per person."
+forvaring = "Torrt."
+tank_pa = "Ull värmer även när den är fuktig."
+figur = "filt"
+
+[[artiklar]]
+id = "VAR-SOV"
+namn = "Sovsäck"
+omrade = "varme"
+kategorier = ["hålla värmen", "sova"]
+enhet = "st"
+storlek = ""
+till = "Håller en person varm om natten i ett kallt hus."
+riktmarke = "En per person."
+forvaring = "Torrt och löst packad, inte hårt ihoptryckt."
+tank_pa = "Se vilken temperatur den är gjord för."
+figur = "sovsack"
+
+[[artiklar]]
+id = "VAR-LIG"
+namn = "Liggunderlag"
+omrade = "varme"
+kategorier = ["sova", "isolera"]
+enhet = "st"
+storlek = ""
+till = "Stänger ute kylan från golvet när alla sover i samma rum."
+riktmarke = "Ett per person som sover på golvet."
+forvaring = ""
+tank_pa = "Samla hushållet i ett rum och täck fönster och golv."
+figur = "rulle:liggunderlag"
+
+[[artiklar]]
+id = "VAR-SPK"
+namn = "Spritkök"
+omrade = "varme"
+kategorier = ["matlagning", "sprit"]
+enhet = "st"
+storlek = "Kök med vindskydd och kastrull"
+till = "Koka vatten och laga mat utan el."
+riktmarke = "Ett per hushåll, med bränsle för en vecka."
+forvaring = "Bränslet förvaras för sig."
+tank_pa = "Fyll aldrig på bränsle när brännaren är varm. Vädra, och lämna det aldrig utan uppsikt."
+figur = "kok:sprit"
+
+[[artiklar]]
+id = "VAR-GAK"
+namn = "Gasolkök"
+omrade = "varme"
+kategorier = ["matlagning", "gasol"]
+enhet = "st"
+storlek = "Enlågigt kök för gasolpatron"
+till = "Koka vatten och laga mat utan el. Tänds och regleras som en spis."
+riktmarke = "Ett per hushåll, med patroner för en vecka."
+forvaring = "Patronen tas ur när köket ställs undan."
+tank_pa = "Använd bara med god ventilation, och aldrig för att värma rummet."
+figur = "kok:gasol"
+
+[[artiklar]]
+id = "VAR-TER"
+namn = "Termos"
+omrade = "varme"
+kategorier = ["dryck", "spara bränsle"]
+enhet = "st"
+storlek = "Cirka 1 liter"
+till = "Håller vattnet hett i timmar, så att köket bara behöver tändas en gång."
+riktmarke = "En till två per hushåll."
+forvaring = ""
+tank_pa = "Koka en gång och fyll termosen direkt."
+figur = "termos"
+
+[[artiklar]]
+id = "VAR-KLA"
+namn = "Mössa, vantar och underställ"
+omrade = "varme"
+kategorier = ["kläder", "hålla värmen"]
+enhet = "st"
+storlek = ""
+till = "Varma kläder inomhus när huset är kallt."
+riktmarke = "En omgång per person."
+forvaring = ""
+tank_pa = "Klä er i flera tunna lager. Ull närmast kroppen."
+figur = "mossa"
+
+# --- El och ljus --------------------------------------------------------------
+
+[[artiklar]]
+id = "EL-AA"
+namn = "Batterier AA"
+omrade = "el"
+kategorier = ["batteri"]
+enhet = "förp"
+storlek = "AA (LR6), 1,5 volt"
+till = "Den vanligaste storleken: ficklampor, radio, lyktor."
+riktmarke = "Minst en extra omgång till varje apparat."
+forvaring = "Torrt i rumstemperatur. Se datum på förpackningen."
+tank_pa = "Skriv upp vilka apparater som tar AA, och hur många."
+figur = "batteri:AA"
+
+[[artiklar]]
+id = "EL-AAA"
+namn = "Batterier AAA"
+omrade = "el"
+kategorier = ["batteri"]
+enhet = "förp"
+storlek = "AAA (LR03), 1,5 volt"
+till = "Den mindre storleken: pannlampor och små ficklampor."
+riktmarke = "Minst en extra omgång till varje apparat."
+forvaring = "Torrt i rumstemperatur. Se datum på förpackningen."
+tank_pa = "Blanda inte nya och gamla batterier i samma apparat."
+figur = "batteri:AAA"
+
+[[artiklar]]
+id = "EL-9V"
+namn = "Batteri 9 volt"
+omrade = "el"
+kategorier = ["batteri"]
+enhet = "st"
+storlek = "9 volt (6LR61)"
+till = "Till brandvarnare och en del radioapparater."
+riktmarke = "Ett i reserv per brandvarnare som har löst batteri."
+forvaring = "Torrt i rumstemperatur."
+tank_pa = "Låt polerna vara skyddade: de kan kortslutas mot metall."
+figur = "batteri:9V"
+
+[[artiklar]]
+id = "EL-PWB"
+namn = "Powerbank"
+omrade = "el"
+kategorier = ["ladda", "telefon"]
+enhet = "st"
+storlek = ""
+till = "Laddar telefonen när elen är borta."
+riktmarke = "En per telefon som måste fungera."
+forvaring = "Rumstemperatur."
+tank_pa = "Håll den laddad: ladda upp den några gånger om året."
+figur = "powerbank"
+
+[[artiklar]]
+id = "EL-SOL"
+namn = "Solcellsladdare"
+omrade = "el"
+kategorier = ["ladda", "sol"]
+enhet = "st"
+storlek = "Hopfällbar panel med USB-uttag"
+till = "Fyller på powerbank och telefon när avbrottet blir långt."
+riktmarke = ""
+forvaring = ""
+tank_pa = "Ger lite på vintern och i mulet väder. Ladda en powerbank, inte telefonen direkt."
+figur = "solpanel"
+
+[[artiklar]]
+id = "EL-FIC"
+namn = "Ficklampa"
+omrade = "el"
+kategorier = ["ljus", "batteri"]
+enhet = "st"
+storlek = ""
+till = "Ljus att gå med, inne och ute."
+riktmarke = "En per vuxen, och en vid sängen."
+forvaring = "Lätt att hitta i mörker: samma plats varje gång."
+tank_pa = "Förvara batterierna bredvid lampan om den ligger länge."
+figur = "ficklampa"
+
+[[artiklar]]
+id = "EL-PAN"
+namn = "Pannlampa"
+omrade = "el"
+kategorier = ["ljus", "batteri"]
+enhet = "st"
+storlek = ""
+till = "Ljus med händerna fria: laga mat, bära vatten, hjälpa någon."
+riktmarke = "En per vuxen."
+forvaring = ""
+tank_pa = "Se efter vilken batterisort den tar."
+figur = "pannlampa"
+
+[[artiklar]]
+id = "EL-LYK"
+namn = "Batterilykta"
+omrade = "el"
+kategorier = ["ljus", "batteri"]
+enhet = "st"
+storlek = ""
+till = "Lyser upp ett helt rum, och är säkrare än levande ljus."
+riktmarke = "En till rummet där hushållet samlas."
+forvaring = ""
+tank_pa = "Förstahandsvalet där det finns barn och djur."
+figur = "lykta:batteri"
+
+[[artiklar]]
+id = "EL-FOT"
+namn = "Fotogenlampa"
+omrade = "el"
+kategorier = ["ljus", "levande låga"]
+enhet = "st"
+storlek = ""
+till = "Ljus i många timmar på lite bränsle, och ger lite värme."
+riktmarke = ""
+forvaring = "Töm den om den ska stå länge."
+tank_pa = "Levande låga: stadigt underlag, vädra, och lämna den aldrig utan uppsikt."
+figur = "lykta:fotogen"
+
+[[artiklar]]
+id = "EL-STE"
+namn = "Stearinljus"
+omrade = "el"
+kategorier = ["ljus", "levande låga"]
+enhet = "förp"
+storlek = ""
+till = "Ljus när batterierna ska sparas."
+riktmarke = ""
+forvaring = "Svalt, så att de inte böjer sig."
+tank_pa = "Lämna aldrig levande ljus utan uppsikt. Stadig stake som inte kan brinna."
+figur = "ljus:stearin"
+
+[[artiklar]]
+id = "EL-VLJ"
+namn = "Värmeljus"
+omrade = "el"
+kategorier = ["ljus", "levande låga"]
+enhet = "förp"
+storlek = "Brinner några timmar per ljus"
+till = "Små ljus i kopp, till lykta och ljushållare."
+riktmarke = ""
+forvaring = ""
+tank_pa = "Ställ dem inte tätt ihop, och aldrig direkt på något som kan brinna."
+figur = "ljus:varme"
+
+[[artiklar]]
+id = "EL-TST"
+namn = "Tändstickor"
+omrade = "el"
+kategorier = ["tända"]
+enhet = "förp"
+storlek = "Ask"
+till = "Tänder ljus, kök och kamin."
+riktmarke = "Flera askar, på olika ställen."
+forvaring = "Torrt, gärna i en tät burk."
+tank_pa = "Förvaras utom räckhåll för barn."
+figur = "kartong:tandstickor"
+
+[[artiklar]]
+id = "EL-TND"
+namn = "Tändare"
+omrade = "el"
+kategorier = ["tända"]
+enhet = "st"
+storlek = ""
+till = "Tänder med en hand, och tål fukt bättre än tändstickor."
+riktmarke = "Ett par stycken, som komplement till tändstickor."
+forvaring = "Inte i sol eller stark värme."
+tank_pa = "Förvaras utom räckhåll för barn."
+figur = "tandare"
+
+# --- Medicin och sjukvård -----------------------------------------------------
+
+[[artiklar]]
+id = "MED-FHJ"
+namn = "Första hjälpen-låda"
+omrade = "medicin"
+kategorier = ["första hjälpen"]
+enhet = "st"
+storlek = ""
+till = "Allt för små skador på ett ställe: förband, kompresser, plåster, sax."
+riktmarke = "En per hushåll och en i det gemensamma lagret."
+forvaring = "Där alla vet var den står."
+tank_pa = "Fyll på det som använts. Gå en kurs i första hjälpen."
+figur = "lada"
+
+[[artiklar]]
+id = "MED-PLA"
+namn = "Plåster"
+omrade = "medicin"
+kategorier = ["första hjälpen", "sår"]
+enhet = "förp"
+storlek = "Blandade storlekar"
+till = "Skyddar små sår och skav."
+riktmarke = ""
+forvaring = "Torrt."
+tank_pa = "Tvätta såret rent innan plåstret sätts på."
+figur = "kartong:plaster"
+
+[[artiklar]]
+id = "MED-FOR"
+namn = "Förband och gasbinda"
+omrade = "medicin"
+kategorier = ["första hjälpen", "sår"]
+enhet = "st"
+storlek = ""
+till = "Täcker större sår och håller en kompress på plats. Ger tryck vid blödning."
+riktmarke = "Ett par rullar per hushåll."
+forvaring = "Torrt och i hel förpackning."
+tank_pa = "Vid kraftig blödning: tryck direkt på såret och larma 112."
+figur = "rulle:forband"
+
+[[artiklar]]
+id = "MED-VRK"
+namn = "Receptfria läkemedel"
+omrade = "medicin"
+kategorier = ["läkemedel"]
+enhet = "förp"
+storlek = ""
+till = "Mot värk och feber, och det hushållet brukar behöva."
+riktmarke = ""
+forvaring = "Enligt förpackningen, utom räckhåll för barn."
+tank_pa = "Följ doseringen på förpackningen. Se datum."
+figur = "blister"
+
+[[artiklar]]
+id = "MED-REC"
+namn = "Egna receptläkemedel"
+omrade = "medicin"
+kategorier = ["läkemedel", "personligt"]
+enhet = "förp"
+storlek = ""
+till = "De läkemedel någon i hushållet måste ha varje dag."
+riktmarke = "Hämta ut i god tid, så att det finns en marginal hemma."
+forvaring = "Enligt förpackningen. En del ska stå kallt."
+tank_pa = "Skriv en lista över läkemedel och doser, och lägg den med medicinerna."
+figur = "pillerburk"
+
+[[artiklar]]
+id = "MED-TER"
+namn = "Febertermometer"
+omrade = "medicin"
+kategorier = ["mäta"]
+enhet = "st"
+storlek = ""
+till = "Visar om någon har feber, och om den stiger eller sjunker."
+riktmarke = "En per hushåll."
+forvaring = ""
+tank_pa = "Ha ett batteri i reserv om den är digital."
+figur = "termometer"
+
+[[artiklar]]
+id = "MED-VAT"
+namn = "Vätskeersättning"
+omrade = "medicin"
+kategorier = ["läkemedel", "magsjuka"]
+enhet = "förp"
+storlek = "Pulver eller brustabletter"
+till = "Ersätter vätska och salter vid magsjuka."
+riktmarke = ""
+forvaring = "Torrt. Se datum."
+tank_pa = "Blandas med dricksvatten enligt förpackningen."
+figur = "sachet"
+
+# --- Hygien -------------------------------------------------------------------
+
+[[artiklar]]
+id = "HYG-HSP"
+namn = "Handsprit"
+omrade = "hygien"
+kategorier = ["händer"]
+enhet = "st"
+storlek = "Flaska med pump"
+till = "Rena händer när vattnet är borta."
+riktmarke = ""
+forvaring = "Inte nära öppen låga."
+tank_pa = "Brandfarlig. Synlig smuts tvättas eller torkas bort först."
+figur = "flaska:pump"
+
+[[artiklar]]
+id = "HYG-VAT"
+namn = "Våtservetter"
+omrade = "hygien"
+kategorier = ["tvätta sig"]
+enhet = "förp"
+storlek = ""
+till = "Tvätta kroppen och torka av utan vatten."
+riktmarke = ""
+forvaring = "Stäng locket, annars torkar de."
+tank_pa = "Slängs i soporna, aldrig i toaletten."
+figur = "vatservetter"
+
+[[artiklar]]
+id = "HYG-TOA"
+namn = "Toalettpapper"
+omrade = "hygien"
+kategorier = ["toalett"]
+enhet = "st"
+storlek = "Rullar"
+till = "Det går åt som vanligt, även när affären är stängd."
+riktmarke = ""
+forvaring = "Torrt."
+tank_pa = "Ha ett extra paket utöver det som är öppnat."
+figur = "rulle:toa"
+
+[[artiklar]]
+id = "HYG-SOP"
+namn = "Sopsäckar och plastpåsar"
+omrade = "hygien"
+kategorier = ["toalett", "avfall"]
+enhet = "förp"
+storlek = "Rulle med kraftiga säckar"
+till = "Till sopor som inte hämtas, och till toaletten när den inte går att spola."
+riktmarke = ""
+forvaring = ""
+tank_pa = "En kraftig påse i toalettstolen eller i en hink med lock blir en nödtoalett."
+figur = "rulle:sopsack"
+
+[[artiklar]]
+id = "HYG-TVA"
+namn = "Tvål"
+omrade = "hygien"
+kategorier = ["händer", "tvätta sig"]
+enhet = "st"
+storlek = ""
+till = "Handtvätt är det viktigaste skyddet mot smitta, också i kris."
+riktmarke = ""
+forvaring = ""
+tank_pa = "Fast tvål håller länge och behöver ingen pump."
+figur = "tval"
+
+[[artiklar]]
+id = "HYG-INT"
+namn = "Mensskydd och blöjor"
+omrade = "hygien"
+kategorier = ["personligt"]
+enhet = "förp"
+storlek = ""
+till = "Det hushållet använder en vanlig vecka."
+riktmarke = "Ett paket utöver det som är öppnat."
+forvaring = "Torrt."
+tank_pa = "Räkna med barnens storlek om några månader."
+figur = "paket"
+
+# --- Kommunikation ------------------------------------------------------------
+
+[[artiklar]]
+id = "KOM-VEV"
+namn = "Vevradio"
+omrade = "kommunikation"
+kategorier = ["radio", "utan batteri"]
+enhet = "st"
+storlek = "Med vev, ofta även solcell och lampa"
+till = "Tar emot viktiga meddelanden och nyheter utan el och batterier."
+riktmarke = "En per hushåll."
+forvaring = ""
+tank_pa = "Sveriges Radio P4 sänder viktigt meddelande till allmänheten. Prova radion i förväg."
+figur = "radio:vev"
+
+[[artiklar]]
+id = "KOM-BAT"
+namn = "Batteriradio"
+omrade = "kommunikation"
+kategorier = ["radio", "batteri"]
+enhet = "st"
+storlek = ""
+till = "Radio som går på vanliga batterier."
+riktmarke = "En per hushåll, om det inte finns en vevradio."
+forvaring = "Ta ur batterierna om den står länge."
+tank_pa = "Ha extra batterier av rätt sort. Bilradion fungerar också."
+figur = "radio:batteri"
+
+[[artiklar]]
+id = "KOM-VIS"
+namn = "Visselpipa"
+omrade = "kommunikation"
+kategorier = ["påkalla hjälp"]
+enhet = "st"
+storlek = ""
+till = "Hörs längre än ett rop, och går att blåsa i länge."
+riktmarke = ""
+forvaring = ""
+tank_pa = "Kom överens med grannarna om vad en signal betyder."
+figur = "visselpipa"
+
+[[artiklar]]
+id = "KOM-KAR"
+namn = "Papperskarta"
+omrade = "kommunikation"
+kategorier = ["hitta"]
+enhet = "st"
+storlek = "Över området där ni bor"
+till = "Hitta vägen när telefonen är död eller nätet nere."
+riktmarke = "En per hushåll."
+forvaring = ""
+tank_pa = "Rita in samlingsplatsen, lagren och vattnet."
+figur = "karta"
+
+[[artiklar]]
+id = "KOM-KON"
+namn = "Kontanter"
+omrade = "kommunikation"
+kategorier = ["betala"]
+enhet = "st"
+storlek = "Små valörer"
+till = "Betala när kort och mobilbetalning inte fungerar."
+riktmarke = "Tillräckligt för en veckas nödvändiga inköp."
+forvaring = "Säkert, och inte allt på ett ställe."
+tank_pa = "Ha flera sätt att betala: kort från olika banker också."
+figur = "kontanter"
+
+[[artiklar]]
+id = "KOM-TEL"
+namn = "Lista med viktiga telefonnummer"
+omrade = "kommunikation"
+kategorier = ["papper"]
+enhet = "st"
+storlek = "Ett papper"
+till = "Numren till anhöriga, grannar, vård och kommun, när telefonens minne inte går att nå."
+riktmarke = "En per hushåll."
+forvaring = "På kylskåpet eller i första hjälpen-lådan."
+tank_pa = "112 nödnummer, 1177 sjukvårdsråd, 113 13 information vid kris, 114 14 polisen."
+figur = "lista"
+
+# --- Verktyg ------------------------------------------------------------------
+
+[[artiklar]]
+id = "VRK-KNI"
+namn = "Kniv"
+omrade = "verktyg"
+kategorier = ["skära"]
+enhet = "st"
+storlek = ""
+till = "Öppna förpackningar, tälja stickor, kapa rep."
+riktmarke = "En per hushåll."
+forvaring = "I slida, utom räckhåll för små barn."
+tank_pa = "En vass kniv är säkrare än en slö."
+figur = "kniv"
+
+[[artiklar]]
+id = "VRK-MUL"
+namn = "Multiverktyg"
+omrade = "verktyg"
+kategorier = ["tång", "skruva"]
+enhet = "st"
+storlek = ""
+till = "Tång, skruvmejslar och kniv i ett, för små lagningar."
+riktmarke = ""
+forvaring = ""
+tank_pa = "Ersätter inte en riktig verktygslåda."
+figur = "multiverktyg"
+
+[[artiklar]]
+id = "VRK-TEJ"
+namn = "Silvertejp"
+omrade = "verktyg"
+kategorier = ["laga", "täta"]
+enhet = "st"
+storlek = "Rulle"
+till = "Lagar, tätar och fäster nästan vad som helst för stunden."
+riktmarke = "En rulle per hushåll."
+forvaring = "Rumstemperatur."
+tank_pa = "Bra för att täta fönster med plast när värmen är borta."
+figur = "rulle:tejp"
+
+[[artiklar]]
+id = "VRK-REP"
+namn = "Rep och lina"
+omrade = "verktyg"
+kategorier = ["binda"]
+enhet = "st"
+storlek = "Några tiotal meter"
+till = "Binda fast, spänna presenning, hänga tvätt, dra en kälke."
+riktmarke = ""
+forvaring = "Torrt och upprullat."
+tank_pa = ""
+figur = "rep"
+
+[[artiklar]]
+id = "VRK-PRE"
+namn = "Presenning"
+omrade = "verktyg"
+kategorier = ["täcka", "skydd"]
+enhet = "st"
+storlek = "Några kvadratmeter, med öljetter"
+till = "Täcker en trasig ruta eller ett tak, och skyddar ved och saker mot väta."
+riktmarke = ""
+forvaring = "Torr och hopvikt."
+tank_pa = "Behöver rep eller tejp för att sitta kvar i blåst."
+figur = "presenning"
+
+[[artiklar]]
+id = "VRK-BSL"
+namn = "Brandsläckare"
+omrade = "verktyg"
+kategorier = ["brand"]
+enhet = "st"
+storlek = "Pulversläckare för hemmet"
+till = "Släcker en brand medan den är liten."
+riktmarke = "Minst en per bostad."
+forvaring = "Synligt och nära utgången."
+tank_pa = "Levande ljus och kök inomhus ökar risken. Se på mätaren att trycket är rätt."
+figur = "brandslackare"
+
+[[artiklar]]
+id = "VRK-BFI"
+namn = "Brandfilt"
+omrade = "verktyg"
+kategorier = ["brand"]
+enhet = "st"
+storlek = ""
+till = "Kväver eld i en kastrull eller i kläder."
+riktmarke = "En i köket."
+forvaring = "På väggen nära spisen, men inte över den."
+tank_pa = "Häll aldrig vatten på brinnande fett."
+figur = "brandfilt"
+
+[[artiklar]]
+id = "VRK-BVA"
+namn = "Brandvarnare"
+omrade = "verktyg"
+kategorier = ["brand", "batteri"]
+enhet = "st"
+storlek = ""
+till = "Väcker er när det börjar brinna."
+riktmarke = "Minst en per våningsplan."
+forvaring = "Sitter i taket."
+tank_pa = "Prova knappen regelbundet, och extra noga när ni eldar och har levande ljus."
+figur = "brandvarnare"
+
+# --- Bränsle ------------------------------------------------------------------
+
+[[artiklar]]
+id = "BRA-GAS"
+namn = "Gasolpatron"
+omrade = "bransle"
+kategorier = ["gasol", "matlagning"]
+enhet = "st"
+storlek = "Engångspatron till campingkök"
+till = "Bränsle till gasolköket."
+riktmarke = "Flera patroner per hushåll: prova hur länge en räcker."
+forvaring = "Svalt och ventilerat, inte i sol eller nära värme."
+tank_pa = "Rätt sorts patron till köket. Byt patron utomhus eller vid öppet fönster."
+figur = "burk:gasol"
+
+[[artiklar]]
+id = "BRA-SPR"
+namn = "Bränsle till spritkök"
+omrade = "bransle"
+kategorier = ["sprit", "matlagning"]
+enhet = "l"
+storlek = "Flaska om 1 liter"
+till = "Bränsle till spritköket."
+riktmarke = "Prova hur mycket en måltid drar, och räkna för en vecka."
+forvaring = "Väl stängd, svalt, utom räckhåll för barn."
+tank_pa = "Mycket brandfarligt, och lågan syns dåligt. Fyll aldrig på ett varmt kök."
+figur = "flaska:sprit"
+
+[[artiklar]]
+id = "BRA-LOL"
+namn = "Lampolja"
+omrade = "bransle"
+kategorier = ["ljus"]
+enhet = "l"
+storlek = "Flaska om 1 liter"
+till = "Bränsle till fotogenlampan."
+riktmarke = ""
+forvaring = "Väl stängd, utom räckhåll för barn."
+tank_pa = "Farligt att svälja, redan i mycket små mängder. Barnsäker kork."
+figur = "flaska:olja"
+
+[[artiklar]]
+id = "BRA-VED"
+namn = "Ved"
+omrade = "bransle"
+kategorier = ["elda", "värme"]
+enhet = "st"
+storlek = "Säck eller trave"
+till = "Värme och matlagning för den som har kamin, kakelugn eller vedspis."
+riktmarke = ""
+forvaring = "Torrt och luftigt, under tak."
+tank_pa = "Elda bara i en eldstad som är sotad och godkänd."
+figur = "ved"

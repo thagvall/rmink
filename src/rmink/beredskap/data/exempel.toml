@@ -1,0 +1,290 @@
+# En påhittad trygghetspunkt att prova pärmen med. Alla namn är påhittade.
+# Lägen står i appens rutnät: 0-100, trygghetspunkten i 50, 50 och y växer söderut.
+
+built = 2026-12-14
+
+[tp]
+namn = "Björkbacken"
+kortnamn = "TP-BJRKB"
+adress = "Björkbacksvägen 1"
+radie_km = 1.2
+samordnare = "Runa Lodjur"
+samlingsplats = { namn = "Bollplanen", x = 41, y = 63 }
+
+[[hushall]]
+id = "H1"
+namn = "Familjen Ekorre"
+adress = "Tallstigen 4"
+x = 30
+y = 20
+kompetenser = ["Matlagning", "Körkort"]
+resurser = ["Bil", "Matförråd"]
+forrad = { vatten = 60, mat = 6, medicin = 10, varme = 4, el = 1 }
+medlemmar = [
+  { namn = "Sixten Ekorre", kategori = "vuxen" },
+  { namn = "Ylva Ekorre", kategori = "vuxen" },
+  { namn = "Tage Ekorre", kategori = "barn" },
+  { namn = "Lo Ekorre", kategori = "barn" },
+  { namn = "Hunden Sotis", kategori = "djur" },
+]
+
+[[hushall]]
+id = "H2"
+namn = "Familjen Lodjur"
+adress = "Åsvägen 12"
+x = 83
+y = 31
+kompetenser = ["Mekanik", "Bygg/Snickeri", "Körkort", "Organisering"]
+resurser = ["Generator", "Bil", "Släpvagn", "Vattenförråd", "Matförråd"]
+forrad = { vatten = 80, mat = 12, medicin = 14, varme = 10, el = 5 }
+medlemmar = [
+  { namn = "Runa Lodjur", kategori = "vuxen" },
+  { namn = "Folke Lodjur", kategori = "vuxen" },
+]
+
+[[hushall]]
+id = "H3"
+namn = "Greta Hermelin"
+adress = "Björkbacksvägen 9"
+x = 63
+y = 58
+status = "hjalp"
+forrad = { vatten = 9, mat = 3, medicin = 2, varme = 1, el = 0 }
+medlemmar = [
+  { namn = "Greta Hermelin", kategori = "aldre" },
+  { namn = "Katten Måns", kategori = "djur" },
+]
+
+[[hushall]]
+id = "H4"
+namn = "Familjen Tjäder"
+adress = "Ängsvägen 3"
+x = 21
+y = 47
+kompetenser = ["Barnomsorg", "Matlagning"]
+forrad = { vatten = 30, mat = 4, medicin = 7, varme = 2, el = 0.5 }
+medlemmar = [
+  { namn = "Disa Tjäder", kategori = "vuxen" },
+  { namn = "Ebbe Tjäder", kategori = "barn" },
+  { namn = "Svea Tjäder", kategori = "barn" },
+  { namn = "Nore Tjäder", kategori = "barn" },
+]
+
+[[hushall]]
+id = "H5"
+namn = "Familjen Bäver"
+adress = "Åsvägen 5"
+x = 73
+y = 47
+kompetenser = ["Sjukvård", "Första hjälpen", "Kommunikation"]
+resurser = ["Radio", "Sjukvårdsmaterial", "Bil"]
+forrad = { vatten = 100, mat = 9, medicin = 4, varme = 6, el = 2 }
+medlemmar = [
+  { namn = "Tyra Bäver", kategori = "vuxen" },
+  { namn = "Hilding Bäver", kategori = "vuxen" },
+  { namn = "Majken Bäver", kategori = "sarskilda" },
+  { namn = "Ture Bäver", kategori = "barn" },
+]
+
+[[hushall]]
+id = "H6"
+namn = "Bröderna Uggla"
+adress = "Bergsstigen 2"
+x = 40
+y = 88
+kompetenser = ["Elektronik", "IT/Teknik", "Logistik", "Första hjälpen"]
+resurser = ["Radio", "Verktyg", "Större fordon"]
+forrad = { vatten = 40, mat = 7, medicin = 7, varme = 3, el = 3 }
+medlemmar = [
+  { namn = "Egil Uggla", kategori = "vuxen" },
+  { namn = "Styrbjörn Uggla", kategori = "vuxen" },
+]
+
+[[behov]]
+id = "B1"
+hushall = "H3"
+omrade = "medicin"
+nar = "akut"
+dygn = 2
+hur = "Insulinet tar slut i morgon bitti"
+
+[[behov]]
+id = "B2"
+hushall = "H3"
+omrade = "varme"
+nar = "idag"
+dygn = 3
+status = "tilldelad"
+hur = "Kalla element, ingen kamin"
+hjalpare = ["H2"]
+
+[[behov]]
+id = "B3"
+hushall = "H4"
+omrade = "vatten"
+nar = "idag"
+dygn = 4
+hur = "20 l dricksvatten, kan inte bära"
+
+[[behov]]
+id = "B4"
+hushall = "H1"
+omrade = "el"
+nar = "imorgon"
+dygn = 1
+hur = "Ladda telefoner och radio"
+
+[[behov]]
+id = "B5"
+hushall = "H5"
+omrade = "transport"
+nar = "imorgon"
+status = "pagar"
+hur = "Skjuts till vårdcentralen"
+hjalpare = ["H2"]
+
+[[behov]]
+id = "B6"
+hushall = "H4"
+omrade = "omsorg"
+nar = "iveckan"
+dygn = 2
+hur = "Barnpassning under lagerpasset"
+
+[[lager]]
+id = "A"
+namn = "Föreningslokalen"
+beskrivning = "Källarförrådet. Nyckel: Runa Lodjur och Tyra Bäver."
+x = 58
+y = 40
+varor = [
+  { namn = "Dricksvatten i dunk", artikel = "VAT-10", omrade = "vatten", saldo = 240, enhet = "l", mal = 400, minimum = 150, ger = "vatten", persondygn = 0.3333 },
+  { namn = "Vattenreningstabletter", artikel = "VAT-TAB", omrade = "vatten", saldo = 10, enhet = "förp", mal = 10, minimum = 3 },
+  { namn = "Konserver", artikel = "MAT-KON", omrade = "mat", saldo = 166, enhet = "st", mal = 150, minimum = 60, steg = 5, bast_fore = 2028-03-01, ger = "mat", persondygn = 0.33 },
+  { namn = "Frystorkad mat", artikel = "MAT-FRY", omrade = "mat", saldo = 44, enhet = "förp", mal = 40, minimum = 15, bast_fore = 2030-01-01, ger = "mat", persondygn = 0.5 },
+  { namn = "Knäckebröd", artikel = "MAT-KNA", omrade = "mat", saldo = 12, enhet = "förp", mal = 20, minimum = 8, bast_fore = 2026-11-30 },
+  { namn = "Filtar", artikel = "VAR-FIL", omrade = "varme", saldo = 22, enhet = "st", mal = 20, minimum = 10 },
+  { namn = "Gasolkök med gasol", artikel = "VAR-GAK", omrade = "varme", saldo = 3, enhet = "st", mal = 4, minimum = 2, ger = "varme", persondygn = 4 },
+  { namn = "Ficklampor", artikel = "EL-FIC", omrade = "el", saldo = 12, enhet = "st", mal = 12, minimum = 6 },
+  { namn = "Batterier AA", artikel = "EL-AA", omrade = "el", saldo = 6, enhet = "förp", mal = 20, minimum = 10 },
+  { namn = "Förbandslåda", artikel = "MED-FHJ", omrade = "medicin", saldo = 4, enhet = "st", mal = 4, minimum = 2 },
+  { namn = "Receptfria läkemedel", artikel = "MED-VRK", omrade = "medicin", saldo = 12, enhet = "förp", mal = 12, minimum = 6, bast_fore = 2027-06-01, ger = "medicin", persondygn = 1 },
+  { namn = "Tvål och handsprit", omrade = "hygien", saldo = 14, enhet = "st", mal = 12, minimum = 6 },
+  { namn = "Toalettpapper", artikel = "HYG-TOA", omrade = "hygien", saldo = 24, enhet = "st", mal = 30, minimum = 12, steg = 4 },
+  { namn = "Vevradio", artikel = "KOM-VEV", omrade = "kommunikation", saldo = 2, enhet = "st", mal = 3, minimum = 1 },
+]
+
+[[lager]]
+id = "B"
+namn = "Hamnmagasinet"
+beskrivning = "Vid bryggan, norra porten. Nyckel: Egil Uggla."
+x = 80
+y = 73
+varor = [
+  { namn = "Dricksvatten i tank", omrade = "vatten", saldo = 650, enhet = "l", mal = 1000, minimum = 300, steg = 50, ger = "vatten", persondygn = 0.3333 },
+  { namn = "Bensin", omrade = "bransle", saldo = 40, enhet = "l", mal = 60, minimum = 20, ger = "el", persondygn = 0.25 },
+  { namn = "Gasol 5 kg", omrade = "bransle", saldo = 4, enhet = "st", mal = 6, minimum = 2, ger = "varme", persondygn = 3 },
+  { namn = "Ved i säck", artikel = "BRA-VED", omrade = "bransle", saldo = 20, enhet = "st", mal = 20, minimum = 8, ger = "varme", persondygn = 1 },
+  { namn = "Elverk 2 kW", omrade = "el", saldo = 1, enhet = "st", mal = 2, minimum = 1 },
+  { namn = "Powerbank", artikel = "EL-PWB", omrade = "el", saldo = 5, enhet = "st", mal = 10, minimum = 4, ger = "el", persondygn = 0.5 },
+  { namn = "Verktygslåda", omrade = "verktyg", saldo = 2, enhet = "st", mal = 2, minimum = 1 },
+  { namn = "Presenningar", artikel = "VRK-PRE", omrade = "verktyg", saldo = 8, enhet = "st", mal = 8, minimum = 3 },
+  { namn = "Motorsåg", omrade = "verktyg", saldo = 1, enhet = "st", mal = 1, minimum = 1 },
+  { namn = "Komradio", omrade = "kommunikation", saldo = 6, enhet = "st", mal = 6, minimum = 2 },
+  { namn = "Sopsäckar", artikel = "HYG-SOP", omrade = "hygien", saldo = 10, enhet = "förp", mal = 10, minimum = 4 },
+]
+
+[[handelser]]
+dag = 2026-12-12
+lager = "A"
+vara = "v3"
+typ = "ut"
+antal = 6
+vem = "Greta Hermelin"
+varfor = "matkasse"
+
+[[handelser]]
+dag = 2026-12-12
+lager = "B"
+vara = "v1"
+typ = "ut"
+antal = 50
+vem = "Familjen Tjäder"
+varfor = "dricksvatten"
+
+[[handelser]]
+dag = 2026-12-13
+lager = "A"
+vara = "v9"
+typ = "in"
+antal = 2
+vem = "Runa Lodjur"
+varfor = "inköp"
+
+[[markorer]]
+kind = "vatten"
+namn = "Brunnen"
+x = 17
+y = 30
+mangd = "handpump"
+
+[[markorer]]
+kind = "vatten"
+namn = "Sjön"
+x = 9
+y = 66
+mangd = "kokas"
+
+[[markorer]]
+kind = "skydd"
+namn = "Skolan"
+x = 52
+y = 13
+mangd = "40 bäddar"
+
+[[markorer]]
+kind = "skydd"
+namn = "Värmestugan"
+x = 67
+y = 22
+mangd = "12 bäddar"
+
+[[markorer]]
+kind = "sjukvard"
+namn = "Hjärtstartare"
+x = 36
+y = 42
+mangd = "1 st"
+
+[[markorer]]
+kind = "el"
+namn = "Elverk"
+x = 90
+y = 44
+mangd = "2 kW"
+
+[[markorer]]
+kind = "el"
+namn = "Solladdning"
+x = 56
+y = 76
+mangd = "4 uttag"
+
+[[markorer]]
+kind = "nod"
+namn = "Radionod Berget"
+x = 26
+y = 80
+
+[[markorer]]
+kind = "verktyg"
+namn = "Verkstaden"
+x = 70
+y = 88
+
+[[markorer]]
+kind = "varning"
+namn = "Nedfallet träd"
+x = 88
+y = 58
+mangd = "vägen stängd"

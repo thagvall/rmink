@@ -899,6 +899,76 @@ Via = Annotated[
 ]
 
 
+beredskap_app = typer.Typer(
+    help="Beredskap: samordnarens pärm för en trygghetspunkt, med hushåll, behov, lager och karta.",
+    no_args_is_help=True,
+)
+app.add_typer(beredskap_app, name="beredskap")
+
+
+@beredskap_app.command("ny")
+def beredskap_ny(
+    data: Annotated[
+        Path | None,
+        typer.Option("--data", help="TOML-fil med trygghetspunkten; utan den byggs exemplet"),
+    ] = None,
+    output: Annotated[Path | None, typer.Option("--output", "-o", help="Utfil, .pdf")] = None,
+    device: Device = "rm2",
+) -> None:
+    """Pärmen som PDF: Läget, Hushåll och hushållskort, Behov, Matchning, Lager, Inventering,
+    Karta och Kvitto, länkade till varandra med flikar i högerkanten.
+
+    Filen skrivs bara på datorn. Pärmen innehåller personuppgifter och skickas aldrig via
+    reMarkables moln.
+    """
+    from rmink.beredskap.build import build_pdf
+    from rmink.beredskap.load import BeredskapError, load
+    from rmink.devices import get_device
+
+    try:
+        parm = load(data)
+        pdf = build_pdf(parm, get_device(device))
+    except (BeredskapError, ValueError) as e:
+        typer.secho(f"fel: {e}", fg="red", err=True)
+        raise typer.Exit(1) from e
+    out = output or Path(f"{parm.tp.namn} r{parm.revision:02d}.pdf")
+    out.write_bytes(pdf)
+    typer.echo(f"{out} ({len(parm.layout.pages)} sidor)")
+
+
+@beredskap_app.command("katalog")
+def beredskap_katalog(
+    output: Annotated[Path | None, typer.Option("--output", "-o", help="Utfil, .pdf")] = None,
+    device: Device = "rm2",
+    omrade: Annotated[
+        str | None,
+        typer.Option("--omrade", help="Bara ett produktområde, till exempel Vatten"),
+    ] = None,
+    data: Annotated[
+        Path | None,
+        typer.Option("--data", help="TOML-fil med egna artiklar; utan den används rminks katalog"),
+    ] = None,
+) -> None:
+    """Artikelkatalogen som PDF: en bild av varje sak med namn, kategorier, vad den är till
+    för, riktmärke, förvaring och vad man ska tänka på.
+
+    Varje artikel har rutor för Har, Vill ha och Antal. Filen skrivs bara på datorn.
+    """
+    from rmink.beredskap import katalog as kat
+    from rmink.beredskap.load import BeredskapError
+    from rmink.devices import get_device
+
+    try:
+        katalog = kat.load(data, omrade)
+        pdf = kat.build_pdf(katalog, get_device(device))
+    except (BeredskapError, ValueError) as e:
+        typer.secho(f"fel: {e}", fg="red", err=True)
+        raise typer.Exit(1) from e
+    out = output or Path(f"{katalog.namn} r{katalog.revision:02d}.pdf")
+    out.write_bytes(pdf)
+    typer.echo(f"{out} ({len(katalog.layout.pages)} sidor, {len(katalog.artiklar)} artiklar)")
+
+
 @planner_app.command("new")
 def planner_new(
     first: Annotated[str, typer.Option("--from", help="Första månaden eller dagen: 2026-12")],
