@@ -157,6 +157,20 @@ side when they overlap: confirmed, tentative (dashed) or declined (pale).
 Over USB the user makes `rmink/Kalender` on the tablet first, and removes earlier
 revisions there by hand (`earlier_revisions_left`).
 
+## An architecture model as a binder (rmink sigurd)
+
+A model saved from Sigurd (app.eaops.se) as JSON becomes a linked PDF binder: start,
+the views as pictures, types and relation types, a page per node, an index, tags and
+status. It is for reading; pen marks are not read back yet.
+
+1. `create_sigurd_binder(model_path, output_path, send=True, via="usb")`. Use a `.pdf`
+   output path to look at it on the computer, `.rmdoc` for the tablet.
+2. Models are often a client's: the binder goes over USB or to a folder. The cloud is
+   refused unless the user says the model may go there (`allow_cloud=True`).
+3. Tell the user what `notes` says: relations left out, and so on.
+
+Over USB the user makes `rmink/Sigurd/<name>` on the tablet first.
+
 ## Notes
 
 - Paper Pro / Move / Pure profiles are marked beta until their scale is

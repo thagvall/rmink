@@ -969,6 +969,78 @@ def beredskap_katalog(
     typer.echo(f"{out} ({len(katalog.layout.pages)} sidor, {len(katalog.artiklar)} artiklar)")
 
 
+sigurd_app = typer.Typer(
+    help="Sigurd: en arkitekturmodell som länkad pärm, där noder, vyer och typer leder till "
+    "varandra.",
+    no_args_is_help=True,
+)
+app.add_typer(sigurd_app, name="sigurd")
+
+
+@sigurd_app.command("ny")
+def sigurd_ny(
+    model: Annotated[
+        Path, typer.Argument(help="Modellen som JSON, sparad från Sigurd med ⌘S", exists=True)
+    ],
+    output: Annotated[
+        Path | None,
+        typer.Option("--output", "-o", help="Utfil: .rmdoc för plattan eller .pdf för att titta"),
+    ] = None,
+    name: Annotated[
+        str | None, typer.Option(help="Pärmens namn på plattan; annars modellens titel")
+    ] = None,
+    device: Device = "rm2",
+    send: Annotated[
+        bool, typer.Option("--send", help="Lägg pärmen i rmink/Sigurd/<namn>/ på plattan")
+    ] = False,
+    via: Via = None,
+    moln: Annotated[
+        bool,
+        typer.Option("--moln", help="Tillåt reMarkables moln; utan flaggan går pärmen aldrig dit"),
+    ] = False,
+) -> None:
+    """Modellen som pärm: Start, Vyer, Typer, en sida per nod, A–Ö, Taggar och Status,
+    länkade till varandra med flikar i högerkanten.
+
+    En nods sida visar vad den hänger ihop med och har en rad per relation som leder till
+    noden i andra änden. En vy som är större än sidan får en översikt och en sida per del.
+
+    Utan --send skrivs bara en fil på datorn. Med --send går pärmen över kabeln eller till
+    en mapp; till reMarkables moln bara med --moln.
+    """
+    from rmink.devices import get_device
+    from rmink.sigurd import workflow as sigurd
+    from rmink.sigurd.load import SigurdError, load
+
+    try:
+        loaded = load(model)
+        title = name or loaded.title
+        way = sigurd.way(via, moln) if send else None
+        revision = sigurd.next_revision(way, title) if way else 1
+        out = output or Path(f"{sigurd.revision_title(title, revision)}.rmdoc")
+        if send and out.suffix == ".pdf":
+            raise SigurdError("Med --send ska utfilen vara en .rmdoc, inte en .pdf.")
+        path, binder = sigurd.build_revision(loaded, out, get_device(device), title, revision)
+        typer.echo(
+            f"{path} ({len(binder.layout.pages)} sidor, {len(loaded.nodes)} noder, "
+            f"{len(loaded.links)} relationer, {len(loaded.views)} vyer)"
+        )
+        for note in loaded.notes:
+            typer.secho(f"obs: {note}", fg="yellow", err=True)
+        if way:
+            sent, left = sigurd.send(binder, path, way)
+            typer.echo(f"Skickad: {sent}")
+            for old in left:
+                typer.secho(
+                    f"obs: {old} ligger kvar; flytta eller ta bort den på plattan.",
+                    fg="yellow",
+                    err=True,
+                )
+    except SigurdError as e:
+        typer.secho(f"fel: {e}", fg="red", err=True)
+        raise typer.Exit(1) from e
+
+
 @planner_app.command("new")
 def planner_new(
     first: Annotated[str, typer.Option("--from", help="Första månaden eller dagen: 2026-12")],

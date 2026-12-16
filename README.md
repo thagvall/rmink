@@ -189,6 +189,17 @@ rmink --via usb planner read -o las/ --texts texter.json --send  # nästa revisi
 
 Bokningar på samma tid står sida vid sida som ramar på dagen: hel ram när den är bekräftad, streckad när den är preliminär, blek när den är avböjd. Provat på en rm2 över kabeln, utom de ramarna, ett streck genom en bokning och veckans streck. Synk med andra kalendrar är inte byggd. Se [docs/planner.md](docs/planner.md).
 
+## En arkitekturmodell som pärm (rmink sigurd)
+
+En modell ur [Sigurd](https://app.eaops.se/), sparad som JSON, blir en länkad pärm: Start, vyerna som bilder, typerna och relationstyperna, en sida per nod, A–Ö, taggar och status. En nod i en vy leder till nodens sida; där står vad den hänger ihop med och en rad per relation som leder till noden i andra änden. En vy som är större än sidan får en översikt och en sida per del. Gråtoner och mönster står för Sigurds färger.
+
+```bash
+rmink sigurd ny modell.json -o parm.pdf        # titta på datorn
+rmink --via usb sigurd ny modell.json --send   # till rmink/Sigurd/<modell>/ på plattan
+```
+
+Pärmen går över kabeln eller till en mapp, och till reMarkables moln bara med `--moln`. Den är till för att läsa: att markera med pennan och få ändringarna tillbaka till Sigurd är inte byggt. Inte provat på en platta. Se [docs/sigurd.md](docs/sigurd.md).
+
 ## Utan reMarkable Cloud, och plugins
 
 Varven ovan (ritningar, arbetsböcker, ark) behöver någonstans att lämna en anteckningsbok

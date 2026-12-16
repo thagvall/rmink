@@ -1225,6 +1225,59 @@ def save_planner(
     return result
 
 
+@server.tool()
+def create_sigurd_binder(
+    model_path: str,
+    output_path: str,
+    name: str | None = None,
+    device: str = "rm2",
+    send: bool = False,
+    via: str | None = None,
+    allow_cloud: bool = False,
+) -> dict:
+    """Gör en länkad pärm av en arkitekturmodell ur Sigurd (JSON, sparad med ⌘S).
+
+    Pärmen har Start, Vyer, Typer och relationstyper, en sida per nod, A–Ö, Taggar och
+    Status, med flikar i högerkanten. En nods sida visar vad den hänger ihop med och har en
+    rad per relation som leder till noden i andra änden. En vy större än sidan får en
+    översikt och en sida per del.
+
+    Modeller är ofta kunders: pärmen skickas över kabeln eller till en mapp, och till
+    reMarkables moln bara med allow_cloud.
+
+    Args:
+        model_path: Sigurd-filen.
+        output_path: Var pärmen skrivs: .rmdoc för plattan, .pdf för att titta.
+        name: Pärmens namn på plattan; annars modellens titel.
+        device: rm2, pure eller pro.
+        send: Lägg pärmen i rmink/Sigurd/<namn>/ på plattan.
+        via: usb eller folder:PATH; annars den väg som används.
+        allow_cloud: Tillåt reMarkables moln.
+    """
+    from rmink.sigurd import workflow as sigurd
+    from rmink.sigurd.load import load
+
+    model = load(model_path)
+    title = name or model.title
+    way = sigurd.way(via, allow_cloud) if send else None
+    revision = sigurd.next_revision(way, title) if way else 1
+    path, binder = sigurd.build_revision(
+        model, Path(output_path), get_device(device), title, revision
+    )
+    result = {
+        "path": str(path),
+        "name": sigurd.revision_title(title, revision),
+        "pages": len(binder.layout.pages),
+        "nodes": len(model.nodes),
+        "relations": len(model.links),
+        "views": len(model.views),
+        "notes": model.notes,
+    }
+    if way:
+        result["sent_as"], result["earlier_revisions_left"] = sigurd.send(binder, path, way)
+    return result
+
+
 def _plugin_tools() -> list[str]:
     """Let each ``rmink.mcp_tools`` plugin add its tools; returns those that did."""
     from rmink import plugins
