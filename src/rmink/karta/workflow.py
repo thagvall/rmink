@@ -5,6 +5,9 @@
        Kungsholmen              the map to draw on; its ink is never touched
        Svar Kungsholmen 01      the answers, each round a notebook of its own
 
+A map of Sweden (kind "sverige") is answered otherwise: a ring on it fetches a map of
+that place in detail, which is put beside it and watched from then on.
+
 A map straight under rmink/, where the first ones were put, is found there too.
 
 Over the cable the tablet often drops out when it sleeps, so every step is tried a
@@ -25,9 +28,10 @@ from pathlib import Path
 from rmink import transport
 from rmink.devices import DeviceProfile, config_dir, get_device
 from rmink.drawing.workflow import RMINK_FOLDER, make_folders, safe_name
-from rmink.karta import hand
+from rmink.karta import hand, sverige
 from rmink.karta import theme as themes
-from rmink.karta.build import build_answers, build_map
+from rmink.karta.build import around, build_answers, build_map
+from rmink.karta.fetch import NoNet, covering, extract, world_map
 from rmink.karta.read import (
     MapPage,
     Mark,
@@ -39,7 +43,8 @@ from rmink.karta.read import (
     same_place,
     work_out,
 )
-from rmink.karta.tiles import KartaError, Tiles
+from rmink.karta.streets import Streets
+from rmink.karta.tiles import KartaError, Tiles, lonlat
 from rmink.package.rmdoc import RmdocPage, UuidFactory, write_rmdoc
 from rmink.transport import Transport
 
@@ -96,6 +101,9 @@ class State:
     choices: list[dict] = field(default_factory=list)
     number: int = 0  # of the latest answers
     waiting: bool = False  # the latest answers have ways to choose between
+    kind: str = "karta"  # or "sverige"
+    theme: str = ""  # its own, or what the maps fetched from a map of Sweden get
+    centre: list[float] = field(default_factory=list)  # lon, lat
 
     @property
     def path(self) -> Path:
@@ -161,8 +169,65 @@ def new(
     chosen_theme = themes.load(theme)
     pdf = build_map(Tiles(kartdata), name, profile, centre, radius_km, chosen_theme)
     path = _write(pdf, safe_name(name), Path(output), profile)
-    State(name, str(kartdata), device, codes=dict(chosen_theme.koder)).save()
+    State(name, str(kartdata), device, codes=dict(chosen_theme.koder),
+          centre=list(centre or []), theme=theme or "").save()  # fmt: skip
     return path
+
+
+def _data() -> Path:
+    return _states() / "data"
+
+
+def new_sverige(
+    output: Path, name: str = "Sverige", device: str = "rm2", theme: str | None = None,
+    kartdata: Path | None = None, tell: Callable[[str], None] = lambda _: None,
+) -> Path:  # fmt: skip
+    """A map of Sweden to leaf down in. Its tiles are fetched the first time."""
+    themes.load(theme)  # to hear about a wrong one now, not at the first ring
+    profile = get_device(device)
+    tiles = Path(kartdata).expanduser().resolve() if kartdata else _data() / "sverige.pmtiles"
+    if not tiles.is_file():
+        tell("Letar upp den senaste världskartan ...")
+        extract(world_map(), sverige.wanted(), sverige.bounds(), tiles, tell)
+    tell("Ritar sidorna. Det tar en stund ...")
+    pdf = sverige.build_overview(Tiles(tiles), name, profile)
+    path = _write(pdf, safe_name(name), Path(output), profile)
+    state = State.load(name) if State(name).path.is_file() else State(name)
+    state.tiles, state.device, state.kind, state.theme = str(tiles), device, "sverige", theme or ""
+    state.save()
+    return path
+
+
+RADIUS = 2.0  # km from the middle of a fetched map to its edge
+ASIDE = 0.8  # km: a ring this near the middle of a map there is asks for the same one
+
+
+def fetch_map(
+    lon: float, lat: float, device: str = "rm2", theme: str | None = None,
+    overview: Tiles | None = None, tell: Callable[[str], None] = lambda _: None,
+) -> tuple[State, Path]:  # fmt: skip
+    """A map in detail of the ground round a place, with tiles fetched for it."""
+    area = around(lon, lat, RADIUS + 0.6)  # streets a little outside it too
+    (west, north), (east, south) = lonlat(*area[:2]), lonlat(*area[2:])
+    part = _data() / f"{lat:.4f}_{lon:.4f}.pmtiles"
+    if not part.is_file():
+        wanted = [t for zoom in (14, 15) for t in covering(area, zoom)]
+        extract(world_map(), wanted, (west, south, east, north), part, tell)
+    tiles = Tiles(part)
+    Streets(tiles, around(lon, lat, 1.0))  # says so when there are none
+    name = _free_name(sverige.name_of(tiles, overview, lon, lat))
+    output = Path(tempfile.mkdtemp(prefix="rmink-karta-")) / f"{safe_name(name)}.rmdoc"
+    tell(f"Ritar kartan {name} ...")
+    path = new(name, part, output, device, (lon, lat), RADIUS, theme)
+    return State.load(name), path
+
+
+def _free_name(name: str) -> str:
+    used, n = name, 1
+    while State(used).path.is_file():
+        n += 1
+        used = f"{name} {n}"
+    return used
 
 
 def send(path: Path, title: str, via: Transport) -> str:
@@ -194,10 +259,11 @@ class Round:
     usd: float = 0.0
     notes: list[str] = field(default_factory=list)
     name: str = ""  # of the map
+    maps: list[State] = field(default_factory=list)  # fetched for a ring on Sweden
 
     @property
     def empty(self) -> bool:
-        return not (self.answers or self.records or self.choice)
+        return not (self.answers or self.records or self.choice or self.maps)
 
 
 def can_read_hand() -> bool:
@@ -295,6 +361,7 @@ def answer(
     use_claude: bool = True,
     client=None,
     folder: Path | None = None,
+    tell: Callable[[str], None] = lambda _: None,
 ) -> Round:
     """Work out what is new on the map and leave the answers on the tablet.
 
@@ -304,6 +371,8 @@ def answer(
     todo = new_marks(reading, state)
     if not todo:
         return out
+    if reading.kind == sverige.KIND:
+        return _answer_sverige(state, todo, via, out, folder, tell)
     tiles, device = state.open_tiles(), get_device(state.device)
     reads = use_claude and (client is not None or can_read_hand())
     if texts is None and use_claude and not reads:
@@ -342,6 +411,7 @@ def answer(
                     out.records.append(r)
             except KartaError as e:
                 out.notes.append(f"{page.title}: {e}")
+                letters.append(page.id(mark))
                 continue
             done.append(page.id(mark))
     if letters and via is not None:  # not to be asked about again
@@ -371,6 +441,122 @@ def answer(
         state.records += out.records
         state.save()
     return out
+
+
+def _answer_sverige(
+    state: State, todo, via: Transport | None, out: Round, folder: Path | None, tell
+) -> Round:
+    """A ring on Sweden is a map in detail, a line the distance as the crow flies."""
+    tiles, device = state.open_tiles(), get_device(state.device)
+
+    def settled(page: MapPage, mark: Mark) -> None:
+        if via is not None:
+            state.answered.append(page.id(mark))
+            state.save()
+
+    lines = []
+    for page, ids in todo:
+        for mark in ids.values():
+            ends = [lonlat(*page.ground(p)) for p in mark.points]
+            if mark.what in ("linje", "väg"):
+                far = sum(sverige.metres(a, b) for a, b in zip(ends, ends[1:], strict=False))
+                names = [sverige.nearest_town(tiles, *p) for p in (ends[0], ends[-1])]
+                if not all(names) or names[0] == names[1]:
+                    names = ["A", "B"]
+                out.answers.append({
+                    "typ": "linje", "where": page.title, "area": page.area, "rakt": far,
+                    "från": page.ground(mark.points[0]), "till": page.ground(mark.points[-1]),
+                    "vägar": [], "namn": names,
+                })  # fmt: skip
+                lines.append((page, mark))
+                continue
+            if mark.what != "ring":
+                out.notes.append("Kryss och pilar läses på detaljkartorna, inte på Sverige.")
+            elif page.info["depth"] < sverige.NEAR:
+                out.notes.append(f"{page.title}: gå närmare innan du ringar in en plats.")
+            elif near := _made_near(*ends[0]):
+                if via is None or _there(via, near.name):
+                    out.notes.append(f'Det finns redan en karta där: "{near.name}".')
+                else:
+                    _send_again(near, via, tell)
+                    out.maps.append(near)
+            else:
+                try:
+                    tell(f"Ringen på {page.title}: en detaljkarta ska hämtas.")
+                    made, path = fetch_map(*ends[0], state.device, state.theme or None, tiles, tell)
+                    _send_made(made, path, via, tell)
+                    out.maps.append(made)
+                except NoNet as e:  # the ring is still there the next time
+                    out.notes.append(f"{e} Ringen väntar tills datorn har nät.")
+                    continue
+                except KartaError as e:
+                    out.notes.append(f"{page.title}: {e}")
+            settled(page, mark)
+    if out.answers:
+        number = state.number + 1
+        title = f"Svar {safe_name(state.name)} {number:02d}"
+        folder = folder or Path(tempfile.mkdtemp(prefix="rmink-karta-"))
+        pdf = build_answers(tiles, title, out.answers, [], device)
+        out.path = _write(pdf, title, folder / f"{title}.rmdoc", device)
+        if via is not None:
+            out.sent = send(out.path, title, via)
+            state.number = number
+        for page, mark in lines:
+            settled(page, mark)
+    return out
+
+
+class NotSent(transport.TransportError):
+    """The tablet went away before a fetched map arrived."""
+
+
+def _send_made(made: State, path: Path, via: Transport | None, tell) -> None:
+    if via is None:
+        return
+    try:
+        sent = send(path, path.stem, via)
+    except KartaError as e:
+        made.path.unlink()  # or the ring would be taken for answered
+        raise NotSent(str(e)) from e
+    tell(f"Kartan ligger på plattan: {sent}")
+
+
+def _there(via: Transport, name: str) -> bool:
+    """Whether a map made before is still on the tablet."""
+
+    def listed() -> bool:
+        for folder in PLACES:
+            try:
+                if any(e.name == safe_name(name) and not e.folder for e in via.ls(folder)):
+                    return True
+            except transport.NotFoundError:
+                pass
+        return False
+
+    try:
+        return patiently(listed)
+    except KartaError as e:
+        raise NotSent(str(e)) from e
+
+
+def _send_again(state: State, via: Transport, tell) -> None:
+    """Put a map that was removed from the tablet there again, clean."""
+    tell(f"Kartan {state.name} finns på datorn men inte på plattan. Den läggs dit igen.")
+    profile, title = get_device(state.device), safe_name(state.name)
+    pdf = build_map(state.open_tiles(), state.name, profile, tuple(state.centre), RADIUS,
+                    themes.load(state.theme or None))  # fmt: skip
+    path = _write(pdf, title, Path(tempfile.mkdtemp()) / f"{title}.rmdoc", profile)
+    try:
+        send(path, title, via)
+    except KartaError as e:
+        raise NotSent(str(e)) from e
+
+
+def _made_near(lon: float, lat: float) -> State | None:
+    for s in State.every():
+        if s.centre and sverige.metres(s.centre, (lon, lat)) < ASIDE * 1000:
+            return s
+    return None
 
 
 def take_choice(state: State, via: Transport) -> dict | None:
@@ -410,24 +596,27 @@ def watch(
     something, or a word about the tablet. New ink is answered once it has stood still
     between two looks: then the question is finished."""
     watched = [states] if isinstance(states, State) else list(states)
-    before: dict[str, str] = {}
+    looks: dict[str, _Look] = {}
     awake, n = True, 0
     while rounds is None or n < rounds:
         n += 1
         for state in list(watched):
+            seen = looks.setdefault(state.name, _Look())
             try:
-                reading = read(_get(via, safe_name(state.name)), get_device(state.device))
+                reading = seen.read(via, state)
                 if not awake:
                     yield "Plattan svarar igen."
                 awake = True
-                if reading.print == before.get(state.name):
+                if reading.print == seen.before:
                     if new_marks(reading, state):
                         out = answer(state, reading, via, **kw)
-                        if not out.empty or out.notes:
+                        if not out.empty or out.notes != seen.notes:
                             yield out
+                        seen.notes = out.notes
+                        watched += out.maps
                     elif choice := take_choice(state, via):
                         yield Round(choice=choice, name=state.name)
-                before[state.name] = reading.print
+                seen.before = reading.print
             except transport.NotFoundError as e:
                 watched.remove(state)
                 if not watched:
@@ -442,3 +631,28 @@ def watch(
                 break  # no use asking for the next map
         if rounds is None or n < rounds:
             time.sleep(pause)
+
+
+class _Look:
+    """What was seen of a map the last time, so that one that has not changed is not
+    fetched again: the one of Sweden is large, and the tablet packs it each time."""
+
+    def __init__(self) -> None:
+        self.before: str | None = None
+        self.notes: list[str] = []
+        self.reading: Reading | None = None
+        self.stamp: str | None = None
+        self.fetched = 0  # times since the stamp changed
+
+    def read(self, via: Transport, state: State) -> Reading:
+        title, stamp = safe_name(state.name), None
+        if ask := getattr(via, "stamp", None):
+            stamp = next((s for f in PLACES if (s := ask(f"{f}/{title}"))), None)
+        if not stamp or stamp != self.stamp:
+            self.fetched = 0
+        self.stamp = stamp
+        # fetched twice: the tablet may say that it has changed before the ink is in the file
+        if self.fetched < 2 or self.reading is None:
+            self.reading = read(_get(via, title), get_device(state.device))
+            self.fetched += 1
+        return self.reading

@@ -31,9 +31,61 @@ ROADS = [
      "minor_road": (1.7, 0.35, None), "path": (0.6, 0.5, "[2 2] 0"), "rail": (1.4, 0.35, "[6 3] 0"),
      "ferry": (0.8, 0.5, "[3 3] 0")},
 ]  # fmt: skip
+# then Sweden, from pages about 60 km wide out to the whole country
+ROADS += [
+    {"highway": (2.2, 0.0, None), "major_road": (1.1, 0.15, None)},
+    {"highway": (1.8, 0.0, None), "major_road": (0.8, 0.25, None)},
+    {"highway": (1.3, 0.1, None), "major_road": (0.5, 0.35, None)},
+    {"highway": (0.9, 0.2, None)},
+]
 CASED = ("minor_road", "medium_road", "major_road", "highway")
-ZOOM = [14, 15, 15]  # the tiles each level is drawn from
-NAMED = [(), ("highway", "major_road", "medium_road"), CASED]  # roads whose names are written
+ZOOM = [14, 15, 15, 10, 8, 7, 6]  # the tiles each level is drawn from
+NAMED = [
+    (),
+    ("highway", "major_road", "medium_road"),
+    CASED,
+    (),
+    (),
+    (),
+    (),
+]  # roads whose names are written
+
+
+def _from_afar(layer: str, kind: int, props: dict) -> bool:
+    """What of a tile is drawn on the pages of Sweden."""
+    what = props.get("kind")
+    if layer == "water":
+        return kind == 3
+    if layer == "roads":
+        return what in ("highway", "major_road")
+    if layer == "places":
+        return what == "locality"
+    if layer == "boundaries":
+        return what == "country"
+    return layer == "landuse" and what == "residential"
+
+
+FINE = 0.9  # pt: on the pages of Sweden, two corners nearer than this are one
+SPECK = 3.0  # pt: and a lake smaller than this is left out
+
+
+def _thin(paths: list, areas: bool) -> list:
+    """The same lines with only the corners that show. Tiles have far more than that, and
+    the pages of all of Sweden would be too large for the tablet."""
+    out = []
+    for path in paths:
+        if areas:
+            xs, ys = [p[0] for p in path], [p[1] for p in path]
+            if max(xs) - min(xs) < SPECK and max(ys) - min(ys) < SPECK:
+                continue
+        kept = [path[0]]
+        for x, y in path[1:-1]:
+            if abs(x - kept[-1][0]) >= FINE or abs(y - kept[-1][1]) >= FINE:
+                kept.append((x, y))
+        kept.append(path[-1])
+        if not areas or len(kept) > 3:
+            out.append([(round(x, 1), round(y, 1)) for x, y in kept])
+    return out
 
 
 class Map:
@@ -41,6 +93,7 @@ class Map:
 
     def __init__(self, c, tiles: Tiles, box, area, level: int):
         self.c, self.tiles, self.level = c, tiles, level
+        self.far = level > 2  # towns and large roads, no streets
         self.wx0, self.wy0, self.wx1, self.wy1 = area
         self.box = pymupdf.Rect(box)
         self.k = self.box.width / (self.wx1 - self.wx0)
@@ -59,7 +112,9 @@ class Map:
         n = 1 << z
         for tx in range(int(self.wx0 * n), int(self.wx1 * n) + 1):
             for ty in range(int(self.wy0 * n), int(self.wy1 * n) + 1):
-                for name, (extent, items) in self.tiles.layers(z, tx, ty).items():
+                for name, (extent, items) in self.tiles.layers(
+                    z, tx, ty, _from_afar if self.far else None
+                ).items():
                     for kind, props, paths in items:
                         yield (
                             name,
@@ -79,17 +134,24 @@ class Map:
         fills = {"green": [], "water": [], "buildings": []}
         roads: dict[str, list] = {kind: [] for kind in ROADS[level]}
         names: dict[str, list] = {}
-        places, known, numbers = [], [], []
+        places, known, numbers, borders = [], [], [], []
         for layer, kind, props, paths in self._features():
             what = props.get("kind", "")
             paths = [p for p in paths if self._in(p)]
+            if self.far and kind != 1:
+                paths = _thin(paths, kind == 3)
             if not paths:
                 continue
             if layer == "water" and kind == 3:
                 fills["water"].append(paths)
+            elif layer == "boundaries":
+                if kind == 2 and what == "country":
+                    borders += paths
+            elif self.far and layer == "landuse":
+                fills["buildings"].append(paths)
             elif layer == "landuse" and kind == 3 and what in GREEN:
                 fills["green"].append(paths)
-            elif layer == "buildings" and kind == 3 and level and what != "address":
+            elif layer == "buildings" and kind == 3 and level in (1, 2) and what != "address":
                 fills["buildings"].append(paths)
             elif (
                 layer == "buildings" and kind == 1 and level == 2 and props.get("addr_housenumber")
@@ -121,7 +183,7 @@ class Map:
                 if kind not in roads or not roads[kind] or (casing and kind not in CASED):
                     continue
                 width, grey, dashes = ROADS[level][kind]
-                if casing and (level == 0 or width < 1.5):
+                if casing and (level == 0 or self.far or width < 1.5):
                     continue
                 for p in roads[kind]:
                     c.shape.draw_polyline([pymupdf.Point(q) for q in p])
@@ -134,11 +196,14 @@ class Map:
                     c.shape.finish(
                         color=WHITE, width=width - 0.9, closePath=False, lineJoin=1, lineCap=1
                     )
-                elif width < 1.5 or level == 0:
+                elif width < 1.5 or level == 0 or self.far:
                     c.shape.finish(color=(grey,) * 3, width=width, dashes=dashes, closePath=False,
                                    lineJoin=1, lineCap=1)  # fmt: skip
                 else:
                     c.shape.finish(color=None, width=0)
+        for p in borders:
+            c.shape.draw_polyline([pymupdf.Point(q) for q in p])
+            c.shape.finish(color=BLACK, width=1.4, dashes="[7 3 2 3] 0", closePath=False)
         self._frame()
         for name, paths in sorted(names.items(), key=lambda kv: -sum(map(_length, kv[1]))):
             self._street(name, paths)
@@ -146,7 +211,10 @@ class Map:
         for _, name, (x, y) in sorted(places, key=lambda p: p[0]):
             if name not in seen:
                 seen.add(name)
-                self._name(x, y, name, (9.5, 10.5, 12)[level], bold=True, color=DARK)
+                if self.far:
+                    self._name(x + 5, y + 2.8, name, 8.5, bold=True, align="left", mark=(x, y, ""))
+                else:
+                    self._name(x, y, name, (9.5, 10.5, 12)[level], bold=True, color=DARK)
         for what, name, (x, y) in known:
             if name in seen:
                 continue

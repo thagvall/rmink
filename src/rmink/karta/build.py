@@ -24,6 +24,7 @@ from rmink.workbook.build import page_size, plain
 
 EMBEDDED = "rmink.karta.json"
 LIGHT = (0.75, 0.75, 0.75)
+SCALES = [v * 10**n for n in (5, 4, 3, 2, 1) for v in (5, 2, 1)]  # metres, for the scale bar
 WALK = 80.0  # metres a minute
 CREDIT = "Kartdata © OpenStreetMap-bidragsgivare."
 LETTERS = "abcd"
@@ -33,6 +34,8 @@ ROW = 21.0
 def say(metres: float) -> str:
     if metres < 995:
         return f"{round(metres / 5) * 5:.0f} m"
+    if metres > 20_000:
+        return f"{metres / 1000:.0f} km"
     return f"{metres / 1000:.1f} km".replace(".", ",")
 
 
@@ -101,12 +104,12 @@ def _legend(d: Pages, y: float, theme: Theme) -> None:
 
 def _scale(d: Pages, box, wide: float) -> None:
     side = box[2] - box[0]
-    metres = next((v for v in (1000, 500, 200, 100, 50, 20, 10) if v / wide < 0.25), 10)
+    metres = next((v for v in SCALES if v / wide < 0.25), 10)
     bar, y = metres / wide * side, box[3] + 10
     d.page.draw_line((d.x0, y), (d.x0 + bar, y), width=1.4)
     for x in (d.x0, d.x0 + bar):
         d.page.draw_line((x, y - 3), (x, y + 3), width=1.0)
-    d.text(d.x0 + bar + 6, y + 3, f"{metres} m" if metres < 1000 else "1 km", 8)
+    d.text(d.x0 + bar + 6, y + 3, f"{metres} m" if metres < 1000 else f"{metres // 1000} km", 8)
 
 
 def _locator(d: Pages, x1: float, y0: float, n: int, here: int, labels, keys) -> None:
@@ -117,10 +120,13 @@ def _locator(d: Pages, x1: float, y0: float, n: int, here: int, labels, keys) ->
         d.button((x, y, x + cell, y + cell), text, key, here=i == here, size=8)
 
 
-def _open(d: Pages, tiles: Tiles, area, level: int) -> tuple:
-    """The map on the page that was just started, under everything else on it."""
+def _open(d: Pages, tiles: Tiles, area, level: int, keep=()) -> tuple:
+    """The map on the page that was just started, under everything else on it. No name is
+    written where ``keep`` says that something else goes."""
     box = _box(d)
-    Map(d.page, tiles, box, area, level).draw()
+    m = Map(d.page, tiles, box, area, level)
+    m.taken += keep
+    m.draw()
     d.page.commit()
     d.page.shape = d.page.page.new_shape()
     return box
@@ -403,7 +409,8 @@ def _record(d: Pages, y: float, r: dict) -> None:
 def _level(area) -> int:
     """How much of the map is drawn: house numbers close by, large roads far away."""
     wide = _width(area)
-    return 2 if wide < 800 else 1 if wide < 1700 else 0
+    steps = ((800, 2), (1700, 1), (12_000, 0), (100_000, 3), (300_000, 4), (900_000, 5))
+    return next((level for most, level in steps if wide < most), 6)
 
 
 def _answer(d: Pages, tiles: Tiles, a: dict) -> dict:

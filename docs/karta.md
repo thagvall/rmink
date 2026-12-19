@@ -2,8 +2,8 @@
 
 Status: byggd (modulen `rmink.karta`, CLI `rmink karta` och MCP-verktygen `read_karta` och
 `answer_karta`). Inte släppt än. Provat på en rm2 över kabeln med `--vakta`: streck, egen väg,
-koder i handstil, val med ring, kryss och grader. Den samlade kartan och pilar är inte provade på en
-platta.
+koder i handstil, val med ring, kryss, grader och den samlade kartan. Pilar och Sverigekartan är inte
+provade på en platta.
 
 ## Idé
 
@@ -36,6 +36,26 @@ Svaret på symboler är en samlad karta: allt som är utmärkt hittills, med num
 en lista under. Svart nummer är nytt sedan sist, och det nya står först, sedan det mest brådskande.
 En symbol behåller sitt nummer. Suddas den på kartan försvinner den ur nästa svar, men står kvar i
 `rmink karta lista` som borttagen. Koordinaterna finns där också.
+
+## Från Sverige till gatan
+
+```bash
+rmink --via usb karta sverige --tema trygghet --send
+rmink --via usb karta svara --vakta
+```
+
+Den första sidan visar hela landet. Varje tryck på ett nummer går närmare: cirka 530, 180 och 60 km
+breda sidor. Där det är minst två nummer ned hämtar en ring en detaljkarta: 4 x 4 km med gator och
+adresser, med ringen som mitt. Den läggs i `rmink/Karta`, i det tema Sverigekartan fick, och
+`--vakta` svarar på den också. Ett streck på Sverigekartan är fågelvägen.
+
+- En ring nära mitten av en karta som redan är gjord hämtar inget nytt. Är kartan borttagen från
+  plattan läggs den dit igen.
+- Utan nät väntar ringen, och kartan hämtas när nätet är tillbaka.
+- Det som har hämtats ligger kvar på datorn, i `~/.config/rmink/karta/data`, och fungerar utan nät.
+- Kartdatan kommer från Protomaps dagliga världskarta. Bara de delar som behövs hämtas, men
+  Protomaps server ser vilket område det gäller. `RMINK_MAP_SOURCE` pekar ut en egen världskarta,
+  som adress eller fil.
 
 ## Var det ligger på plattan
 
@@ -78,7 +98,7 @@ hinner rita klart.
 ## Kartfilen
 
 En PMTiles-fil (version 3, gzip) med Protomaps grundkarta, gjord av OpenStreetMap-data. Den ligger
-på datorn och hämtas aldrig av rmink. Kartans mitt och storlek är kartfilens, om inte `--mitt` och
+på datorn. `karta ny` ritar av en fil du har; bara `karta sverige` och ringarna på den hämtar. Kartans mitt och storlek är kartfilens, om inte `--mitt` och
 `--radie` säger annat. Var filen ligger och vad som är besvarat sparas i
 `~/.config/rmink/karta/<namn>.json`.
 
@@ -96,5 +116,6 @@ på datorn och hämtas aldrig av rmink. Kartans mitt och storlek är kartfilens,
 
 ## Inte byggt
 
+- Att ringens storlek bestämmer hur stor detaljkartan blir.
 - Röst från telefonen som kommentar på en symbol.
 - Andra datakällor på kartan, och egna platser utlagda från början.

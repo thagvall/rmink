@@ -4,6 +4,7 @@ import gzip
 import json
 import math
 import struct
+import urllib.error
 
 import numpy as np
 import pymupdf
@@ -12,7 +13,7 @@ from typer.testing import CliRunner
 
 from rmink import cli, transport
 from rmink.devices import get_device
-from rmink.karta import hand, read, theme, workflow
+from rmink.karta import fetch, hand, read, sverige, theme, workflow
 from rmink.karta.streets import Streets, length
 from rmink.karta.tiles import KartaError, Tiles, lonlat, world
 from rmink.model import Page, Stroke
@@ -73,9 +74,9 @@ def tile(lines):
 
 
 def hilbert(z, x, y):
-    from rmink.karta.tiles import _tile_id
+    from rmink.karta.tiles import tile_id
 
-    return _tile_id(z, x, y)
+    return tile_id(z, x, y)
 
 
 STREETS = [
@@ -622,6 +623,260 @@ def test_every_map_is_watched(home, mapfile, tmp_path):
     assert [r.name for r in seen if not isinstance(r, str)] == ["Staden"]
 
 
+# --- Sweden, and maps fetched from the net ---------------------------------------------------
+
+
+def with_town(name, at, people):
+    """The streets' tile with a town in it."""
+    places = part(1, b"places") + number(15, 2) + number(5, 4096)
+    point = b"".join(varint(v) for v in (9, zigzag(at[0]), zigzag(at[1])))
+    tags = b"".join(map(varint, (0, 0, 1, 1, 2, 2)))
+    places += part(2, part(2, tags) + number(3, 1) + part(4, point))
+    places += b"".join(part(3, k) for k in (b"name", b"kind", b"population"))
+    places += part(4, part(1, name.encode())) + part(4, part(1, b"locality"))
+    places += part(4, number(5, people))
+    return tile(STREETS) + part(3, places)
+
+
+@pytest.fixture(scope="module")
+def planet(tmp_path_factory):
+    """The world: the same town in one tile of every zoom, and a file that is served in parts."""
+    import http.server
+    import re
+    import threading
+
+    from rmink.karta import fetch
+
+    path = tmp_path_factory.mktemp("varlden") / "varlden.pmtiles"
+    wx, wy = world(LON, LAT)
+    entries, blob, zooms = [], b"", [6, 7, 8, 10, 14, 15]
+    for z in zooms:
+        data = gzip.compress(with_town("Staden", (2000, 2000), 5000))
+        entries.append((hilbert(z, int(wx * 2**z), int(wy * 2**z)), 1, len(data), len(blob)))
+        blob += data
+    fetch._write(path, sorted(entries), blob, (-180, -85, 180, 85), zooms, len(entries))
+    whole = path.read_bytes()
+
+    class Handler(http.server.BaseHTTPRequestHandler):
+        asked: list = []
+
+        def log_message(self, *args):
+            pass
+
+        def do_GET(self):
+            self.asked.append(self.path)
+            found = re.fullmatch(r"bytes=(\d+)-(\d+)", self.headers.get("Range", ""))
+            if self.path != "/varlden.pmtiles" or not found:
+                self.send_error(404)
+                return
+            a, b = (int(v) for v in found.groups())
+            self.send_response(206)
+            self.end_headers()
+            self.wfile.write(whole[a : b + 1])
+
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    yield f"http://127.0.0.1:{server.server_port}/varlden.pmtiles"
+    server.shutdown()
+
+
+@pytest.fixture
+def sweden(home, planet, monkeypatch, tmp_path):
+    """The map of Sweden on the tablet, its tiles fetched from the world."""
+    monkeypatch.setenv(fetch.ENV, planet)
+    other = workflow.State.load("Staden")
+    other.centre = []
+    other.save()
+    made = workflow.new_sverige(tmp_path / "Sverige.rmdoc", theme="trygghet")
+    workflow.send(made, "Sverige", home)
+    return home
+
+
+def here(depth):
+    """The number of the page of Sweden with the town on it."""
+    wx, wy = world(LON, LAT)
+    return next(c for c, a in sverige.squares().items()
+                if len(c) == depth and a[0] <= wx <= a[2] and a[1] <= wy <= a[3])  # fmt: skip
+
+
+def at_town(via, code):
+    info = info_of(via, "Sverige", f"s{code}")
+    return on_page(info, world(LON, LAT))
+
+
+def test_the_squares_are_those_with_sweden_in_them():
+    codes = sverige.squares()
+    assert "" in codes and 150 < len(codes) < 300
+    for lon, lat, inside in ((18.07, 59.33, True), (18.3, 57.64, True), (20.2, 67.86, True),
+                             (10.0, 64.5, False), (25.0, 60.2, False)):  # fmt: skip
+        x, y = world(lon, lat)
+        found = [c for c, a in codes.items()
+                 if len(c) == 3 and a[0] <= x <= a[2] and a[1] <= y <= a[3]]  # fmt: skip
+        assert bool(found) == inside, (lon, lat)
+
+
+def test_distances_over_the_round_earth():
+    assert sverige.metres((18.0686, 59.3293), (11.9746, 57.7089)) == pytest.approx(398e3, rel=0.01)
+
+
+def test_tiles_come_out_of_the_world_as_they_were(planet, tmp_path):
+    big = Tiles(fetch.Remote(planet))
+    wx, wy = world(LON, LAT)
+    key = (15, int(wx * 2**15), int(wy * 2**15))
+    out = tmp_path / "del.pmtiles"
+    fetch.extract(big, [key, (15, 0, 0)], (17, 59, 19, 60), out)
+    small = Tiles(out)
+    assert small.layers(*key) == big.layers(*key) and small.layers(15, 0, 0) == {}
+    assert small.bounds == (17, 59, 19, 60)
+    with pytest.raises(KartaError, match="ingen karta"):
+        fetch.extract(big, [(15, 0, 0)], (0, 0, 1, 1), tmp_path / "tom.pmtiles")
+
+
+def test_an_archive_with_very_many_tiles(tmp_path):
+    rng = np.random.default_rng(2)
+    ids = sorted(set(rng.integers(1, 10**9, 30_000).tolist()))
+    entries = [(tid, 1, 1 + n % 900, n * 1000) for n, tid in enumerate(ids)]
+    fetch._write(tmp_path / "x.pmtiles", entries, b"", (0, 0, 1, 1), [15], len(ids))
+    t = Tiles(tmp_path / "x.pmtiles")
+    assert 127 + t.root_len <= 16_384
+    assert all(t.find(tid) == (at, n) for tid, _, n, at in entries[::97])
+
+
+def test_the_newest_map_of_the_world_is_looked_up(planet, monkeypatch):
+    import datetime as dt
+
+    monkeypatch.delenv(fetch.ENV, raising=False)
+    asked, real = [], fetch.Remote
+
+    class Days(fetch.Remote):
+        def piece(self, at, n):
+            asked.append(self.url.rsplit("/", 1)[1])
+            if "20261217" not in self.url:
+                raise urllib.error.HTTPError(self.url, 404, "", {}, None)
+            return real(planet).piece(at, n)
+
+    monkeypatch.setattr(fetch, "Remote", Days)
+    fetch.world_map(dt.date(2026, 12, 19))
+    assert asked[:3] == ["20261219.pmtiles", "20261218.pmtiles", "20261217.pmtiles"]
+
+
+def test_a_ring_on_sweden_fetches_a_map_that_is_watched_too(sweden):
+    code = here(3)
+    assert code in info_of(sweden, "Sverige", f"s{code}")["title"]
+    x, y = at_town(sweden, code)
+    draw(sweden, "Sverige", f"s{code}", [ring(x, y, 6)])
+    said, seen = [], []
+    for n, r in enumerate(workflow.watch(workflow.State.load("Sverige"), sweden, 0, rounds=6,
+                                         tell=said.append)):  # fmt: skip
+        seen.append(r)
+        if not n:  # ask something on the map that came
+            (made,) = r.maps
+            assert made.name == "Staden 2"  # there is one called Staden on this computer
+            info = info_of(sweden, "Staden 2", "karta")
+            a, b = on_page(info, spot(500, 500)), on_page(info, spot(3500, 3500))
+            draw(sweden, "Staden 2", "karta", [line(a, b)])
+    assert seen[1].sent == "/rmink/Karta/Svar Staden 2 01"
+    assert any("Hämtar" in s for s in said)
+    made = workflow.State.load("Staden 2")
+    assert made.codes["V1"] == "Vatten" and made.centre[1] == pytest.approx(LAT, abs=0.01)
+    assert workflow.look(workflow.State.load("Sverige"), sweden).empty
+
+
+def test_a_second_ring_at_the_same_place_fetches_nothing(sweden):
+    code = here(3)
+    x, y = at_town(sweden, code)
+    draw(sweden, "Sverige", f"s{code}", [ring(x, y, 6)])
+    state = workflow.State.load("Sverige")
+    assert workflow.look(state, sweden).maps
+    draw(sweden, "Sverige", f"s{code}", [ring(x, y, 7)])
+    r = workflow.look(state, sweden)
+    assert not r.maps and "finns redan" in r.notes[0]
+    next(sweden.root.rglob("Staden 2.rmdoc")).unlink()  # removed on the tablet
+    draw(sweden, "Sverige", f"s{code}", [ring(x, y, 8)])
+    assert [m.name for m in workflow.look(state, sweden).maps] == ["Staden 2"]
+    assert sweden.get("/rmink/Karta/Staden 2")
+
+
+def test_a_ring_from_too_far_away_is_said_so_once(sweden):
+    x, y = at_town(sweden, here(1))
+    draw(sweden, "Sverige", f"s{here(1)}", [ring(x, y, 12)])
+    state = workflow.State.load("Sverige")
+    assert "gå närmare" in workflow.look(state, sweden).notes[0]
+    assert not workflow.look(state, sweden).notes
+
+
+def test_a_ring_waits_for_the_net(sweden, monkeypatch, planet):
+    code = here(3)
+    x, y = at_town(sweden, code)
+    draw(sweden, "Sverige", f"s{code}", [ring(x, y, 6)])
+    monkeypatch.setenv(fetch.ENV, "http://127.0.0.1:9/borta.pmtiles")
+    monkeypatch.setattr(fetch.time, "sleep", lambda _: None)
+    state = workflow.State.load("Sverige")
+    seen = list(workflow.watch(state, sweden, 0, rounds=4))
+    assert len(seen) == 1 and "väntar tills datorn har nät" in seen[0].notes[0]
+    monkeypatch.setenv(fetch.ENV, planet)
+    assert workflow.look(state, sweden).maps
+
+
+def test_a_fetched_map_that_does_not_arrive_is_made_again(sweden, monkeypatch):
+    code = here(3)
+    x, y = at_town(sweden, code)
+    draw(sweden, "Sverige", f"s{code}", [ring(x, y, 6)])
+    state, send = workflow.State.load("Sverige"), workflow.send
+
+    def away(*args):
+        raise KartaError("Plattan svarar inte.")
+
+    monkeypatch.setattr(workflow, "send", away)
+    with pytest.raises(TransportError):
+        workflow.look(state, sweden)
+    monkeypatch.setattr(workflow, "send", send)
+    assert workflow.look(state, sweden).maps[0].name == "Staden 2"
+
+
+def test_a_line_on_sweden_is_the_distance(sweden):
+    info = info_of(sweden, "Sverige", "s")
+    a, b = (on_page(info, world(*p)) for p in ((18.07, 59.33), (11.97, 57.71)))
+    draw(sweden, "Sverige", "s", [line(a, b)])
+    (r,) = workflow.look(workflow.State.load("Sverige"), sweden).answers
+    assert r["rakt"] == pytest.approx(398e3, rel=0.02) and r["vägar"] == []
+    page = pymupdf.open("pdf", pdf_of(sweden, "Svar Sverige 01"))[0].get_text()
+    assert "Fågelvägen" in page and "km" in page
+
+
+def test_a_map_that_has_not_changed_is_not_fetched_again(home):
+    fetched = []
+
+    class Stamped(FolderTransport):
+        stamps = "1"
+
+        def stamp(self, path):
+            return self.stamps if path == "/rmink/Karta/Staden" else None
+
+        def get(self, path):
+            fetched.append(path)
+            return super().get(path)
+
+    via = Stamped(str(home.root))
+    state = workflow.State.load("Staden")
+    list(workflow.watch(state, via, 0, rounds=6))
+    assert len(fetched) == 2
+    ask(home)
+    via.stamps = "2"
+    assert [r.sent for r in workflow.watch(state, via, 0, rounds=3)]
+
+
+def test_sweden_from_the_command_line(home, planet, monkeypatch, tmp_path):
+    monkeypatch.setenv(fetch.ENV, planet)
+    via = f"folder:{tmp_path / 'platta'}"
+    args = ["karta", "sverige", "--tema", "trygghet", "-o", str(tmp_path / "S.rmdoc"), "--send",
+            "--via", via]  # fmt: skip
+    r = CliRunner().invoke(cli.app, args)
+    assert r.exit_code == 0 and "/rmink/Karta/Sverige" in r.output, r.output
+    args[3] = "finnsinte"
+    assert CliRunner().invoke(cli.app, args).exit_code == 1
+
+
 # --- a tablet that comes and goes ----------------------------------------------------------
 
 
@@ -634,6 +889,8 @@ class Sleepy:
         self.via, self.asleep = via, asleep
 
     def __getattr__(self, name):
+        getattr(self.via, name)  # what the transport cannot do, this one cannot either
+
         def call(*args, **kw):
             if self.asleep > 0:
                 self.asleep -= 1

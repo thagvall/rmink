@@ -140,6 +140,16 @@ class UsbTransport:
             )
         return data
 
+    def stamp(self, path: str) -> str | None:
+        """When a notebook was last changed, without fetching it; None if it is not there."""
+        parent, name = self._split(path)
+        try:
+            _, entries = self._folder(parent)
+        except NotFoundError:
+            return None
+        entry = self._find(entries, name, folder=False)
+        return str(entry.get("ModifiedClient", "")) if entry else None
+
     def put(
         self, file: Path, folder: str = "/", name: str | None = None, attempts: int = 20
     ) -> str:

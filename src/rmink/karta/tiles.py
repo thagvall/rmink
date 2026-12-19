@@ -1,17 +1,22 @@
 """Map tiles from a file on this computer: OpenStreetMap as a PMTiles archive.
 
 The least that a map page needs: version 3 of the archive, gzip, and Mapbox
-vector tiles in Protomaps' basemap schema. Nothing is fetched from the net.
+vector tiles in Protomaps' basemap schema.
 """
 
 from __future__ import annotations
 
+import bisect
 import gzip
 import math
+import os
 import struct
+from collections import OrderedDict
+from collections.abc import Callable
 from pathlib import Path
 
 EARTH = 40075016.686  # metres round the equator
+KEPT = 96  # unpacked tiles remembered
 
 
 class KartaError(Exception):
@@ -63,7 +68,7 @@ def _directory(raw: bytes) -> list[tuple[int, int, int, int]]:
     return list(zip(ids, runs, lens, offs, strict=True))
 
 
-def _tile_id(z: int, x: int, y: int) -> int:
+def tile_id(z: int, x: int, y: int) -> int:
     """A tile's place along the Hilbert curve the file is ordered by."""
     d, s = 0, (1 << (z - 1)) if z else 0
     while s > 0:
@@ -78,47 +83,65 @@ def _tile_id(z: int, x: int, y: int) -> int:
 
 
 class Tiles:
-    def __init__(self, path: Path):
-        self.f = open(path, "rb")  # noqa: SIM115 - kept open while the pages are drawn
+    """An archive: a file, or anything that can be read from a place in it."""
+
+    def __init__(self, path):
+        # noqa: SIM115 - kept open while the pages are drawn
+        self.f = open(path, "rb") if isinstance(path, (str, Path)) else path
         h = self.f.read(127)
         if h[:7] != b"PMTiles" or h[7] != 3:
-            self.f.close()
-            raise KartaError(f"{path} är ingen PMTiles-fil av version 3")
+            raise KartaError(f"{getattr(path, 'url', path)} är ingen PMTiles-fil av version 3")
         self.root, self.root_len, _, _, self.leaf, _, self.data, _ = struct.unpack("<8Q", h[8:72])
         # west, south, east, north; what the archive says it covers
         self.bounds = tuple(v / 1e7 for v in struct.unpack("<4i", h[102:118]))
-        self.cache: dict[tuple[int, int, int], dict] = {}
+        self.cache: OrderedDict[tuple, dict] = OrderedDict()
+        self.directories: dict[tuple[int, int], list] = {}
 
     def _read(self, off: int, n: int) -> bytes:
         self.f.seek(off)
         return self.f.read(n)
 
-    def layers(self, z: int, x: int, y: int) -> dict:
-        key = (z, x, y)
+    def piece(self, off: int, n: int) -> bytes:
+        """Some of the file, for several readers at once where it can."""
+        if hasattr(self.f, "piece"):
+            return self.f.piece(off, n)
+        return os.pread(self.f.fileno(), n, off) if hasattr(os, "pread") else self._read(off, n)
+
+    def layers(self, z: int, x: int, y: int, want: Callable | None = None) -> dict:
+        """A tile's features by layer. ``want(layer, type, properties)`` says which to
+        unpack: most of a tile seen from afar is forest that is not drawn."""
+        key = (z, x, y, want)
         if key not in self.cache:
             raw = self._raw(z, x, y)
-            self.cache[key] = _layers(raw) if raw else {}
+            self.cache[key] = _layers(raw, want) if raw else {}
+            if len(self.cache) > KEPT:
+                self.cache.popitem(last=False)
+        self.cache.move_to_end(key)
         return self.cache[key]
 
-    def _raw(self, z: int, x: int, y: int) -> bytes | None:
-        want = _tile_id(z, x, y)
+    def _entries(self, off: int, n: int) -> list[tuple[int, int, int, int]]:
+        if (off, n) not in self.directories:
+            self.directories[off, n] = _directory(self._read(off, n))
+        return self.directories[off, n]
+
+    def find(self, want: int) -> tuple[int, int] | None:
+        """Where among the tiles the one with id ``want`` is, and its length."""
         off, n = self.root, self.root_len
         for _ in range(4):
-            hit = None
-            for entry in _directory(self._read(off, n)):
-                if entry[0] > want:
-                    break
-                hit = entry
-            if hit is None:
+            entries = self._entries(off, n)
+            at = bisect.bisect_right(entries, want, key=lambda e: e[0]) - 1
+            if at < 0:
                 return None
-            tid, run, length, o = hit
+            tid, run, length, o = entries[at]
             if run == 0:  # a directory further down
                 off, n = self.leaf + o, length
-            elif want < tid + run:
-                return gzip.decompress(self._read(self.data + o, length))
             else:
-                return None
+                return (o, length) if want < tid + run else None
         return None
+
+    def _raw(self, z: int, x: int, y: int) -> bytes | None:
+        hit = self.find(tile_id(z, x, y))
+        return gzip.decompress(self._read(self.data + hit[0], hit[1])) if hit else None
 
 
 # --- Mapbox vector tiles --------------------------------------------------------------
@@ -188,7 +211,7 @@ def _geometry(cmds: list[int]) -> list[list[tuple[int, int]]]:
     return paths
 
 
-def _layers(tile: bytes) -> dict:
+def _layers(tile: bytes, want: Callable | None = None) -> dict:
     """By layer name: the extent, and each feature as (type, properties, paths)."""
     out = {}
     for num, layer in _fields(tile):
@@ -208,15 +231,16 @@ def _layers(tile: bytes) -> dict:
                 extent = v
         items = []
         for feat in feats:
-            tags, kind, geom = [], 0, []
+            tags, kind, geom = [], 0, b""
             for n, v in _fields(feat):
                 if n == 2:
                     tags = _packed(v)
                 elif n == 3:
                     kind = v
                 elif n == 4:
-                    geom = _packed(v)
+                    geom = v
             props = {keys[tags[k]]: vals[tags[k + 1]] for k in range(0, len(tags) - 1, 2)}
-            items.append((kind, props, _geometry(geom)))
+            if want is None or want(name, kind, props):
+                items.append((kind, props, _geometry(_packed(geom))))
         out[name] = (extent, items)
     return out

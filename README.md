@@ -195,6 +195,7 @@ En karta att rita på: dra ett streck mellan två punkter och få fågelvägen o
 
 ```bash
 rmink --via usb karta ny Kungsholmen --kartdata kungsholmen.pmtiles --send
+rmink --via usb karta sverige --send     # hela landet; en ring hämtar en detaljkarta
 rmink --via usb karta svara --vakta      # rita, så kommer svaren
 ```
 

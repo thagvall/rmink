@@ -1028,6 +1028,43 @@ def karta_ny(
         raise typer.Exit(1) from e
 
 
+@karta_app.command("sverige")
+def karta_sverige(
+    name: Annotated[str, typer.Argument(help="Kartans namn på plattan")] = "Sverige",
+    tema: Annotated[
+        str | None, typer.Option("--tema", help="Temat för de detaljkartor som hämtas")
+    ] = None,
+    kartdata: Annotated[
+        Path | None, typer.Option("--kartdata", help="Egen kartfil; annars hämtas den", exists=True)
+    ] = None,
+    output: Annotated[Path | None, typer.Option("--output", "-o", help="Utfil, .rmdoc")] = None,
+    device: Device = "rm2",
+    send: Annotated[bool, typer.Option("--send", help="Lägg den i rmink/Karta på plattan")] = False,
+    via: Via = None,
+) -> None:
+    """Sverige att bläddra ned i, till sidor som är cirka 60 km breda.
+
+    En ring på kartan hämtar en detaljkarta över platsen när `rmink karta svara` körs.
+    Kartdatan kommer från Protomaps dagliga världskarta, av OpenStreetMap, och hämtas en
+    gång.
+    """
+    from rmink.drawing.workflow import safe_name
+    from rmink.karta import workflow as karta
+
+    try:
+        way = karta.way(via) if send else None
+        title = safe_name(name)
+        path = karta.new_sverige(
+            output or Path(f"{title}.rmdoc"), name, device, tema, kartdata, typer.echo
+        )
+        typer.echo(f"{path} ({path.stat().st_size / 1e6:.0f} MB)")
+        if way:
+            typer.echo(f"Skickad: {karta.send(path, title, way)}")
+    except (karta.KartaError, ValueError, _transport_error()) as e:
+        typer.secho(f"fel: {e}", fg="red", err=True)
+        raise typer.Exit(1) from e
+
+
 def _print_karta(r) -> None:
     from rmink.karta.build import minutes, say
 
@@ -1042,6 +1079,8 @@ def _print_karta(r) -> None:
         for n, w in enumerate(a["vägar"], 1):
             streets = f", {', '.join(w['gator'])}" if w["gator"] else ""
             typer.echo(f"  väg {n}: {say(w['meter'])}, {minutes(w['meter'])}{streets}")
+    for m in r.maps:
+        typer.secho(f'Ny karta: "{m.name}". Rita på den, så får du svar där.', fg="green")
     for m in r.records:
         said = " ".join(v for v in (m["typ"], m["text"], m["betyder"], m["grad"]) if v)
         typer.echo(f"{m['nr']}. {said}: nära {m['nära']}")
@@ -1087,7 +1126,7 @@ def karta_svara(
             state.tiles = str(kartdata.resolve())
             state.save()
         way = karta.way(via)
-        kw = {"use_claude": not utan_claude}
+        kw = {"use_claude": not utan_claude, "tell": typer.echo}
         if not vakta:
             given = json.loads(texts.read_text("utf-8")) if texts else None
             r = karta.look(state, way, texts=given, **kw)
