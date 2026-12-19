@@ -1074,6 +1074,74 @@ def _planner_notebook(notebook: str, via: str | None) -> bytes:
 
 
 @server.tool()
+def read_karta(name: str | None = None, via: str | None = None) -> list:
+    """Läs det som ritats på en karta (`rmink karta ny`) sedan sist.
+
+    Returnerar JSON med `sidor` (sidans nyckel, namn och de nya symbolerna: f1, f2 är
+    frågor om avstånd, s1, s2 är kryss, ringar och pilar) och `val` (det förslag som
+    ringats in på det senaste svaret), sedan en bild per sida i samma ordning, där varje
+    ny symbol har sitt namn i rött. Läs handstilen i bilderna: vad koderna i legenden
+    betyder, och vad som står vid varje symbol och vid strecks ändar. Ge det till
+    `answer_karta`; utelämna det du inte kan läsa säkert.
+
+    Args:
+        name: Kartans namn; utan det används den som gjordes sist.
+        via: usb, cloud eller folder:PATH; annars den väg som används.
+    """
+    from rmink.drawing.workflow import safe_name
+    from rmink.karta import workflow as karta
+    from rmink.karta.read import picture
+
+    state, way = karta.State.load(name), karta.way(via)
+    choice = karta.take_choice(state, way)
+    reading = karta.fetch(way, safe_name(state.name), get_device(state.device))
+    todo = karta.new_marks(reading, state)
+    pages = [
+        {"sida": p.key, "namn": p.title, "symboler": karta.describe(p, ids).splitlines()}
+        for p, ids in todo
+    ]
+    summary = {"karta": state.name, "sidor": pages, "val": choice, "koder": state.codes}
+    images = [Image(data=picture(reading, p, ids), format="png") for p, ids in todo]
+    return [json.dumps(summary, ensure_ascii=False), *images]
+
+
+@server.tool()
+def answer_karta(
+    texts: dict[str, dict] | None = None, name: str | None = None, via: str | None = None
+) -> dict:
+    """Räkna ut svaren på det som ritats på en karta och lägg dem på plattan.
+
+    Ett rakt streck ger fågelvägen och två vägar längs gatorna, en ritad väg sin längd, och
+    kryss, ringar och pilar sin plats. Svaret blir en egen karta; den ritade rörs aldrig.
+
+    Args:
+        texts: Handstilen per sidas nyckel från `read_karta`: {"del/6/d": {"koder":
+            {"A1": "Hem"}, "fråga": "Hur långt är det?", "märken": {"f1": {"från": "A2",
+            "till": "A1"}, "s1": {"text": "A1 !!"}}}}.
+        name: Kartans namn; utan det används den som gjordes sist.
+        via: usb, cloud eller folder:PATH; annars den väg som används.
+    """
+    from rmink.karta import workflow as karta
+
+    r = karta.look(karta.State.load(name), karta.way(via), texts=texts or {})
+    return {
+        "sent_as": r.sent,
+        "svar": [
+            {
+                "från": a["namn"][0],
+                "till": a["namn"][1],
+                "fågelvägen_m": round(a["rakt"]) if a["typ"] == "linje" else None,
+                "vägar": [{"m": round(w["meter"]), "gator": w["gator"]} for w in a["vägar"]],
+            }
+            for a in r.answers
+        ],
+        "utmärkt": r.records,
+        "val": r.choice,
+        "obs": r.notes,
+    }
+
+
+@server.tool()
 def create_planner(
     output_path: str,
     first: str,

@@ -1,0 +1,262 @@
+"""A piece of the map drawn on a page, pale enough that ink is the darkest thing on it."""
+
+from __future__ import annotations
+
+import math
+
+import pymupdf
+
+from rmink.karta.tiles import Tiles
+from rmink.pages import DARK, WHITE, W
+from rmink.workbook.build import plain
+
+BLACK = (0.0, 0.0, 0.0)
+GREY = (0.45, 0.45, 0.45)
+VEIL = 0.48  # how much of the map's ink the white over it takes away
+
+GREEN = {"forest", "wood", "park", "nature_reserve", "grass", "meadow", "scrub", "cemetery",
+         "golf_course", "pitch", "playground", "garden", "farmland"}  # fmt: skip
+KNOWN = {"station": "T", "pharmacy": "Apotek", "hospital": "Sjukhus", "clinic": "Vård",
+         "doctors": "Vård", "fire_station": "Brandstation", "police": "Polis", "school": "Skola",
+         "supermarket": "Mat", "library": "Bibliotek", "fuel": "Bränsle", "townhall": "Stadshus",
+         "kindergarten": "Förskola", "place_of_worship": "Kyrka"}  # fmt: skip
+# per level: road kind -> (width, grey, dashes); a kind that is missing is not drawn
+ROADS = [
+    {"highway": (2.0, 0.0, None), "major_road": (1.3, 0.0, None), "medium_road": (0.7, 0.25, None),
+     "minor_road": (0.25, 0.7, None), "rail": (0.7, 0.35, "[4 2] 0")},
+    {"highway": (3.0, 0.0, None), "major_road": (2.2, 0.0, None), "medium_road": (1.4, 0.15, None),
+     "minor_road": (0.8, 0.4, None), "rail": (1.0, 0.35, "[5 2.5] 0"),
+     "ferry": (0.6, 0.5, "[3 3] 0")},
+    {"highway": (4.5, 0.0, None), "major_road": (3.6, 0.0, None), "medium_road": (2.6, 0.15, None),
+     "minor_road": (1.7, 0.35, None), "path": (0.6, 0.5, "[2 2] 0"), "rail": (1.4, 0.35, "[6 3] 0"),
+     "ferry": (0.8, 0.5, "[3 3] 0")},
+]  # fmt: skip
+CASED = ("minor_road", "medium_road", "major_road", "highway")
+ZOOM = [14, 15, 15]  # the tiles each level is drawn from
+NAMED = [(), ("highway", "major_road", "medium_road"), CASED]  # roads whose names are written
+
+
+class Map:
+    """A piece of the world in a box on a page."""
+
+    def __init__(self, c, tiles: Tiles, box, area, level: int):
+        self.c, self.tiles, self.level = c, tiles, level
+        self.wx0, self.wy0, self.wx1, self.wy1 = area
+        self.box = pymupdf.Rect(box)
+        self.k = self.box.width / (self.wx1 - self.wx0)
+        self.taken: list[pymupdf.Rect] = []  # where a name already stands
+
+    def at(self, wx: float, wy: float) -> tuple[float, float]:
+        return self.box.x0 + (wx - self.wx0) * self.k, self.box.y0 + (wy - self.wy0) * self.k
+
+    def _in(self, path) -> bool:
+        b = self.box
+        xs, ys = [p[0] for p in path], [p[1] for p in path]
+        return max(xs) >= b.x0 and min(xs) <= b.x1 and max(ys) >= b.y0 and min(ys) <= b.y1
+
+    def _features(self):
+        z = ZOOM[self.level]
+        n = 1 << z
+        for tx in range(int(self.wx0 * n), int(self.wx1 * n) + 1):
+            for ty in range(int(self.wy0 * n), int(self.wy1 * n) + 1):
+                for name, (extent, items) in self.tiles.layers(z, tx, ty).items():
+                    for kind, props, paths in items:
+                        yield (
+                            name,
+                            kind,
+                            props,
+                            [
+                                [
+                                    self.at((tx + px / extent) / n, (ty + py / extent) / n)
+                                    for px, py in p
+                                ]
+                                for p in paths
+                            ],
+                        )
+
+    def draw(self) -> None:
+        c, level = self.c, self.level
+        fills = {"green": [], "water": [], "buildings": []}
+        roads: dict[str, list] = {kind: [] for kind in ROADS[level]}
+        names: dict[str, list] = {}
+        places, known, numbers = [], [], []
+        for layer, kind, props, paths in self._features():
+            what = props.get("kind", "")
+            paths = [p for p in paths if self._in(p)]
+            if not paths:
+                continue
+            if layer == "water" and kind == 3:
+                fills["water"].append(paths)
+            elif layer == "landuse" and kind == 3 and what in GREEN:
+                fills["green"].append(paths)
+            elif layer == "buildings" and kind == 3 and level and what != "address":
+                fills["buildings"].append(paths)
+            elif (
+                layer == "buildings" and kind == 1 and level == 2 and props.get("addr_housenumber")
+            ):
+                numbers.append((str(props["addr_housenumber"]), paths[0][0]))
+            elif layer == "roads" and kind == 2 and what in roads and not props.get("is_tunnel"):
+                roads[what] += paths
+                if props.get("name") and what in NAMED[level]:
+                    names.setdefault(props["name"], []).extend(paths)
+            elif layer == "places" and kind == 1 and props.get("name"):
+                places.append((props.get("min_zoom", 99), props["name"], paths[0][0]))
+            elif layer == "pois" and kind == 1 and level == 2 and props.get("name"):
+                if what in KNOWN or what == "park":
+                    known.append((what, props["name"], paths[0][0]))
+        # areas: each feature is filled on its own, so that the rims the tiles share
+        # do not cancel each other out
+        for key, grey in (
+            ("green", 0.92),
+            ("water", 0.78),
+            ("buildings", 0.62 if level == 2 else 0.7),
+        ):
+            for rings in fills[key]:
+                for ring in rings:
+                    c.shape.draw_polyline([pymupdf.Point(p) for p in ring])
+                c.shape.finish(color=None, fill=(grey,) * 3, even_odd=True, closePath=True)
+        order = ("path", "ferry", "rail", "minor_road", "medium_road", "major_road", "highway")
+        for casing in (True, False):
+            for kind in order:
+                if kind not in roads or not roads[kind] or (casing and kind not in CASED):
+                    continue
+                width, grey, dashes = ROADS[level][kind]
+                if casing and (level == 0 or width < 1.5):
+                    continue
+                for p in roads[kind]:
+                    c.shape.draw_polyline([pymupdf.Point(q) for q in p])
+                if casing:  # a road is a white band between two lines once there is room
+                    c.shape.finish(
+                        color=(grey,) * 3, width=width, closePath=False, lineJoin=1, lineCap=1
+                    )
+                    for p in roads[kind]:
+                        c.shape.draw_polyline([pymupdf.Point(q) for q in p])
+                    c.shape.finish(
+                        color=WHITE, width=width - 0.9, closePath=False, lineJoin=1, lineCap=1
+                    )
+                elif width < 1.5 or level == 0:
+                    c.shape.finish(color=(grey,) * 3, width=width, dashes=dashes, closePath=False,
+                                   lineJoin=1, lineCap=1)  # fmt: skip
+                else:
+                    c.shape.finish(color=None, width=0)
+        self._frame()
+        for name, paths in sorted(names.items(), key=lambda kv: -sum(map(_length, kv[1]))):
+            self._street(name, paths)
+        seen: set[str] = set()
+        for _, name, (x, y) in sorted(places, key=lambda p: p[0]):
+            if name not in seen:
+                seen.add(name)
+                self._name(x, y, name, (9.5, 10.5, 12)[level], bold=True, color=DARK)
+        for what, name, (x, y) in known:
+            if name in seen:
+                continue
+            seen.add(name)
+            text = (
+                name if what == "park" else f"{KNOWN[what]}: {name}" if what != "station" else name
+            )
+            self._name(x + 5, y + 2.5, text, 6.5, color=BLACK, align="left", mark=(x, y, what))
+        if level == 2:
+            for text, (x, y) in numbers:
+                self._name(x, y + 2, text, 4.5, color=GREY, halo=False)
+
+    def _frame(self) -> None:
+        """A veil over the map but not its names, what was drawn outside the box
+        covered, then the box's edge."""
+        self.c.shape.draw_rect(self.box)
+        self.c.shape.finish(color=None, fill=WHITE, fill_opacity=VEIL)
+        b, pad = self.box, 600
+        for r in (
+            (b.x0 - pad, b.y0 - pad, b.x0, b.y1 + pad),
+            (b.x1, b.y0 - pad, b.x1 + pad, b.y1 + pad),
+            (b.x0, b.y0 - pad, b.x1, b.y0),
+            (b.x0, b.y1, b.x1, b.y1 + pad),
+        ):
+            self.c.draw_rect(r, color=None, fill=WHITE)
+        self.c.draw_rect(b, color=BLACK, width=0.8)
+
+    def _free(self, rect: pymupdf.Rect, pad: float = 2.0) -> bool:
+        b = self.box
+        if rect.x0 < b.x0 + 2 or rect.x1 > b.x1 - 2 or rect.y0 < b.y0 + 2 or rect.y1 > b.y1 - 2:
+            return False
+        grown = rect + (-pad, -pad, pad, pad)
+        return not any(grown.intersects(t) for t in self.taken)
+
+    def _write(self, x, y, text, size, bold=False, color=BLACK, angle=0.0, halo=True) -> None:
+        font = "hebo" if bold else "helv"
+        morph = (pymupdf.Point(x, y), pymupdf.Matrix(angle)) if angle else None
+        if halo:
+            self.c.shape.insert_text(
+                (x, y), text, fontsize=size, fontname=font, color=WHITE, fill=WHITE,
+                render_mode=2, border_width=0.32, morph=morph,
+            )  # fmt: skip
+        self.c.shape.insert_text(
+            (x, y), text, fontsize=size, fontname=font, color=color, morph=morph
+        )
+
+    def _name(
+        self, x, y, text, size, bold=False, color=BLACK, align="center", mark=None, halo=True
+    ):
+        text = plain(text)
+        wide = W(text, size, bold)
+        x0 = x - wide / 2 if align == "center" else x
+        rect = pymupdf.Rect(x0, y - size * 0.8, x0 + wide, y + size * 0.25)
+        if mark:
+            rect |= pymupdf.Rect(mark[0] - 3, mark[1] - 3, mark[0] + 3, mark[1] + 3)
+        if not self._free(rect, 1.0 if size < 6 else 2.0):
+            return False
+        self.taken.append(rect)
+        if mark:
+            mx, my, what = mark
+            if what == "station":
+                self.c.draw_rect(
+                    (mx - 3, my - 3, mx + 3, my + 3), color=BLACK, fill=BLACK, width=0.5
+                )
+            elif what != "park":
+                self.c.draw_circle((mx, my), 2.4, color=BLACK, fill=WHITE, width=1.0)
+        self._write(x0, y, text, size, bold, color, halo=halo)
+        return True
+
+    def _street(self, name: str, paths: list) -> None:
+        """A street's name along its longest stretch on the map, and again far along it."""
+        size = 6.5 if self.level == 1 else 7.0
+        text = plain(name)
+        wide = W(text, size)
+        placed: list[tuple[float, float]] = []
+        for path in sorted(paths, key=_length, reverse=True)[:6]:
+            if _length(path) < wide + 8 or len(placed) >= (1 if self.level == 1 else 2):
+                break
+            (x, y), angle = _middle(path)
+            if any(math.hypot(x - px, y - py) < 150 for px, py in placed):
+                continue
+            if abs(angle) > 90:
+                angle += 180 if angle < 0 else -180
+            a = math.radians(angle)
+            # the text starts half its width back along the street, and stands a little above it
+            sx = x - math.cos(a) * wide / 2 + math.sin(a) * size * 0.33
+            sy = y + math.sin(a) * wide / 2 + math.cos(a) * size * 0.33
+            dx, dy = abs(math.cos(a)) * wide / 2 + size, abs(math.sin(a)) * wide / 2 + size
+            rect = pymupdf.Rect(x - dx, y - dy, x + dx, y + dy)
+            if not self._free(rect, 1.0):
+                continue
+            self.taken.append(pymupdf.Rect(x - dx * 0.8, y - dy * 0.8, x + dx * 0.8, y + dy * 0.8))
+            placed.append((x, y))
+            self._write(sx, sy, text, size, angle=angle)
+
+
+def _length(path) -> float:
+    return sum(math.dist(a, b) for a, b in zip(path, path[1:], strict=False))
+
+
+def _middle(path) -> tuple[tuple[float, float], float]:
+    """The point half way along ``path`` and the way it runs there, in degrees (up is positive)."""
+    half, walked = _length(path) / 2, 0.0
+    for a, b in zip(path, path[1:], strict=False):
+        step = math.dist(a, b)
+        if walked + step >= half and step:
+            t = (half - walked) / step
+            return (
+                (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t),
+                math.degrees(math.atan2(-(b[1] - a[1]), b[0] - a[0])),
+            )
+        walked += step
+    return path[0], 0.0

@@ -1,0 +1,497 @@
+"""rmink karta: a small town in a map file, a map of it, ink on the map, and the answers."""
+
+import gzip
+import json
+import math
+import struct
+
+import numpy as np
+import pymupdf
+import pytest
+from typer.testing import CliRunner
+
+from rmink import cli, transport
+from rmink.devices import get_device
+from rmink.karta import hand, read, workflow
+from rmink.karta.streets import Streets, length
+from rmink.karta.tiles import KartaError, Tiles, lonlat, world
+from rmink.model import Page, Stroke
+from rmink.package.rmdoc import UuidFactory
+from rmink.transport import FolderTransport, TransportError
+from rmink.writer.rm_v6 import write_page
+
+DEVICE = get_device("rm2")
+LON, LAT = 18.0245, 59.3327  # about the middle of a tile at zoom 15
+
+
+# --- a map file with a grid of streets -----------------------------------------------------
+
+
+def varint(n):
+    out = bytearray()
+    while True:
+        out.append((n & 0x7F) | (0x80 if n > 0x7F else 0))
+        n >>= 7
+        if not n:
+            return bytes(out)
+
+
+def number(tag, n):
+    return varint(tag << 3) + varint(n)
+
+
+def part(tag, data):
+    return varint(tag << 3 | 2) + varint(len(data)) + data
+
+
+def zigzag(n):
+    return n * 2 if n >= 0 else -n * 2 - 1
+
+
+def tile(lines):
+    """A vector tile with ``lines``: (name, kind, bridge, points in 0-4096)."""
+    keys, values, features = ["name", "kind", "is_bridge"], [], b""
+    for name, kind, bridge, pts in lines:
+        tags = []
+        for k, v in enumerate((name, kind, bridge)):
+            if v:
+                value = number(7, 1) if v is True else part(1, v.encode())
+                tags += [k, len(values)]
+                values.append(value)
+        cmds, at = [9], (0, 0)
+        for n, p in enumerate(pts):
+            if n == 1:
+                cmds.append((len(pts) - 1) << 3 | 2)
+            cmds += [zigzag(p[0] - at[0]), zigzag(p[1] - at[1])]
+            at = p
+        geometry = b"".join(varint(c) for c in cmds)
+        features += part(2, part(2, b"".join(map(varint, tags))) + number(3, 2) + part(4, geometry))
+    layer = number(15, 2) + part(1, b"roads") + features
+    layer += b"".join(part(3, k.encode()) for k in keys)
+    layer += b"".join(part(4, v) for v in values) + number(5, 4096)
+    return part(3, layer)
+
+
+def hilbert(z, x, y):
+    from rmink.karta.tiles import _tile_id
+
+    return _tile_id(z, x, y)
+
+
+STREETS = [
+    ("Norra gatan", "major_road", False, [(500, 1000), (3500, 1000)]),
+    ("Södra gatan", "medium_road", False, [(500, 3000), (3500, 3000)]),
+    ("Västra gatan", "minor_road", False, [(1000, 500), (1000, 3500)]),
+    ("Östra gatan", "minor_road", False, [(3000, 500), (3000, 3500)]),
+    ("Bron", "minor_road", True, [(2000, 1500), (2000, 2500)]),  # reaches no street
+]
+
+
+@pytest.fixture(scope="module")
+def mapfile(tmp_path_factory):
+    wx, wy = world(LON, LAT)
+    entries = []
+    for z in (14, 15):
+        x, y = int(wx * 2**z), int(wy * 2**z)
+        entries.append((hilbert(z, x, y), gzip.compress(tile(STREETS))))
+    entries.sort()
+    ids, last, offset = [], 0, 0
+    for tid, _ in entries:
+        ids.append(varint(tid - last))
+        last = tid
+    lengths = [varint(len(d)) for _, d in entries]
+    offsets = []
+    for _, d in entries:
+        offsets.append(varint(offset + 1))
+        offset += len(d)
+    directory = gzip.compress(
+        varint(len(entries)) + b"".join([*ids, *[varint(1)] * len(entries), *lengths, *offsets])
+    )
+    data = b"".join(d for _, d in entries)
+    start = 127 + len(directory)
+    head = b"PMTiles\x03" + struct.pack("<8Q", 127, len(directory), 0, 0, 0, 0, start, len(data))
+    head = head.ljust(102, b"\0")
+    head += struct.pack(
+        "<4i", *(round(v * 1e7) for v in (LON - 0.02, LAT - 0.01, LON + 0.02, LAT + 0.01))
+    )
+    path = tmp_path_factory.mktemp("karta") / "staden.pmtiles"
+    path.write_bytes(head.ljust(127, b"\0") + directory + data)
+    return path
+
+
+def spot(px, py):
+    """A point of the tile's 4096 grid, as a place on the earth from 0 to 1."""
+    n = 2**15
+    wx, wy = world(LON, LAT)
+    return (int(wx * n) + px / 4096) / n, (int(wy * n) + py / 4096) / n
+
+
+@pytest.fixture
+def home(tmp_path, monkeypatch, mapfile):
+    """A tablet (a folder) with the map on it, and this computer's memory of it."""
+    monkeypatch.setattr(workflow, "config_dir", lambda: tmp_path / "config")
+    monkeypatch.setattr(workflow, "WAIT", 0)
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    via = FolderTransport(str(tmp_path / "platta"))
+    (tmp_path / "platta").mkdir()
+    made = workflow.new("Staden", mapfile, tmp_path / "Staden.rmdoc", centre=(LON, LAT),
+                        radius_km=1.0)  # fmt: skip
+    workflow.send(made, "Staden", via)
+    return via
+
+
+def draw(via, title, key, strokes):
+    """Write ``strokes`` (points on the page) on the page ``key`` of a notebook."""
+    import io
+    import zipfile
+
+    file = next(p for p in via.root.rglob("*.rmdoc") if p.stem == title)
+    old = {}
+    with zipfile.ZipFile(file) as zf:
+        for name in zf.namelist():
+            old[name] = zf.read(name)
+    doc = next(n for n in old if n.endswith(".content")).removesuffix(".content")
+    pdf = pymupdf.open("pdf", old[f"{doc}.pdf"])
+    carried = json.loads(pdf.embfile_get(read.EMBEDDED))
+    n = next(int(i) for i, p in carried["pages"].items() if p["key"] == key)
+    page = json.loads(old[f"{doc}.content"])["cPages"]["pages"][n]["id"]
+    k = DEVICE.dpi / 72
+    ink = Page(DEVICE.width, DEVICE.height, [Stroke(np.array(s) * k) for s in strokes])
+    old[f"{doc}/{page}.rm"] = write_page(ink, DEVICE, UuidFactory(1)())
+    out = io.BytesIO()
+    with zipfile.ZipFile(out, "w") as zf:
+        for name, data in old.items():
+            zf.writestr(name, data)
+    file.write_bytes(out.getvalue())
+    return carried["pages"][str(n)]
+
+
+def on_page(info, p):
+    k = (info["box"][2] - info["box"][0]) / (info["area"][2] - info["area"][0])
+    return info["box"][0] + (p[0] - info["area"][0]) * k, (
+        info["box"][1] + (p[1] - info["area"][1]) * k
+    )
+
+
+def line(a, b, n=20, wobble=0.0):
+    t = np.linspace(0, 1, n)[:, None]
+    p = np.array(a) * (1 - t) + np.array(b) * t
+    return p + np.random.default_rng(3).normal(0, wobble, p.shape)
+
+
+def info_of(via, title, key):
+    reading = read.pymupdf.open("pdf", pdf_of(via, title))
+    pages = json.loads(reading.embfile_get(read.EMBEDDED))["pages"]
+    return next(p for p in pages.values() if p["key"] == key)
+
+
+def pdf_of(via, title):
+    import io
+    import zipfile
+
+    with zipfile.ZipFile(io.BytesIO(via.get(f"/rmink/{title}"))) as zf:
+        return zf.read(next(n for n in zf.namelist() if n.endswith(".pdf")))
+
+
+# --- the streets ---------------------------------------------------------------------------
+
+
+def test_places_come_back_the_same():
+    lon, lat = lonlat(*world(LON, LAT))
+    assert lon == pytest.approx(LON) and lat == pytest.approx(LAT)
+
+
+@pytest.fixture
+def streets(mapfile):
+    return Streets(Tiles(mapfile), (*spot(100, 100), *spot(4000, 4000)))
+
+
+def test_ways_go_along_the_streets(streets):
+    a, b = streets.metres(*spot(1000, 1000)), streets.metres(*spot(3000, 3000))
+    first, second = streets.ways(a, b)
+    side = math.dist(streets.metres(*spot(1000, 0)), streets.metres(*spot(3000, 0)))
+    assert length(first) == pytest.approx(2 * side, rel=0.01)
+    assert length(second) == pytest.approx(2 * side, rel=0.01)
+    assert set(streets.along(first)) != set(streets.along(second))
+
+
+def test_a_bridge_does_not_meet_the_street_it_crosses(streets):
+    middle = streets.metres(*spot(2000, 2000))
+    assert math.dist(streets.nodes[streets.snap(middle)], middle) > 50
+
+
+def test_a_drawn_way_is_laid_on_the_streets(streets):
+    corners = [spot(1000, 1000), spot(3000, 1000), spot(3000, 3000)]
+    m = [streets.metres(*c) for c in corners]
+    drawn = np.concatenate([line(m[0], m[1], 30, 4), line(m[1], m[2], 30, 4)])
+    way = streets.follow(drawn)
+    assert streets.along(way) == ["Norra gatan", "Östra gatan"]
+    assert length(way) == pytest.approx(math.dist(m[0], m[1]) + math.dist(m[1], m[2]), rel=0.03)
+
+
+# --- the shapes ----------------------------------------------------------------------------
+
+BOX = [40, 40, 410, 410]
+
+
+def ring(x, y, r):
+    a = np.linspace(0, 2 * math.pi * 0.98, 40)
+    return np.stack([x + r * np.cos(a), y + r * np.sin(a)], 1)
+
+
+@pytest.mark.parametrize(
+    "what, strokes",
+    [
+        ("kryss", [line((100, 100), (114, 113)), line((114, 100), (100, 114))]),
+        ("ring", [ring(200, 200, 14)]),
+        ("pil", [line((100, 100), (200, 150)),
+                 np.concatenate([line((189, 151), (200, 150)), line((200, 150), (193, 141))])]),
+        ("pil", [line((100, 100), (200, 150)), line((200, 150), (189, 151)),
+                 line((193, 141), (200, 150))]),
+        ("linje", [line((100, 100), (250, 220), wobble=0.5)]),
+        ("väg", [np.concatenate([line((100, 100), (200, 100)), line((200, 100), (200, 200))])]),
+    ],
+)  # fmt: skip
+def test_shapes(what, strokes):
+    marks = read.find_marks(strokes, BOX)
+    assert [m.what for m in marks] == [what]
+
+
+def test_a_line_with_a_hook_where_the_pen_lifts_is_a_line():
+    s = np.concatenate([line((100, 100), (180, 220)), [[179, 217], [177, 215]]])
+    assert read.find_marks([s], BOX)[0].what == "linje"
+
+
+# A line between two codes, A1 and A2, drawn on an rm2: the page's pixels from its middle.
+DRAWN = (
+    "-79,798 -81,823 -84,806 -80,796 -74,795 -67,817 "
+    "|"
+    "-80,810 -79,808 -70,805 -66,811 "
+    "|"
+    "-59,798 -58,816 -56,815 "
+    "|"
+    "-355,380 -339,404 -294,484 -230,574 -202,620 -192,630 -167,670 -133,711 -130,720 "
+    "-120,730 -89,776 -73,795 -75,787 -80,781 "
+    "|"
+    "-382,351 -385,349 -384,379 -386,353 -378,352 -371,366 -370,375 -373,371 "
+    "|"
+    "-383,367 -387,366 -383,366 -379,360 -373,364 "
+    "|"
+    "-361,355 -367,352 -363,344 -360,347 -358,366 -361,374 -365,375 -366,368 -364,364 "
+    "-350,370 -346,364 "
+)
+
+
+def test_a_code_at_the_end_of_a_line_is_no_arrowhead():
+    strokes = [
+        np.array([[float(v) for v in p.split(",")] for p in s.split()]) for s in DRAWN.split("|")
+    ]
+    strokes = [(s + [DEVICE.width / 2, 0]) * 72 / DEVICE.dpi for s in strokes]
+    assert [m.what for m in read.find_marks(strokes, BOX)] == ["linje"]
+
+
+def test_writing_is_no_symbol():
+    letters = [line((100, 100), (100, 109)), line((100, 100), (106, 103)), ring(120, 105, 4)]
+    assert read.find_marks(letters, BOX) == []
+
+
+def test_ink_in_the_legend_is_no_symbol():
+    assert read.find_marks([line((100, 450), (250, 460))], BOX) == []
+
+
+# --- the rounds ----------------------------------------------------------------------------
+
+
+def ask(via, key="karta"):
+    info = info_of(via, "Staden", key)
+    a, b = on_page(info, spot(1000, 1000)), on_page(info, spot(3000, 3000))
+    draw(via, "Staden", key, [line(a, b)])
+    return info
+
+
+def test_a_line_is_answered_once(home):
+    ask(home)
+    r = workflow.look(workflow.State.load("Staden"), home)
+    (a,) = r.answers
+    assert a["typ"] == "linje" and len(a["vägar"]) == 2
+    assert a["vägar"][0]["meter"] > a["rakt"] * 1.3
+    assert r.sent == "/rmink/Svar Staden 01"
+    assert "ANTHROPIC_API_KEY" in r.notes[0]
+    assert a["namn"] == ["A", "B"]
+    text = pymupdf.open("pdf", pdf_of(home, "Svar Staden 01"))[0].get_text()
+    assert "Fågelvägen" in text and "Väg 2" in text
+    assert workflow.look(workflow.State.load("Staden"), home).empty
+
+
+def test_the_map_itself_is_never_written(home):
+    ask(home)
+    before = home.get("/rmink/Staden")
+    workflow.look(workflow.State.load(None), home)
+    assert home.get("/rmink/Staden") == before
+
+
+def test_codes_name_the_ends(home):
+    ask(home)
+    texts = {"karta": {"koder": {"A1": "Hem"}, "fråga": "Hur långt är det?",
+                       "märken": {"f1": {"från": "A1", "till": "Torget"}}}}  # fmt: skip
+    r = workflow.look(workflow.State.load("Staden"), home, texts=texts)
+    assert r.answers[0]["namn"] == ["A1 Hem", "Torget"]
+    assert workflow.State.load("Staden").codes == {"A1": "Hem"}
+
+
+def test_a_ring_on_the_answer_is_the_choice(home):
+    ask(home)
+    state = workflow.State.load("Staden")
+    workflow.look(state, home)
+    tag = info_of(home, "Svar Staden 01", "svar/1")["tags"][1]["rect"]
+    x, y = (tag[0] + tag[2]) / 2, (tag[1] + tag[3]) / 2
+    draw(home, "Svar Staden 01", "svar/1", [ring(x, y, (tag[2] - tag[0]) / 2 + 6)])
+    r = workflow.look(state, home)
+    assert r.choice["väg"] == 2 and not r.answers
+    assert workflow.look(state, home).empty
+    assert workflow.State.load("Staden").choices[0]["svar"] == "Svar Staden 01"
+
+
+def test_a_cross_is_a_record_with_its_place(home):
+    info = info_of(home, "Staden", "karta")
+    x, y = on_page(info, spot(1000, 2000))
+    draw(home, "Staden", "karta",
+         [line((x - 7, y - 7), (x + 7, y + 7)), line((x + 7, y - 7), (x - 7, y + 7))])  # fmt: skip
+    texts = {"karta": {"koder": {"A1": "Lampa"}, "märken": {"s1": {"text": "A1 !!"}}}}
+    r = workflow.look(workflow.State.load("Staden"), home, texts=texts)
+    (m,) = r.records
+    assert (m["typ"], m["betyder"], m["grad"], m["nära"]) == (
+        "Incident", "Lampa", "Viktigt", "Västra gatan")  # fmt: skip
+    lon, lat = lonlat(*spot(1000, 2000))
+    assert m["lat"] == pytest.approx(lat, abs=1e-5) and m["lon"] == pytest.approx(lon, abs=1e-5)
+
+
+class Claude:
+    """Answers as the API does, and keeps what it was asked."""
+
+    def __init__(self, text):
+        self.text, self.asked, self.messages = text, [], self
+
+    def create(self, **kw):
+        from types import SimpleNamespace as NS
+
+        self.asked.append(kw)
+        usage = NS(input_tokens=1000, output_tokens=100)
+        return NS(usage=usage, content=[NS(type="text", text=self.text)])
+
+
+def test_claude_reads_the_handwriting(home):
+    ask(home)
+    said = 'Så här: {"koder": {"a2": "Sats"}, "märken": {"f1": {"från": "A2", "till": 7}}}'
+    client = Claude(said)
+    r = workflow.look(workflow.State.load("Staden"), home, client=client)
+    assert r.answers[0]["namn"] == ["A2 Sats", "B"] and r.usd > 0 and not r.notes
+    assert len(client.asked) == 1
+
+
+def test_nothing_goes_to_claude_when_told_not_to(home):
+    ask(home)
+    client = Claude("{}")
+    r = workflow.look(workflow.State.load("Staden"), home, client=client, use_claude=False)
+    assert r.answers and not client.asked
+
+
+def test_the_answer_comes_even_if_claude_does_not(home):
+    ask(home)
+
+    class Broken(Claude):
+        def create(self, **kw):
+            raise RuntimeError("ingen förbindelse")
+
+    r = workflow.look(workflow.State.load("Staden"), home, client=Broken(""))
+    assert r.answers and "ingen förbindelse" in r.notes[0]
+
+
+@pytest.mark.parametrize("said", [None, [], {"koder": [1], "märken": {"f1": 3}, "fråga": 2}])
+def test_what_is_not_as_asked_for_is_left_out(said):
+    assert hand.clean(said) == hand.empty()
+
+
+# --- a tablet that comes and goes ----------------------------------------------------------
+
+
+class Sleepy:
+    """A transport that does not answer for a number of calls."""
+
+    name = "sleepy"
+
+    def __init__(self, via, asleep):
+        self.via, self.asleep = via, asleep
+
+    def __getattr__(self, name):
+        def call(*args, **kw):
+            if self.asleep > 0:
+                self.asleep -= 1
+                raise TransportError("Plattan svarar inte")
+            return getattr(self.via, name)(*args, **kw)
+
+        return call
+
+
+def test_a_round_is_tried_again_when_the_tablet_sleeps(home):
+    ask(home)
+    assert workflow.look(workflow.State.load("Staden"), Sleepy(home, 3)).sent
+
+
+def test_a_tablet_that_stays_away_is_said_so_and_nothing_is_lost(home):
+    ask(home)
+    with pytest.raises(KartaError, match="Väck den"):
+        workflow.look(workflow.State.load("Staden"), Sleepy(home, 99))
+    assert workflow.State.load("Staden").answered == []
+    assert workflow.look(workflow.State.load("Staden"), home).answers
+
+
+def test_watching_waits_for_the_pen_and_lives_through_sleep(home):
+    ask(home)
+    seen = list(workflow.watch(workflow.State.load("Staden"), Sleepy(home, 2), 0, rounds=6))
+    assert "försöka" in seen[0] and seen[1] == "Plattan svarar igen."
+    (r,) = seen[2:]
+    assert r.sent == "/rmink/Svar Staden 01"
+
+
+def test_watching_stops_when_the_map_is_gone(home):
+    state = workflow.State.load("Staden")
+    for file in home.root.rglob("Staden.rmdoc"):
+        file.unlink()
+    with pytest.raises(KartaError):
+        list(workflow.watch(state, home, 0, rounds=2))
+
+
+# --- the commands --------------------------------------------------------------------------
+
+
+def test_the_commands(home, mapfile, tmp_path):
+    run = lambda *a: CliRunner().invoke(cli.app, [str(v) for v in a])  # noqa: E731
+    via = f"folder:{tmp_path / 'platta'}"
+    made = run("karta", "ny", "Byn", "--kartdata", mapfile, "--mitt", f"{LAT},{LON}", "--radie", 1,
+               "-o", tmp_path / "Byn.rmdoc", "--send", "--via", via)  # fmt: skip
+    assert made.exit_code == 0 and "/rmink/Byn" in made.output, made.output
+    assert "Inget nytt" in run("karta", "svara", "Byn", "--via", via).output
+    ask(home)
+    said = run("karta", "svara", "Staden", "--via", via, "--utan-claude")
+    assert said.exit_code == 0 and "fågelvägen" in said.output and "väg 2" in said.output
+    assert json.loads(run("karta", "lista", "Staden").output)["karta"] == "Staden"
+    assert run("karta", "svara", "Ingen", "--via", via).exit_code == 1
+    assert run("karta", "ny", "X", "--kartdata", tmp_path / "Byn.rmdoc").exit_code == 1
+    assert run("karta", "ny", "X", "--kartdata", mapfile, "--mitt", "0,0").exit_code == 1
+
+
+def test_a_notebook_that_is_no_map_is_said_so(home, tmp_path):
+    with pytest.raises(KartaError, match="ingen karta"):
+        read.read(b"inte en fil", DEVICE)
+
+
+def test_the_tools_for_claude(home, monkeypatch):
+    from rmink import mcp_server
+
+    monkeypatch.setattr(transport, "default", lambda: home)
+    ask(home)
+    summary, image = mcp_server.read_karta("Staden")
+    assert json.loads(summary)["sidor"][0]["sida"] == "karta" and image
+    said = mcp_server.answer_karta({"karta": {"märken": {"f1": {"från": "Hem"}}}}, "Staden")
+    assert said["svar"][0]["från"] == "Hem" and len(said["svar"][0]["vägar"]) == 2

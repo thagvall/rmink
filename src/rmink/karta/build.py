@@ -1,0 +1,361 @@
+"""The pages of a map document, and of the answers to what was asked on one.
+
+A document carries what it shows (``rmink.karta.json`` inside its PDF): the ground
+of every map page, so a stroke read back has a place, and on an answer the labels
+of the ways, so a ring round one of them is a choice.
+"""
+
+from __future__ import annotations
+
+import json
+import math
+
+import numpy as np
+import pymupdf
+
+from rmink.devices import DeviceProfile
+from rmink.karta.draw import BLACK, GREY, Map
+from rmink.karta.tiles import EARTH, KartaError, Tiles, world
+from rmink.pages import TOP, WHITE, Pages, Tab, W
+from rmink.sigurd.model import Layout, PageRef
+from rmink.workbook.build import page_size, plain
+
+EMBEDDED = "rmink.karta.json"
+LIGHT = (0.75, 0.75, 0.75)
+WALK = 80.0  # metres a minute
+CREDIT = "Kartdata © OpenStreetMap-bidragsgivare."
+LETTERS = "abcd"
+SYMBOLS = [
+    ("kryss", "Incident", "här är något fel"),
+    ("ring", "Önskemål", "här vill jag ha"),
+    ("pil", "Flytta", "härifrån och dit"),
+    ("linje", "Fråga", "hur långt är det?"),
+]
+GRADES = [("!", "Vid behov"), ("!!", "Viktigt"), ("!!!", "Akut")]
+CODES = ["A1", "A2", "B1", "B2"]
+ROW = 21.0
+
+
+def say(metres: float) -> str:
+    if metres < 995:
+        return f"{round(metres / 5) * 5:.0f} m"
+    return f"{metres / 1000:.1f} km".replace(".", ",")
+
+
+def minutes(metres: float) -> str:
+    return f"{max(1, round(metres / WALK))} min till fots"
+
+
+def _split(area, n: int) -> list[tuple]:
+    x0, y0, x1, y1 = area
+    w, h = (x1 - x0) / n, (y1 - y0) / n
+    return [(x0 + c * w, y0 + r * h, x0 + (c + 1) * w, y0 + (r + 1) * h)
+            for r in range(n) for c in range(n)]  # fmt: skip
+
+
+def _box(d: Pages) -> tuple[float, float, float, float]:
+    return d.x0, TOP + 2, d.x1, TOP + 2 + (d.x1 - d.x0)
+
+
+def symbol(d: Pages, what: str, x: float, y: float) -> None:
+    c = d.page
+    if what == "kryss":
+        c.draw_line((x - 5, y - 5), (x + 5, y + 5), width=1.5)
+        c.draw_line((x + 5, y - 5), (x - 5, y + 5), width=1.5)
+    elif what == "ring":
+        c.draw_circle((x, y), 5.6, width=1.5)
+    elif what == "pil":
+        c.draw_line((x - 8, y), (x + 8, y), width=1.5)
+        c.draw_polyline([(x + 3, y - 4.5), (x + 8, y), (x + 3, y + 4.5)], width=1.5)
+    else:
+        c.draw_line((x - 8, y + 3), (x + 8, y - 3), width=1.5)
+
+
+def _legend(d: Pages, y: float) -> None:
+    c, x0, x1 = d.page, d.x0, d.x1
+    c.draw_line((x0, y), (x1, y), width=0.9)
+    cols = (x0, x0 + 132, x0 + 212)
+    for x, head in zip(cols, ("Symbol: vad", "Hur bråttom", "Egna koder"), strict=True):
+        d.text(x, y + 11, head, 8, bold=True)
+    top = y + 16
+    for i, (what, name, said) in enumerate(SYMBOLS):
+        yy = top + ROW * i + ROW / 2
+        symbol(d, what, x0 + 10, yy)
+        d.text(x0 + 25, yy - 0.5, name, 9, bold=True)
+        d.text(x0 + 25, yy + 8, said, 7, color=GREY)
+    for i, (mark, name) in enumerate(GRADES):
+        yy = top + ROW * i + ROW / 2
+        d.text(cols[1], yy + 4, mark, 12, bold=True)
+        d.text(cols[1] + 18, yy + 3, name, 9)
+    for i, code in enumerate(CODES):
+        yy = top + ROW * i
+        c.draw_rect((cols[2], yy + 3, cols[2] + 20, yy + ROW - 2), width=0.8)
+        d.text(cols[2] + 10, yy + 14.5, code, 9, bold=True, align="center")
+        c.draw_line((cols[2] + 25, yy + ROW - 2), (x1, yy + ROW - 2), color=GREY, width=0.5)
+
+
+def _scale(d: Pages, box, wide: float) -> None:
+    side = box[2] - box[0]
+    metres = next((v for v in (1000, 500, 200, 100, 50, 20, 10) if v / wide < 0.25), 10)
+    bar, y = metres / wide * side, box[3] + 10
+    d.page.draw_line((d.x0, y), (d.x0 + bar, y), width=1.4)
+    for x in (d.x0, d.x0 + bar):
+        d.page.draw_line((x, y - 3), (x, y + 3), width=1.0)
+    d.text(d.x0 + bar + 6, y + 3, f"{metres} m" if metres < 1000 else "1 km", 8)
+
+
+def _locator(d: Pages, x1: float, y0: float, n: int, here: int, labels, keys) -> None:
+    """A small grid of the pages beside this one, to go sideways."""
+    cell = 17.0
+    for i, (text, key) in enumerate(zip(labels, keys, strict=True)):
+        x, y = x1 - (n - i % n) * cell, y0 + (i // n) * cell
+        d.button((x, y, x + cell, y + cell), text, key, here=i == here, size=8)
+
+
+def _open(d: Pages, tiles: Tiles, area, level: int) -> tuple:
+    """The map on the page that was just started, under everything else on it."""
+    box = _box(d)
+    Map(d.page, tiles, box, area, level).draw()
+    d.page.commit()
+    d.page.shape = d.page.page.new_shape()
+    return box
+
+
+def _width(area) -> float:
+    """Metres from edge to edge."""
+    middle = (area[1] + area[3]) / 2
+    lat = math.atan(math.sinh(math.pi * (1 - 2 * middle)))
+    return (area[2] - area[0]) * EARTH * math.cos(lat)
+
+
+def around(lon: float, lat: float, radius_km: float) -> tuple[float, float, float, float]:
+    dlat = radius_km / 111.32
+    dlon = dlat / math.cos(math.radians(lat))
+    return (*world(lon - dlon, lat + dlat), *world(lon + dlon, lat - dlat))
+
+
+def build_map(tiles: Tiles, name: str, device: DeviceProfile, centre=None, radius_km=None) -> bytes:
+    """The whole area, each ninth of it, and each quarter of those, as linked pages."""
+    west, south, east, north = tiles.bounds
+    lon, lat = centre or ((west + east) / 2, (south + north) / 2)
+    if not (west <= lon <= east and south <= lat <= north):
+        raise KartaError("Kartans mitt ligger utanför kartfilen.")
+    half = min((north - south) / 2 * 111.32,
+               (east - west) / 2 * 111.32 * math.cos(math.radians(lat)))  # fmt: skip
+    whole = around(lon, lat, radius_km or half)
+    ninths = _split(whole, 3)
+    refs = [PageRef(kind="karta", key="karta", title=name, tab="karta", level=1)]
+    for i in range(1, 10):
+        refs.append(PageRef(kind="del", key=f"del/{i}", title=f"Del {i}", tab="karta", level=2))
+        refs += [PageRef(kind="narbild", key=f"del/{i}/{a}", title=f"Del {i}{a}", tab="karta")
+                 for a in LETTERS]  # fmt: skip
+    refs.append(PageRef(kind="hjalp", key="hjalp", title="Så gör du", tab="hjalp", level=1))
+    doc = pymupdf.open()
+    tabs = [Tab("Karta", "karta", "karta"), Tab("Hjälp", "hjalp", "hjalp")]
+    d = Pages(doc, Layout(pages=refs), *page_size(device), tabs, name)
+    if d.bottom < TOP + (d.x1 - d.x0) + 56 + 16 + 4 * ROW:
+        raise KartaError(f"Kartan får inte plats på {device.key}: sidan är för smal eller kort.")
+    shown = {}
+
+    def page(ref, area, level, up, grid, locator) -> None:
+        d.start(ref)
+        box, wide = _open(d, tiles, area, level), _width(area)
+        hint = "Rita på kartan" + (", eller tryck på en rutas nummer" if grid else "")
+        d.bar(ref.title, f"{hint} · {wide:.0f} m från kant till kant", up)
+        if grid:  # only the number is a link: a pen on the map is ink, not a tap
+            n, labels, keys = grid
+            s = (box[2] - box[0]) / n
+            for i in range(1, n):
+                for a, b in (
+                    ((box[0] + i * s, box[1]), (box[0] + i * s, box[3])),
+                    ((box[0], box[1] + i * s), (box[2], box[1] + i * s)),
+                ):
+                    d.page.draw_line(a, b, color=GREY, width=0.7, dashes="[4 3] 0")
+            for i, (text, to) in enumerate(zip(labels, keys, strict=True)):
+                x, y = box[0] + (i % n) * s + 3, box[1] + (i // n) * s + 3
+                d.page.draw_rect((x, y, x + 24, y + 22), color=None, fill=WHITE)
+                d.button((x, y, x + 24, y + 22), text, to, size=11)
+        _scale(d, box, wide)
+        if locator:
+            _locator(d, d.x1, box[3] + 4, *locator)
+        _legend(d, box[3] + (56 if level == 1 else 46))
+        d.end(CREDIT)
+        shown[str(d.index[ref.key])] = {
+            "key": ref.key, "title": ref.title, "box": list(box), "area": list(area),
+        }  # fmt: skip
+
+    by_key = {ref.key: ref for ref in refs}
+    nine, nine_keys = [str(i) for i in range(1, 10)], [f"del/{i}" for i in range(1, 10)]
+    page(refs[0], whole, 0, None, (3, nine, nine_keys), None)
+    for i, area in enumerate(ninths):
+        keys, names = [f"{nine_keys[i]}/{a}" for a in LETTERS], [f"{i + 1}{a}" for a in LETTERS]
+        page(by_key[nine_keys[i]], area, 1, ("Hela kartan", "karta"), (2, names, keys),
+             (3, i, nine, nine_keys))  # fmt: skip
+        for j, part in enumerate(_split(area, 2)):
+            page(by_key[keys[j]], part, 2, (f"Del {i + 1}", nine_keys[i]), None,
+                 (2, j, names, keys))  # fmt: skip
+    _help(d, by_key["hjalp"])
+    d.finish_links()
+    doc.set_toc([[r.level, plain(r.title), n + 1] for n, r in enumerate(refs) if r.level])
+    return _carry(doc, {"kind": "karta", "name": name, "pages": shown})
+
+
+def _help(d: Pages, ref) -> None:
+    d.start(ref)
+    d.bar(ref.title, "Rita på kartan, och få svaret tillbaka som en egen karta")
+    y = TOP + 24
+    for what, head, lines in (
+        ("linje", "Hur långt är det?", [
+            "Dra ett rakt streck mellan två punkter.",
+            "Du får fågelvägen och två förslag på väg längs gatorna."]),
+        ("linje", "Hur lång är min väg?", [
+            "Rita vägen längs gatorna, på ett ungefär.",
+            "Du får längden på gatorna du följde."]),
+        ("ring", "Välj ett förslag", ["Ringa in vägens namn på svarets karta."]),
+        ("kryss", "Något är fel", ["Sätt ett kryss. Skriv !, !! eller !!! bredvid."]),
+        ("ring", "Något önskas", ["Ringa in platsen."]),
+        ("pil", "Något ska flyttas", ["Rita en pil därifrån och dit."]),
+    ):  # fmt: skip
+        symbol(d, what, d.x0 + 12, y - 4)
+        d.text(d.x0 + 34, y, head, 12, bold=True)
+        for line in lines:
+            y += 15
+            d.text(d.x0 + 34, y, line, 10, width=d.x1 - d.x0 - 34)
+        y += 28
+    d.text(d.x0, y, "Egna koder", 12, bold=True)
+    for line in ("Skriv i legenden vad koden betyder, till exempel Hem på raden A1.",
+                 "Skriv sedan A1 på kartan, vid strecket eller symbolen."):  # fmt: skip
+        y += 15
+        d.text(d.x0, y, line, 10, width=d.x1 - d.x0)
+    d.end()
+
+
+def _carry(doc: pymupdf.Document, what: dict) -> bytes:
+    doc.embfile_add(EMBEDDED, json.dumps(what, ensure_ascii=False).encode())
+    return doc.tobytes(garbage=3, deflate=True)
+
+
+# --- the answers --------------------------------------------------------------------------
+
+
+def _trace(d: Pages, pts, dashes=None, width=3.0) -> None:
+    pts = [tuple(map(float, p)) for p in pts]
+    d.page.draw_polyline(pts, color=WHITE, width=width + 3)
+    d.page.draw_polyline(pts, width=width, dashes=dashes)
+
+
+def _flag(d: Pages, box, x, y, text, size=10.0, dark=False) -> tuple[float, float, float, float]:
+    """A label on the map, kept inside it."""
+    half = W(text, size, True) / 2 + 4
+    x = min(max(x, box[0] + half + 3), box[2] - half - 3)
+    y = min(max(y, box[1] + 10), box[3] - 10)
+    r = (x - half, y - 7, x + half, y + 7)
+    d.page.draw_rect(r, fill=BLACK if dark else WHITE, width=1.0)
+    d.text(x, y + size * 0.34, text, size, bold=True, align="center",
+           color=WHITE if dark else BLACK)  # fmt: skip
+    return r
+
+
+def _row(d: Pages, y, dash, width, label, metres, said) -> None:
+    d.page.draw_line((d.x0, y - 4), (d.x0 + 34, y - 4), width=width, dashes=dash)
+    d.text(d.x0 + 44, y, label, 11, bold=True, width=102)
+    d.text(d.x0 + 150, y, say(metres), 14, bold=True)
+    d.text(d.x0 + 212, y, said, 9.5, color=GREY, width=d.x1 - d.x0 - 212)
+
+
+DASHES = (None, "[6 3.5] 0")
+
+
+def build_answers(tiles: Tiles, title: str, answers: list[dict], records: list[dict],
+                  device: DeviceProfile) -> bytes:  # fmt: skip
+    """A page for each question (from :func:`rmink.karta.read.work_out`), and one that
+    lists the symbols."""
+    refs = [PageRef(kind="svar", key=f"svar/{n}", title=f"Svar {n}: {a['where']}", tab="", level=1)
+            for n, a in enumerate(answers, 1)]  # fmt: skip
+    per_page = 12
+    lists = [records[i : i + per_page] for i in range(0, len(records), per_page)]
+    refs += [PageRef(kind="poster", key=f"poster/{n}", title="Utmärkt på kartan", tab="", level=1)
+             for n in range(1, len(lists) + 1)]  # fmt: skip
+    doc = pymupdf.open()
+    d = Pages(doc, Layout(pages=refs), *page_size(device), [], title)
+    shown = {}
+    for n, a in enumerate(answers):
+        d.start(refs[n])
+        shown[str(n)] = _answer(d, tiles, a) | {"key": refs[n].key, "title": refs[n].title}
+        d.end(CREDIT + " Avstånden gäller till fots.")
+    for n, part in enumerate(lists):
+        d.start(refs[len(answers) + n])
+        d.bar(
+            "Utmärkt på kartan",
+            f"{len(records)} {'symbol' if len(records) == 1 else 'symboler'}, med plats",
+        )
+        y = TOP + 12
+        for r in part:
+            _record(d, y, r)
+            y += 38
+        d.end(CREDIT)
+    return _carry(doc, {"kind": "svar", "name": title, "pages": shown})
+
+
+def _record(d: Pages, y: float, r: dict) -> None:
+    symbol(d, r["symbol"], d.x0 + 14, y + 14)
+    d.text(d.x0 + 34, y + 11, f"{r['typ']} {r.get('text', '')}".strip(), 12, bold=True, width=130)
+    d.text(d.x0 + 34, y + 25, r.get("betyder", ""), 10, width=130)
+    d.text(d.x0 + 172, y + 11, f"Nära {r['nära']}" if r["nära"] else "", 10.5, width=125)
+    d.text(d.x0 + 172, y + 25, f"{r['lat']:.5f}, {r['lon']:.5f}", 9, color=GREY)
+    right = say(r["meter"]) if "meter" in r else r.get("grad", "")
+    d.text(d.x1, y + 11, right, 11, bold=True, align="right")
+    d.page.draw_line((d.x0, y + 33), (d.x1, y + 33), color=LIGHT, width=0.6)
+
+
+def _answer(d: Pages, tiles: Tiles, a: dict) -> dict:
+    area = a["area"]
+    level = 2 if _width(area) < 800 else 1 if _width(area) < 1700 else 0
+    box = _open(d, tiles, area, level)
+    k = (box[2] - box[0]) / (area[2] - area[0])
+
+    def at(p) -> tuple[float, float]:
+        return box[0] + (p[0] - area[0]) * k, box[1] + (p[1] - area[1]) * k
+
+    asked = a.get("fråga") or ("Hur långt är det?" if a["typ"] == "linje" else "Hur lång är vägen?")
+    d.bar(d.ref.title, f"Du frågade: {asked}")
+    ways = [np.array([at(p) for p in w["punkter"]]) for w in a["vägar"]]
+    for w, dash in reversed(list(zip(ways, DASHES, strict=False))):
+        _trace(d, w, dash)
+    start, end = at(a["från"]), at(a["till"])
+    if a["typ"] == "linje":
+        _trace(d, [start, end], "[2 3] 0", 1.4)
+        _flag(d, box, (start[0] + end[0]) / 2, (start[1] + end[1]) / 2, say(a["rakt"]), 8.5)
+    tags = []
+    for n, w in enumerate(ways):
+        if len(ways) > 1:  # where it is farthest from the other way
+            p = w[int(np.array([np.hypot(*(ways[1 - n] - q).T).min() for q in w]).argmax())]
+            text = f"Väg {n + 1}: {say(a['vägar'][n]['meter'])}"
+        else:
+            p, text = w[len(w) // 2], f"Din väg: {say(a['vägar'][n]['meter'])}"
+        side = 1 if p[0] >= (start[0] + end[0]) / 2 else -1
+        rect = _flag(d, box, p[0] + side * 38, p[1], text, 10, dark=True)
+        if tags and pymupdf.Rect(rect).intersects(tags[0]["rect"]):
+            rect = _flag(d, box, p[0] + side * 38, tags[0]["rect"][3] + 12, text, 10, dark=True)
+        tags.append({"väg": n + 1, "rect": list(rect)})
+    up = -1 if start[1] <= end[1] else 1
+    for (x, y), name, way in ((start, a["namn"][0], up), (end, a["namn"][1], -up)):
+        d.page.draw_circle((x, y), 5.5, color=None, fill=WHITE)
+        d.page.draw_circle((x, y), 4, fill=BLACK)
+        _flag(d, box, x, y + way * 15, name)
+    _scale(d, box, _width(area))
+    y = box[3] + 40
+    if a["typ"] == "linje":
+        _row(d, y, "[2 3] 0", 1.5, "Fågelvägen", a["rakt"], " till ".join(a["namn"]))
+        y += 28
+    for n, (w, dash) in enumerate(zip(a["vägar"], DASHES, strict=False)):
+        label = f"Väg {n + 1}" if len(ways) > 1 else "Din väg" if a["typ"] == "väg" else "Vägen"
+        _row(d, y, dash, 3, label, w["meter"], minutes(w["meter"]))
+        d.text(d.x0 + 44, y + 14, " - ".join(w["gator"]), 9, width=d.x1 - d.x0 - 44)
+        y += 40
+    if len(ways) > 1:
+        d.page.draw_line((d.x0, y - 8), (d.x1, y - 8), color=LIGHT, width=0.6)
+        d.text(d.x0, y + 8, "Ringa in den väg du väljer på kartan.", 10.5, bold=True)
+    return {"box": list(box), "area": list(area), "tags": tags,
+            "vägar": [{"meter": w["meter"], "gator": w["gator"]} for w in a["vägar"]],
+            "namn": a["namn"]}  # fmt: skip

@@ -1,5 +1,9 @@
 # Ändringslogg
 
+## Inte släppt
+
+- Karta: `rmink karta ny` gör en karta att rita på av en PMTiles-fil med OpenStreetMap-data, och `rmink karta svara` läser det som ritats sedan sist och lägger svaret på plattan. Ett rakt streck ger fågelvägen och två vägar längs gatorna, en ritad väg sin längd, och kryss, ringar och pilar sin plats. En ring runt ett förslag är ett val. `--vakta` fortsätter titta och klarar att plattan somnar. Handstilen läses av Claude när `ANTHROPIC_API_KEY` är satt; annars heter punkterna A och B. MCP-verktygen är `read_karta` och `answer_karta`. Se `docs/karta.md`.
+
 ## 2.31.1 — 2026-12-10
 
 - Ordet skiss är borta ur de fasta namnen. Den första handritningen arkiveras som "<namn> r00 handritning" i `Tidigare`; anteckningsböcker som redan heter "<namn> r00 skiss" känns igen som förut. Kommandot heter `rmink handritning`; `rmink sketch` fungerar fortfarande men visas inte i hjälpen.
