@@ -462,6 +462,19 @@ def test_watching_stops_when_the_map_is_gone(home):
         list(workflow.watch(state, home, 0, rounds=2))
 
 
+def test_new_fields_from_the_tablet_are_not_warned_about_every_time(caplog):
+    import logging
+
+    log = logging.getLogger("rmscene.tagged_block_reader")
+    with caplog.at_level(logging.WARNING):
+        log.warning("Some data has not been read. The data may have been written using ...")
+        log.warning("Something else")
+    assert [r.message for r in caplog.records] == ["Something else"]
+    with caplog.at_level(logging.DEBUG):
+        log.warning("Some data has not been read. The data may have been written using ...")
+    assert len(caplog.records) == 2
+
+
 # --- the commands --------------------------------------------------------------------------
 
 
