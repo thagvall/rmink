@@ -273,6 +273,7 @@ def describe(page: MapPage, ids: dict[str, Mark]) -> str:
     english = {"kryss": "cross", "ring": "ring", "pil": "arrow", "linje": "line", "väg": "way"}
     return "\n".join(
         f"- {name}: a {english[m.what]}"
+        + (" (small: may be a letter)" if m.unsure else "")
         + (f' ("från" is its end about {place(m.points[0])})' if name[0] == "f" else "")
         for name, m in ids.items()
     )
@@ -309,7 +310,7 @@ def answer(
         out.notes.append(
             "Handstilen lästes inte: ANTHROPIC_API_KEY är inte satt. Punkterna heter A och B."
         )
-    codes, done = dict(state.codes), []
+    codes, done, letters = dict(state.codes), [], []
     for page, ids in todo:
         said = hand.clean((texts or {}).get(page.key))
         if texts is None and reads:
@@ -322,6 +323,9 @@ def answer(
         codes |= said["koder"]
         for name, mark in ids.items():
             written = said["märken"].get(name, {})
+            if mark.unsure and written.get("bokstav"):
+                letters.append(page.id(mark))
+                continue
             try:
                 if name[0] == "f":
                     a = work_out(tiles, page, mark)
@@ -340,6 +344,9 @@ def answer(
                 out.notes.append(f"{page.title}: {e}")
                 continue
             done.append(page.id(mark))
+    if letters and via is not None:  # not to be asked about again
+        state.answered += letters
+        state.save()
     if not (out.answers or out.records):
         return out
     every = []

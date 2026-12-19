@@ -1117,7 +1117,8 @@ def answer_karta(
     Args:
         texts: Handstilen per sidas nyckel från `read_karta`: {"del/6/d": {"koder":
             {"A1": "Hem"}, "fråga": "Hur långt är det?", "märken": {"f1": {"från": "A2",
-            "till": "A1"}, "s1": {"text": "A1 !!"}}}}.
+            "till": "A1"}, "s1": {"text": "A1 !!"}}}}. En liten ring som är en bokstav
+            i en text: {"bokstav": "ja"}.
         name: Kartans namn; utan det används den som gjordes sist.
         via: usb, cloud eller folder:PATH; annars den väg som används.
     """

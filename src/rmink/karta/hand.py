@@ -25,7 +25,8 @@ Answer with one JSON object and nothing else:
 - "fråga": a question written on the map, exactly as written; "" if there is none.
 - "märken": for a line or a way (f), what is written at each of its two ends: a code, or
   the words themselves. For another symbol (s), what is written next to it, with its
-  exclamation marks.
+  exclamation marks. If a ring that may be a letter is an O or a 0 in something written,
+  give {{"bokstav": "ja"}} for it instead.
 - The printed map and legend are not handwriting. Leave out what you cannot read with
   confidence. Do not guess.
 """

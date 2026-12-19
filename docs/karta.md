@@ -86,7 +86,8 @@ på datorn och hämtas aldrig av rmink. Kartans mitt och storlek är kartfilens,
 
 - Vägarna gäller till fots, 80 meter i minuten. Trappor, trafikljus och avstängningar räknas inte.
 - Broar och tunnlar möter andra gator bara i sina ändar.
-- Ett kryss ska vara ungefär en halv till en centimeter. En ring mindre än en bokstav läses som text.
+- Ett kryss ska vara ungefär en halv till en centimeter. En ring kan vara ned till 3 mm;
+  en så liten kan förväxlas med ett O, och då avgör Claude.
 - Adressen är "nära". Kartfilen har husnummer men inte deras gator, så numret får gatan det står
   vid. Hörnhus där det är oklart hoppas över. På Kungsholmen stämde jämna och udda sidor för cirka 95 %.
 - Det som skrivs vid en symbol efter att den har fått svar läses inte. Sudda och rita om symbolen.

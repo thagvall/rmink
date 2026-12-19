@@ -24,6 +24,8 @@ from rmink.karta.theme import Theme, load, parse
 from rmink.karta.tiles import EARTH, KartaError, Tiles, lonlat
 
 MARGIN = 350.0  # metres of streets round a question, for ways that go round
+RING = 22.0  # pt across its corners: a ring this large is no letter
+SMALLEST_RING = 12.0  # about 3 mm wide
 
 
 @dataclass
@@ -34,6 +36,7 @@ class Mark:
     what: str  # kryss, ring, pil, linje or väg
     points: np.ndarray
     strokes: list[int]  # which of the page's strokes it is made of
+    unsure: bool = False  # a ring no larger than a letter may be one
 
 
 @dataclass
@@ -89,6 +92,30 @@ def _bend(s: np.ndarray) -> float:
     return float(off.max() / max(u @ u, 1e-6))
 
 
+def _round(s: np.ndarray) -> bool:
+    """Whether a stroke goes round and comes back, about as wide as it is high."""
+    if math.dist(s[0], s[-1]) >= 0.2 * length(s) or length(s) <= 2 * _span(s):
+        return False
+    if _span(s) >= RING:
+        return True
+    wide, high = s.max(0) - s.min(0)
+    off = np.hypot(*(s - (s.max(0) + s.min(0)) / 2).T)
+    return 0.6 < wide / max(high, 1e-6) < 1.7 and off.std() < 0.25 * off.mean()
+
+
+def _in_a_word(ring: np.ndarray, others: list[np.ndarray]) -> bool:
+    """Whether something is written close to the left of it, on the same line: then it is
+    the 0 of 10. What stands to the right may be the ring's own code."""
+    (x0, y0), (_, y1) = ring.min(0), ring.max(0)
+    high = y1 - y0
+    for s in others:
+        (a0, b0), (a1, b1) = s.min(0), s.max(0)
+        if b1 - b0 < 2.5 * high and min(b1, y1) - max(b0, y0) > 0.5 * high:
+            if a0 < x0 and -0.3 * high < x0 - a1 < 0.8 * high:
+                return True
+    return False
+
+
 def _head(shaft: np.ndarray, short: list[tuple[int, np.ndarray]]) -> list[int]:
     """The strokes that make an arrowhead at the end of ``shaft``: one like a V with its
     point there, or two that meet there. Both legs go back, one on each side; a letter
@@ -136,11 +163,12 @@ def find_marks(strokes: list[np.ndarray], box, tags: list[dict] = ()) -> list[Ma
             marks.append(Mark("kryss", (a[[0, -1]].mean(0) + b[[0, -1]].mean(0))[None] / 2, [i, j]))
     for i in on:
         s = strokes[i]
-        if i in used or _span(s) < 22:
+        if i in used or _span(s) < SMALLEST_RING:
             continue
-        if math.dist(s[0], s[-1]) < 0.2 * length(s) and length(s) > 2 * _span(s):
+        small = _span(s) < RING
+        if _round(s) and not (small and _in_a_word(s, [strokes[j] for j in on if j != i])):
             used.add(i)
-            marks.append(Mark("ring", (s.max(0) + s.min(0))[None] / 2, [i]))
+            marks.append(Mark("ring", (s.max(0) + s.min(0))[None] / 2, [i], small))
             continue
         if _span(s) < 40:  # a word's longest stroke is shorter
             continue

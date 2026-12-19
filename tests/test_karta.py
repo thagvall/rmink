@@ -314,6 +314,43 @@ def test_a_code_at_the_end_of_a_line_is_no_arrowhead():
     assert [m.what for m in read.find_marks(strokes, BOX)] == ["linje"]
 
 
+# A ring 3 mm wide with A2 written beside it, drawn on an rm2.
+SMALL_RING = (
+    "-143,447 -151,446 -152,458 -141,470 -128,468 -122,456 -123,447 -140,439 -149,445 -150,462 "
+    "-145,468 -134,469|-109,452 -107,474 -110,466 -109,446 -103,445 -95,456 -91,470 -94,469|"
+    "-108,461 -95,457|-80,449 -83,454 -85,447 -79,439 -74,450 -77,476 -80,465 -66,466 -64,458"
+)
+
+
+def drawn(text):
+    strokes = [np.array([[float(v) for v in p.split(",")] for p in s.split()])
+               for s in text.split("|")]  # fmt: skip
+    return [(s + [DEVICE.width / 2, 0]) * 72 / DEVICE.dpi for s in strokes]
+
+
+def test_a_ring_as_small_as_a_letter_is_a_ring():
+    (mark,) = read.find_marks(drawn(SMALL_RING), BOX)
+    assert mark.what == "ring" and mark.unsure
+
+
+def test_the_nought_in_a_number_is_no_ring():
+    nought = drawn(SMALL_RING)[0]
+    x, y = nought.min(0)
+    one = line((x - 5, y), (x - 5, y + 10))
+    assert read.find_marks([one, nought], BOX) == []
+
+
+def test_claude_can_say_that_a_small_ring_is_a_letter(home):
+    info = info_of(home, "Staden", "karta")
+    draw(home, "Staden", "karta", [ring(*on_page(info, spot(1000, 2000)), 5)])
+    state = workflow.State.load("Staden")
+    client = Claude('{"märken": {"s1": {"bokstav": "ja"}}}')
+    assert workflow.look(state, home, client=client).empty
+    assert "may be a letter" in client.asked[0]["messages"][0]["content"][1]["text"]
+    workflow.look(workflow.State.load("Staden"), home, client=client)
+    assert len(client.asked) == 1
+
+
 def test_writing_is_no_symbol():
     letters = [line((100, 100), (100, 109)), line((100, 100), (106, 103)), ring(120, 105, 4)]
     assert read.find_marks(letters, BOX) == []
