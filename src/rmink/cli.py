@@ -1018,8 +1018,9 @@ def karta_ny(
         way = karta.way(via) if send else None
         title = safe_name(name)
         path = karta.new(
-            name, kartdata, output or Path(f"{title}.rmdoc"), device, centre, radie, tema
-        )
+            name, kartdata, output or Path(f"{title}.rmdoc"), device, centre, radie, tema,
+            lambda said: typer.echo(said, err=True),
+        )  # fmt: skip
         typer.echo(str(path))
         if way:
             typer.echo(f"Skickad: {karta.send(path, title, way)}")
@@ -1067,6 +1068,7 @@ def karta_sverige(
 
 def _print_karta(r) -> None:
     from rmink.karta.build import minutes, say
+    from rmink.karta.places import LAYERS
 
     if c := r.choice:
         typer.secho(f"Vald: väg {c['väg']}, {say(c['meter'])} via {', '.join(c['gator'])}",
@@ -1084,6 +1086,10 @@ def _print_karta(r) -> None:
     for m in r.records:
         said = " ".join(v for v in (m["typ"], m["text"], m["betyder"], m["grad"]) if v)
         typer.echo(f"{m['nr']}. {said}: nära {m['nära']}")
+        for f in m.get("närmast", ()):
+            what = f"{f['platser']} platser" if f["platser"] else f["namn"]
+            told = ", ".join(v for v in (say(f["meter"]), what, f["nära"]) if v)
+            typer.echo(f"   {LAYERS[f['lager']].name.lower()}: {told}")
     for note in r.notes:
         typer.secho(f"  obs: {note}", fg="yellow")
     if r.sent:

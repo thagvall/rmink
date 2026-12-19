@@ -12,6 +12,7 @@ from dataclasses import dataclass, field
 from importlib import resources
 from pathlib import Path
 
+from rmink.karta.places import LAYERS
 from rmink.karta.tiles import KartaError
 
 SHAPES = ("kryss", "ring", "pil")
@@ -27,6 +28,7 @@ class Theme:
     grader: list[str]  # what !, !! and !!! mean
     egna: list[str]  # the codes the reader gives a meaning
     koder: dict[str, str] = field(default_factory=dict)  # the codes that have one
+    lager: list[str] = field(default_factory=list)  # places laid out from the start
 
     def symbol(self, shape: str) -> str:
         return self.symboler[shape]["namn"]
@@ -79,12 +81,17 @@ def parse(raw: dict, what: str = "Temat") -> Theme:
         raise wrong("samma kod finns två gånger.")
     if (len(codes) + 1) // 2 + len(own) > ROWS:
         raise wrong(f"koderna får inte plats: {ROWS} rader, med två färdiga koder per rad.")
+    layers = raw.get("lager", [])
+    if not isinstance(layers, list) or (bad := [v for v in layers if v not in LAYERS]):
+        raise wrong(f"okänt lager {bad[0]}. Välj bland {', '.join(LAYERS)}."
+                    if isinstance(layers, list) else "lager ska vara en lista.")  # fmt: skip
     return Theme(
         text(raw.get("namn"), "namn"),
         told,
         [text(g, "grader") for g in grades],
         list(own),
         {k: text(v, f"koder.{k}") for k, v in codes.items()},
+        list(dict.fromkeys(layers)),
     )
 
 

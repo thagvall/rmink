@@ -2,8 +2,8 @@
 
 Status: byggd (modulen `rmink.karta`, CLI `rmink karta` och MCP-verktygen `read_karta` och
 `answer_karta`). Inte släppt än. Provat på en rm2 över kabeln med `--vakta`: streck, egen väg,
-koder i handstil, val med ring, kryss, grader och den samlade kartan. Pilar och Sverigekartan är inte
-provade på en platta.
+koder i handstil, val med ring, kryss, grader och den samlade kartan. Sverigekartan och en hämtad
+detaljkarta är också provade. Pilar och utlagda platser är det inte.
 
 ## Idé
 
@@ -36,6 +36,28 @@ Svaret på symboler är en samlad karta: allt som är utmärkt hittills, med num
 en lista under. Svart nummer är nytt sedan sist, och det nya står först, sedan det mest brådskande.
 En symbol behåller sitt nummer. Suddas den på kartan försvinner den ur nästa svar, men står kvar i
 `rmink karta lista` som borttagen. Koordinaterna finns där också.
+
+## Utlagda platser
+
+Temat `trygghet` lägger ut skyddsrum, sjukvård, apotek, matbutiker, dricksvatten, polis och
+brandstationer. De flesta syns först på delarna och närbilderna. Siffran vid ett skyddsrum är antalet
+platser, och ett tomt märke är tillfälligt begränsat.
+
+- Ett kryss, en ring eller en pil får en egen sida i svaret: vägen till de två närmaste skyddsrummen
+  som inte är begränsade, och avståndet till fots till det närmaste av varje annat slag.
+- Ett streck får en rad om skyddsrummet närmast varje ände.
+- Bara platser inom 2,5 km räknas, och bara de som ligger inom kartfilen.
+
+Skyddsrummen kommer från registret hos Myndigheten för civilt försvar (MCF) och hämtas för kartans
+område varje gång en karta görs. MCF:s server ser alltså vilket område det gäller. Utan nät används de
+som hämtades förut. `RMINK_SKYDDSRUM_SOURCE` pekar ut en annan tjänst eller en GeoJSON-fil. Resten
+ligger redan i kartfilen, är inlagt av frivilliga i OpenStreetMap och har luckor.
+
+Skyddsrummen är låsta i fredstid, och registret kan avvika från verkligheten. MCF kallar uppgifterna
+öppna data, men vilken licens som gäller är inte bekräftat. Ta reda på det innan kartor med dem
+publiceras eller säljs.
+
+Ett eget tema väljer med `lager`, till exempel `lager = ["skyddsrum", "apotek"]`.
 
 ## Från Sverige till gatan
 
@@ -98,7 +120,7 @@ hinner rita klart.
 ## Kartfilen
 
 En PMTiles-fil (version 3, gzip) med Protomaps grundkarta, gjord av OpenStreetMap-data. Den ligger
-på datorn. `karta ny` ritar av en fil du har; bara `karta sverige` och ringarna på den hämtar. Kartans mitt och storlek är kartfilens, om inte `--mitt` och
+på datorn. `karta ny` ritar av en fil du har; bara `karta sverige`, ringarna på den och skyddsrummen hämtas. Kartans mitt och storlek är kartfilens, om inte `--mitt` och
 `--radie` säger annat. Var filen ligger och vad som är besvarat sparas i
 `~/.config/rmink/karta/<namn>.json`.
 
@@ -118,4 +140,6 @@ på datorn. `karta ny` ritar av en fil du har; bara `karta sverige` och ringarna
 
 - Att ringens storlek bestämmer hur stor detaljkartan blir.
 - Röst från telefonen som kommentar på en symbol.
-- Andra datakällor på kartan, och egna platser utlagda från början.
+- Egna platser utlagda från början, till exempel ur en Excel-fil.
+- Hjärtstartare: registret kräver en nyckel och tillåter inte kommersiell användning.
+- Trygghetspunkter: det finns ingen samlad nationell källa.

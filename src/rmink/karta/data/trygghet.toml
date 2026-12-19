@@ -2,6 +2,8 @@
 namn = "Trygghet"
 grader = ["Vid behov", "Viktigt", "Akut"]
 egna = ["A1", "A2"]
+# places laid out on the map from the start, and looked for near what you mark
+lager = ["skyddsrum", "sjukvard", "apotek", "mat", "vatten", "polis", "brand"]
 
 [symboler.kryss]
 namn = "Otryggt"

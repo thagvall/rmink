@@ -6,6 +6,7 @@ import math
 
 import pymupdf
 
+from rmink.karta.places import LAYERS, Place
 from rmink.karta.tiles import Tiles
 from rmink.pages import DARK, WHITE, W
 from rmink.workbook.build import plain
@@ -88,16 +89,34 @@ def _thin(paths: list, areas: bool) -> list:
     return out
 
 
+def sign(c, place: Place, x: float, y: float, size: float = 4.2) -> None:
+    """The mark of a place: a triangle for a shelter (hollow when it is limited for now),
+    a letter in a black square for the rest. None looks like what a pen draws."""
+    letter = LAYERS[place.layer].sign
+    if letter:
+        c.draw_rect((x - size, y - size, x + size, y + size), color=WHITE, fill=BLACK, width=0.8)
+        big = size * 1.75
+        at = (x - W(letter, big, True) / 2, y + big * 0.36)
+        c.insert_text(at, letter, big, "hebo", WHITE)
+        return
+    corners = [(x, y - size), (x + size, y + size * 0.8), (x - size, y + size * 0.8)]
+    c.draw_polyline([*corners, corners[0], corners[1]], color=WHITE, width=2.6)
+    c.shape.draw_polyline([*corners, corners[0]])
+    c.shape.finish(color=BLACK, fill=BLACK if place.open else WHITE, width=0.9, closePath=True)
+
+
 class Map:
     """A piece of the world in a box on a page."""
 
-    def __init__(self, c, tiles: Tiles, box, area, level: int):
+    def __init__(self, c, tiles: Tiles, box, area, level: int, places=None):
         self.c, self.tiles, self.level = c, tiles, level
         self.far = level > 2  # towns and large roads, no streets
         self.wx0, self.wy0, self.wx1, self.wy1 = area
         self.box = pymupdf.Rect(box)
         self.k = self.box.width / (self.wx1 - self.wx0)
         self.taken: list[pymupdf.Rect] = []  # where a name already stands
+        self.laid = places.within(area, level) if places and not self.far else []
+        self.layers = places.layers if places else []
 
     def at(self, wx: float, wy: float) -> tuple[float, float]:
         return self.box.x0 + (wx - self.wx0) * self.k, self.box.y0 + (wy - self.wy0) * self.k
@@ -205,6 +224,7 @@ class Map:
             c.shape.draw_polyline([pymupdf.Point(q) for q in p])
             c.shape.finish(color=BLACK, width=1.4, dashes="[7 3 2 3] 0", closePath=False)
         self._frame()
+        marks = self._marks()
         for name, paths in sorted(names.items(), key=lambda kv: -sum(map(_length, kv[1]))):
             self._street(name, paths)
         seen: set[str] = set()
@@ -215,8 +235,13 @@ class Map:
                     self._name(x + 5, y + 2.8, name, 8.5, bold=True, align="left", mark=(x, y, ""))
                 else:
                     self._name(x, y, name, (9.5, 10.5, 12)[level], bold=True, color=DARK)
+        for p, x, y in marks:
+            text = str(p.room) if p.room else p.name
+            if text and level and (p.room == 0 or level == 2):
+                self._name(x + 7, y + 2.3, text, 6.5 if p.room == 0 else 6.0, align="left")
+        shown = {kind for name in self.layers for kind in LAYERS[name].kinds}
         for what, name, (x, y) in known:
-            if name in seen:
+            if name in seen or what in shown:
                 continue
             seen.add(name)
             text = (
@@ -226,6 +251,23 @@ class Map:
         if level == 2:
             for text, (x, y) in numbers:
                 self._name(x, y + 2, text, 4.5, color=GREY, halo=False)
+
+    def _marks(self) -> list[tuple[Place, float, float]]:
+        """The places laid out on the map. One that would cover another is left out,
+        except shelters, which may stand close."""
+        out = []
+        for p in sorted(self.laid, key=lambda p: (LAYERS[p.layer].level, not LAYERS[p.layer].sign)):
+            x, y = self.at(p.x, p.y)
+            s = 4.2 if LAYERS[p.layer].sign else 3.2 if self.level < 2 else 4.0
+            rect = pymupdf.Rect(x - s, y - s, x + s, y + s)
+            if not (self.box + (s, s, -s, -s)).contains(pymupdf.Point(x, y)):
+                continue
+            if any(rect.intersects(t) for t in self.taken) and LAYERS[p.layer].sign:
+                continue
+            sign(self.c, p, x, y, s)
+            out.append((p, x, y))
+            self.taken.append(rect)
+        return out
 
     def _frame(self) -> None:
         """A veil over the map but not its names, what was drawn outside the box

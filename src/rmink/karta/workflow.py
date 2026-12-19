@@ -28,7 +28,7 @@ from pathlib import Path
 from rmink import transport
 from rmink.devices import DeviceProfile, config_dir, get_device
 from rmink.drawing.workflow import RMINK_FOLDER, make_folders, safe_name
-from rmink.karta import hand, sverige
+from rmink.karta import hand, places, sverige
 from rmink.karta import theme as themes
 from rmink.karta.build import around, build_answers, build_map
 from rmink.karta.fetch import NoNet, covering, extract, world_map
@@ -44,7 +44,7 @@ from rmink.karta.read import (
     work_out,
 )
 from rmink.karta.streets import Streets
-from rmink.karta.tiles import KartaError, Tiles, lonlat
+from rmink.karta.tiles import KartaError, Tiles, lonlat, world
 from rmink.package.rmdoc import RmdocPage, UuidFactory, write_rmdoc
 from rmink.transport import Transport
 
@@ -106,6 +106,10 @@ class State:
     centre: list[float] = field(default_factory=list)  # lon, lat
 
     @property
+    def shelters(self) -> Path:
+        return _data() / f"{safe_name(self.name)}.skyddsrum.json"
+
+    @property
     def path(self) -> Path:
         return _states() / f"{safe_name(self.name)}.json"
 
@@ -159,7 +163,7 @@ def _write(pdf: bytes, title: str, output: Path, device: DeviceProfile) -> Path:
 
 def new(
     name: str, kartdata: Path, output: Path, device: str = "rm2", centre=None, radius_km=None,
-    theme: str | None = None,
+    theme: str | None = None, tell: Callable[[str], None] = lambda _: None,
 ) -> Path:  # fmt: skip
     """A map document of the ground around ``centre`` (lon, lat), and its memory."""
     kartdata = Path(kartdata).expanduser().resolve()
@@ -167,11 +171,46 @@ def new(
         raise KartaError(f"Det finns ingen kartfil {kartdata}.")
     profile = get_device(device)
     chosen_theme = themes.load(theme)
-    pdf = build_map(Tiles(kartdata), name, profile, centre, radius_km, chosen_theme)
+    state = State(name, str(kartdata), device, codes=dict(chosen_theme.koder),
+                  centre=list(centre or []), theme=theme or "")  # fmt: skip
+    tiles = Tiles(kartdata)
+    pdf = build_map(tiles, name, profile, centre, radius_km, chosen_theme,
+                    lambda area: _lay(state, tiles, area, chosen_theme, tell))  # fmt: skip
     path = _write(pdf, safe_name(name), Path(output), profile)
-    State(name, str(kartdata), device, codes=dict(chosen_theme.koder),
-          centre=list(centre or []), theme=theme or "").save()  # fmt: skip
+    state.save()
     return path
+
+
+MORE = 0.6  # km round a map that its streets and shelters are fetched for too
+
+
+def _lay(state: State, tiles: Tiles, area, theme: themes.Theme, tell) -> places.Places:
+    """The places of the theme's layers. The shelters are fetched anew each time a map is
+    made; those from before are used when they cannot be."""
+    if places.SHELTER in theme.lager:
+        (west, north), (east, south) = lonlat(*area[:2]), lonlat(*area[2:])
+        lat = (north + south) / 2
+        radius = (north - south) / 2 * 111.32 + MORE
+        try:
+            n = places.fetch_shelters(around((west + east) / 2, lat, radius), state.shelters)
+            tell(f"{n} skyddsrum på kartan och strax utanför.")
+        except KartaError as e:
+            old = state.shelters.is_file()
+            tell(f"{e} " + ("De som hämtades förut används." if old else
+                            "Kartan görs utan skyddsrum."))  # fmt: skip
+    return places.collect(tiles, area, theme.lager, state.shelters)
+
+
+def _nearby(state: State, tiles: Tiles, at, theme: themes.Theme) -> tuple[list[dict], str]:
+    """What is near a place (0 to 1), and who says so."""
+    if not theme.lager:
+        return [], ""
+    lon, lat = lonlat(*at)
+    laid = places.collect(tiles, around(lon, lat, places.REACH / 1000), theme.lager, state.shelters)
+    try:
+        return places.near(tiles, laid, at), laid.credit
+    except KartaError:  # no streets there
+        return [], ""
 
 
 def _data() -> Path:
@@ -207,7 +246,7 @@ def fetch_map(
     overview: Tiles | None = None, tell: Callable[[str], None] = lambda _: None,
 ) -> tuple[State, Path]:  # fmt: skip
     """A map in detail of the ground round a place, with tiles fetched for it."""
-    area = around(lon, lat, RADIUS + 0.6)  # streets a little outside it too
+    area = around(lon, lat, RADIUS + MORE)  # streets a little outside it too
     (west, north), (east, south) = lonlat(*area[:2]), lonlat(*area[2:])
     part = _data() / f"{lat:.4f}_{lon:.4f}.pmtiles"
     if not part.is_file():
@@ -218,7 +257,7 @@ def fetch_map(
     name = _free_name(sverige.name_of(tiles, overview, lon, lat))
     output = Path(tempfile.mkdtemp(prefix="rmink-karta-")) / f"{safe_name(name)}.rmdoc"
     tell(f"Ritar kartan {name} ...")
-    path = new(name, part, output, device, (lon, lat), RADIUS, theme)
+    path = new(name, part, output, device, (lon, lat), RADIUS, theme, tell)
     return State.load(name), path
 
 
@@ -379,7 +418,7 @@ def answer(
         out.notes.append(
             "Handstilen lästes inte: ANTHROPIC_API_KEY är inte satt. Punkterna heter A och B."
         )
-    codes, done, letters = dict(state.codes), [], []
+    codes, done, letters, credit = dict(state.codes), [], [], ""
     for page, ids in todo:
         said = hand.clean((texts or {}).get(page.key))
         if texts is None and reads:
@@ -401,6 +440,13 @@ def answer(
                     a["namn"] = [_named(written.get("från", "A"), codes),
                                  _named(written.get("till", "B"), codes)]  # fmt: skip
                     a["fråga"] = said["fråga"]
+                    if places.SHELTER in reading.theme.lager:
+                        a["närmast"] = []
+                        for end in (a["från"], a["till"]):
+                            found, whose = _nearby(state, tiles, end, reading.theme)
+                            credit = credit or whose
+                            first = (f for f in found if f["lager"] == places.SHELTER)
+                            a["närmast"].append(next(first, None))
                     out.answers.append(a)
                 else:
                     text = written.get("text", "")
@@ -408,6 +454,9 @@ def answer(
                     r = record(tiles, page, mark, reading.theme) | {"text": text}
                     r["betyder"] = codes.get(code.group(0), "") if code else ""
                     r["grad"] = reading.theme.grade(text)
+                    r["närmast"], whose = _nearby(state, tiles, world(r["lon"], r["lat"]),
+                                                  reading.theme)  # fmt: skip
+                    credit = credit or whose
                     out.records.append(r)
             except KartaError as e:
                 out.notes.append(f"{page.title}: {e}")
@@ -430,7 +479,9 @@ def answer(
     number = state.number + 1
     title = f"Svar {safe_name(state.name)} {number:02d}"
     folder = folder or Path(tempfile.mkdtemp(prefix="rmink-karta-"))
-    pdf = build_answers(tiles, title, out.answers, every, device)
+    pdf = build_answers(tiles, title, out.answers, every, device, credit)
+    for r in out.records:  # the ways there are drawn now, and not kept
+        r["närmast"] = [{k: v for k, v in f.items() if k != "punkter"} for f in r["närmast"]]
     out.path = _write(pdf, title, folder / f"{title}.rmdoc", device)
     if via is not None:
         out.sent = send(out.path, title, via)
@@ -543,8 +594,9 @@ def _send_again(state: State, via: Transport, tell) -> None:
     """Put a map that was removed from the tablet there again, clean."""
     tell(f"Kartan {state.name} finns på datorn men inte på plattan. Den läggs dit igen.")
     profile, title = get_device(state.device), safe_name(state.name)
-    pdf = build_map(state.open_tiles(), state.name, profile, tuple(state.centre), RADIUS,
-                    themes.load(state.theme or None))  # fmt: skip
+    theme, tiles = themes.load(state.theme or None), state.open_tiles()
+    pdf = build_map(tiles, state.name, profile, tuple(state.centre), RADIUS, theme,
+                    lambda area: _lay(state, tiles, area, theme, tell))  # fmt: skip
     path = _write(pdf, title, Path(tempfile.mkdtemp()) / f"{title}.rmdoc", profile)
     try:
         send(path, title, via)

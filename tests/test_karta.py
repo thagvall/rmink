@@ -13,7 +13,7 @@ from typer.testing import CliRunner
 
 from rmink import cli, transport
 from rmink.devices import get_device
-from rmink.karta import fetch, hand, read, sverige, theme, workflow
+from rmink.karta import fetch, hand, places, read, sverige, theme, workflow
 from rmink.karta.streets import Streets, length
 from rmink.karta.tiles import KartaError, Tiles, lonlat, world
 from rmink.model import Page, Stroke
@@ -125,6 +125,12 @@ def spot(px, py):
     n = 2**15
     wx, wy = world(LON, LAT)
     return (int(wx * n) + px / 4096) / n, (int(wy * n) + py / 4096) / n
+
+
+@pytest.fixture(autouse=True)
+def no_register(monkeypatch):
+    """No test asks the authority for its shelters."""
+    monkeypatch.setenv(places.ENV, "http://127.0.0.1:9/skyddsrum")
 
 
 @pytest.fixture
@@ -557,6 +563,7 @@ def test_a_theme_of_your_own(mapfile, tmp_path):
         ("egna = [", 'egna = ["A3", "A4", ', "får inte plats"),
         ('V1 = "Vatten"', 'vatten = "Vatten"', "ingen kod"),
         ('V1 = "Vatten"', 'A1 = "Vatten"', "två gånger"),
+        ('"apotek"', '"bio"', "okänt lager bio"),
         ('"Akut"]', "]", "tre texter"),
         ("[symboler.pil]", "[symboler.streck]", "symboler ska ha"),
         ('namn = "Trygghet"', "namn = 3", "ska vara en text"),
@@ -621,6 +628,168 @@ def test_every_map_is_watched(home, mapfile, tmp_path):
         '"Borta" finns inte på plattan och vaktas inte.'
     ]
     assert [r.name for r in seen if not isinstance(r, str)] == ["Staden"]
+
+
+def test_two_places_on_the_same_stretch_do_not_go_by_its_corner(mapfile):
+    st = Streets(Tiles(mapfile), (*spot(0, 0), *spot(4095, 4095)))
+    a, b = st.metres(*spot(1200, 1000)), st.metres(*spot(1500, 1000))
+    assert length(st.ways(a, b)[0]) == pytest.approx(math.dist(a, b), rel=0.01)
+
+
+# --- places laid out from the start ---------------------------------------------------------
+
+
+def shelter(number, at, room=60, status=3):
+    """One of the register's shelters, as its service gives them."""
+    from rmink.karta.tiles import lonlat
+
+    return {
+        "geometry": {"type": "MultiPoint", "coordinates": [list(lonlat(*spot(*at)))]},
+        "properties": {"name": number, "numberofoccupants": room, "status": status,
+                       "additionallocationdescription": "Kvarteret 1",
+                       "beginlifespanversion": "20261218"},
+    }  # fmt: skip
+
+
+SHELTERS = [
+    shelter("1-1", (1500, 1010), 60),
+    shelter("2-2", (2950, 2000), 120),
+    shelter("3-3", (1100, 1010), 30, status=7),  # nearer, but limited for now
+]
+
+
+@pytest.fixture
+def register(monkeypatch):
+    """The service with the shelters, two at a time."""
+    import http.server
+    import threading
+    import urllib.parse
+
+    asked = []
+
+    class Handler(http.server.BaseHTTPRequestHandler):
+        def log_message(self, *args):
+            pass
+
+        def do_GET(self):
+            q = dict(urllib.parse.parse_qsl(urllib.parse.urlparse(self.path).query))
+            asked.append(q)
+            at = int(q["startIndex"])
+            body = json.dumps({"numberMatched": 3, "features": SHELTERS[at : at + 2]}).encode()
+            self.send_response(200)
+            self.end_headers()
+            self.wfile.write(body)
+
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    monkeypatch.setenv(places.ENV, f"http://127.0.0.1:{server.server_port}/items")
+    yield asked
+    server.shutdown()
+
+
+@pytest.fixture
+def safe(home, register, mapfile, tmp_path):
+    made = workflow.new("Trygg", mapfile, tmp_path / "Trygg.rmdoc", centre=(LON, LAT),
+                        radius_km=1.0, theme="trygghet")  # fmt: skip
+    workflow.send(made, "Trygg", home)
+    return home
+
+
+def text_of(via, title, key):
+    doc = pymupdf.open("pdf", pdf_of(via, title))
+    pages = json.loads(doc.embfile_get(read.EMBEDDED))["pages"]
+    return doc[next(int(n) for n, p in pages.items() if p["key"] == key)].get_text()
+
+
+def test_the_shelters_are_fetched_in_parts_and_laid_out(safe, register):
+    assert [q["startIndex"] for q in register] == ["0", "2"]
+    west, south, east, north = (float(v) for v in register[0]["bbox"].split(","))
+    assert west < LON < east and south < LAT < north
+    kept = json.loads(workflow.State.load("Trygg").shelters.read_text("utf-8"))
+    assert kept["datum"] == "2026-12-18" and len(kept["skyddsrum"]) == 3
+    assert "Gå närmare för att se skyddsrum" in text_of(safe, "Trygg", "karta")
+    close = text_of(safe, "Trygg", "del/5")
+    assert "tillfälligt begränsat" in close and "MCF 2026-12-18" in close
+    assert workflow.State.load("Trygg").theme == "trygghet"
+
+
+def test_a_cross_gets_the_ways_to_the_nearest_shelters(safe):
+    x, y = on_page(info_of(safe, "Trygg", "karta"), spot(1050, 1000))
+    draw(safe, "Trygg", "karta", cross((x, y)))
+    r = workflow.look(workflow.State.load("Trygg"), safe)
+    near = r.records[0]["närmast"]
+    assert [f["platser"] for f in near] == [60, 120]  # not the one that is limited
+    # along the streets, not as the crow flies
+    assert near[0]["meter"] == pytest.approx(
+        math.dist(
+            *((p[0] * metre(), p[1] * metre()) for p in (spot(1050, 1000), spot(1500, 1000)))
+        ),
+        rel=0.02,
+    )
+    assert "punkter" not in json.dumps(workflow.State.load("Trygg").records)
+    doc = pymupdf.open("pdf", pdf_of(safe, "Svar Trygg 01"))
+    assert "skyddsrum" in doc[0].get_text() and "Nära 1 Otryggt" in doc[1].get_text()
+    assert "120 platser" in doc[1].get_text()
+
+
+def metre():
+    from rmink.karta.tiles import EARTH
+
+    return EARTH * math.cos(math.radians(LAT))
+
+
+def test_a_line_names_the_shelter_nearest_each_end(safe):
+    info = info_of(safe, "Trygg", "karta")
+    draw(safe, "Trygg", "karta", [line(on_page(info, spot(1000, 1000)),
+                                       on_page(info, spot(3000, 3000)))])  # fmt: skip
+    (a,) = workflow.look(workflow.State.load("Trygg"), safe).answers
+    assert [f["platser"] for f in a["närmast"]] == [60, 120]
+    page = pymupdf.open("pdf", pdf_of(safe, "Svar Trygg 01"))[0]
+    (where,) = page.search_for("Skyddsrum närmast A")
+    (choose,) = page.search_for("Ringa in den väg")
+    assert where.y1 <= choose.y0 + 2 and choose.y1 < page.rect.height - 20
+
+
+def test_without_net_the_map_is_made_with_the_shelters_from_before(safe, mapfile, tmp_path,
+                                                                   monkeypatch):  # fmt: skip
+    monkeypatch.setenv(places.ENV, "http://127.0.0.1:9/skyddsrum")
+    said = []
+    again = dict(output=tmp_path / "x.rmdoc", centre=(LON, LAT), radius_km=1.0, tell=said.append)
+    workflow.new("Trygg", mapfile, theme="trygghet", **again)
+    assert "förut används" in said[-1]
+    workflow.new("Ny", mapfile, theme="trygghet", **again)
+    assert "utan skyddsrum" in said[-1] and not workflow.State.load("Ny").shelters.exists()
+
+
+def test_a_register_that_has_changed_is_said_so(tmp_path, monkeypatch, register):
+    monkeypatch.setitem(SHELTERS[0], "geometry", None)
+    monkeypatch.setitem(SHELTERS[1], "geometry", None)
+    monkeypatch.setitem(SHELTERS[2], "geometry", None)
+    x, y = world(LON, LAT)
+    with pytest.raises(KartaError, match="bytt form"):
+        places.fetch_shelters((x - 1e-5, y - 1e-5, x + 1e-5, y + 1e-5), tmp_path / "s.json")
+    with pytest.raises(KartaError, match="för stor"):
+        places.fetch_shelters((x - 1e-2, y - 1e-2, x + 1e-2, y + 1e-2), tmp_path / "s.json")
+
+
+def test_places_in_the_map_file_are_found(tmp_path):
+    point = b"".join(varint(v) for v in (9, zigzag(1000), zigzag(1000)))
+    layer = part(1, b"pois") + number(15, 2) + number(5, 4096)
+    for value in (1, 2):
+        tags = b"".join(map(varint, (0, 0, 1, value)))
+        layer += part(2, part(2, tags) + number(3, 1) + part(4, point))
+    layer += part(3, b"name") + part(3, b"kind")
+    layer += b"".join(part(4, part(1, v)) for v in (b"Apoteket", b"pharmacy", b"bench"))
+    data = gzip.compress(tile(STREETS) + part(3, layer))
+    wx, wy = world(LON, LAT)
+    tid = hilbert(15, int(wx * 2**15), int(wy * 2**15))
+    fetch._write(tmp_path / "p.pmtiles", [(tid, 1, len(data), 0)], data, (17, 59, 19, 60), [15], 1)
+    tiles = Tiles(tmp_path / "p.pmtiles")
+    laid = places.collect(tiles, (*spot(0, 0), *spot(4095, 4095)), ["skyddsrum", "apotek"])
+    assert [(p.layer, p.name) for p in laid.every] == [("apotek", "Apoteket")]
+    assert laid.layers == ["apotek"]  # no shelters have been fetched
+    (f,) = places.near(tiles, laid, spot(1000, 2000))
+    assert f["lager"] == "apotek" and 100 < f["meter"] < 200
 
 
 # --- Sweden, and maps fetched from the net ---------------------------------------------------

@@ -49,6 +49,7 @@ class Streets:
                         pts = [self.metres((tx + a / extent) / n, (ty + b / extent) / n)
                                for a, b in path]  # fmt: skip
                         lines.append((pts, props.get("name"), raised))
+        self.placed: dict[int, list] = defaultdict(list)  # points put on a stretch by snap
         self._net(lines)
 
     def metres(self, wx: float, wy: float) -> tuple[float, float]:
@@ -171,6 +172,9 @@ class Streets:
         at = self.a[m] + (self.b[m] - self.a[m]) * t[m]
         for end in self.ends[m]:
             self._edge(at, self.nodes[end])
+        for other in self.placed[m]:  # two on the same stretch need not go by its end
+            self._edge(at, other)
+        self.placed[m].append(at)
         key = self._key(at)
         return self.number.get(key, int(self.ends[m][0]))
 
@@ -208,6 +212,28 @@ class Streets:
             out.append(way)
             used |= {(min(p), max(p)) for p in zip(way, way[1:], strict=False)}
         return [np.array([self.nodes[i] for i in way]) for way in out]
+
+    def nearest(self, a, spots: list, count: int = 1) -> list[tuple[int, np.ndarray]]:
+        """The ``count`` of ``spots`` with the shortest way from ``a``, and the ways."""
+        goals: dict[int, list[int]] = defaultdict(list)
+        s = self.snap(a)
+        for i, p in enumerate(spots):
+            goals[self.snap(p)].append(i)
+        best, came, todo, out = {s: 0.0}, {}, [(0.0, s)], []
+        while todo and len(out) < count:
+            far, i = heapq.heappop(todo)
+            if far > best[i]:
+                continue
+            for goal in goals.pop(i, ()):
+                way = [i]
+                while way[-1] != s:
+                    way.append(came[way[-1]])
+                out.append((goal, np.array([self.nodes[j] for j in way[::-1]])))
+            for j, d in self.next[i].items():
+                if far + d < best.get(j, math.inf):
+                    best[j], came[j] = far + d, i
+                    heapq.heappush(todo, (far + d, j))
+        return out[:count]
 
     def follow(self, drawn: np.ndarray, reach: float = 10.0) -> np.ndarray:
         """The way through the streets that lies closest to a line drawn by hand."""

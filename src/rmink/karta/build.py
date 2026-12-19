@@ -10,12 +10,14 @@ from __future__ import annotations
 import dataclasses
 import json
 import math
+from collections.abc import Callable
 
 import numpy as np
 import pymupdf
 
 from rmink.devices import DeviceProfile
-from rmink.karta.draw import BLACK, GREY, Map
+from rmink.karta.draw import BLACK, GREY, Map, sign
+from rmink.karta.places import LAYERS, OWNER, SHELTER, Place, Places
 from rmink.karta.theme import SHAPES, Theme, load
 from rmink.karta.tiles import EARTH, KartaError, Tiles, world
 from rmink.pages import TOP, WHITE, Pages, Tab, W
@@ -120,16 +122,39 @@ def _locator(d: Pages, x1: float, y0: float, n: int, here: int, labels, keys) ->
         d.button((x, y, x + cell, y + cell), text, key, here=i == here, size=8)
 
 
-def _open(d: Pages, tiles: Tiles, area, level: int, keep=()) -> tuple:
+def _open(d: Pages, tiles: Tiles, area, level: int, keep=(), places=None) -> tuple:
     """The map on the page that was just started, under everything else on it. No name is
     written where ``keep`` says that something else goes."""
     box = _box(d)
-    m = Map(d.page, tiles, box, area, level)
+    m = Map(d.page, tiles, box, area, level, places)
     m.taken += keep
     m.draw()
     d.page.commit()
     d.page.shape = d.page.page.new_shape()
     return box
+
+
+def _laid(d: Pages, y: float, places: Places, level: int, right: float) -> None:
+    """What the places laid out on the map are, on one or two rows under it."""
+    x = d.x0
+    shown = [name for name in places.layers if LAYERS[name].level <= level]
+    for name in shown:
+        text = LAYERS[name].name
+        wide = 13 + W(text, 8) + 10
+        if x + wide > right:
+            x, y = d.x0, y + 12
+        sign(d.page, Place(name, 0, 0), x + 4.5, y - 2.8, 4.0)
+        d.text(x + 12, y, text, 8)
+        x += wide
+    late = [LAYERS[n].name.lower() for n in places.layers if n not in shown]
+    if late:
+        said = late[0] if len(late) == 1 else f"{', '.join(late[:-1])} och {late[-1]}"
+        d.text(d.x0, y + 12, f"Gå närmare för att se {said}.", 8, color=GREY, width=right - d.x0)
+    elif SHELTER in shown:
+        if x + 130 > right:
+            x, y = d.x0, y + 12
+        sign(d.page, Place(SHELTER, 0, 0, open=False), x + 4.5, y - 2.8, 4.0)
+        d.text(x + 12, y, "tillfälligt begränsat", 8)
 
 
 def _width(area) -> float:
@@ -147,9 +172,10 @@ def around(lon: float, lat: float, radius_km: float) -> tuple[float, float, floa
 
 def build_map(
     tiles: Tiles, name: str, device: DeviceProfile, centre=None, radius_km=None,
-    theme: Theme | None = None,
+    theme: Theme | None = None, lay: Callable[[tuple], Places] | None = None,
 ) -> bytes:  # fmt: skip
-    """The whole area, each ninth of it, and each quarter of those, as linked pages."""
+    """The whole area, each ninth of it, and each quarter of those, as linked pages.
+    ``lay`` gives the places to lay out on the ground it is asked about."""
     theme = theme or load()
     west, south, east, north = tiles.bounds
     lon, lat = centre or ((west + east) / 2, (south + north) / 2)
@@ -158,6 +184,7 @@ def build_map(
     half = min((north - south) / 2 * 111.32,
                (east - west) / 2 * 111.32 * math.cos(math.radians(lat)))  # fmt: skip
     whole = around(lon, lat, radius_km or half)
+    places = lay(whole) if lay else Places()
     ninths = _split(whole, 3)
     refs = [PageRef(kind="karta", key="karta", title=name, tab="karta", level=1)]
     for i in range(1, 10):
@@ -174,7 +201,7 @@ def build_map(
 
     def page(ref, area, level, up, grid, locator) -> None:
         d.start(ref)
-        box, wide = _open(d, tiles, area, level), _width(area)
+        box, wide = _open(d, tiles, area, level, places=places), _width(area)
         hint = "Rita på kartan" + (", eller tryck på en rutas nummer" if grid else "")
         d.bar(ref.title, f"{hint} · {wide:.0f} m från kant till kant", up)
         if grid:  # only the number is a link: a pen on the map is ink, not a tap
@@ -193,8 +220,10 @@ def build_map(
         _scale(d, box, wide)
         if locator:
             _locator(d, d.x1, box[3] + 4, *locator)
+        if places.layers:
+            _laid(d, box[3] + 27, places, level, d.x1 - 56 if locator else d.x1)
         _legend(d, box[3] + (56 if level == 1 else 46), theme)
-        d.end(CREDIT)
+        d.end(f"{CREDIT} {places.credit}".strip() if level else CREDIT)
         shown[str(d.index[ref.key])] = {
             "key": ref.key, "title": ref.title, "box": list(box), "area": list(area),
         }  # fmt: skip
@@ -209,7 +238,7 @@ def build_map(
         for j, part in enumerate(_split(area, 2)):
             page(by_key[keys[j]], part, 2, (f"Del {i + 1}", nine_keys[i]), None,
                  (2, j, names, keys))  # fmt: skip
-    _help(d, by_key["hjalp"], theme)
+    _help(d, by_key["hjalp"], theme, places)
     d.finish_links()
     doc.set_toc([[r.level, plain(r.title), n + 1] for n, r in enumerate(refs) if r.level])
     return _carry(
@@ -217,7 +246,7 @@ def build_map(
     )
 
 
-def _help(d: Pages, ref, theme: Theme) -> None:
+def _help(d: Pages, ref, theme: Theme, places: Places) -> None:
     d.start(ref)
     d.bar(ref.title, "Rita på kartan, och få svaret tillbaka som en egen karta")
     y = TOP + 24
@@ -251,6 +280,17 @@ def _help(d: Pages, ref, theme: Theme) -> None:
     for line in lines:
         y += 15
         d.text(d.x0, y, line, 10, width=d.x1 - d.x0)
+    if places.layers:
+        y += 26
+        d.text(d.x0, y, "Utlagt på kartan", 12, bold=True)
+        lines = ["Sätt ett kryss eller en ring, så får du det närmaste av varje slag."]
+        if SHELTER in places.layers:
+            lines += ["Siffran vid ett skyddsrum är antalet platser. Ett tomt märke är begränsat.",
+                      "Skyddsrummen är låsta i fredstid, och uppgifterna kan ha ändrats.",
+                      f"Källa: {OWNER} (MCF), {places.date}."]  # fmt: skip
+        for line in lines:
+            y += 15
+            d.text(d.x0, y, line, 10, width=d.x1 - d.x0)
     d.end()
 
 
@@ -294,9 +334,10 @@ LIST = 21.0  # a row of the list
 
 
 def build_answers(tiles: Tiles, title: str, answers: list[dict], records: list[dict],
-                  device: DeviceProfile) -> bytes:  # fmt: skip
+                  device: DeviceProfile, credit: str = "") -> bytes:  # fmt: skip
     """A page for each question (from :func:`rmink.karta.read.work_out`), then a map with
-    every symbol so far, numbered, and their list. A record that is ``ny`` comes first."""
+    every symbol so far, numbered, and their list. A record that is ``ny`` comes first, and
+    has a page of its own with what is near it (``närmast``, from rmink.karta.places)."""
     refs = [PageRef(kind="svar", key=f"svar/{n}", title=f"Svar {n}: {a['where']}", tab="", level=1)
             for n, a in enumerate(answers, 1)]  # fmt: skip
     records = sorted(records, key=lambda r: (not r.get("ny"), -len(_grade(r)), r["nr"]))
@@ -310,12 +351,16 @@ def build_answers(tiles: Tiles, title: str, answers: list[dict], records: list[d
     lists += [records[i : i + whole] for i in range(under, len(records), whole)]
     refs += [PageRef(kind="poster", key=f"poster/{n}", title="Utmärkt på kartan", tab="", level=1)
              for n in range(1, len(lists) + 1)]  # fmt: skip
+    around_it = [r for r in records if r.get("ny") and r.get("närmast")]
+    refs += [PageRef(kind="nara", key=f"nara/{r['nr']}", title=f"Nära {r['nr']} {r['typ']}",
+                     tab="", level=1) for r in around_it]  # fmt: skip
     d = Pages(doc, Layout(pages=refs), width, height, [], title)
     shown = {}
     for n, a in enumerate(answers):
         d.start(refs[n])
         shown[str(n)] = _answer(d, tiles, a) | {"key": refs[n].key, "title": refs[n].title}
-        d.end(CREDIT + " Avstånden gäller till fots.")
+        d.end(f"{CREDIT} {credit}".strip() if a.get("närmast") else
+              CREDIT + " Avstånden gäller till fots.")  # fmt: skip
     new = sum(bool(r.get("ny")) for r in records)
     for n, part in enumerate(lists):
         d.start(refs[len(answers) + n])
@@ -327,7 +372,11 @@ def build_answers(tiles: Tiles, title: str, answers: list[dict], records: list[d
         for r in part:
             _record(d, y, r)
             y += LIST
-        d.end(CREDIT)
+        d.end(f"{CREDIT} {credit}".strip())
+    for ref, r in zip(refs[len(answers) + len(lists) :], around_it, strict=True):
+        d.start(ref)
+        _near(d, tiles, r)
+        d.end(f"{CREDIT} {credit}".strip())
     return _carry(doc, {"kind": "svar", "name": title, "pages": shown})
 
 
@@ -401,9 +450,61 @@ def _record(d: Pages, y: float, r: dict) -> None:
     d.text(d.x0 + 44, y + 7, said, 10, bold=True, width=122)
     means = [r.get("betyder", "")] + ([f"{say(r['meter'])} bort"] if "meter" in r else [])
     d.text(d.x0 + 44, y + 16, ", ".join(v for v in means if v), 8, color=GREY, width=122)
-    d.text(d.x0 + 172, y + 11, r["nära"], 10, width=d.x1 - d.x0 - 172 - 56)
+    shelter = next((f for f in r.get("närmast", ()) if f["lager"] == SHELTER), None)
+    d.text(d.x0 + 172, y + (7 if shelter else 11), r["nära"], 10, width=d.x1 - d.x0 - 172 - 56)
+    if shelter:
+        d.text(d.x0 + 172, y + 16, _sheltered(shelter), 8, color=GREY, width=d.x1 - d.x0 - 228)
     d.text(d.x1, y + 11, r.get("grad", ""), 10, bold=True, align="right")
     d.page.draw_line((d.x0, y + LIST - 2), (d.x1, y + LIST - 2), color=LIGHT, width=0.5)
+
+
+def _sheltered(f: dict) -> str:
+    """The nearest shelter in a few words."""
+    return f"skyddsrum {say(f['meter'])}" + (f", {f['platser']} platser" if f["platser"] else "")
+
+
+def _near(d: Pages, tiles: Tiles, r: dict) -> None:
+    """The ways from a symbol to the nearest shelters, and how far the rest is."""
+    found = r["närmast"]
+    ways = [f for f in found if f["lager"] == SHELTER] or found[:1]
+    here = world(r["lon"], r["lat"])
+    pts = np.array([here, *(p for f in ways for p in f["punkter"])])
+    (x0, y0), (x1, y1) = pts.min(0), pts.max(0)
+    metre = 1e-6 / _width((x0, y0, x0 + 1e-6, y0))
+    half = max(x1 - x0, y1 - y0, 300 * metre) / 2 * 1.25
+    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    area = (cx - half, cy - half, cx + half, cy + half)
+    box = _open(d, tiles, area, _level(area))
+    k = (box[2] - box[0]) / (2 * half)
+
+    def at(p) -> tuple[float, float]:
+        return box[0] + (p[0] - area[0]) * k, box[1] + (p[1] - area[1]) * k
+
+    d.bar(d.ref.title, f"Nära {r['nära']}" if r.get("nära") else "Vägen dit, till fots")
+    for f, dash in reversed(list(zip(ways, DASHES, strict=False))):
+        _trace(d, [at(p) for p in f["punkter"]], dash)
+    for f in ways:
+        x, y = at(world(f["lon"], f["lat"]))
+        sign(d.page, Place(f["lager"], 0, 0), x, y, 6.0)
+        _flag(d, box, x, y + (16 if y > at(here)[1] else -16), say(f["meter"]), dark=True)
+    _number(d, *at(here), r)
+    _scale(d, box, _width(area))
+    y = box[3] + 36
+    row = min(22.0, (d.bottom - y) / len(found))
+    for f in found:
+        place, dash = Place(f["lager"], 0, 0), None
+        sign(d.page, place, d.x0 + 6, y - 3.5, 4.8)
+        name = LAYERS[f["lager"]].name
+        d.text(d.x0 + 18, y, name, 10, bold=True, width=70)
+        if f in ways and len(ways) > 1:
+            dash = DASHES[ways.index(f)]
+            d.page.draw_line((d.x0 + 88, y - 3.5), (d.x0 + 112, y - 3.5), width=2.4, dashes=dash)
+        d.text(d.x0 + 120, y, say(f["meter"]), 11, bold=True)
+        d.text(d.x0 + 165, y, minutes(f["meter"]), 8.5, color=GREY)
+        room = f"{f['platser']} platser" if f["platser"] else f["namn"]
+        said = ", ".join(v for v in (room, f["nära"]) if v)
+        d.text(d.x0 + 232, y, said, 9, width=d.x1 - d.x0 - 232)
+        y += row
 
 
 def _level(area) -> int:
@@ -448,15 +549,22 @@ def _answer(d: Pages, tiles: Tiles, a: dict) -> dict:
         d.page.draw_circle((x, y), 4, fill=BLACK)
         _flag(d, box, x, y + way * 15, name)
     _scale(d, box, _width(area))
-    y = box[3] + 40
+    tight = any(a.get("närmast", ()))  # a row more to fit
+    y = box[3] + (36 if tight else 40)
     if a["typ"] == "linje":
         _row(d, y, "[2 3] 0", 1.5, "Fågelvägen", a["rakt"], " till ".join(a["namn"]))
-        y += 28
+        y += 24 if tight else 28
     for n, (w, dash) in enumerate(zip(a["vägar"], DASHES, strict=False)):
         label = f"Väg {n + 1}" if len(ways) > 1 else "Din väg" if a["typ"] == "väg" else "Vägen"
         _row(d, y, dash, 3, label, w["meter"], minutes(w["meter"]))
         d.text(d.x0 + 44, y + 14, " - ".join(w["gator"]), 9, width=d.x1 - d.x0 - 44)
-        y += 40
+        y += 36 if tight else 40
+    close = [(n, f) for n, f in zip(a["namn"], a.get("närmast", ()), strict=False) if f]
+    if close:
+        sign(d.page, Place(SHELTER, 0, 0), d.x0 + 6, y - 9.5, 4.8)
+        said = "; ".join(f"{n}: {_sheltered(f).removeprefix('skyddsrum ')}" for n, f in close)
+        d.text(d.x0 + 44, y - 6, f"Skyddsrum närmast {said}", 9, width=d.x1 - d.x0 - 44)
+        y += 12
     if len(ways) > 1:
         d.page.draw_line((d.x0, y - 8), (d.x1, y - 8), color=LIGHT, width=0.6)
         d.text(d.x0, y + 8, "Ringa in den väg du väljer på kartan.", 10.5, bold=True)
