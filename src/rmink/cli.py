@@ -1044,7 +1044,7 @@ def _print_karta(r) -> None:
             typer.echo(f"  väg {n}: {say(w['meter'])}, {minutes(w['meter'])}{streets}")
     for m in r.records:
         said = " ".join(v for v in (m["typ"], m["text"], m["betyder"], m["grad"]) if v)
-        typer.echo(f"{said}: nära {m['nära']} ({m['lat']:.5f}, {m['lon']:.5f})")
+        typer.echo(f"{m['nr']}. {said}: nära {m['nära']}")
     for note in r.notes:
         typer.secho(f"  obs: {note}", fg="yellow")
     if r.sent:

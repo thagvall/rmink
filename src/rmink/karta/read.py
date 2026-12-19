@@ -237,13 +237,20 @@ def record(tiles: Tiles, page: MapPage, mark: Mark, theme: Theme) -> dict:
     """A cross, a ring or an arrow, with its place."""
     pts = np.array([page.ground(p) for p in mark.points])
     st = Streets(tiles, _around(pts[-1:], 250.0))
-    name, _ = st.street(st.metres(*pts[-1]))
     lon, lat = lonlat(*pts[-1])
-    r = {"symbol": mark.what, "typ": theme.symbol(mark.what), "nära": name, "lat": round(lat, 6),
-         "lon": round(lon, 6), "sida": page.title}  # fmt: skip
+    r = {"symbol": mark.what, "typ": theme.symbol(mark.what),
+         "nära": st.address(st.metres(*pts[-1])), "lat": round(lat, 6),
+         "lon": round(float(lon), 6), "sida": page.title, "id": page.id(mark)}  # fmt: skip
     if mark.what == "pil":
         r["meter"] = math.dist(st.metres(*pts[0]), st.metres(*pts[-1]))
+        r["från"] = [round(float(v), 6) for v in lonlat(*pts[0])]
     return r
+
+
+def same_place(page: MapPage, mark: Mark, r: dict) -> bool:
+    """Whether ``r``, from before records had ids, is this mark."""
+    lon, lat = lonlat(*page.ground(mark.points[-1]))
+    return r["symbol"] == mark.what and abs(lat - r["lat"]) < 2e-6 and abs(lon - r["lon"]) < 2e-6
 
 
 def picture(reading: Reading, page: MapPage, ids: dict[str, Mark], dpi: int = 150) -> bytes:

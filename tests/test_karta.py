@@ -229,6 +229,30 @@ def test_a_drawn_way_is_laid_on_the_streets(streets):
     assert length(way) == pytest.approx(math.dist(m[0], m[1]) + math.dist(m[1], m[2]), rel=0.03)
 
 
+class WithHouses:
+    """The town's tiles, with house numbers at points of the grid."""
+
+    def __init__(self, tiles, houses):
+        self.tiles, self.houses = tiles, houses
+
+    def layers(self, z, x, y):
+        points = [(1, {"addr_housenumber": n}, [[p]]) for n, p in self.houses.items()]
+        return self.tiles.layers(z, x, y) | {"buildings": (4096, points)}
+
+
+def test_an_address_is_the_nearest_house_on_its_own_street(mapfile):
+    houses = {"7": (1040, 2000), "9": (1040, 2200), "1": (1060, 1060)}  # 1 is on a corner
+    n, (wx, wy) = 2**15, world(LON, LAT)
+    x, y = int(wx * n) / n, int(wy * n) / n
+    inside = (x + 1e-9, y + 1e-9, x + 0.99 / n, y + 0.99 / n)
+    st = Streets(WithHouses(Tiles(mapfile), houses), inside)
+    near = lambda *p: st.address(st.metres(*spot(*p)))  # noqa: E731
+    assert near(1010, 2050) == "Västra gatan 7"
+    assert near(1010, 2250) == "Västra gatan 9"
+    assert near(1020, 1030) in ("Norra gatan", "Västra gatan")
+    assert near(2000, 1050) == "Norra gatan"
+
+
 # --- the shapes ----------------------------------------------------------------------------
 
 BOX = [40, 40, 410, 410]
@@ -410,6 +434,57 @@ def test_the_answer_comes_even_if_claude_does_not(home):
 @pytest.mark.parametrize("said", [None, [], {"koder": [1], "märken": {"f1": 3}, "fråga": 2}])
 def test_what_is_not_as_asked_for_is_left_out(said):
     assert hand.clean(said) == hand.empty()
+
+
+def cross(p, r=7):
+    x, y = p
+    return [line((x - r, y - r), (x + r, y + r)), line((x + r, y - r), (x - r, y + r))]
+
+
+def test_the_answer_shows_every_symbol_so_far_but_not_what_was_rubbed_out(home):
+    info = info_of(home, "Staden", "karta")
+    a, b, c = (on_page(info, spot(*p)) for p in ((1000, 2000), (3000, 2000), (2000, 1000)))
+    state = workflow.State.load("Staden")
+    draw(home, "Staden", "karta", [*cross(a), *cross(b)])
+    assert [r["nr"] for r in workflow.look(state, home).records] == [1, 2]
+    draw(home, "Staden", "karta", [*cross(a), *cross(c)])  # b is rubbed out, c is new
+    r = workflow.look(state, home)
+    assert [m["nr"] for m in r.records] == [3]
+    assert any("suddade" in note for note in r.notes)
+    page = pymupdf.open("pdf", pdf_of(home, "Svar Staden 02"))[0].get_text()
+    assert "1 ny av 2" in page and "Västra gatan" in page and "Norra gatan" in page
+    assert "Östra gatan" not in page
+    kept = workflow.State.load("Staden").records
+    assert [m.get("borttagen", False) for m in kept] == [False, True, False]
+
+
+def test_records_from_before_the_numbers_are_still_shown(home):
+    info = info_of(home, "Staden", "karta")
+    a, b = (on_page(info, spot(*p)) for p in ((1000, 2000), (3000, 2000)))
+    state = workflow.State.load("Staden")
+    draw(home, "Staden", "karta", cross(a))
+    workflow.look(state, home)
+    state.records = [{k: v for k, v in r.items() if k not in ("id", "nr")} for r in state.records]
+    draw(home, "Staden", "karta", [*cross(a), *cross(b)])
+    r = workflow.look(state, home)
+    assert r.records[0]["nr"] == 2
+    page = pymupdf.open("pdf", pdf_of(home, "Svar Staden 02"))[0].get_text()
+    assert "1 ny av 2" in page and "Västra gatan" in page
+
+
+def test_many_symbols_go_on_over_more_pages(mapfile):
+    from rmink.karta.build import build_answers
+
+    lon, lat = lonlat(*spot(2000, 2000))
+    records = [
+        {"nr": n, "symbol": "kryss", "typ": "Incident", "text": "!" * (n % 4), "nära": f"Gatan {n}",
+         "lat": lat + n % 7 * 1e-5, "lon": lon, "ny": n > 38}
+        for n in range(1, 41)
+    ]  # fmt: skip
+    doc = pymupdf.open("pdf", build_answers(Tiles(mapfile), "Svar", [], records, DEVICE))
+    text = "".join(p.get_text() for p in doc)
+    assert len(doc) > 1 and all(f"Gatan {n}" in text for n in range(1, 41))
+    assert "2 nya av 40" in doc[0].get_text()
 
 
 # --- themes and folders ---------------------------------------------------------------------

@@ -28,7 +28,17 @@ from rmink.drawing.workflow import RMINK_FOLDER, make_folders, safe_name
 from rmink.karta import hand
 from rmink.karta import theme as themes
 from rmink.karta.build import build_answers, build_map
-from rmink.karta.read import MapPage, Mark, Reading, chosen, picture, read, record, work_out
+from rmink.karta.read import (
+    MapPage,
+    Mark,
+    Reading,
+    chosen,
+    picture,
+    read,
+    record,
+    same_place,
+    work_out,
+)
 from rmink.karta.tiles import KartaError, Tiles
 from rmink.package.rmdoc import RmdocPage, UuidFactory, write_rmdoc
 from rmink.transport import Transport
@@ -217,6 +227,29 @@ def fetch(via: Transport, title: str, device: DeviceProfile) -> Reading:
         raise KartaError(f'"{title}" finns inte i {FOLDER} på plattan.') from e
 
 
+def _known(state: State, reading: Reading, tiles: Tiles) -> tuple[list[dict], int]:
+    """The records of symbols still on the map, and how many have been rubbed out since.
+
+    Records from before they had an id, a number or an address get them here."""
+    marks = {page.id(m): (page, m) for page in reading.pages for m in page.marks}
+    kept, gone = [], 0
+    for nr, old in enumerate(state.records, 1):
+        r = {"nr": nr} | old
+        if "id" not in r:
+            r["id"] = next((i for i, (p, m) in marks.items() if same_place(p, m, r)), "")
+            if r["id"]:
+                page, mark = marks[r["id"]]
+                fresh = record(tiles, page, mark, reading.theme)
+                r |= {k: fresh[k] for k in ("nära", "från") if k in fresh}
+        there = r["id"] in marks
+        gone += not there and not r.get("borttagen")
+        r["borttagen"] = not there
+        state.records[nr - 1] = r
+        if there:
+            kept.append(r)
+    return kept, gone
+
+
 def new_marks(reading: Reading, state: State) -> list[tuple[MapPage, dict[str, Mark]]]:
     """The symbols not answered yet, named f1, f2 (questions) and s1, s2 on each page."""
     out = []
@@ -309,10 +342,18 @@ def answer(
             done.append(page.id(mark))
     if not (out.answers or out.records):
         return out
+    every = []
+    if out.records:
+        known, gone = _known(state, reading, tiles)
+        if gone:
+            out.notes.append(f"{gone} tidigare {'symbol' if gone == 1 else 'symboler'} är suddade.")
+        for nr, r in enumerate(out.records, len(state.records) + 1):
+            r["nr"] = nr
+        every = known + [r | {"ny": True} for r in out.records]
     number = state.number + 1
     title = f"Svar {safe_name(state.name)} {number:02d}"
     folder = folder or Path(tempfile.mkdtemp(prefix="rmink-karta-"))
-    pdf = build_answers(tiles, title, out.answers, out.records, device)
+    pdf = build_answers(tiles, title, out.answers, every, device)
     out.path = _write(pdf, title, folder / f"{title}.rmdoc", device)
     if via is not None:
         out.sent = send(out.path, title, via)

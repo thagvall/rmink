@@ -17,6 +17,8 @@ from rmink.karta.tiles import EARTH, KartaError, Tiles, lonlat
 ON_FOOT = ("path", "minor_road", "medium_road", "major_road")
 ZOOM = 15  # the tiles the streets are read from
 CELL = 60.0  # metres: lines are only compared with those in the same square
+NEAR = 60.0  # metres an address may be from what it is said to be near
+CORNER = 0.7  # a house is on a street this much nearer than the next one
 LOOSE = 3.0  # metres a line's end may be from the street it belongs to
 
 
@@ -31,6 +33,7 @@ def _nearest(p, a: np.ndarray, b: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
 
 class Streets:
     def __init__(self, tiles: Tiles, area):
+        self.tiles, self.area = tiles, area
         x0, y0, x1, y1 = area
         self.ox, self.oy = x0, y0
         self.k = EARTH * math.cos(math.radians(lonlat(x0, (y0 + y1) / 2)[1]))
@@ -228,6 +231,30 @@ class Streets:
         off, _ = _nearest(p, self.named_a, self.named_b)
         m = int(off.argmin())
         return self.names[m], float(off[m])
+
+    def address(self, p) -> str:
+        """The house nearest to ``p``, or the street alone. The map file has house numbers
+        but not their streets: a number belongs to the street it stands at, and one on a
+        corner, where that is not plain, is left out."""
+        x0, y0, x1, y1 = self.area
+        n, houses = 1 << ZOOM, []
+        for tx in range(int(x0 * n), int(x1 * n) + 1):
+            for ty in range(int(y0 * n), int(y1 * n) + 1):
+                extent, items = self.tiles.layers(ZOOM, tx, ty).get("buildings", (4096, []))
+                for kind, props, paths in items:
+                    if kind == 1 and (number := props.get("addr_housenumber")):
+                        a, b = paths[0][0]
+                        at = self.metres((tx + a / extent) / n, (ty + b / extent) / n)
+                        if (far := math.dist(at, p)) <= NEAR:
+                            houses.append((far, str(number), at))
+        for _, number, at in sorted(houses):
+            name, far = self.street(at)
+            others = np.array([other != name for other in self.names])
+            rest = _nearest(at, self.named_a, self.named_b)[0][others]
+            if name and far <= CORNER * rest.min(initial=math.inf):
+                return f"{name} {number}"
+        name, far = self.street(p)
+        return name if far < 2 * NEAR else ""
 
     def along(self, way: np.ndarray, least: float = 45.0) -> list[str]:
         """The names of the streets a way runs along, in order. A footpath beside a

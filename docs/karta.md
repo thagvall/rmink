@@ -2,7 +2,8 @@
 
 Status: byggd (modulen `rmink.karta`, CLI `rmink karta` och MCP-verktygen `read_karta` och
 `answer_karta`). Inte släppt än. Provat på en rm2 över kabeln med `--vakta`: streck, egen väg,
-koder i handstil och val med ring. Kryss, pilar, grader och teman är inte provade på en platta.
+koder i handstil, val med ring, kryss och grader. Den samlade kartan och pilar är inte provade på en
+platta.
 
 ## Idé
 
@@ -24,12 +25,17 @@ rmink karta lista                         # utmärkta platser, koder och val som
 |---|---|
 | Rakt streck mellan två punkter | Fågelvägen och två vägar längs gatorna |
 | En ritad väg | Vägen lagd på närmaste gator, och dess längd |
-| Kryss, ring eller pil | En post med plats, närmaste gata och det som står bredvid |
+| Kryss, ring eller pil | En post med nummer, närmaste adress och det som står bredvid |
 | Ring runt ett förslag, på svaret | Valet, sparat i `rmink karta lista` |
 
 I legenden under varje karta skriver du vad dina egna koder betyder, till exempel Hem på raden A1.
 Sedan räcker A1 på kartan. En kod som lästs en gång gäller hela kartan. `!`, `!!` och `!!!` bredvid
 en symbol är vid behov, viktigt och akut.
+
+Svaret på symboler är en samlad karta: allt som är utmärkt hittills, med nummer på sina platser och
+en lista under. Svart nummer är nytt sedan sist, och det nya står först, sedan det mest brådskande.
+En symbol behåller sitt nummer. Suddas den på kartan försvinner den ur nästa svar, men står kvar i
+`rmink karta lista` som borttagen. Koordinaterna finns där också.
 
 ## Var det ligger på plattan
 
@@ -81,6 +87,9 @@ på datorn och hämtas aldrig av rmink. Kartans mitt och storlek är kartfilens,
 - Vägarna gäller till fots, 80 meter i minuten. Trappor, trafikljus och avstängningar räknas inte.
 - Broar och tunnlar möter andra gator bara i sina ändar.
 - Ett kryss ska vara ungefär en halv till en centimeter. En ring mindre än en bokstav läses som text.
+- Adressen är "nära". Kartfilen har husnummer men inte deras gator, så numret får gatan det står
+  vid. Hörnhus där det är oklart hoppas över. På Kungsholmen stämde jämna och udda sidor för cirka 95 %.
+- Det som skrivs vid en symbol efter att den har fått svar läses inte. Sudda och rita om symbolen.
 - Bara svaret som skickades sist läses efter val.
 - `move` är för smal för sidorna.
 

@@ -284,52 +284,131 @@ def _row(d: Pages, y, dash, width, label, metres, said) -> None:
 DASHES = (None, "[6 3.5] 0")
 
 
+LIST = 21.0  # a row of the list
+
+
 def build_answers(tiles: Tiles, title: str, answers: list[dict], records: list[dict],
                   device: DeviceProfile) -> bytes:  # fmt: skip
-    """A page for each question (from :func:`rmink.karta.read.work_out`), and one that
-    lists the symbols."""
+    """A page for each question (from :func:`rmink.karta.read.work_out`), then a map with
+    every symbol so far, numbered, and their list. A record that is ``ny`` comes first."""
     refs = [PageRef(kind="svar", key=f"svar/{n}", title=f"Svar {n}: {a['where']}", tab="", level=1)
             for n, a in enumerate(answers, 1)]  # fmt: skip
-    per_page = 12
-    lists = [records[i : i + per_page] for i in range(0, len(records), per_page)]
+    records = sorted(records, key=lambda r: (not r.get("ny"), -len(_grade(r)), r["nr"]))
+    width, height = page_size(device)
+    doc = pymupdf.open()
+    layout = Layout(pages=refs)
+    d = Pages(doc, layout, width, height, [], title)
+    under = int((d.bottom - _box(d)[3] - 20) / LIST)  # rows that fit under the map
+    whole = int((d.bottom - TOP - 8) / LIST)
+    lists = [records[:under]] if records else []
+    lists += [records[i : i + whole] for i in range(under, len(records), whole)]
     refs += [PageRef(kind="poster", key=f"poster/{n}", title="Utmärkt på kartan", tab="", level=1)
              for n in range(1, len(lists) + 1)]  # fmt: skip
-    doc = pymupdf.open()
-    d = Pages(doc, Layout(pages=refs), *page_size(device), [], title)
+    d = Pages(doc, Layout(pages=refs), width, height, [], title)
     shown = {}
     for n, a in enumerate(answers):
         d.start(refs[n])
         shown[str(n)] = _answer(d, tiles, a) | {"key": refs[n].key, "title": refs[n].title}
         d.end(CREDIT + " Avstånden gäller till fots.")
+    new = sum(bool(r.get("ny")) for r in records)
     for n, part in enumerate(lists):
         d.start(refs[len(answers) + n])
-        d.bar(
-            "Utmärkt på kartan",
-            f"{len(records)} {'symbol' if len(records) == 1 else 'symboler'}, med plats",
-        )
-        y = TOP + 12
+        y = TOP + 8
+        if not n:
+            y = _overview(d, tiles, records) + 20
+        d.bar("Utmärkt på kartan", f"{new} {'ny' if new == 1 else 'nya'} av {len(records)}. "
+              "Svart nummer är nytt sedan sist.")  # fmt: skip
         for r in part:
             _record(d, y, r)
-            y += 38
+            y += LIST
         d.end(CREDIT)
     return _carry(doc, {"kind": "svar", "name": title, "pages": shown})
 
 
+def _grade(r: dict) -> str:
+    """The exclamation marks written at a symbol."""
+    return "!" * min(r.get("text", "").count("!"), 3)
+
+
+def _number(d: Pages, x: float, y: float, r: dict) -> None:
+    new = bool(r.get("ny"))
+    d.page.draw_circle((x, y), 8.2, color=None, fill=WHITE)
+    d.page.draw_circle((x, y), 7, fill=BLACK if new else WHITE, width=1.1)
+    d.text(x, y + 2.8, str(r["nr"]), 8 if r["nr"] < 100 else 6.5, bold=True, align="center",
+           color=WHITE if new else BLACK)  # fmt: skip
+
+
+def _overview(d: Pages, tiles: Tiles, records: list[dict]) -> float:
+    """The map round all the symbols; returns where it ends."""
+    pts = [world(r["lon"], r["lat"]) for r in records]
+    pts += [world(*r["från"]) for r in records if "från" in r]
+    xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+    cx, cy = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
+    metre = 1e-6 / _width((cx, cy, cx + 1e-6, cy))
+    half = max(max(xs) - min(xs), max(ys) - min(ys), 360 * metre) / 2 * 1.2
+    area = (cx - half, cy - half, cx + half, cy + half)
+    box = _open(d, tiles, area, _level(area))
+    k = (box[2] - box[0]) / (2 * half)
+
+    def at(p) -> tuple[float, float]:
+        return box[0] + (p[0] - area[0]) * k, box[1] + (p[1] - area[1]) * k
+
+    taken: list[tuple[float, float]] = []
+    for r in records:
+        x, y = at(world(r["lon"], r["lat"]))
+        if "från" in r:
+            _arrow(d, at(world(*r["från"])), (x, y))
+        # numbers that would lie on each other move aside, with a line to their place
+        spots = [(x, y)] + [
+            (x + far * math.cos(a * math.pi / 4), y + far * math.sin(a * math.pi / 4))
+            for far in (18, 30, 44, 60) for a in range(8)
+        ]  # fmt: skip
+        free = [s for s in spots if box[0] + 10 < s[0] < box[2] - 10
+                and box[1] + 10 < s[1] < box[3] - 10
+                and all(math.dist(s, t) > 17 for t in taken)]  # fmt: skip
+        spot = free[0] if free else (x, y)
+        taken.append(spot)
+        if spot != (x, y):
+            d.page.draw_line((x, y), spot, color=WHITE, width=2.6)
+            d.page.draw_line((x, y), spot, width=0.9)
+            d.page.draw_circle((x, y), 1.8, fill=BLACK)
+        _number(d, *spot, r)
+    _scale(d, box, _width(area))
+    return box[3]
+
+
+def _arrow(d: Pages, a, b) -> None:
+    far = math.dist(a, b)
+    if far < 12:
+        return
+    ux, uy = (b[0] - a[0]) / far, (b[1] - a[1]) / far
+    tip = (b[0] - ux * 9, b[1] - uy * 9)  # the number is at the end
+    _trace(d, [a, tip], width=1.8)
+    barbs = [(tip[0] - ux * 7 - s * uy * 4.5, tip[1] - uy * 7 + s * ux * 4.5) for s in (1, -1)]
+    d.page.draw_polyline([barbs[0], tip, barbs[1]], width=1.8)
+
+
 def _record(d: Pages, y: float, r: dict) -> None:
-    symbol(d, r["symbol"], d.x0 + 14, y + 14)
-    d.text(d.x0 + 34, y + 11, f"{r['typ']} {r.get('text', '')}".strip(), 12, bold=True, width=130)
-    d.text(d.x0 + 34, y + 25, r.get("betyder", ""), 10, width=130)
-    d.text(d.x0 + 172, y + 11, f"Nära {r['nära']}" if r["nära"] else "", 10.5, width=125)
-    d.text(d.x0 + 172, y + 25, f"{r['lat']:.5f}, {r['lon']:.5f}", 9, color=GREY)
-    right = say(r["meter"]) if "meter" in r else r.get("grad", "")
-    d.text(d.x1, y + 11, right, 11, bold=True, align="right")
-    d.page.draw_line((d.x0, y + 33), (d.x1, y + 33), color=LIGHT, width=0.6)
+    _number(d, d.x0 + 9, y + 8, r)
+    symbol(d, r["symbol"], d.x0 + 30, y + 8)
+    said = " ".join(v for v in (r["typ"], r.get("text", "").strip("! "), _grade(r)) if v)
+    d.text(d.x0 + 44, y + 7, said, 10, bold=True, width=122)
+    means = [r.get("betyder", "")] + ([f"{say(r['meter'])} bort"] if "meter" in r else [])
+    d.text(d.x0 + 44, y + 16, ", ".join(v for v in means if v), 8, color=GREY, width=122)
+    d.text(d.x0 + 172, y + 11, r["nära"], 10, width=d.x1 - d.x0 - 172 - 56)
+    d.text(d.x1, y + 11, r.get("grad", ""), 10, bold=True, align="right")
+    d.page.draw_line((d.x0, y + LIST - 2), (d.x1, y + LIST - 2), color=LIGHT, width=0.5)
+
+
+def _level(area) -> int:
+    """How much of the map is drawn: house numbers close by, large roads far away."""
+    wide = _width(area)
+    return 2 if wide < 800 else 1 if wide < 1700 else 0
 
 
 def _answer(d: Pages, tiles: Tiles, a: dict) -> dict:
     area = a["area"]
-    level = 2 if _width(area) < 800 else 1 if _width(area) < 1700 else 0
-    box = _open(d, tiles, area, level)
+    box = _open(d, tiles, area, _level(area))
     k = (box[2] - box[0]) / (area[2] - area[0])
 
     def at(p) -> tuple[float, float]:
