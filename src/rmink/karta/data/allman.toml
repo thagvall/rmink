@@ -1,0 +1,14 @@
+# The theme a map has when none is named.
+namn = "Allmän"
+grader = ["Vid behov", "Viktigt", "Akut"]  # !, !! and !!!
+egna = ["A1", "A2", "B1", "B2"]            # rows where the reader says what a code means
+
+[symboler.kryss]
+namn = "Incident"
+text = "här är något fel"
+[symboler.ring]
+namn = "Önskemål"
+text = "här vill jag ha"
+[symboler.pil]
+namn = "Flytta"
+text = "härifrån och dit"

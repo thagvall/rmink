@@ -1,8 +1,8 @@
 # Karta: rita, fråga och få svaret på kartan
 
 Status: byggd (modulen `rmink.karta`, CLI `rmink karta` och MCP-verktygen `read_karta` och
-`answer_karta`). Inte släppt än. Ett första prov med pennan är gjort på en rm2 över kabeln, med
-steg gjorda för hand; kommandona själva är ännu inte körda mot en platta.
+`answer_karta`). Inte släppt än. Provat på en rm2 över kabeln med `--vakta`: streck, egen väg,
+koder i handstil och val med ring. Kryss, pilar, grader och teman är inte provade på en platta.
 
 ## Idé
 
@@ -14,7 +14,7 @@ aldrig över.
 ```bash
 rmink --via usb karta ny Kungsholmen --kartdata kungsholmen.pmtiles --send
 rmink --via usb karta svara               # det som är nytt sedan sist
-rmink --via usb karta svara --vakta       # fortsätt titta, och svara på allt som ritas
+rmink --via usb karta svara --vakta       # fortsätt titta på alla kartor, och svara på allt
 rmink karta lista                         # utmärkta platser, koder och val som JSON
 ```
 
@@ -30,6 +30,30 @@ rmink karta lista                         # utmärkta platser, koder och val som
 I legenden under varje karta skriver du vad dina egna koder betyder, till exempel Hem på raden A1.
 Sedan räcker A1 på kartan. En kod som lästs en gång gäller hela kartan. `!`, `!!` och `!!!` bredvid
 en symbol är vid behov, viktigt och akut.
+
+## Var det ligger på plattan
+
+Kartor och svar ligger i `rmink/Karta`. Över kabeln kan rmink inte skapa mappen; gör det på plattan
+först. En karta direkt i `rmink` hittas också, och svaren på den läggs i `rmink/Karta`.
+
+## Teman
+
+Formerna är desamma på alla kartor, eftersom de läses på formen. Ett tema säger vad de betyder, och
+vilka koder som står färdiga i legenden.
+
+```bash
+rmink --via usb karta ny "Trygghet Kungsholmen" --kartdata kungsholmen.pmtiles --tema trygghet --send
+rmink karta ny Bygget --kartdata stan.pmtiles --tema bygg.toml      # ett eget tema
+```
+
+| Tema | Kryss | Ring | Pil | Färdiga koder |
+|---|---|---|---|---|
+| `allman` | Incident | Önskemål | Flytta | |
+| `trygghet` | Otryggt | Behov | Flytta | V1 Vatten, M1 Mat, S1 Sjukvård, E1 El |
+
+Ett eget tema är en TOML-fil. Utgå från `src/rmink/karta/data/trygghet.toml`. Legenden har fyra
+rader för koder, med två färdiga koder eller en egen på varje. Temat följer med i kartan, så filen
+behövs bara när kartan görs.
 
 ## Vad som läses var
 

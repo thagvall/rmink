@@ -7,6 +7,7 @@ of the ways, so a ring round one of them is a choice.
 
 from __future__ import annotations
 
+import dataclasses
 import json
 import math
 
@@ -15,6 +16,7 @@ import pymupdf
 
 from rmink.devices import DeviceProfile
 from rmink.karta.draw import BLACK, GREY, Map
+from rmink.karta.theme import SHAPES, Theme, load
 from rmink.karta.tiles import EARTH, KartaError, Tiles, world
 from rmink.pages import TOP, WHITE, Pages, Tab, W
 from rmink.sigurd.model import Layout, PageRef
@@ -25,14 +27,6 @@ LIGHT = (0.75, 0.75, 0.75)
 WALK = 80.0  # metres a minute
 CREDIT = "Kartdata © OpenStreetMap-bidragsgivare."
 LETTERS = "abcd"
-SYMBOLS = [
-    ("kryss", "Incident", "här är något fel"),
-    ("ring", "Önskemål", "här vill jag ha"),
-    ("pil", "Flytta", "härifrån och dit"),
-    ("linje", "Fråga", "hur långt är det?"),
-]
-GRADES = [("!", "Vid behov"), ("!!", "Viktigt"), ("!!!", "Akut")]
-CODES = ["A1", "A2", "B1", "B2"]
 ROW = 21.0
 
 
@@ -71,26 +65,37 @@ def symbol(d: Pages, what: str, x: float, y: float) -> None:
         c.draw_line((x - 8, y + 3), (x + 8, y - 3), width=1.5)
 
 
-def _legend(d: Pages, y: float) -> None:
+def _legend(d: Pages, y: float, theme: Theme) -> None:
     c, x0, x1 = d.page, d.x0, d.x1
     c.draw_line((x0, y), (x1, y), width=0.9)
     cols = (x0, x0 + 132, x0 + 212)
-    for x, head in zip(cols, ("Symbol: vad", "Hur bråttom", "Egna koder"), strict=True):
+    heads = ("Symbol: vad", "Hur bråttom", "Koder" if theme.koder else "Egna koder")
+    for x, head in zip(cols, heads, strict=True):
         d.text(x, y + 11, head, 8, bold=True)
     top = y + 16
-    for i, (what, name, said) in enumerate(SYMBOLS):
+    rows = [(s, theme.symbol(s), theme.symboler[s]["text"]) for s in SHAPES]
+    for i, (what, name, said) in enumerate([*rows, ("linje", "Fråga", "hur långt är det?")]):
         yy = top + ROW * i + ROW / 2
         symbol(d, what, x0 + 10, yy)
-        d.text(x0 + 25, yy - 0.5, name, 9, bold=True)
-        d.text(x0 + 25, yy + 8, said, 7, color=GREY)
-    for i, (mark, name) in enumerate(GRADES):
+        d.text(x0 + 25, yy - 0.5, name, 9, bold=True, width=102)
+        d.text(x0 + 25, yy + 8, said, 7, color=GREY, width=102)
+    for i, name in enumerate(theme.grader):
         yy = top + ROW * i + ROW / 2
-        d.text(cols[1], yy + 4, mark, 12, bold=True)
-        d.text(cols[1] + 18, yy + 3, name, 9)
-    for i, code in enumerate(CODES):
+        d.text(cols[1], yy + 4, "!" * (i + 1), 12, bold=True)
+        d.text(cols[1] + 18, yy + 3, name, 9, width=58)
+
+    def code(x: float, yy: float, text: str) -> None:
+        c.draw_rect((x, yy + 3, x + 20, yy + ROW - 2), width=0.8)
+        d.text(x + 10, yy + 14.5, text, 9, bold=True, align="center")
+
+    half = (x1 - cols[2]) / 2
+    for i, (text, means) in enumerate(theme.koder.items()):
+        x, yy = cols[2] + i % 2 * half, top + i // 2 * ROW
+        code(x, yy, text)
+        d.text(x + 24, yy + 14.5, means, 9, width=half - 27)
+    for i, text in enumerate(theme.egna, (len(theme.koder) + 1) // 2):
         yy = top + ROW * i
-        c.draw_rect((cols[2], yy + 3, cols[2] + 20, yy + ROW - 2), width=0.8)
-        d.text(cols[2] + 10, yy + 14.5, code, 9, bold=True, align="center")
+        code(cols[2], yy, text)
         c.draw_line((cols[2] + 25, yy + ROW - 2), (x1, yy + ROW - 2), color=GREY, width=0.5)
 
 
@@ -134,8 +139,12 @@ def around(lon: float, lat: float, radius_km: float) -> tuple[float, float, floa
     return (*world(lon - dlon, lat + dlat), *world(lon + dlon, lat - dlat))
 
 
-def build_map(tiles: Tiles, name: str, device: DeviceProfile, centre=None, radius_km=None) -> bytes:
+def build_map(
+    tiles: Tiles, name: str, device: DeviceProfile, centre=None, radius_km=None,
+    theme: Theme | None = None,
+) -> bytes:  # fmt: skip
     """The whole area, each ninth of it, and each quarter of those, as linked pages."""
+    theme = theme or load()
     west, south, east, north = tiles.bounds
     lon, lat = centre or ((west + east) / 2, (south + north) / 2)
     if not (west <= lon <= east and south <= lat <= north):
@@ -178,7 +187,7 @@ def build_map(tiles: Tiles, name: str, device: DeviceProfile, centre=None, radiu
         _scale(d, box, wide)
         if locator:
             _locator(d, d.x1, box[3] + 4, *locator)
-        _legend(d, box[3] + (56 if level == 1 else 46))
+        _legend(d, box[3] + (56 if level == 1 else 46), theme)
         d.end(CREDIT)
         shown[str(d.index[ref.key])] = {
             "key": ref.key, "title": ref.title, "box": list(box), "area": list(area),
@@ -194,13 +203,15 @@ def build_map(tiles: Tiles, name: str, device: DeviceProfile, centre=None, radiu
         for j, part in enumerate(_split(area, 2)):
             page(by_key[keys[j]], part, 2, (f"Del {i + 1}", nine_keys[i]), None,
                  (2, j, names, keys))  # fmt: skip
-    _help(d, by_key["hjalp"])
+    _help(d, by_key["hjalp"], theme)
     d.finish_links()
     doc.set_toc([[r.level, plain(r.title), n + 1] for n, r in enumerate(refs) if r.level])
-    return _carry(doc, {"kind": "karta", "name": name, "pages": shown})
+    return _carry(
+        doc, {"kind": "karta", "name": name, "pages": shown, "tema": dataclasses.asdict(theme)}
+    )
 
 
-def _help(d: Pages, ref) -> None:
+def _help(d: Pages, ref, theme: Theme) -> None:
     d.start(ref)
     d.bar(ref.title, "Rita på kartan, och få svaret tillbaka som en egen karta")
     y = TOP + 24
@@ -212,9 +223,10 @@ def _help(d: Pages, ref) -> None:
             "Rita vägen längs gatorna, på ett ungefär.",
             "Du får längden på gatorna du följde."]),
         ("ring", "Välj ett förslag", ["Ringa in vägens namn på svarets karta."]),
-        ("kryss", "Något är fel", ["Sätt ett kryss. Skriv !, !! eller !!! bredvid."]),
-        ("ring", "Något önskas", ["Ringa in platsen."]),
-        ("pil", "Något ska flyttas", ["Rita en pil därifrån och dit."]),
+        *[(s, f"{theme.symbol(s)}: {theme.symboler[s]['text']}", [how]) for s, how in (
+            ("kryss", "Sätt ett kryss. Skriv !, !! eller !!! bredvid."),
+            ("ring", "Ringa in platsen. Skriv gärna en kod bredvid."),
+            ("pil", "Rita en pil därifrån och dit."))],
     ):  # fmt: skip
         symbol(d, what, d.x0 + 12, y - 4)
         d.text(d.x0 + 34, y, head, 12, bold=True)
@@ -222,9 +234,15 @@ def _help(d: Pages, ref) -> None:
             y += 15
             d.text(d.x0 + 34, y, line, 10, width=d.x1 - d.x0 - 34)
         y += 28
-    d.text(d.x0, y, "Egna koder", 12, bold=True)
-    for line in ("Skriv i legenden vad koden betyder, till exempel Hem på raden A1.",
-                 "Skriv sedan A1 på kartan, vid strecket eller symbolen."):  # fmt: skip
+    d.text(d.x0, y, "Koder", 12, bold=True)
+    lines = []
+    if theme.koder:
+        lines.append("Färdiga: " + ", ".join(f"{k} {v}" for k, v in theme.koder.items()) + ".")
+    if theme.egna:
+        own = theme.egna[0]
+        lines += [f"Skriv i legenden vad en egen kod betyder, till exempel Hem på raden {own}.",
+                  f"Skriv sedan {own} på kartan, vid strecket eller symbolen."]  # fmt: skip
+    for line in lines:
         y += 15
         d.text(d.x0, y, line, 10, width=d.x1 - d.x0)
     d.end()

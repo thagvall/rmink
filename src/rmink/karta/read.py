@@ -20,10 +20,10 @@ from rmink.devices import DeviceProfile
 from rmink.ingest.rm import read_rmdoc
 from rmink.karta.build import EMBEDDED, around
 from rmink.karta.streets import Streets, length
+from rmink.karta.theme import Theme, load, parse
 from rmink.karta.tiles import EARTH, KartaError, Tiles, lonlat
 
 MARGIN = 350.0  # metres of streets round a question, for ways that go round
-KINDS = {"kryss": "Incident", "ring": "Önskemål", "pil": "Flytta"}
 
 
 @dataclass
@@ -65,6 +65,7 @@ class Reading:
     name: str
     pages: list[MapPage]  # those with ink on them
     pdf: bytes
+    theme: Theme
 
     @property
     def print(self) -> str:
@@ -180,7 +181,9 @@ def read(data: bytes, device: DeviceProfile) -> Reading:
         marks = find_marks(strokes, info["box"])
         pages.append(MapPage(number, info["key"], info["title"], info["box"], info["area"], marks,
                              strokes, info.get("tags", []), info))  # fmt: skip
-    return Reading(carried["kind"], carried["name"], pages, pdf)
+    # a map made before there were themes has the one they all had
+    theme = parse(carried["tema"]) if "tema" in carried else load()
+    return Reading(carried["kind"], carried["name"], pages, pdf, theme)
 
 
 def chosen(page: MapPage) -> int | None:
@@ -230,13 +233,13 @@ def work_out(tiles: Tiles, page: MapPage, mark: Mark) -> dict:
             "vägar": ways, "namn": ["A", "B"]}  # fmt: skip
 
 
-def record(tiles: Tiles, page: MapPage, mark: Mark) -> dict:
+def record(tiles: Tiles, page: MapPage, mark: Mark, theme: Theme) -> dict:
     """A cross, a ring or an arrow, with its place."""
     pts = np.array([page.ground(p) for p in mark.points])
     st = Streets(tiles, _around(pts[-1:], 250.0))
     name, _ = st.street(st.metres(*pts[-1]))
     lon, lat = lonlat(*pts[-1])
-    r = {"symbol": mark.what, "typ": KINDS[mark.what], "nära": name, "lat": round(lat, 6),
+    r = {"symbol": mark.what, "typ": theme.symbol(mark.what), "nära": name, "lat": round(lat, 6),
          "lon": round(lon, 6), "sida": page.title}  # fmt: skip
     if mark.what == "pil":
         r["meter"] = math.dist(st.metres(*pts[0]), st.metres(*pts[-1]))

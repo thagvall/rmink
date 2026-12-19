@@ -1,0 +1,20 @@
+# Safety and preparedness: where it feels unsafe, and what is needed where.
+namn = "Trygghet"
+grader = ["Vid behov", "Viktigt", "Akut"]
+egna = ["A1", "A2"]
+
+[symboler.kryss]
+namn = "Otryggt"
+text = "här känns det fel"
+[symboler.ring]
+namn = "Behov"
+text = "här behövs något"
+[symboler.pil]
+namn = "Flytta"
+text = "härifrån och dit"
+
+[koder]  # printed in the legend, two on a row
+V1 = "Vatten"
+M1 = "Mat"
+S1 = "Sjukvård"
+E1 = "El"

@@ -16,7 +16,7 @@ The symbols that were drawn have a red name in a small red frame next to them:
 {marks}
 
 Under the map is a legend where the reader says what their own codes mean, such as "Hem"
-on the row A1. On the map the codes stand at symbols or at the ends of a line.
+on the row A1.{printed} On the map the codes stand at symbols or at the ends of a line.
 
 Answer with one JSON object and nothing else:
 {{"koder": {{"A1": "Hem"}}, "fråga": "Hur långt är det?",
@@ -54,12 +54,16 @@ def clean(said) -> dict:
     return out
 
 
-def read_page(png: bytes, marks: str, client=None) -> tuple[dict, float]:
+def read_page(
+    png: bytes, marks: str, client=None, codes: dict[str, str] | None = None
+) -> tuple[dict, float]:
     """What is written on a page, and what reading it cost in USD."""
     if client is None:
         import anthropic
 
         client = anthropic.Anthropic()
+    known = ", ".join(f"{k} ({v})" for k, v in (codes or {}).items())
+    printed = f" These codes are printed there with their meaning: {known}." if known else ""
     image = {"type": "base64", "media_type": "image/png", "data": base64.b64encode(png).decode()}
     response = client.messages.create(
         model=MODEL,
@@ -69,7 +73,7 @@ def read_page(png: bytes, marks: str, client=None) -> tuple[dict, float]:
                 "role": "user",
                 "content": [
                     {"type": "image", "source": image},
-                    {"type": "text", "text": PROMPT.format(marks=marks)},
+                    {"type": "text", "text": PROMPT.format(marks=marks, printed=printed)},
                 ],
             }
         ],

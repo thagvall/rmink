@@ -1,8 +1,11 @@
 """A map's rounds: put it on the tablet, answer what is drawn on it, take the choice.
 
    rmink/
-     Kungsholmen              the map to draw on; its ink is never touched
-     Svar Kungsholmen 01      the answers, each round a notebook of its own
+     Karta/
+       Kungsholmen              the map to draw on; its ink is never touched
+       Svar Kungsholmen 01      the answers, each round a notebook of its own
+
+A map straight under rmink/, where the first ones were put, is found there too.
 
 Over the cable the tablet often drops out when it sleeps, so every step is tried a
 few times. Which ink has been answered is kept on this computer.
@@ -23,13 +26,15 @@ from rmink import transport
 from rmink.devices import DeviceProfile, config_dir, get_device
 from rmink.drawing.workflow import RMINK_FOLDER, make_folders, safe_name
 from rmink.karta import hand
-from rmink.karta.build import GRADES, build_answers, build_map
+from rmink.karta import theme as themes
+from rmink.karta.build import build_answers, build_map
 from rmink.karta.read import MapPage, Mark, Reading, chosen, picture, read, record, work_out
 from rmink.karta.tiles import KartaError, Tiles
 from rmink.package.rmdoc import RmdocPage, UuidFactory, write_rmdoc
 from rmink.transport import Transport
 
-FOLDER = RMINK_FOLDER
+FOLDER = f"{RMINK_FOLDER}/Karta"
+PLACES = (FOLDER, RMINK_FOLDER)  # where a map may be
 TRIES = 5
 WAIT = 3.0  # seconds between tries
 ASLEEP = "Plattan svarar inte. Väck den, och dra ur kabeln och sätt i den igen om det inte hjälper."
@@ -107,6 +112,14 @@ class State:
         known = json.loads(path.read_text("utf-8"))
         return cls(**{k: v for k, v in known.items() if k in cls.__dataclass_fields__})
 
+    @classmethod
+    def every(cls) -> list[State]:
+        """All the maps made on this computer, the latest first."""
+        made = sorted(_states().glob("*.json"), key=lambda p: -p.stat().st_mtime)
+        if not made:
+            raise KartaError("Ingen karta är gjord än. Gör en med `rmink karta ny`.")
+        return [cls.load(json.loads(p.read_text("utf-8"))["name"]) for p in made]
+
     def open_tiles(self) -> Tiles:
         if not Path(self.tiles).is_file():
             raise KartaError(f"Kartfilen {self.tiles} finns inte längre. Ange den med --kartdata.")
@@ -127,22 +140,30 @@ def _write(pdf: bytes, title: str, output: Path, device: DeviceProfile) -> Path:
 
 
 def new(
-    name: str, kartdata: Path, output: Path, device: str = "rm2", centre=None, radius_km=None
-) -> Path:
+    name: str, kartdata: Path, output: Path, device: str = "rm2", centre=None, radius_km=None,
+    theme: str | None = None,
+) -> Path:  # fmt: skip
     """A map document of the ground around ``centre`` (lon, lat), and its memory."""
     kartdata = Path(kartdata).expanduser().resolve()
     if not kartdata.is_file():
         raise KartaError(f"Det finns ingen kartfil {kartdata}.")
     profile = get_device(device)
-    pdf = build_map(Tiles(kartdata), name, profile, centre, radius_km)
+    chosen_theme = themes.load(theme)
+    pdf = build_map(Tiles(kartdata), name, profile, centre, radius_km, chosen_theme)
     path = _write(pdf, safe_name(name), Path(output), profile)
-    State(name, str(kartdata), device).save()
+    State(name, str(kartdata), device, codes=dict(chosen_theme.koder)).save()
     return path
 
 
 def send(path: Path, title: str, via: Transport) -> str:
     def put() -> str:
-        make_folders(via, FOLDER)
+        try:
+            via.ls(FOLDER)
+        except transport.NotFoundError:
+            try:
+                make_folders(via, FOLDER)
+            except transport.TransportError as e:  # over the cable no folder can be made
+                raise KartaError(str(e)) from e
         return f"{FOLDER}/{via.put(path, folder=FOLDER, name=title)}"
 
     return patiently(put)
@@ -162,6 +183,7 @@ class Round:
     path: Path | None = None
     usd: float = 0.0
     notes: list[str] = field(default_factory=list)
+    name: str = ""  # of the map
 
     @property
     def empty(self) -> bool:
@@ -178,9 +200,19 @@ def can_read_hand() -> bool:
     return True
 
 
+def _get(via: Transport, title: str) -> bytes:
+    """The notebook from the first place it is found in."""
+    for folder in PLACES[:-1]:
+        try:
+            return via.get(f"{folder}/{title}")
+        except transport.NotFoundError:
+            pass
+    return via.get(f"{PLACES[-1]}/{title}")
+
+
 def fetch(via: Transport, title: str, device: DeviceProfile) -> Reading:
     try:
-        return read(patiently(lambda: via.get(f"{FOLDER}/{title}")), device)
+        return read(patiently(lambda: _get(via, title)), device)
     except transport.NotFoundError as e:
         raise KartaError(f'"{title}" finns inte i {FOLDER} på plattan.') from e
 
@@ -234,7 +266,7 @@ def answer(
 
     ``texts`` is handwriting someone has read already, by page key. Ink counts as
     answered only once the answers have arrived."""
-    out = Round()
+    out = Round(name=state.name)
     todo = new_marks(reading, state)
     if not todo:
         return out
@@ -249,7 +281,8 @@ def answer(
         said = hand.clean((texts or {}).get(page.key))
         if texts is None and reads:
             try:
-                said, usd = hand.read_page(picture(reading, page, ids), describe(page, ids), client)
+                png = picture(reading, page, ids)
+                said, usd = hand.read_page(png, describe(page, ids), client, reading.theme.koder)
                 out.usd += usd
             except Exception as e:  # the answer matters more than its names
                 out.notes.append(f"Handstilen på {page.title} gick inte att läsa: {e}")
@@ -265,11 +298,10 @@ def answer(
                     out.answers.append(a)
                 else:
                     text = written.get("text", "")
-                    code = re.match(r"[A-ZÅÄÖ]\d{1,2}", text.upper())
-                    marks = re.search(r"!+", text)
-                    r = record(tiles, page, mark) | {"text": text}
+                    code = themes.CODE.match(text.upper())
+                    r = record(tiles, page, mark, reading.theme) | {"text": text}
                     r["betyder"] = codes.get(code.group(0), "") if code else ""
-                    r["grad"] = dict(GRADES).get(marks.group(0)[:3], "") if marks else ""
+                    r["grad"] = reading.theme.grade(text)
                     out.records.append(r)
             except KartaError as e:
                 out.notes.append(f"{page.title}: {e}")
@@ -323,32 +355,42 @@ def look(state: State, via: Transport, **kw) -> Round:
     return out
 
 
-def watch(state: State, via: Transport, pause: float = 8.0, rounds: int | None = None, **kw):
-    """Look again and again, and give each round that came to something, or a word about
-    the tablet. New ink is answered once it has stood still between two looks: then the
-    question is finished."""
-    before, awake, n = None, True, 0
-    device, title = get_device(state.device), safe_name(state.name)
+def watch(
+    states: State | list[State], via: Transport, pause: float = 8.0, rounds: int | None = None, **kw
+):
+    """Look at one map or several again and again, and give each round that came to
+    something, or a word about the tablet. New ink is answered once it has stood still
+    between two looks: then the question is finished."""
+    watched = [states] if isinstance(states, State) else list(states)
+    before: dict[str, str] = {}
+    awake, n = True, 0
     while rounds is None or n < rounds:
         n += 1
-        try:
-            reading = read(via.get(f"{FOLDER}/{title}"), device)
-            if not awake:
-                yield "Plattan svarar igen."
-            awake = True
-            if reading.print == before:
-                if new_marks(reading, state):
-                    out = answer(state, reading, via, **kw)
-                    if not out.empty or out.notes:
-                        yield out
-                elif choice := take_choice(state, via):
-                    yield Round(choice=choice)
-            before = reading.print
-        except (transport.NotFoundError, transport.AuthError) as e:
-            raise KartaError(str(e)) from e
-        except (transport.TransportError, OSError):
-            if awake:
-                yield ASLEEP + " Jag fortsätter försöka."
-            awake = False
+        for state in list(watched):
+            try:
+                reading = read(_get(via, safe_name(state.name)), get_device(state.device))
+                if not awake:
+                    yield "Plattan svarar igen."
+                awake = True
+                if reading.print == before.get(state.name):
+                    if new_marks(reading, state):
+                        out = answer(state, reading, via, **kw)
+                        if not out.empty or out.notes:
+                            yield out
+                    elif choice := take_choice(state, via):
+                        yield Round(choice=choice, name=state.name)
+                before[state.name] = reading.print
+            except transport.NotFoundError as e:
+                watched.remove(state)
+                if not watched:
+                    raise KartaError(f'"{state.name}" finns inte i {FOLDER} på plattan.') from e
+                yield f'"{state.name}" finns inte på plattan och vaktas inte.'
+            except transport.AuthError as e:
+                raise KartaError(str(e)) from e
+            except (transport.TransportError, OSError):
+                if awake:
+                    yield ASLEEP + " Jag fortsätter försöka."
+                awake = False
+                break  # no use asking for the next map
         if rounds is None or n < rounds:
             time.sleep(pause)

@@ -12,7 +12,7 @@ from typer.testing import CliRunner
 
 from rmink import cli, transport
 from rmink.devices import get_device
-from rmink.karta import hand, read, workflow
+from rmink.karta import hand, read, theme, workflow
 from rmink.karta.streets import Streets, length
 from rmink.karta.tiles import KartaError, Tiles, lonlat, world
 from rmink.model import Page, Stroke
@@ -189,7 +189,7 @@ def pdf_of(via, title):
     import io
     import zipfile
 
-    with zipfile.ZipFile(io.BytesIO(via.get(f"/rmink/{title}"))) as zf:
+    with zipfile.ZipFile(io.BytesIO(workflow._get(via, title))) as zf:
         return zf.read(next(n for n in zf.namelist() if n.endswith(".pdf")))
 
 
@@ -315,7 +315,7 @@ def test_a_line_is_answered_once(home):
     (a,) = r.answers
     assert a["typ"] == "linje" and len(a["vägar"]) == 2
     assert a["vägar"][0]["meter"] > a["rakt"] * 1.3
-    assert r.sent == "/rmink/Svar Staden 01"
+    assert r.sent == "/rmink/Karta/Svar Staden 01"
     assert "ANTHROPIC_API_KEY" in r.notes[0]
     assert a["namn"] == ["A", "B"]
     text = pymupdf.open("pdf", pdf_of(home, "Svar Staden 01"))[0].get_text()
@@ -325,9 +325,9 @@ def test_a_line_is_answered_once(home):
 
 def test_the_map_itself_is_never_written(home):
     ask(home)
-    before = home.get("/rmink/Staden")
+    before = home.get("/rmink/Karta/Staden")
     workflow.look(workflow.State.load(None), home)
-    assert home.get("/rmink/Staden") == before
+    assert home.get("/rmink/Karta/Staden") == before
 
 
 def test_codes_name_the_ends(home):
@@ -412,6 +412,104 @@ def test_what_is_not_as_asked_for_is_left_out(said):
     assert hand.clean(said) == hand.empty()
 
 
+# --- themes and folders ---------------------------------------------------------------------
+
+
+def test_a_theme_names_the_symbols_and_prints_its_codes(home, mapfile, tmp_path):
+    made = workflow.new("Trygg", mapfile, tmp_path / "t.rmdoc", centre=(LON, LAT), radius_km=1.0,
+                        theme="trygghet")  # fmt: skip
+    workflow.send(made, "Trygg", home)
+    page = pymupdf.open("pdf", pdf_of(home, "Trygg"))[0].get_text()
+    assert all(word in page for word in ("Otryggt", "Behov", "Sjukvård", "V1", "A2"))
+    info = info_of(home, "Trygg", "karta")
+    draw(home, "Trygg", "karta", [ring(*on_page(info, spot(1000, 2000)), 14)])
+    texts = {"karta": {"märken": {"s1": {"text": "V1 !!!"}}}}
+    (r,) = workflow.look(workflow.State.load("Trygg"), home, texts=texts).records
+    assert (r["typ"], r["betyder"], r["grad"]) == ("Behov", "Vatten", "Akut")
+
+
+def test_a_theme_of_your_own(mapfile, tmp_path):
+    raw = (theme._files() / "trygghet.toml").read_text("utf-8")
+    file = tmp_path / "bygg.toml"
+    file.write_text(raw.replace("Otryggt", "Avvikelse"), "utf-8")
+    assert theme.load(str(file)).symbol("kryss") == "Avvikelse"
+    assert {"allman", "trygghet"} <= set(theme.names())
+    for name in theme.names():
+        theme.load(name)
+
+
+@pytest.mark.parametrize(
+    "old, new, says",
+    [
+        ("egna = [", 'egna = ["A3", "A4", ', "får inte plats"),
+        ('V1 = "Vatten"', 'vatten = "Vatten"', "ingen kod"),
+        ('V1 = "Vatten"', 'A1 = "Vatten"', "två gånger"),
+        ('"Akut"]', "]", "tre texter"),
+        ("[symboler.pil]", "[symboler.streck]", "symboler ska ha"),
+        ('namn = "Trygghet"', "namn = 3", "ska vara en text"),
+        ('namn = "Trygghet"', "namn = ", "gick inte att läsa"),
+        ("grader =", "farg = 1\ngrader =", "okänt fält"),
+    ],
+)
+def test_a_theme_that_is_wrong_is_said_so(tmp_path, old, new, says):
+    raw = (theme._files() / "trygghet.toml").read_text("utf-8")
+    assert old in raw
+    file = tmp_path / "fel.toml"
+    file.write_text(raw.replace(old, new, 1), "utf-8")
+    with pytest.raises(KartaError, match=says):
+        theme.load(str(file))
+
+
+def test_an_unknown_theme(tmp_path):
+    with pytest.raises(KartaError, match="trygghet"):
+        theme.load("finnsinte")
+
+
+def test_a_map_straight_under_rmink_is_found_and_answered_in_karta(home):
+    ask(home)
+    (home.root / "rmink/Karta/Staden.rmdoc").rename(home.root / "rmink/Staden.rmdoc")
+    r = workflow.look(workflow.State.load("Staden"), home)
+    assert r.sent == "/rmink/Karta/Svar Staden 01"
+
+
+def test_a_map_from_before_the_themes_is_still_read(home, monkeypatch):
+    parse = json.loads
+    monkeypatch.setattr(
+        read.json, "loads",
+        lambda s: {k: v for k, v in d.items() if k != "tema"}
+        if isinstance(d := parse(s), dict) else d,
+    )  # fmt: skip
+    ask(home)
+    assert workflow.look(workflow.State.load("Staden"), home).answers
+
+
+def test_a_missing_folder_over_the_cable_is_not_called_sleep(home, tmp_path):
+    class Cable(FolderTransport):
+        def ls(self, path="/"):
+            if "Karta" in path:
+                raise transport.NotFoundError(path)
+            return super().ls(path)
+
+        def mkdir(self, path):
+            if "Karta" in path:
+                raise TransportError(f'Skapa mappen "{path}" på plattan först.')
+
+    with pytest.raises(KartaError, match="^Skapa mappen"):
+        workflow.send(tmp_path / "Staden.rmdoc", "Staden", Cable(str(tmp_path / "platta")))
+
+
+def test_every_map_is_watched(home, mapfile, tmp_path):
+    made = workflow.new("Byn", mapfile, tmp_path / "Byn.rmdoc", centre=(LON, LAT), radius_km=1.0)
+    workflow.send(made, "Byn", home)
+    workflow.new("Borta", mapfile, tmp_path / "Borta.rmdoc", centre=(LON, LAT), radius_km=1.0)
+    ask(home)
+    seen = list(workflow.watch(workflow.State.every(), home, 0, rounds=3))
+    assert [s for s in seen if isinstance(s, str)] == [
+        '"Borta" finns inte på plattan och vaktas inte.'
+    ]
+    assert [r.name for r in seen if not isinstance(r, str)] == ["Staden"]
+
+
 # --- a tablet that comes and goes ----------------------------------------------------------
 
 
@@ -451,7 +549,7 @@ def test_watching_waits_for_the_pen_and_lives_through_sleep(home):
     seen = list(workflow.watch(workflow.State.load("Staden"), Sleepy(home, 2), 0, rounds=6))
     assert "försöka" in seen[0] and seen[1] == "Plattan svarar igen."
     (r,) = seen[2:]
-    assert r.sent == "/rmink/Svar Staden 01"
+    assert r.sent == "/rmink/Karta/Svar Staden 01"
 
 
 def test_watching_stops_when_the_map_is_gone(home):
@@ -482,8 +580,10 @@ def test_the_commands(home, mapfile, tmp_path):
     run = lambda *a: CliRunner().invoke(cli.app, [str(v) for v in a])  # noqa: E731
     via = f"folder:{tmp_path / 'platta'}"
     made = run("karta", "ny", "Byn", "--kartdata", mapfile, "--mitt", f"{LAT},{LON}", "--radie", 1,
-               "-o", tmp_path / "Byn.rmdoc", "--send", "--via", via)  # fmt: skip
-    assert made.exit_code == 0 and "/rmink/Byn" in made.output, made.output
+               "--tema", "trygghet", "-o", tmp_path / "Byn.rmdoc", "--send",
+               "--via", via)  # fmt: skip
+    assert made.exit_code == 0 and "/rmink/Karta/Byn" in made.output, made.output
+    assert workflow.State.load("Byn").codes["V1"] == "Vatten"
     assert "Inget nytt" in run("karta", "svara", "Byn", "--via", via).output
     ask(home)
     said = run("karta", "svara", "Staden", "--via", via, "--utan-claude")

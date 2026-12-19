@@ -992,9 +992,15 @@ def karta_ny(
     radie: Annotated[
         float | None, typer.Option("--radie", help="Km från mitten till kanten; annars hela filen")
     ] = None,
+    tema: Annotated[
+        str | None,
+        typer.Option("--tema", help="Symbolernas betydelse: allman, trygghet eller en .toml-fil"),
+    ] = None,
     output: Annotated[Path | None, typer.Option("--output", "-o", help="Utfil, .rmdoc")] = None,
     device: Device = "rm2",
-    send: Annotated[bool, typer.Option("--send", help="Lägg kartan i rmink/ på plattan")] = False,
+    send: Annotated[
+        bool, typer.Option("--send", help="Lägg den i rmink/Karta/ på plattan")
+    ] = False,
     via: Via = None,
 ) -> None:
     """En karta att rita på: hela området, nio delar och fyra närbilder av varje."""
@@ -1011,7 +1017,9 @@ def karta_ny(
             centre = lon, lat
         way = karta.way(via) if send else None
         title = safe_name(name)
-        path = karta.new(name, kartdata, output or Path(f"{title}.rmdoc"), device, centre, radie)
+        path = karta.new(
+            name, kartdata, output or Path(f"{title}.rmdoc"), device, centre, radie, tema
+        )
         typer.echo(str(path))
         if way:
             typer.echo(f"Skickad: {karta.send(path, title, way)}")
@@ -1047,7 +1055,8 @@ def _print_karta(r) -> None:
 def karta_svara(
     name: KartaNamn = None,
     vakta: Annotated[
-        bool, typer.Option("--vakta", help="Fortsätt titta, och svara på allt som ritas")
+        bool,
+        typer.Option("--vakta", help="Fortsätt titta, och svara på allt; utan namn på alla kartor"),
     ] = False,
     kartdata: Annotated[
         Path | None, typer.Option("--kartdata", help="Kartfilen, om den har flyttats", exists=True)
@@ -1086,9 +1095,16 @@ def karta_svara(
             if r.empty and not r.notes:
                 typer.echo("Inget nytt är ritat på kartan.")
             return
-        typer.echo(f'Vaktar "{state.name}". Rita på kartan; avsluta med ctrl-C.')
-        for r in karta.watch(state, way, **kw):
-            typer.echo(r) if isinstance(r, str) else _print_karta(r)
+        states = [state] if name else karta.State.every()
+        which = ", ".join(s.name for s in states)
+        typer.echo(f"Vaktar {which}. Rita på kartan; avsluta med ctrl-C.")
+        for r in karta.watch(states, way, **kw):
+            if isinstance(r, str):
+                typer.echo(r)
+                continue
+            if len(states) > 1:
+                typer.secho(r.name, bold=True)
+            _print_karta(r)
     except KeyboardInterrupt:
         typer.echo("\nSlutar vakta.")
     except (karta.KartaError, ValueError, _transport_error()) as e:
