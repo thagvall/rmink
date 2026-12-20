@@ -34,6 +34,8 @@ ROW = 21.0
 
 
 def say(metres: float) -> str:
+    if metres < 7.5:  # nearer than a pen can point
+        return "här"
     if metres < 995:
         return f"{round(metres / 5) * 5:.0f} m"
     if metres > 20_000:
@@ -42,6 +44,8 @@ def say(metres: float) -> str:
 
 
 def minutes(metres: float) -> str:
+    if metres < 7.5:
+        return ""
     return f"{max(1, round(metres / WALK))} min till fots"
 
 

@@ -817,6 +817,15 @@ def metre():
     return EARTH * math.cos(math.radians(LAT))
 
 
+def test_what_lies_under_the_pen_is_here(safe):
+    draw(safe, "Trygg", "karta", square(*on_page(info_of(safe, "Trygg", "karta"),
+                                                 spot(1500, 1010)), 9))  # fmt: skip
+    r = workflow.look(workflow.State.load("Trygg"), safe)
+    assert r.records[0]["typ"] == "Behov"
+    first = pymupdf.open("pdf", pdf_of(safe, "Svar Trygg 01"))[0].get_text()
+    assert "skyddsrum här, 60 platser" in first and "0 m," not in first
+
+
 def test_a_line_names_the_shelter_nearest_each_end(safe):
     info = info_of(safe, "Trygg", "karta")
     draw(safe, "Trygg", "karta", [line(on_page(info, spot(1000, 1000)),
