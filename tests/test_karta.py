@@ -968,6 +968,40 @@ def test_ones_own_places_are_laid_out_and_found_near(home, brunnar, mapfile, tmp
     assert "Från 1 till brunn: Norra gatan" in first
 
 
+def test_a_part_of_town_keeps_its_name_among_the_marks():
+    """A mark on the very place of the name moves the name, and does not remove it."""
+    from rmink.karta import draw as drawing
+
+    class Town:
+        def layers(self, z, x, y, want=None):
+            mine = (z, x, y) == (14, *(int(v * 2**14) for v in world(LON, LAT)))
+            about = {"kind": "neighbourhood", "kind_detail": "suburb", "name": "Holmen"}
+            return {"places": (4096, [(1, about, [[(2000, 2000)]])])} if mine else {}
+
+    n = 2**14
+    at = [(int(v * n) + 2000 / 4096) / n for v in world(LON, LAT)]
+    half = 0.5 / n
+    area = (at[0] - half, at[1] - half, at[0] + half, at[1] + half)
+    key = places.own_layer("Brunn", "R")
+    laid = places.Places([key], [places.Place(key, *at, "Brunn 1", own=True)])
+    doc = pymupdf.open()
+    page = doc.new_page(width=445, height=594)
+    canvas = _canvas(page)
+    m = drawing.Map(canvas, Town(), (42, 47, 409, 414), area, 0, laid)
+    m.draw()
+    canvas.commit()
+    (name,) = page.search_for("Holmen")
+    (mark,) = [w for w in page.get_text("words") if w[4] == "R"]
+    assert not name.intersects(pymupdf.Rect(mark[:4]))
+
+
+def _canvas(page):
+    from rmink import pages
+
+    return next(v for v in vars(pages).values()
+                if isinstance(v, type) and hasattr(v, "draw_polyline"))(page)  # fmt: skip
+
+
 def test_a_map_from_before_the_sheet_answers_with_it(home, brunnar):
     x, y = on_page(info_of(home, "Staden", "karta"), spot(1050, 1000))
     draw(home, "Staden", "karta", cross((x, y)))

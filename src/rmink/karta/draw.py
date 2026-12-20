@@ -97,6 +97,15 @@ def _rank(props: dict) -> int:
 
 
 FINE = 0.9  # pt: on the pages of Sweden, two corners nearer than this are one
+# where a name may go when its place is taken, in steps from it
+ASIDE = [(0, 0), (0, -1), (0, 1), (2, 0), (-2, 0), (2, -1), (-2, 1), (-2, -1), (2, 1), (0, -2),
+         (0, 2), (3, 0), (-3, 0), (3, -2), (-3, 2), (-3, -2), (3, 2)]  # fmt: skip
+# and on the first page of a map, among its many marks: the nearest gap, if need be smaller
+GAPS = sorted(
+    ((size, dx, dy) for size in (9.5, 8.5, 7.5) for dx in range(-36, 37, 4)
+     for dy in range(-28, 29, 4)),
+    key=lambda t: math.hypot(t[1], t[2] * 1.3) + (9.5 - t[0]) * 8,
+)  # fmt: skip
 SPECK = 3.0  # pt: and a lake smaller than this is left out
 
 
@@ -213,7 +222,7 @@ class Map:
                     names.setdefault(props["name"], []).extend(paths)
             elif layer == "places" and kind == 1 and props.get("name"):
                 first = (props.get("min_zoom", 99), 0)
-                if level == CITY:
+                if not self.far or level == CITY:
                     # many parts have no figure: they go as if they were of middling size
                     first = (_rank(props), -int(props.get("population") or 5000))
                 places.append((first, props["name"], paths[0][0]))
@@ -263,22 +272,30 @@ class Map:
         for name, paths in sorted(names.items(), key=lambda kv: -sum(map(_length, kv[1]))):
             self._street(name, paths)
         seen: set[str] = set()
-        middle = min(places, default=((0, 0), "", (0.0, 0.0)), key=lambda p: p[0])[2]
+        centre = self.box.x0 + self.box.width / 2, self.box.y0 + self.box.height / 2
+        if level == CITY:  # the parts nearest the middle of the largest town go first
+            centre = min(places, default=((0, 0), "", centre), key=lambda p: p[0])[2]
         for first, name, (x, y) in sorted(
-            places, key=lambda p: (p[0], math.dist(p[2], middle) if level == CITY else 0)
+            places,
+            key=lambda p: (p[0], 0 if self.far and level != CITY else math.dist(p[2], centre)),
         ):
-            if name not in seen:
-                seen.add(name)
-                if level == CITY and first[0] in (1, 3):  # a part of a town
-                    part = first[0] == 1
-                    for dx, dy in ((0, 0), (0, -8), (0, 8), (14, 0), (-14, 0), (14, -8), (-14, 8)):
-                        if self._name(x + dx, y + dy, name, 7.5 if part else 6.5, bold=part,
-                                      color=DARK) or not part:  # fmt: skip
-                            break  # only the larger parts move aside to have their name
-                elif self.far:
-                    self._name(x + 5, y + 2.8, name, 8.5, bold=True, align="left", mark=(x, y, ""))
-                else:
-                    self._name(x, y, name, (9.5, 10.5, 12)[level], bold=True, color=DARK)
+            if name in seen:
+                continue
+            seen.add(name)
+            if self.far and (level != CITY or first[0] in (0, 2)):
+                self._name(x + 5, y + 2.8, name, 8.5, bold=True, align="left", mark=(x, y, ""))
+                continue
+            large = first[0] < 2  # a town or a large part of one: moves aside to have its name
+            if level == CITY:
+                size, bold = 7.5 if large else 6.5, large
+                tries = [(size, dx * 8, dy * 8) for dx, dy in (ASIDE if large else ASIDE[:1])]
+            elif level == 0 and large:
+                tries, bold = GAPS, True
+            else:
+                tries, bold = [((9.5, 10.5, 12)[level], 0, 0)], True
+            for size, dx, dy in tries:
+                if self._name(x + dx, y + dy, name, size, bold=bold, color=DARK):
+                    break
         for p, x, y in marks:
             number = p.room and not layer_of(p.layer).sign
             text = str(p.room) if number else p.name
@@ -305,6 +322,7 @@ class Map:
         def first(p: Place) -> tuple:
             return not p.own, layer_of(p.layer).level, not layer_of(p.layer).sign
 
+        kept = len(self.taken)
         for p in sorted(self.laid, key=first):
             x, y = self.at(p.x, p.y)
             letter = bool(layer_of(p.layer).sign)
@@ -315,6 +333,8 @@ class Map:
             covers = any(rect.intersects(t) for t in self.taken)
             if covers and letter and not (p.own and self.level == 2):
                 continue
+            if any(rect.intersects(t) for t in self.taken[:kept]):
+                continue  # it would lie under a button, and is seen closer by
             out.append((p, x, y, s))
             self.taken.append(rect)
         for p, x, y, s in reversed(out):  # so that no triangle hides a letter
@@ -364,7 +384,7 @@ class Map:
         rect = pymupdf.Rect(x0, y - size * 0.8, x0 + wide, y + size * 0.25)
         if mark:
             rect |= pymupdf.Rect(mark[0] - 3, mark[1] - 3, mark[0] + 3, mark[1] + 3)
-        if not self._free(rect, 1.0 if size < 6 or self.level == CITY else 2.0):
+        if not self._free(rect, 1.0 if size < 9 or self.level == CITY else 2.0):
             return False
         self.taken.append(rect)
         if mark:

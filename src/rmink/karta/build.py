@@ -206,20 +206,23 @@ def build_map(
 
     def page(ref, area, level, up, grid, locator) -> None:
         d.start(ref)
-        box, wide = _open(d, tiles, area, level, places=places), _width(area)
+        n = grid[0] if grid else 0
+        box, wide = _box(d), _width(area)
+        s = (box[2] - box[0]) / max(n, 1)
+        corners = [(box[0] + i % n * s + 3, box[1] + i // n * s + 3) for i in range(n * n)]
+        _open(d, tiles, area, level, [pymupdf.Rect(x, y, x + 24, y + 22) for x, y in corners],
+              places)  # fmt: skip
         hint = "Rita på kartan" + (", eller tryck på en rutas nummer" if grid else "")
         d.bar(ref.title, f"{hint} · {wide:.0f} m från kant till kant", up)
         if grid:  # only the number is a link: a pen on the map is ink, not a tap
-            n, labels, keys = grid
-            s = (box[2] - box[0]) / n
+            _, labels, keys = grid
             for i in range(1, n):
                 for a, b in (
                     ((box[0] + i * s, box[1]), (box[0] + i * s, box[3])),
                     ((box[0], box[1] + i * s), (box[2], box[1] + i * s)),
                 ):
                     d.page.draw_line(a, b, color=GREY, width=0.7, dashes="[4 3] 0")
-            for i, (text, to) in enumerate(zip(labels, keys, strict=True)):
-                x, y = box[0] + (i % n) * s + 3, box[1] + (i // n) * s + 3
+            for (x, y), text, to in zip(corners, labels, keys, strict=True):
                 d.page.draw_rect((x, y, x + 24, y + 22), color=None, fill=WHITE)
                 d.button((x, y, x + 24, y + 22), text, to, size=11)
         _scale(d, box, wide)
