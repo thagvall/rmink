@@ -248,8 +248,15 @@ def new_sverige(
     if not tiles.is_file():
         tell("Letar upp den senaste världskartan ...")
         extract(world_map(), sverige.wanted(), sverige.bounds(), tiles, tell)
-    tell("Ritar sidorna. Det tar en stund ...")
-    pdf = sverige.build_overview(Tiles(tiles), name, profile)
+    near = tiles if kartdata else _data() / "stader.pmtiles"
+    if not near.is_file():
+        wanted = sverige.wanted_closer(Tiles(tiles))
+        if wanted:
+            tell("Hämtar städerna, så att stadsdelarna syns med namn ...")
+            extract(world_map(), wanted, sverige.bounds(), near, tell)
+    tell("Ritar sidorna. Det tar några minuter ...")
+    pdf = sverige.build_overview(Tiles(tiles), name, profile,
+                                 Tiles(near) if near.is_file() else None)  # fmt: skip
     path = _write(pdf, safe_name(name), Path(output), profile)
     state = State.load(name) if State(name).path.is_file() else State(name)
     state.tiles, state.device, state.kind, state.theme = str(tiles), device, "sverige", theme or ""

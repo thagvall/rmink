@@ -1048,9 +1048,9 @@ def planet(tmp_path_factory):
 
     path = tmp_path_factory.mktemp("varlden") / "varlden.pmtiles"
     wx, wy = world(LON, LAT)
-    entries, blob, zooms = [], b"", [6, 7, 8, 10, 14, 15]
+    entries, blob, zooms = [], b"", [6, 7, 8, 10, 12, 14, 15]
     for z in zooms:
-        data = gzip.compress(with_town("Staden", (2000, 2000), 5000))
+        data = gzip.compress(with_town("Staden", (2000, 2000), 50_000))
         entries.append((hilbert(z, int(wx * 2**z), int(wy * 2**z)), 1, len(data), len(blob)))
         blob += data
     fetch._write(path, sorted(entries), blob, (-180, -85, 180, 85), zooms, len(entries))
@@ -1094,7 +1094,8 @@ def sweden(home, planet, monkeypatch, tmp_path):
 def here(depth):
     """The number of the page of Sweden with the town on it."""
     wx, wy = world(LON, LAT)
-    return next(c for c, a in sverige.squares().items()
+    every = sverige.squares() | sverige.closer(Tiles(workflow._data() / "sverige.pmtiles"))
+    return next(c for c, a in every.items()
                 if len(c) == depth and a[0] <= wx <= a[2] and a[1] <= wy <= a[3])  # fmt: skip
 
 
@@ -1112,6 +1113,42 @@ def test_the_squares_are_those_with_sweden_in_them():
         found = [c for c, a in codes.items()
                  if len(c) == 3 and a[0] <= x <= a[2] and a[1] <= y <= a[3]]  # fmt: skip
         assert bool(found) == inside, (lon, lat)
+
+
+def test_a_town_has_pages_closer_by_and_a_button_to_them(sweden, planet):
+    every = sverige.closer(Tiles(workflow._data() / "sverige.pmtiles"))
+    code = next(c for c in every if len(c) == 5)
+    info = info_of(sweden, "Sverige", f"s{code}")
+    assert 5000 < _width_of(info) < 9000 and info["depth"] == 5
+    doc = pymupdf.open("pdf", pdf_of(sweden, "Sverige"))
+    (index,) = [p for p in doc if "Tryck på en stad" in p.get_text()]
+    (button,) = index.search_for("Staden")
+    link = next(k for k in index.get_links() if pymupdf.Rect(k["from"]).intersects(button))
+    assert f"{code[:4]} Staden" in doc[link["page"]].get_text()
+
+
+def _width_of(info):
+    return (info["area"][2] - info["area"][0]) * metre()
+
+
+def test_the_largest_towns_go_first_when_there_is_no_room_for_all(monkeypatch):
+    spots = [(100_000 - n, f"Stad {n}", world(13.5 + n % 10 / 2, 56.5 + n // 10 / 2))
+             for n in range(60)]  # fmt: skip
+    monkeypatch.setattr(sverige, "towns", lambda *_: spots)
+    every = sverige.closer(None)
+    monkeypatch.setattr(sverige, "TOWNS", ((15_000, 3000, 10, 5), (45_000, 1500, 6, 7)))
+    few = sverige.closer(None)
+    assert [sum(len(c) == n for c in few) for n in (4, 5)] == [5, 7] and set(few) <= set(every)
+    x, y = spots[0][2]
+    assert any(a[0] <= x <= a[2] and a[1] <= y <= a[3] for a in few.values())
+
+
+def test_a_ring_on_the_page_of_a_town_is_the_middle_of_the_map(sweden):
+    code = here(4)
+    x, y = at_town(sweden, code)
+    draw(sweden, "Sverige", f"s{code}", [ring(x, y, 8)])
+    (made,) = workflow.look(workflow.State.load("Sverige"), sweden).maps
+    assert made.centre == pytest.approx([LON, LAT], abs=0.002)
 
 
 def test_distances_over_the_round_earth():

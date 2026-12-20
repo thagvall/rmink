@@ -90,7 +90,8 @@ rmink --via usb karta svara --vakta
 ```
 
 Den första sidan visar hela landet. Varje tryck på ett nummer går närmare: cirka 530, 180 och 60 km
-breda sidor. Där det är minst två nummer ned hämtar en ring en detaljkarta: 4 x 4 km med gator och
+breda sidor. Där det finns en stad går det vidare till cirka 20 km, och i de största till cirka 7 km, med
+stadsdelarnas namn. Fliken Städer går direkt till en stad. Där det är minst två nummer ned hämtar en ring en detaljkarta: 4 x 4 km med gator och
 adresser, med ringen som mitt. Den läggs i `rmink/Karta`, i det tema Sverigekartan fick, och
 `--vakta` svarar på den också. Ett streck på Sverigekartan är fågelvägen.
 

@@ -1,5 +1,7 @@
 """Sweden as a map to leaf down in: the country, then ninths of it three times over, down
-to pages about 60 km wide. A ring on it asks for a map of that place in detail.
+to pages about 60 km wide. Where there is a town it goes on, to pages about 20 km wide
+with the names of its parts, and in the large ones to pages of 7 km. A page lists the towns,
+to go straight to one. A ring asks for a map of that place in detail.
 
 Only squares that touch the country are pages. Which they are comes from the outline in
 ``rmink.workbook.data``; the map itself from tiles fetched once.
@@ -15,7 +17,7 @@ import pymupdf
 
 from rmink.devices import DeviceProfile
 from rmink.karta import build
-from rmink.karta.draw import GREY, ZOOM
+from rmink.karta.draw import CITY, GREY, ZOOM
 from rmink.karta.fetch import covering
 from rmink.karta.tiles import EARTH, KartaError, Tiles, lonlat, world
 from rmink.pages import TOP, WHITE, Pages, Tab
@@ -27,6 +29,10 @@ KIND = "sverige"
 DEPTH = 3
 NEAR = 2  # the depth a ring is placed well enough at to fetch a map
 FINEST = 10  # the zoom that has the villages
+# Where the pages go on below DEPTH: for towns with so many people, how far out from the
+# middle (metres, and metres more times the root of the people), and how many pages at most.
+# The largest towns go first: all have to fit in one document.
+TOWNS = ((15_000, 3000, 10, 150), (45_000, 1500, 6, 200))
 Area = tuple[float, float, float, float]
 
 
@@ -85,15 +91,45 @@ def squares() -> dict[str, Area]:
     return out
 
 
+def closer(tiles: Tiles) -> dict[str, Area]:
+    """The pages of the towns: the ninths of the last squares that a town lies on, and for
+    the large ones the ninths of those."""
+    found = sorted(towns(tiles, whole(), FINEST), reverse=True)
+    last = {code: area for code, area in squares().items() if len(code) == DEPTH}
+    every: dict[str, Area] = {}
+    for least, start, root, most in TOWNS:
+        out: dict[str, Area] = {}
+        for people, _, (x, y) in (t for t in found if t[0] >= least):
+            metre = 1 / (EARTH * math.cos(math.radians(lonlat(x, y)[1])))
+            reach = (start + root * math.sqrt(people)) * metre
+
+            def near(a: Area, x=x, y=y, reach=reach) -> bool:
+                return math.hypot(max(a[0] - x, 0, x - a[2]), max(a[1] - y, 0, y - a[3])) <= reach
+
+            for code, area in last.items():
+                if near(area):
+                    for n, a in enumerate(build._split(area, 3), 1):
+                        if len(out) < most and near(a) and touches(a):
+                            out[f"{code}{n}"] = a
+        every |= out
+        last = out
+    return every
+
+
 def level(depth: int) -> int:
     """How :mod:`rmink.karta.draw` draws a page at ``depth``."""
-    return 3 + DEPTH - depth
+    return CITY if depth > DEPTH else 3 + DEPTH - depth
 
 
 def wanted() -> list[tuple[int, int, int]]:
     """The tiles the pages are drawn from."""
     return sorted({t for code, area in squares().items()
                    for t in covering(area, ZOOM[level(len(code))])})  # fmt: skip
+
+
+def wanted_closer(tiles: Tiles) -> list[tuple[int, int, int]]:
+    """The tiles the pages of the towns are drawn from."""
+    return sorted({t for area in closer(tiles).values() for t in covering(area, ZOOM[CITY])})
 
 
 def bounds() -> tuple[float, float, float, float]:
@@ -113,8 +149,23 @@ def towns(tiles: Tiles, area: Area, zoom: int) -> list[tuple[int, str, tuple[flo
             px, py = paths[0][0]
             x, y = (tx + px / extent) / (1 << z), (ty + py / extent) / (1 << z)
             if area[0] <= x <= area[2] and area[1] <= y <= area[3]:
-                out[props["name"]] = (int(props.get("population") or 0), props["name"], (x, y))
+                people = int(props.get("population") or 0)
+                if people >= out.get(props["name"], (0,))[0]:
+                    out[props["name"]] = (people, props["name"], (x, y))
     return list(out.values())
+
+
+def parts(tiles: Tiles, area: Area) -> list[str]:
+    """The parts of a town in an area, the one nearest its middle first."""
+    cx, cy, out = (area[0] + area[2]) / 2, (area[1] + area[3]) / 2, []
+    for z, tx, ty in covering(area, ZOOM[CITY]):
+        for _, props, paths in tiles.layers(z, tx, ty).get("places", (4096, []))[1]:
+            if props.get("kind_detail") == "suburb" and props.get("name"):
+                px, py = paths[0][0]
+                x, y = (tx + px / 4096) / (1 << z), (ty + py / 4096) / (1 << z)
+                if area[0] <= x <= area[2] and area[1] <= y <= area[3]:
+                    out.append((math.hypot(x - cx, y - cy), props["name"]))
+    return list(dict.fromkeys(name for _, name in sorted(out)))
 
 
 def only_places(layer: str, _kind: int, props: dict) -> bool:
@@ -163,19 +214,29 @@ def name_of(tiles: Tiles, overview: Tiles | None, lon: float, lat: float) -> str
     return town or part or f"Karta {lat:.3f} {lon:.3f}"
 
 
-def build_overview(tiles: Tiles, name: str, device: DeviceProfile) -> bytes:
-    by_code = squares()
+def build_overview(
+    tiles: Tiles, name: str, device: DeviceProfile, near: Tiles | None = None
+) -> bytes:
+    """The document. ``near`` has the tiles of the towns."""
+    by_code = dict(sorted((squares() | (closer(tiles) if near else {})).items()))
     titles = {"": name}
     for code, area in by_code.items():
         if code:
-            found = towns(tiles, area, ZOOM[level(len(code))])
+            found = towns(tiles, area, min(ZOOM[level(len(code))], FINEST))
             most = [name for _, name, _ in sorted(found, reverse=True)]
-            titles[code] = f"{code} {', '.join(most[: 2 if len(code) < DEPTH else 1])}".strip()
+            if len(code) > DEPTH + 1:
+                most = parts(near, area) or most
+            titles[code] = f"{code} {', '.join(most[: 1 if len(code) == DEPTH else 2])}".strip()
     refs = [PageRef(kind=f"niva{len(c)}", key=f"s{c}", title=titles[c], tab="karta",
                     level=len(c) + 1) for c in by_code]  # fmt: skip
+    large = _towns_by_page(tiles, by_code) if near else []
+    if large:
+        refs.append(PageRef(kind="stader", key="stader", title="Städer", tab="stader", level=1))
     refs.append(PageRef(kind="hjalp", key="hjalp", title="Så gör du", tab="hjalp", level=1))
     doc = pymupdf.open()
     tabs = [Tab("Sverige", "karta", "s"), Tab("Hjälp", "hjalp", "hjalp")]
+    if large:
+        tabs.insert(1, Tab("Städer", "stader", "stader"))
     d = Pages(doc, Layout(pages=refs), *page_size(device), tabs, name)
     if d.bottom < TOP + (d.x1 - d.x0) + 120:
         raise KartaError(f"Kartan får inte plats på {device.key}: sidan är för smal eller kort.")
@@ -184,30 +245,64 @@ def build_overview(tiles: Tiles, name: str, device: DeviceProfile) -> bytes:
         depth = len(code)
         d.start(ref)
         box, wide = build._box(d), build._width(area)
-        buttons = _buttons(box, code, by_code) if depth < DEPTH else {}
-        build._open(d, tiles, area, level(depth), [pymupdf.Rect(r) for r in buttons.values()])
-        hint = "Tryck på ett nummer för att gå närmare" if depth < DEPTH else "Rita på kartan"
+        buttons = _buttons(box, code, by_code)
+        build._open(
+            d,
+            near if depth > DEPTH else tiles,
+            area,
+            level(depth),
+            [pymupdf.Rect(r) for r in buttons.values()],
+        )
+        hint = "Tryck på ett nummer för att gå närmare" if buttons else "Rita på kartan"
         up = (titles[code[:-1]], f"s{code[:-1]}") if depth else None
         km = wide / 1000
         km = round(km, -1 if km > 100 else 0)
         d.bar(ref.title, f"{hint} · cirka {km:.0f} km brett", up)
-        if depth < DEPTH:
+        if buttons:
             _grid(d, box, code, buttons)
         build._scale(d, box, wide)
         if depth:
             here = int(code[-1]) - 1
             build._locator(d, d.x1, box[3] + 4, 3, here, [str(n) for n in range(1, 10)],
                            [f"s{code[:-1]}{n}" for n in range(1, 10)])  # fmt: skip
-        _legend(d, box[3] + 60, depth)
+        _legend(d, box[3] + 60, depth, bool(buttons))
         d.end(build.CREDIT)
         shown[str(d.index[ref.key])] = {
             "key": ref.key, "title": ref.title, "box": list(box), "area": list(area),
             "depth": depth,
         }  # fmt: skip
+    if large:
+        _index(d, refs[-2], large)
     _help(d, refs[-1])
     d.finish_links()
     doc.set_toc([[r.level, plain(r.title), n + 1] for n, r in enumerate(refs)])
     return build._carry(doc, {"kind": KIND, "name": name, "pages": shown})
+
+
+def _towns_by_page(tiles: Tiles, by_code: dict[str, Area]) -> list[tuple[str, str]]:
+    """The towns with pages of their own, by name, and the page about 20 km wide to go to."""
+    out = []
+    for people, name, (x, y) in sorted(towns(tiles, whole(), FINEST), reverse=True):
+        code = next((c for c, a in by_code.items() if len(c) == DEPTH + 1
+                     and a[0] <= x <= a[2] and a[1] <= y <= a[3]), None)  # fmt: skip
+        if people >= TOWNS[0][0] and code:
+            out.append((name, f"s{code}"))
+    return out
+
+
+def _index(d: Pages, ref, large: list[tuple[str, str]]) -> None:
+    d.start(ref)
+    d.bar(ref.title, "Tryck på en stad för att gå dit")
+    cols, high, top = 3, 18.0, TOP + 8
+    rows = int((d.bottom - top) / high)
+    wide = (d.x1 - d.x0) / cols
+    order = str.maketrans("åäöÅÄÖé", "{|}{|}e")
+    for n, (name, key) in enumerate(
+        sorted(large[: rows * cols], key=lambda t: t[0].lower().translate(order))
+    ):
+        x, y = d.x0 + n // rows * wide, top + n % rows * high
+        d.button((x, y, x + wide - 6, y + high - 3), name, key, size=9, body=True)
+    d.end()
 
 
 def _buttons(box, code: str, by_code: dict[str, Area]) -> dict[int, tuple]:
@@ -230,9 +325,11 @@ def _grid(d: Pages, box, code: str, buttons: dict[int, tuple]) -> None:
         d.button(rect, str(i), f"s{code}{i}", size=11)
 
 
-def _legend(d: Pages, y: float, depth: int) -> None:
+def _legend(d: Pages, y: float, depth: int, more: bool) -> None:
     d.page.draw_line((d.x0, y), (d.x1, y), width=0.9)
-    fetch = ("Hämta en detaljkarta: ringa in platsen. Ringen blir kartans mitt, 4 × 4 km."
+    fetch = ("Hämta en detaljkarta: gå närmare med ett nummer, eller ringa in platsen här."
+             if depth >= NEAR and more else
+             "Hämta en detaljkarta: ringa in platsen. Ringen blir kartans mitt, 4 × 4 km."
              if depth >= NEAR else
              "Hämta en detaljkarta: gå närmare först, minst två nummer ned.")  # fmt: skip
     for what, said in (("ring", fetch), ("linje", "Hur långt är det? Dra ett streck. "
@@ -248,7 +345,9 @@ def _help(d: Pages, ref) -> None:
     y = TOP + 24
     for what, head, lines in (
         ("", "Gå närmare", [
+            "Fliken Städer går direkt till en stad.",
             "Tryck på ett nummer på kartan. Numren läggs ihop: 247 är ruta 7 i ruta 24.",
+            "I städerna kan du gå ett eller två steg till, ned till stadsdelarna.",
             "Det lilla rutnätet under kartan går åt sidan, knappen överst går uppåt."]),
         ("ring", "Hämta en detaljkarta", [
             "Ringa in en plats. Du får en ny karta i samma mapp, med gator och husnummer,",

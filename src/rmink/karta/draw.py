@@ -40,12 +40,17 @@ ROADS += [
     {"highway": (1.3, 0.1, None), "major_road": (0.5, 0.35, None)},
     {"highway": (0.9, 0.2, None)},
 ]
+# and last the towns, on pages about 20 km wide
+CITY = len(ROADS)
+ROADS.append({"highway": (2.4, 0.0, None), "major_road": (1.3, 0.1, None),
+              "medium_road": (0.5, 0.45, None), "rail": (0.6, 0.45, "[4 2] 0")})  # fmt: skip
 CASED = ("minor_road", "medium_road", "major_road", "highway")
-ZOOM = [14, 15, 15, 10, 8, 7, 6]  # the tiles each level is drawn from
+ZOOM = [14, 15, 15, 10, 8, 7, 6, 12]  # the tiles each level is drawn from
 NAMED = [
     (),
     ("highway", "major_road", "medium_road"),
     CASED,
+    (),
     (),
     (),
     (),
@@ -65,6 +70,30 @@ def _from_afar(layer: str, kind: int, props: dict) -> bool:
     if layer == "boundaries":
         return what == "country"
     return layer == "landuse" and what == "residential"
+
+
+def _city(layer: str, kind: int, props: dict) -> bool:
+    """What is drawn on the pages of the towns: their parts by name, and more roads."""
+    what = props.get("kind")
+    if layer == "roads":
+        return what in ROADS[CITY]
+    if layer == "places":
+        return _rank(props) < 4
+    if layer == "landuse":
+        return what == "residential" or what in GREEN
+    return _from_afar(layer, kind, props)
+
+
+def _rank(props: dict) -> int:
+    """Which names go first on the page of a town."""
+    detail = props.get("kind_detail")
+    if detail == "suburb":
+        return 1
+    if detail in ("neighbourhood", "quarter"):
+        return 3
+    if props.get("kind") != "locality" or detail in ("locality", "isolated_dwelling", "hamlet"):
+        return 4
+    return 2 if detail == "village" else 0
 
 
 FINE = 0.9  # pt: on the pages of Sweden, two corners nearer than this are one
@@ -131,12 +160,11 @@ class Map:
 
     def _features(self):
         z = ZOOM[self.level]
+        want = _city if self.level == CITY else _from_afar if self.far else None
         n = 1 << z
         for tx in range(int(self.wx0 * n), int(self.wx1 * n) + 1):
             for ty in range(int(self.wy0 * n), int(self.wy1 * n) + 1):
-                for name, (extent, items) in self.tiles.layers(
-                    z, tx, ty, _from_afar if self.far else None
-                ).items():
+                for name, (extent, items) in self.tiles.layers(z, tx, ty, want).items():
                     for kind, props, paths in items:
                         yield (
                             name,
@@ -169,7 +197,7 @@ class Map:
             elif layer == "boundaries":
                 if kind == 2 and what == "country":
                     borders += paths
-            elif self.far and layer == "landuse":
+            elif self.far and layer == "landuse" and what == "residential":
                 fills["buildings"].append(paths)
             elif layer == "landuse" and kind == 3 and what in GREEN:
                 fills["green"].append(paths)
@@ -184,7 +212,11 @@ class Map:
                 if props.get("name") and what in NAMED[level]:
                     names.setdefault(props["name"], []).extend(paths)
             elif layer == "places" and kind == 1 and props.get("name"):
-                places.append((props.get("min_zoom", 99), props["name"], paths[0][0]))
+                first = (props.get("min_zoom", 99), 0)
+                if level == CITY:
+                    # many parts have no figure: they go as if they were of middling size
+                    first = (_rank(props), -int(props.get("population") or 5000))
+                places.append((first, props["name"], paths[0][0]))
             elif layer == "pois" and kind == 1 and level == 2 and props.get("name"):
                 if what in KNOWN or what == "park":
                     known.append((what, props["name"], paths[0][0]))
@@ -231,10 +263,19 @@ class Map:
         for name, paths in sorted(names.items(), key=lambda kv: -sum(map(_length, kv[1]))):
             self._street(name, paths)
         seen: set[str] = set()
-        for _, name, (x, y) in sorted(places, key=lambda p: p[0]):
+        middle = min(places, default=((0, 0), "", (0.0, 0.0)), key=lambda p: p[0])[2]
+        for first, name, (x, y) in sorted(
+            places, key=lambda p: (p[0], math.dist(p[2], middle) if level == CITY else 0)
+        ):
             if name not in seen:
                 seen.add(name)
-                if self.far:
+                if level == CITY and first[0] in (1, 3):  # a part of a town
+                    part = first[0] == 1
+                    for dx, dy in ((0, 0), (0, -8), (0, 8), (14, 0), (-14, 0), (14, -8), (-14, 8)):
+                        if self._name(x + dx, y + dy, name, 7.5 if part else 6.5, bold=part,
+                                      color=DARK) or not part:  # fmt: skip
+                            break  # only the larger parts move aside to have their name
+                elif self.far:
                     self._name(x + 5, y + 2.8, name, 8.5, bold=True, align="left", mark=(x, y, ""))
                 else:
                     self._name(x, y, name, (9.5, 10.5, 12)[level], bold=True, color=DARK)
@@ -323,7 +364,7 @@ class Map:
         rect = pymupdf.Rect(x0, y - size * 0.8, x0 + wide, y + size * 0.25)
         if mark:
             rect |= pymupdf.Rect(mark[0] - 3, mark[1] - 3, mark[0] + 3, mark[1] + 3)
-        if not self._free(rect, 1.0 if size < 6 else 2.0):
+        if not self._free(rect, 1.0 if size < 6 or self.level == CITY else 2.0):
             return False
         self.taken.append(rect)
         if mark:
