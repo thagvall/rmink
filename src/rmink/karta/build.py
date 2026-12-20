@@ -146,9 +146,9 @@ def _laid(d: Pages, y: float, places: Places, area, level: int, right: float) ->
     x, last = d.x0, y if late else y + 12
     for n, (place, text) in enumerate(items):
         wide = 13 + W(text, 8) + 10
-        if x + wide > right - (0 if y < last else 30):
+        if x + wide > right - (0 if y < last else 50):
             if y >= last:
-                d.text(x, y, f"+{len(items) - n} till", 8, color=GREY)
+                d.text(x, y, f"+{len(items) - n}, se Hjälp", 8, color=GREY)
                 break
             x, y = d.x0, y + 12
         sign(d.page, place, x + 4.5, y - 2.8, 4.0)
@@ -305,6 +305,17 @@ def _help(d: Pages, ref, theme: Theme, places: Places) -> None:
         for line in lines:
             y += 15
             d.text(d.x0, y, line, 10, width=d.x1 - d.x0)
+        x, y = d.x0, y + 20
+        marks = [(Place(name, 0, 0), layer(name).name) for name in places.layers]
+        for place, text in [*marks, (Place(SHELTER, 0, 0, open=False), "Tomt: stängt")]:
+            wide = 15 + W(text, 9) + 12
+            if x + wide > d.x1:
+                x, y = d.x0, y + 15
+            if y > d.bottom:
+                break
+            sign(d.page, place, x + 5, y - 3, 4.6)
+            d.text(x + 14, y, text, 9)
+            x += wide
     d.end()
 
 

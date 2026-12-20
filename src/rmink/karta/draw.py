@@ -274,10 +274,11 @@ class Map:
             covers = any(rect.intersects(t) for t in self.taken)
             if covers and letter and not (p.own and self.level == 2):
                 continue
-            sign(self.c, p, x, y, s)
-            out.append((p, x, y))
+            out.append((p, x, y, s))
             self.taken.append(rect)
-        return out
+        for p, x, y, s in reversed(out):  # so that no triangle hides a letter
+            sign(self.c, p, x, y, s)
+        return [(p, x, y) for p, x, y, _ in out]
 
     def _frame(self) -> None:
         """A veil over the map but not its names, what was drawn outside the box
