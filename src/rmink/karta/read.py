@@ -94,6 +94,14 @@ def _bend(s: np.ndarray) -> float:
     return float(off.max() / max(u @ u, 1e-6))
 
 
+def _unhooked(s: np.ndarray) -> np.ndarray:
+    """The stroke between its two points farthest apart: a hook where the pen came down or
+    lifted turns back, and is left out."""
+    far = np.hypot(*(s[:, None] - s[None]).transpose(2, 0, 1))
+    i, j = sorted(np.unravel_index(far.argmax(), far.shape))
+    return s[i : j + 1]
+
+
 def _round(s: np.ndarray) -> bool:
     """Whether a stroke goes round and comes back, about as wide as it is high."""
     if math.dist(s[0], s[-1]) >= 0.2 * length(s) or length(s) <= 2 * _span(s):
@@ -203,14 +211,16 @@ def find_marks(strokes: list[np.ndarray], box, tags: list[dict] = ()) -> list[Ma
             used |= set(some)
             marks.append(Mark("ruta", (every.max(0) + every.min(0))[None] / 2, some))
     for i, j in zip(on, on[1:], strict=False):
-        a, b = strokes[i], strokes[j]
-        if used & {i, j} or not (13 < _span(a) < 40 and 13 < _span(b) < 40):
+        if used & {i, j}:
+            continue
+        a, b = _unhooked(strokes[i]), _unhooked(strokes[j])
+        spans = _span(a), _span(b)
+        if min(spans) <= 12 or max(spans) >= 50 or max(_bend(a), _bend(b)) > 0.2:
             continue
         u, v = a[-1] - a[0], b[-1] - b[0]
-        if min(np.hypot(*u), np.hypot(*v)) < 10 or max(_bend(a), _bend(b)) > 0.2:
-            continue
         turn = abs(u @ v) / np.hypot(*u) / np.hypot(*v)
-        if turn < 0.6 and math.dist((a[0] + a[-1]) / 2, (b[0] + b[-1]) / 2) < 5:
+        apart = math.dist((a[0] + a[-1]) / 2, (b[0] + b[-1]) / 2)
+        if turn < 0.65 and apart < max(5.0, 0.25 * min(spans)):
             used |= {i, j}
             marks.append(Mark("kryss", (a[[0, -1]].mean(0) + b[[0, -1]].mean(0))[None] / 2, [i, j]))
     for i in on:

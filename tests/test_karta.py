@@ -336,6 +336,22 @@ def drawn(text):
     return [(s + [DEVICE.width / 2, 0]) * 72 / DEVICE.dpi for s in strokes]
 
 
+# A cross drawn on an rm2 whose second stroke ends in a hook: the page's pixels.
+HOOKED = [
+    "-210 917 / -211 916 / -212 917 / -213 921 / -211 937 / -218 978 / -220 985 / -220 984 / "
+    "-220 985 / -216 972 / -216 971",
+    "-231 946 / -237 939 / -238 939 / -237 939 / -235 937 / -231 939 / -210 944 / -197 949 / "
+    "-186 952 / -179 952 / -180 952 / -184 942",
+]
+
+
+def test_a_cross_with_a_hook_is_a_cross():
+    ink = [np.array([[float(v) for v in p.split()] for p in s.split(" / ")]) * 72 / 226
+           + [222, 0] for s in HOOKED]  # fmt: skip
+    (m,) = read.find_marks(ink, BOX)
+    assert m.what == "kryss" and np.abs(m.points[0] - [222 - 67, 301]).max() < 3
+
+
 def square(x, y, h, strokes=1):
     c = [(x - h, y - h), (x - h + 1, y + h), (x + h, y + h - 1), (x + h - 1, y - h + 1)]
     sides = [line(c[n], c[(n + 1) % 4]) for n in range(4)]
