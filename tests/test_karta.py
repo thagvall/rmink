@@ -1136,6 +1136,52 @@ def test_the_template_is_put_in_the_folder_and_holds_nothing(tmp_path):
     assert (tmp_path / "egna" / own.TEMPLATE).read_bytes() == b"min egen"
 
 
+def test_a_list_to_start_from_is_written_once_and_read_back(tmp_path):
+    items = [("Holmens skola", "school", (1000, 1100)), ("Holmens skola", "school", (1020, 1100)),
+             ("", "toilets", (3000, 3000)), ("Bänk & bord", "bench", (500, 500)),
+             ("S:t Olofs kyrka", "place_of_worship", (2000, 900)),
+             ("Moskén", "place_of_worship", (2000, 3100))]  # fmt: skip
+    layer = part(1, b"pois") + number(15, 2) + number(5, 4096)
+    values = []
+    for name, kind, at in items:
+        values += [name or "-", kind]
+        tags = b"".join(map(varint, (*((0, len(values) - 2) if name else ()), 1, len(values) - 1)))
+        point = b"".join(varint(v) for v in (9, zigzag(at[0]), zigzag(at[1])))
+        layer += part(2, part(2, tags) + number(3, 1) + part(4, point))
+    layer += part(3, b"name") + part(3, b"kind")
+    layer += b"".join(part(4, part(1, v.encode())) for v in values)
+    data = gzip.compress(tile(STREETS) + part(3, layer))
+    wx, wy = world(LON, LAT)
+    tid = hilbert(15, int(wx * 2**15), int(wy * 2**15))
+    fetch._write(tmp_path / "p.pmtiles", [(tid, 1, len(data), 0)], data, (17, 59, 19, 60), [15], 1)
+    tiles, area = Tiles(tmp_path / "p.pmtiles"), (*spot(0, 0), *spot(4095, 4095))
+    path = own.start_list(tiles, area, "Holmen")
+    assert path == tmp_path / "egna" / "Holmen platser.xlsx"
+    sheets = own.load()
+    assert not sheets.wrong
+    assert {(r.name, r.kind) for r in sheets.rows} == {
+        ("Holmens skola", "Skola"), ("Toalett", "Toalett"), ("S:t Olofs kyrka", "Kyrka"),
+        ("Moskén", "Trossamfund")}  # fmt: skip
+    toilet = next(r for r in sheets.rows if r.kind == "Toalett")
+    assert toilet.at == pytest.approx(spot(3000, 3000), abs=2e-8)
+    assert own.start_list(tiles, area, "Holmen") is None  # never written over
+    assert own.start_list(tiles, area, "Grannen") is None  # all of it is in the first
+
+
+def test_a_map_from_before_gets_its_list_once(sweden, monkeypatch):
+    code = here(3)
+    draw(sweden, "Sverige", f"s{code}", [ring(*at_town(sweden, code), 6)])
+    (made,) = workflow.look(workflow.State.load("Sverige"), sweden).maps
+    assert made.listed
+    asked = []
+    monkeypatch.setattr(own, "start_list", lambda tiles, area, name: asked.append(name))
+    made.listed = False
+    made.save()
+    workflow.start_lists(workflow.State.every(), print)
+    workflow.start_lists(workflow.State.every(), print)
+    assert asked == [made.name]  # nor for a map made from a file of one's own
+
+
 # --- Sweden, and maps fetched from the net ---------------------------------------------------
 
 

@@ -105,6 +105,7 @@ class State:
     kind: str = "karta"  # or "sverige"
     theme: str = ""  # its own, or what the maps fetched from a map of Sweden get
     centre: list[float] = field(default_factory=list)  # lon, lat
+    listed: bool = False  # a sheet to start from has been written for it
 
     @property
     def shelters(self) -> Path:
@@ -292,9 +293,36 @@ def fetch_map(
     Streets(tiles, around(lon, lat, 1.0))  # says so when there are none
     name = _free_name(sverige.name_of(tiles, overview, lon, lat))
     output = Path(tempfile.mkdtemp(prefix="rmink-karta-")) / f"{safe_name(name)}.rmdoc"
+    if themes.load(theme).lager:
+        _start_list(tiles, lon, lat, name, tell)
     tell(f"Ritar kartan {name} ...")
     path = new(name, part, output, device, (lon, lat), RADIUS, theme, tell)
-    return State.load(name), path
+    made = State.load(name)
+    made.listed = True
+    made.save()
+    return made, path
+
+
+def _start_list(tiles: Tiles, lon: float, lat: float, name: str, tell) -> None:
+    """The sheet for a fetched map. That it cannot be written must not stop the map."""
+    try:
+        path = own.start_list(tiles, around(lon, lat, RADIUS), safe_name(name))
+    except OSError as e:
+        tell(f"  obs: listan med platser gick inte att skriva: {e}")
+        return
+    if path:
+        tell(f"Excel-listan {path.name} ligger i {path.parent}.")
+
+
+def start_lists(states: list[State], tell: Callable[[str], None]) -> None:
+    """The sheets for maps fetched before there were any. Once each: one that has been
+    thrown away does not come back."""
+    for s in states:
+        fetched = s.centre and not s.listed and Path(s.tiles).parent == _data().resolve()
+        if fetched and Path(s.tiles).is_file() and themes.load(s.theme or None).lager:
+            _start_list(s.open_tiles(), *s.centre, s.name, tell)
+            s.listed = True
+            s.save()
 
 
 def _free_name(name: str) -> str:

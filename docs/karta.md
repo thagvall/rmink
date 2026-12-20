@@ -77,6 +77,11 @@ Alla `.xlsx` och `.csv` i mappen läses varje gång en karta görs eller får et
 Kolumnerna känns igen på rubriken, i valfri ordning. En ändring i arket gäller i nästa svar. På en
 karta som redan ligger på plattan syns nya platser först när den görs om.
 
+**En lista att börja från:** när en ring hämtar en karta i ett tema med `lager` skrivs en Excel-fil med
+kartans namn i mappen. Den har skolor, bibliotek, kyrkor, idrott, toaletter, närbutiker, drivmedel,
+stationer och färjelägen ur OpenStreetMap. Platser som redan står i ett annat ark tas inte med. Listan
+skrivs en gång och ändras aldrig av rmink. Tar du bort den kommer den inte tillbaka.
+
 **Vad som lämnar datorn:** arken skickas aldrig. När Claude läser handstil på en karta med egna
 platser täcks kartan och raderna närmast under den, så bilden visar bara det ritade, teckenförklaringen
 och sidans rubrik. MCP-verktyget `answer_karta` utelämnar dem också. På plattan syns de, och

@@ -108,14 +108,11 @@ class Places:
 # --- where they come from ------------------------------------------------------------------
 
 
-def from_map(tiles: Tiles, area, layers) -> list[Place]:
-    """The places of these layers in the map file."""
-    of = {kind: name for name in layers for kind in LAYERS[name].kinds}
-    if not of:
-        return []
+def pois(tiles: Tiles, area, kinds) -> list[tuple[str, str, tuple[float, float]]]:
+    """The places of these kinds in the map file: kind, name and where (0 to 1)."""
 
     def wanted(layer: str, kind: int, props: dict) -> bool:
-        return layer == "pois" and kind == 1 and props.get("kind") in of
+        return layer == "pois" and kind == 1 and props.get("kind") in kinds
 
     n, out = 1 << ZOOM, []
     for tx in range(int(area[0] * n), int(area[2] * n) + 1):
@@ -125,8 +122,14 @@ def from_map(tiles: Tiles, area, layers) -> list[Place]:
                 px, py = paths[0][0]
                 if 0 <= px < extent and 0 <= py < extent:  # the rim is in the next tile too
                     at = (tx + px / extent) / n, (ty + py / extent) / n
-                    out.append(Place(of[props["kind"]], *at, str(props.get("name") or "")))
+                    out.append((props["kind"], str(props.get("name") or ""), at))
     return out
+
+
+def from_map(tiles: Tiles, area, layers) -> list[Place]:
+    """The places of these layers in the map file."""
+    of = {kind: name for name in layers for kind in LAYERS[name].kinds}
+    return [Place(of[kind], *at, name) for kind, name, at in pois(tiles, area, of)] if of else []
 
 
 def _ask(url: str) -> dict:

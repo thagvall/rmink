@@ -12,6 +12,7 @@ address with its town. The other columns may be missing.
 from __future__ import annotations
 
 import csv
+import datetime as dt
 import functools
 import io
 import math
@@ -21,13 +22,14 @@ import zipfile
 from dataclasses import dataclass, field
 from pathlib import Path
 from xml.etree import ElementTree
+from xml.sax.saxutils import escape
 
 import numpy as np
 
 from rmink.devices import config_dir
-from rmink.karta.places import LAYERS, SHELTER, Place, own_layer
+from rmink.karta.places import LAYERS, SHELTER, Place, own_layer, pois
 from rmink.karta.streets import Streets, _nearest
-from rmink.karta.tiles import KartaError, Tiles, world
+from rmink.karta.tiles import KartaError, Tiles, lonlat, world
 
 ENV = "RMINK_EGNA_PLATSER"  # the folder with the sheets
 TEMPLATE = "Egna platser.xlsx"
@@ -393,3 +395,152 @@ def describe(sheets: Sheets) -> list[str]:
         note = f", {n} med adress" if (n := sum(r.at is None for r in some)) else ""
         out.append(f"{layer(key).name} ({sign}): {len(some)}{note}")
     return out
+
+
+# --- a list to start from ------------------------------------------------------------------
+
+# what the map file has that a theme does not lay out: kind there -> what to call it, its sign
+OTHERS = {
+    "school": ("Skola", "K"),
+    "library": ("Bibliotek", "L"),
+    "place_of_worship": ("Kyrka", "Y"),
+    "sports_centre": ("Idrott", "I"),
+    "toilets": ("Toalett", "W"),
+    "convenience": ("Närbutik", "N"),
+    "fuel": ("Drivmedel", "D"),
+    "station": ("Station", "T"),
+    "ferry_terminal": ("Färjeläge", "F"),
+}
+SAME = 150.0  # metres: two of one name and kind this near each other are one
+COLS = (("Namn", 34), ("Slag", 16), ("Lat", 11), ("Lon", 11), ("Närmaste adress", 30),
+        ("Antal", 9), ("Öppet", 9), ("Tecken", 9))  # fmt: skip
+
+
+def start_list(tiles: Tiles, area, name: str) -> Path | None:
+    """Write a sheet with places on a new map, for its reader to go on with: schools, shops
+    and the like that the map file has. None when there are none, or a sheet of that name.
+    What another sheet has already is left out."""
+    path = folder() / f"{name} platser.xlsx"
+    if path.exists():
+        return None
+    metre = 1 / (40_075_016.686 * math.cos(math.radians(lonlat(*area[:2])[1])))
+    had = [(r.kind.lower(), r.at) for r in load().rows if r.at]
+    rows: list[tuple[str, str, tuple[float, float], str]] = []
+    for kind, called, at in pois(tiles, area, OTHERS):
+        slag, sign = OTHERS[kind]
+        if kind == "place_of_worship" and not re.search("kyrk|kapell", called, re.I):
+            slag, sign = "Trossamfund", "J"
+
+        def near(other, limit: float, at=at) -> bool:
+            return math.dist(at, other) < limit * metre
+
+        if any(k == slag.lower() and near(p, 30) for k, p in had):
+            continue
+        if any(s == slag and near(p, SAME if called and n == called else 10)
+               for n, s, p, _ in rows):  # fmt: skip
+            continue
+        rows.append((called or slag, slag, at, sign))
+    if not rows:
+        return None
+    try:
+        st = Streets(tiles, area)
+        address = [st.address(st.metres(*at)) for _, _, at, _ in rows]
+    except KartaError:
+        address = [""] * len(rows)
+    sheet = []
+    for (called, slag, at, sign), street in zip(rows, address, strict=True):
+        lon, lat = lonlat(*at)
+        sheet.append(
+            [called, slag, round(float(lat), 6), round(float(lon), 6), street, "", "", sign]
+        )
+    sheet.sort(key=lambda r: (r[1], r[0]))
+    _write_xlsx(path, sheet, [
+        "Fyll på sist i fliken Platser, eller ändra och ta bort rader som du vill.",
+        "Koordinaterna avgör var platsen hamnar. Närmaste adress är uträknad och bara till hjälp.",
+        "Öppet: Nej betyder att platsen ritas tom och inte räknas som närmast.",
+        "Skyddsrum, sjukvård, apotek, mat, vatten, polis och brandstation visar kartan ändå.",
+        f"Källa: OpenStreetMap (© OpenStreetMap-bidragsgivare), {dt.date.today()}. Inlagt av "
+        "frivilliga, så det finns luckor.",
+        "rmink skapar listan en gång och ändrar den aldrig. Ta bort filen om du inte vill ha den.",
+    ])  # fmt: skip
+    return path
+
+
+def _write_xlsx(path: Path, rows: list[list], notes: list[str]) -> None:
+    """A workbook with the sheets Platser and Om listan, written without any library."""
+    main = MAIN.strip("{}")
+    rel = REL.strip("{}")
+    kinds = "http://schemas.openxmlformats.org/package/2006"
+    office = "application/vnd.openxmlformats-officedocument.spreadsheetml"
+    head = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
+
+    def cell(n: int, r: int, value, style: int) -> str:
+        at = f'r="{chr(65 + n)}{r}" s="{style}"'
+        if value == "":
+            return ""
+        if isinstance(value, float):
+            return f"<c {at}><v>{value}</v></c>"
+        text = escape(re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f]", "", str(value)))
+        return f'<c {at} t="inlineStr"><is><t xml:space="preserve">{text}</t></is></c>'
+
+    def lines(every: list[list], bold: bool) -> str:
+        return "".join(
+            f'<row r="{r}">' + "".join(
+                cell(n, r, v, 1 if bold and r == 1 else 2 if isinstance(v, float) else 0)
+                for n, v in enumerate(row)
+            ) + "</row>" for r, row in enumerate(every, 1)
+        )  # fmt: skip
+
+    wide = "".join(f'<col min="{n}" max="{n}" width="{w}" customWidth="1"/>'
+                   for n, (_, w) in enumerate(COLS, 1))  # fmt: skip
+    table = [[title for title, _ in COLS], *rows]
+    last = f"{chr(64 + len(COLS))}{len(table)}"
+    files = {
+        "[Content_Types].xml":
+            f'<Types xmlns="{kinds}/content-types"><Default Extension="rels" ContentType='
+            '"application/vnd.openxmlformats-package.relationships+xml"/>'
+            f'<Override PartName="/xl/workbook.xml" ContentType="{office}.sheet.main+xml"/>'
+            f'<Override PartName="/xl/styles.xml" ContentType="{office}.styles+xml"/>'
+            + "".join(f'<Override PartName="/xl/worksheets/sheet{n}.xml" ContentType='
+                      f'"{office}.worksheet+xml"/>' for n in (1, 2)) + "</Types>",
+        "_rels/.rels":
+            f'<Relationships xmlns="{kinds}/relationships"><Relationship Id="rId1" '
+            f'Type="{rel}/officeDocument" Target="xl/workbook.xml"/></Relationships>',
+        "xl/workbook.xml":
+            f'<workbook xmlns="{main}" xmlns:r="{rel}"><sheets>'
+            '<sheet name="Platser" sheetId="1" r:id="rId1"/>'
+            '<sheet name="Om listan" sheetId="2" r:id="rId2"/></sheets></workbook>',
+        "xl/_rels/workbook.xml.rels":
+            f'<Relationships xmlns="{kinds}/relationships">'
+            + "".join(f'<Relationship Id="rId{n}" Type="{rel}/worksheet" '
+                      f'Target="worksheets/sheet{n}.xml"/>' for n in (1, 2))
+            + f'<Relationship Id="rId3" Type="{rel}/styles" Target="styles.xml"/></Relationships>',
+        "xl/styles.xml":
+            f'<styleSheet xmlns="{main}"><numFmts count="1"><numFmt numFmtId="164" '
+            'formatCode="0.00000"/></numFmts><fonts count="2"><font><sz val="11"/>'
+            '<name val="Arial"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/>'
+            '<name val="Arial"/></font></fonts><fills count="3"><fill><patternFill '
+            'patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill>'
+            '<patternFill patternType="solid"><fgColor rgb="FF222222"/></patternFill></fill></fills>'  # noqa: E501
+            '<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>'  # noqa: E501
+            '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>'
+            '</cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" '
+            'xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" '
+            'applyFill="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" '
+            'applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" '
+            'xfId="0" builtinId="0"/></cellStyles></styleSheet>',
+        "xl/worksheets/sheet1.xml":
+            f'<worksheet xmlns="{main}"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" '
+            'topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>'
+            f'<cols>{wide}</cols><sheetData>{lines(table, True)}</sheetData>'
+            f'<autoFilter ref="A1:{last}"/></worksheet>',
+        "xl/worksheets/sheet2.xml":
+            f'<worksheet xmlns="{main}"><cols><col min="1" max="1" width="100" customWidth="1"/>'
+            f'</cols><sheetData>{lines([[n] for n in notes], False)}</sheetData></worksheet>',
+    }  # fmt: skip
+    path.parent.mkdir(parents=True, exist_ok=True)
+    new = path.with_name(f".{path.name}.del")
+    with zipfile.ZipFile(new, "w", zipfile.ZIP_DEFLATED) as zf:
+        for name, text in files.items():
+            zf.writestr(name, head + text)
+    new.replace(path)
