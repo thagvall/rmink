@@ -49,6 +49,7 @@ class Streets:
                         pts = [self.metres((tx + a / extent) / n, (ty + b / extent) / n)
                                for a, b in path]  # fmt: skip
                         lines.append((pts, props.get("name"), raised))
+        self._houses: list | None = None
         self.placed: dict[int, list] = defaultdict(list)  # points put on a stretch by snap
         self._net(lines)
 
@@ -262,6 +263,24 @@ class Streets:
         """The house nearest to ``p``, or the street alone. The map file has house numbers
         but not their streets: a number belongs to the street it stands at, and one on a
         corner, where that is not plain, is left out."""
+        houses = [(far, number, at) for number, at in self.houses()
+                  if (far := math.dist(at, p)) <= NEAR]  # fmt: skip
+        for _, number, at in sorted(houses):
+            name, far = self.street(at)
+            others = np.array([other != name for other in self.names])
+            rest = _nearest(at, self.named_a, self.named_b)[0][others]
+            if name and far <= CORNER * rest.min(initial=math.inf):
+                return f"{name} {number}"
+        name, far = self.street(p)
+        return name if far < 2 * NEAR else ""
+
+    def houses(self) -> list[tuple[str, tuple[float, float]]]:
+        """The house numbers in the area, and where they are."""
+        if self._houses is None:
+            self._houses = self._find_houses()
+        return self._houses
+
+    def _find_houses(self) -> list[tuple[str, tuple[float, float]]]:
         x0, y0, x1, y1 = self.area
         n, houses = 1 << ZOOM, []
         for tx in range(int(x0 * n), int(x1 * n) + 1):
@@ -271,16 +290,8 @@ class Streets:
                     if kind == 1 and (number := props.get("addr_housenumber")):
                         a, b = paths[0][0]
                         at = self.metres((tx + a / extent) / n, (ty + b / extent) / n)
-                        if (far := math.dist(at, p)) <= NEAR:
-                            houses.append((far, str(number), at))
-        for _, number, at in sorted(houses):
-            name, far = self.street(at)
-            others = np.array([other != name for other in self.names])
-            rest = _nearest(at, self.named_a, self.named_b)[0][others]
-            if name and far <= CORNER * rest.min(initial=math.inf):
-                return f"{name} {number}"
-        name, far = self.street(p)
-        return name if far < 2 * NEAR else ""
+                        houses.append((str(number), at))
+        return houses
 
     def along(self, way: np.ndarray, least: float = 45.0) -> list[str]:
         """The names of the streets a way runs along, in order. A footpath beside a

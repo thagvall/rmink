@@ -1068,7 +1068,7 @@ def karta_sverige(
 
 def _print_karta(r) -> None:
     from rmink.karta.build import minutes, say
-    from rmink.karta.places import LAYERS
+    from rmink.karta.places import layer
 
     if c := r.choice:
         typer.secho(f"Vald: väg {c['väg']}, {say(c['meter'])} via {', '.join(c['gator'])}",
@@ -1089,7 +1089,7 @@ def _print_karta(r) -> None:
         for f in m.get("närmast", ()):
             what = f"{f['platser']} platser" if f["platser"] else f["namn"]
             told = ", ".join(v for v in (say(f["meter"]), what, f["nära"]) if v)
-            typer.echo(f"   {LAYERS[f['lager']].name.lower()}: {told}")
+            typer.echo(f"   {layer(f['lager']).name.lower()}: {told}")
     for note in r.notes:
         typer.secho(f"  obs: {note}", fg="yellow")
     if r.sent:
@@ -1155,6 +1155,40 @@ def karta_svara(
     except (karta.KartaError, ValueError, _transport_error()) as e:
         typer.secho(f"fel: {e}", fg="red", err=True)
         raise typer.Exit(1) from e
+
+
+@karta_app.command("platser")
+def karta_platser(
+    mall: Annotated[
+        bool, typer.Option("--mall", help="Lägg en Excel-mall i mappen, om den inte finns")
+    ] = False,
+) -> None:
+    """Egna platser ur Excel: visa var arken ska ligga, vad som lästes och vad som är fel.
+
+    Alla .xlsx och .csv i mappen läses varje gång en karta görs eller får ett svar.
+    Innehållet stannar på datorn. RMINK_EGNA_PLATSER pekar ut en annan mapp.
+    """
+    from importlib.resources import files
+
+    from rmink.karta import own
+
+    where = own.folder()
+    if mall:
+        where.mkdir(parents=True, exist_ok=True)
+        path = where / own.TEMPLATE
+        if path.exists():
+            typer.echo(f"{path} finns redan och ändrades inte.")
+        else:
+            data = files("rmink.karta").joinpath("data", "egna-platser.xlsx").read_bytes()
+            path.write_bytes(data)
+            typer.echo(f"Mallen ligger i {path}")
+    sheets = own.load()
+    typer.echo(f"Mapp: {where}")
+    typer.echo(f"Filer: {', '.join(sheets.files) or 'inga'}")
+    for said in own.describe(sheets):
+        typer.echo(f"  {said}")
+    for said in sheets.wrong:
+        typer.secho(f"  obs: {said}", fg="yellow")
 
 
 @karta_app.command("lista")

@@ -13,7 +13,7 @@ from typer.testing import CliRunner
 
 from rmink import cli, transport
 from rmink.devices import get_device
-from rmink.karta import fetch, hand, places, read, sverige, theme, workflow
+from rmink.karta import fetch, hand, own, places, read, sverige, theme, workflow
 from rmink.karta.streets import Streets, length
 from rmink.karta.tiles import KartaError, Tiles, lonlat, world
 from rmink.model import Page, Stroke
@@ -128,8 +128,9 @@ def spot(px, py):
 
 
 @pytest.fixture(autouse=True)
-def no_register(monkeypatch):
-    """No test asks the authority for its shelters."""
+def no_register(monkeypatch, tmp_path):
+    """No test asks the authority for its shelters, or reads this computer's own sheets."""
+    monkeypatch.setenv(own.ENV, str(tmp_path / "egna"))
     monkeypatch.setenv(places.ENV, "http://127.0.0.1:9/skyddsrum")
 
 
@@ -709,7 +710,7 @@ def test_the_shelters_are_fetched_in_parts_and_laid_out(safe, register):
     assert kept["datum"] == "2026-12-18" and len(kept["skyddsrum"]) == 3
     assert "Gå närmare för att se skyddsrum" in text_of(safe, "Trygg", "karta")
     close = text_of(safe, "Trygg", "del/5")
-    assert "tillfälligt begränsat" in close and "MCF 2026-12-18" in close
+    assert "Tomt: stängt eller begränsat" in close and "MCF 2026-12-18" in close
     assert workflow.State.load("Trygg").theme == "trygghet"
 
 
@@ -730,6 +731,13 @@ def test_a_cross_gets_the_ways_to_the_nearest_shelters(safe):
     doc = pymupdf.open("pdf", pdf_of(safe, "Svar Trygg 01"))
     assert "skyddsrum" in doc[0].get_text() and "Nära 1 Otryggt" in doc[1].get_text()
     assert "120 platser" in doc[1].get_text()
+    # the first page shows the shelter it names, and the way there
+    first = doc[0].get_text()
+    assert "Triangeln är skyddsrummet" in first and "Från 1 till skyddsrum: Norra gatan" in first
+    assert first.count("70 m") == 2 and "Gå Norra gatan" in doc[1].get_text()
+    # and the next time too, though the way is no longer kept
+    draw(safe, "Trygg", "karta", cross((x + 60, y + 60)))
+    assert workflow.look(workflow.State.load("Trygg"), safe).sent
 
 
 def metre():
@@ -790,6 +798,228 @@ def test_places_in_the_map_file_are_found(tmp_path):
     assert laid.layers == ["apotek"]  # no shelters have been fetched
     (f,) = places.near(tiles, laid, spot(1000, 2000))
     assert f["lager"] == "apotek" and 100 < f["meter"] < 200
+
+
+# --- places of one's own, out of Excel ------------------------------------------------------
+
+
+def workbook(path, sheets, state="visible"):
+    """An Excel file with ``sheets``: {name: rows}; text is shared, numbers are numbers."""
+    import zipfile
+    from xml.sax.saxutils import escape
+
+    main = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
+    rel = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
+    shared, names, links = [], "", ""
+    path.parent.mkdir(exist_ok=True)
+    with zipfile.ZipFile(path, "w") as zf:
+        for n, (name, rows) in enumerate(sheets.items(), 1):
+            body = ""
+            for r, row in enumerate(rows, 1):
+                cells = ""
+                for c, v in enumerate(row):
+                    if v is None:
+                        continue
+                    if isinstance(v, str):
+                        shared.append(v)
+                        v, kind = len(shared) - 1, ' t="s"'
+                    else:
+                        kind = ""
+                    cells += f'<c r="{chr(65 + c)}{r}"{kind}><v>{v}</v></c>'
+                body += f'<row r="{r}">{cells}</row>' if cells else ""
+            zf.writestr(
+                f"xl/worksheets/sheet{n}.xml",
+                f'<worksheet xmlns="{main}"><sheetData>{body}</sheetData></worksheet>',
+            )
+            names += f'<sheet name="{name}" sheetId="{n}" state="{state}" r:id="rId{n}"/>'
+            links += f'<Relationship Id="rId{n}" Target="worksheets/sheet{n}.xml"/>'
+        zf.writestr(
+            "xl/workbook.xml",
+            f'<workbook xmlns="{main}" xmlns:r="{rel}"><sheets>{names}</sheets></workbook>',
+        )
+        zf.writestr("xl/_rels/workbook.xml.rels", f"<Relationships>{links}</Relationships>")
+        words = "".join(f"<si><r><t>{escape(t)}</t></r></si>" for t in shared)
+        zf.writestr("xl/sharedStrings.xml", f'<sst xmlns="{main}">{words}</sst>')
+
+
+def degrees(*at):
+    from rmink.karta.tiles import lonlat
+
+    lon, lat = lonlat(*spot(*at))
+    return float(lat), float(lon)
+
+
+@pytest.fixture
+def brunnar(tmp_path):
+    """Two wells: one closed and near, one open and farther away."""
+    near, far = degrees(1200, 1010), degrees(2500, 1010)
+    workbook(tmp_path / "egna" / "Brunnar.xlsx", {"Blad1": [
+        ["Kommunens brunnar"],
+        [],
+        ["Objekt", "Typ", "Latitud", "Longitud", "Status", "Kapacitet"],
+        ["Brunn 1", "Brunn", *near, "Stängd", None],
+        ["Brunn 2", "Brunn", *far, None, 40],
+    ]})  # fmt: skip
+    return tmp_path / "egna"
+
+
+def test_a_sheet_is_read_by_what_its_columns_are_called(brunnar):
+    sheets = own.load()
+    assert not sheets.wrong and [r.name for r in sheets.rows] == ["Brunn 1", "Brunn 2"]
+    assert [(r.open, r.room) for r in sheets.rows] == [(False, 0), (True, 40)]
+    assert sheets.rows[1].at == pytest.approx(spot(2500, 1010))
+    assert own.describe(sheets) == ["Brunn (R): 2"]  # B is the fire stations'
+
+
+def test_what_cannot_be_read_is_said_with_its_row(tmp_path):
+    egna = tmp_path / "egna"
+    workbook(egna / "Fel.xlsx", {"Blad1": [
+        ["Namn", "Lat", "Lon", "Adress", "Ort"],
+        ["Exempel: x", 1, 2],
+        ["a", 1.5, 2.5],
+        ["b", "hej", "18"],
+        ["c", None, None, "Storgatan 3"],
+        ["d", None, None, "Storgatan", "Staden"],
+        ["e"],
+        ["f", "59,3327", "18,0245"],
+    ]})  # fmt: skip
+    (egna / "gammal.xls").write_bytes(b"x")
+    (egna / "trasig.xlsx").write_bytes(b"x")
+    (egna / "~$Fel.xlsx").write_bytes(b"x")
+    workbook(egna / "tom.xlsx", {"Blad1": [["Hej"], ["x"]]})
+    sheets = own.load()
+    assert [(r.name, r.kind) for r in sheets.rows] == [("f", "Fel")]
+    said = "\n".join(sheets.wrong)
+    for text in ("rad 3: koordinaterna ligger inte i Sverige", "rad 4: koordinaterna är inte tal",
+                 "rad 5: orten saknas", "rad 6: adressen", "rad 7: koordinater eller adress saknas",
+                 "gammal.xls: spara", "trasig.xlsx: gick inte", "tom.xlsx: hittar"):  # fmt: skip
+        assert text in said, text
+    assert len(sheets.wrong) == 8
+
+
+def test_coordinates_are_taken_however_they_are_written(tmp_path):
+    egna = tmp_path / "egna"
+    egna.mkdir()
+    (egna / "a.csv").write_text("Namn;N;E\na;6580822;674032\nb;674 032;6 580 822\n", "cp1252")
+    (egna / "b.csv").write_text("Objekt,Koordinater (WGS84)\nc,\"59.330231, 18.059190\"\n"
+                                'd,"59,330231 18,059190"\n', "utf-8")  # fmt: skip
+    sheets = own.load()
+    assert not sheets.wrong and [r.name for r in sheets.rows] == ["a", "b", "c", "d"]
+    for r in sheets.rows:  # checked against PROJ
+        assert r.at == pytest.approx(world(18.0591897, 59.3302312), abs=2e-9)
+
+
+def test_kinds_rmink_knows_join_the_public_ones_and_the_rest_get_a_letter():
+    row = lambda kind, sign="": own.Row("", "", kind, (0, 0), sign=sign)  # noqa: E731
+    keys = own.layer_keys([row("Skyddsrum"), row("matbutik"), row("Brunn"), row("brunn"),
+                           row("Reservkraft"), row("Trygghetspunkt", "R")])  # fmt: skip
+    assert keys["skyddsrum"] == "skyddsrum" and keys["matbutik"] == "mat"
+    signs = {places.layer(k).name: places.layer(k).sign for k in keys.values()}
+    assert signs["Trygghetspunkt"] == "R"  # the one asked for
+    assert len({s for n, s in signs.items() if n != "Skyddsrum"}) == 4
+
+
+def test_an_address_is_found_in_the_map_file_alone(tmp_path):
+    def points(name, items, keys):
+        layer, values = part(1, name) + number(15, 2) + number(5, 4096), []
+        for at, about in items:
+            tags = b""
+            for k, v in about.items():
+                tags += varint(keys.index(k)) + varint(len(values))
+                values.append(v)
+            point = b"".join(varint(v) for v in (9, zigzag(at[0]), zigzag(at[1])))
+            layer += part(2, part(2, tags) + number(3, 1) + part(4, point))
+        layer += b"".join(part(3, k.encode()) for k in keys)
+        return part(3, layer + b"".join(part(4, part(1, v.encode())) for v in values))
+
+    houses = points(b"buildings", [((1500, 1080), {"addr_housenumber": "5"}),
+                                   ((1500, 3080), {"addr_housenumber": "5"})],
+                    ["addr_housenumber"])  # fmt: skip
+    town = points(b"places", [((2000, 2000), {"name": "Staden"})], ["name"])
+    data = gzip.compress(tile(STREETS) + houses + town)
+    wx, wy = world(LON, LAT)
+    tid = hilbert(15, int(wx * 2**15), int(wy * 2**15))
+    fetch._write(tmp_path / "p.pmtiles", [(tid, 1, len(data), 0)], data, (17, 59, 19, 60), [15], 1)
+    (tmp_path / "egna").mkdir()
+    (tmp_path / "egna" / "Lokaler.csv").write_text(
+        "Namn;Adress;Ort\na;Södra gatan 5;Staden\nb;Södra gatan 9;123 45 Staden\n"
+        "c;Norra gatan 5, Staden;\nd;Norra gatan 5;Byn\n", "utf-8")  # fmt: skip
+    area = (*spot(0, 0), *spot(4095, 4095))
+    laid, lost = own.lay(own.load(), Tiles(tmp_path / "p.pmtiles"), area)
+    assert [p.name for p in laid] == ["a", "c"]
+    assert (laid[0].x, laid[0].y) == pytest.approx(spot(1500, 3080), abs=1e-9)
+    assert len(lost) == 2 and "i Byn" in lost[0] and "Södra gatan 9" in lost[1]
+
+
+def test_ones_own_places_are_laid_out_and_found_near(home, brunnar, mapfile, tmp_path):
+    said = []
+    made = workflow.new("Egen", mapfile, tmp_path / "e.rmdoc", centre=(LON, LAT), radius_km=1.0,
+                        tell=said.append)  # fmt: skip
+    workflow.send(made, "Egen", home)
+    assert said == ["2 av 2 egna platser ligger på kartan."]
+    page = text_of(home, "Egen", "karta")
+    assert "Brunn" in page and "Tomt: stängt" in page
+    x, y = on_page(info_of(home, "Egen", "karta"), spot(1050, 1000))
+    draw(home, "Egen", "karta", cross((x, y)))
+    r = workflow.look(workflow.State.load("Egen"), home)
+    (f,) = r.records[0]["närmast"]
+    assert f["namn"] == "Brunn 2" and f["egen"] and f["platser"] == 40  # the near one is closed
+    first = pymupdf.open("pdf", pdf_of(home, "Svar Egen 01"))[0].get_text()
+    assert "Från 1 till brunn: Norra gatan" in first
+
+
+def test_a_map_from_before_the_sheet_answers_with_it(home, brunnar):
+    x, y = on_page(info_of(home, "Staden", "karta"), spot(1050, 1000))
+    draw(home, "Staden", "karta", cross((x, y)))
+    r = workflow.look(workflow.State.load("Staden"), home)
+    assert [f["namn"] for f in r.records[0]["närmast"]] == ["Brunn 2"]
+
+
+def test_ones_own_places_are_not_in_the_picture_that_is_sent_away(home, brunnar, mapfile,
+                                                                  tmp_path):  # fmt: skip
+    import io
+
+    from PIL import Image
+
+    made = workflow.new("Egen", mapfile, tmp_path / "e.rmdoc", centre=(LON, LAT), radius_km=1.0)
+    workflow.send(made, "Egen", home)
+    info = info_of(home, "Egen", "karta")
+    p = on_page(info, spot(2000, 2000))
+    draw(home, "Egen", "karta", cross(p))
+    reading = read.read(workflow._get(home, "Egen"), DEVICE)
+    page = reading.pages[0]
+    png = read.picture(reading, page, {"s1": page.marks[0]})
+    shot = np.array(Image.open(io.BytesIO(png)).convert("L"))
+    k = 150 / 72
+    x0, y0, x1, y1 = (int(v * k) for v in info["box"])
+    over = shot[y0:y1, x0:x1].copy()
+    assert over.min() < 100  # the cross is there
+    cx, cy = int(p[0] * k) - x0, int(p[1] * k) - y0
+    over[cy - 30 : cy + 30, cx - 30 : cx + 30] = 255
+    assert over.min() == 255  # and nothing else: no map, no wells
+    assert shot[y1 + 4 : y1 + int(44 * k), x0:x1].min() == 255  # nor what they are called
+
+
+def test_ones_own_places_do_not_leave_through_the_tools(home, brunnar, monkeypatch):
+    pytest.importorskip("mcp")
+    from rmink import mcp_server
+
+    x, y = on_page(info_of(home, "Staden", "karta"), spot(1050, 1000))
+    draw(home, "Staden", "karta", cross((x, y)))
+    monkeypatch.setattr(workflow, "way", lambda via: home)
+    said = mcp_server.answer_karta(texts={}, name="Staden")
+    assert said["sent_as"] and "Brunn" not in json.dumps(said, ensure_ascii=False)
+
+
+def test_the_template_is_put_in_the_folder_and_holds_nothing(tmp_path):
+    r = CliRunner().invoke(cli.app, ["karta", "platser", "--mall"])
+    assert r.exit_code == 0 and "Egna platser.xlsx" in r.output, r.output
+    sheets = own.load()
+    assert sheets.files == ["Egna platser.xlsx"] and not sheets.rows and not sheets.wrong
+    (tmp_path / "egna" / own.TEMPLATE).write_bytes(b"min egen")
+    r = CliRunner().invoke(cli.app, ["karta", "platser", "--mall"])
+    assert "ändrades inte" in r.output
+    assert (tmp_path / "egna" / own.TEMPLATE).read_bytes() == b"min egen"
 
 
 # --- Sweden, and maps fetched from the net ---------------------------------------------------

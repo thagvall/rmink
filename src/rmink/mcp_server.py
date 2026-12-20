@@ -1125,6 +1125,10 @@ def answer_karta(
     from rmink.karta import workflow as karta
 
     r = karta.look(karta.State.load(name), karta.way(via), texts=texts or {})
+    # what is in someone's own sheets is for the tablet, and does not leave the computer here
+    records = [
+        m | {"närmast": [f for f in m.get("närmast", ()) if not f.get("egen")]} for m in r.records
+    ]
     return {
         "sent_as": r.sent,
         "svar": [
@@ -1136,7 +1140,7 @@ def answer_karta(
             }
             for a in r.answers
         ],
-        "utmärkt": r.records,
+        "utmärkt": records,
         "val": r.choice,
         "obs": r.notes,
     }

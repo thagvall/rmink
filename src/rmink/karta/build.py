@@ -17,7 +17,7 @@ import pymupdf
 
 from rmink.devices import DeviceProfile
 from rmink.karta.draw import BLACK, GREY, Map, sign
-from rmink.karta.places import LAYERS, OWNER, SHELTER, Place, Places
+from rmink.karta.places import OWNER, SHELTER, Place, Places, layer
 from rmink.karta.theme import SHAPES, Theme, load
 from rmink.karta.tiles import EARTH, KartaError, Tiles, world
 from rmink.pages import TOP, WHITE, Pages, Tab, W
@@ -134,27 +134,32 @@ def _open(d: Pages, tiles: Tiles, area, level: int, keep=(), places=None) -> tup
     return box
 
 
-def _laid(d: Pages, y: float, places: Places, level: int, right: float) -> None:
-    """What the places laid out on the map are, on one or two rows under it."""
-    x = d.x0
-    shown = [name for name in places.layers if LAYERS[name].level <= level]
-    for name in shown:
-        text = LAYERS[name].name
+def _laid(d: Pages, y: float, places: Places, area, level: int, right: float) -> None:
+    """What the places laid out on this page are, on two rows under the map."""
+    here = {p.layer for p in places.within(area, level)}
+    closed = any(not p.open for p in places.within(area, level))
+    items = [(Place(name, 0, 0), layer(name).name) for name in places.layers if name in here]
+    if closed:
+        items.append((Place(SHELTER, 0, 0, open=False), "Tomt: stängt eller begränsat"))
+    inside = {p.layer for p in places.within(area, 2)}
+    late = [layer(n).name.lower() for n in places.layers if n in inside - here]
+    x, last = d.x0, y if late else y + 12
+    for n, (place, text) in enumerate(items):
         wide = 13 + W(text, 8) + 10
-        if x + wide > right:
+        if x + wide > right - (0 if y < last else 30):
+            if y >= last:
+                d.text(x, y, f"+{len(items) - n} till", 8, color=GREY)
+                break
             x, y = d.x0, y + 12
-        sign(d.page, Place(name, 0, 0), x + 4.5, y - 2.8, 4.0)
+        sign(d.page, place, x + 4.5, y - 2.8, 4.0)
         d.text(x + 12, y, text, 8)
         x += wide
-    late = [LAYERS[n].name.lower() for n in places.layers if n not in shown]
     if late:
         said = late[0] if len(late) == 1 else f"{', '.join(late[:-1])} och {late[-1]}"
-        d.text(d.x0, y + 12, f"Gå närmare för att se {said}.", 8, color=GREY, width=right - d.x0)
-    elif SHELTER in shown:
-        if x + 130 > right:
-            x, y = d.x0, y + 12
-        sign(d.page, Place(SHELTER, 0, 0, open=False), x + 4.5, y - 2.8, 4.0)
-        d.text(x + 12, y, "tillfälligt begränsat", 8)
+        d.text(d.x0, last + (12 if items else 0), f"Gå närmare för att se {said}.", 8, color=GREY,
+               width=right - d.x0)  # fmt: skip
+    elif not items:
+        d.text(d.x0, y, "Inga utlagda platser på den här delen.", 8, color=GREY)
 
 
 def _width(area) -> float:
@@ -221,7 +226,7 @@ def build_map(
         if locator:
             _locator(d, d.x1, box[3] + 4, *locator)
         if places.layers:
-            _laid(d, box[3] + 27, places, level, d.x1 - 56 if locator else d.x1)
+            _laid(d, box[3] + 27, places, area, level, d.x1 - 56 if locator else d.x1)
         _legend(d, box[3] + (56 if level == 1 else 46), theme)
         d.end(f"{CREDIT} {places.credit}".strip() if level else CREDIT)
         shown[str(d.index[ref.key])] = {
@@ -242,7 +247,14 @@ def build_map(
     d.finish_links()
     doc.set_toc([[r.level, plain(r.title), n + 1] for n, r in enumerate(refs) if r.level])
     return _carry(
-        doc, {"kind": "karta", "name": name, "pages": shown, "tema": dataclasses.asdict(theme)}
+        doc,
+        {
+            "kind": "karta",
+            "name": name,
+            "pages": shown,
+            "tema": dataclasses.asdict(theme),
+            "egna": places.own,
+        },
     )
 
 
@@ -284,6 +296,8 @@ def _help(d: Pages, ref, theme: Theme, places: Places) -> None:
         y += 26
         d.text(d.x0, y, "Utlagt på kartan", 12, bold=True)
         lines = ["Sätt ett kryss eller en ring, så får du det närmaste av varje slag."]
+        if places.own:
+            lines.append("En del av platserna kommer från din egen lista.")
         if SHELTER in places.layers:
             lines += ["Siffran vid ett skyddsrum är antalet platser. Ett tomt märke är begränsat.",
                       "Skyddsrummen är låsta i fredstid, och uppgifterna kan ha ändrats.",
@@ -367,11 +381,19 @@ def build_answers(tiles: Tiles, title: str, answers: list[dict], records: list[d
         y = TOP + 8
         if not n:
             y = _overview(d, tiles, records) + 20
+        way = any(f["lager"] == SHELTER for r in around_it if (f := _goal(r)))
         d.bar("Utmärkt på kartan", f"{new} {'ny' if new == 1 else 'nya'} av {len(records)}. "
-              "Svart nummer är nytt sedan sist.")  # fmt: skip
+              "Svart nummer är nytt sedan sist."
+              + (" Triangeln är skyddsrummet." if way else ""))  # fmt: skip
         for r in part:
             _record(d, y, r)
             y += LIST
+        y += 12
+        for r in around_it if n == len(lists) - 1 else ():  # how to walk there, if it fits
+            if y < d.bottom - 4 and (f := _goal(r)) and f.get("gator"):
+                ends = f"Från {r['nr']} till {layer(f['lager']).one}: "
+                d.text(d.x0, y, ends + " - ".join(f["gator"]), 9, width=d.x1 - d.x0)
+                y += 13
         d.end(f"{CREDIT} {credit}".strip())
     for ref, r in zip(refs[len(answers) + len(lists) :], around_it, strict=True):
         d.start(ref)
@@ -394,9 +416,13 @@ def _number(d: Pages, x: float, y: float, r: dict) -> None:
 
 
 def _overview(d: Pages, tiles: Tiles, records: list[dict]) -> float:
-    """The map round all the symbols; returns where it ends."""
+    """The map round all the symbols, with the shelter nearest each and the way there from
+    the new ones; returns where it ends."""
+    shelters = [(r, f) for r in records if (f := _goal(r))]
     pts = [world(r["lon"], r["lat"]) for r in records]
     pts += [world(*r["från"]) for r in records if "från" in r]
+    pts += [world(f["lon"], f["lat"]) for _, f in shelters]
+    pts += [p for _, f in shelters for p in f.get("punkter", ())]
     xs, ys = [p[0] for p in pts], [p[1] for p in pts]
     cx, cy = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
     metre = 1e-6 / _width((cx, cy, cx + 1e-6, cy))
@@ -409,6 +435,19 @@ def _overview(d: Pages, tiles: Tiles, records: list[dict]) -> float:
         return box[0] + (p[0] - area[0]) * k, box[1] + (p[1] - area[1]) * k
 
     taken: list[tuple[float, float]] = []
+    for r, f in shelters:
+        if f.get("punkter"):
+            _walk(d, at, at(world(r["lon"], r["lat"])), f, width=2.4)
+    for r, f in shelters:
+        x, y = at(world(f["lon"], f["lat"]))
+        if (x, y) in taken:
+            continue
+        taken.append((x, y))
+        sign(d.page, Place(f["lager"], 0, 0), x, y, 5.5)
+        if f.get("punkter"):
+            down = y > at(world(r["lon"], r["lat"]))[1]
+            flag = _flag(d, box, x, y + (15 if down else -15), say(f["meter"]), 9, dark=True)
+            taken.append(((flag[0] + flag[2]) / 2, (flag[1] + flag[3]) / 2))
     for r in records:
         x, y = at(world(r["lon"], r["lat"]))
         if "från" in r:
@@ -450,23 +489,40 @@ def _record(d: Pages, y: float, r: dict) -> None:
     d.text(d.x0 + 44, y + 7, said, 10, bold=True, width=122)
     means = [r.get("betyder", "")] + ([f"{say(r['meter'])} bort"] if "meter" in r else [])
     d.text(d.x0 + 44, y + 16, ", ".join(v for v in means if v), 8, color=GREY, width=122)
-    shelter = next((f for f in r.get("närmast", ()) if f["lager"] == SHELTER), None)
+    shelter = _goal(r)
     d.text(d.x0 + 172, y + (7 if shelter else 11), r["nära"], 10, width=d.x1 - d.x0 - 172 - 56)
     if shelter:
-        d.text(d.x0 + 172, y + 16, _sheltered(shelter), 8, color=GREY, width=d.x1 - d.x0 - 228)
+        d.text(d.x0 + 172, y + 16, _told(shelter), 8, color=GREY, width=d.x1 - d.x0 - 228)
     d.text(d.x1, y + 11, r.get("grad", ""), 10, bold=True, align="right")
     d.page.draw_line((d.x0, y + LIST - 2), (d.x1, y + LIST - 2), color=LIGHT, width=0.5)
 
 
-def _sheltered(f: dict) -> str:
-    """The nearest shelter in a few words."""
-    return f"skyddsrum {say(f['meter'])}" + (f", {f['platser']} platser" if f["platser"] else "")
+def _told(f: dict) -> str:
+    """The place in a few words."""
+    room = f", {f['platser']} platser" if f["platser"] else ""
+    return f"{layer(f['lager']).one} {say(f['meter'])}{room}"
+
+
+def _goal(r: dict) -> dict | None:
+    """What a symbol's way goes to: the nearest shelter, or the nearest place of one's own."""
+    found = r.get("närmast", ())
+    return next((f for f in found if f["lager"] == SHELTER),
+                next((f for f in found if layer(f["lager"]).own), None))  # fmt: skip
+
+
+def _walk(d: Pages, at, here, f: dict, dash=None, width=3.0) -> None:
+    """The way from ``here`` to a place: along the streets, and dotted to and from them."""
+    way = [at(p) for p in f["punkter"]]
+    for a, b in ((here, way[0]), (way[-1], at(world(f["lon"], f["lat"])))):
+        if math.dist(a, b) > 4:
+            _trace(d, [a, b], "[1.5 2.5] 0", 1.6)
+    _trace(d, way, dash, width)
 
 
 def _near(d: Pages, tiles: Tiles, r: dict) -> None:
     """The ways from a symbol to the nearest shelters, and how far the rest is."""
     found = r["närmast"]
-    ways = [f for f in found if f["lager"] == SHELTER] or found[:1]
+    ways = [f for f in found if f["lager"] == SHELTER] or [_goal(r) or found[0]]
     here = world(r["lon"], r["lat"])
     pts = np.array([here, *(p for f in ways for p in f["punkter"])])
     (x0, y0), (x1, y1) = pts.min(0), pts.max(0)
@@ -482,7 +538,7 @@ def _near(d: Pages, tiles: Tiles, r: dict) -> None:
 
     d.bar(d.ref.title, f"Nära {r['nära']}" if r.get("nära") else "Vägen dit, till fots")
     for f, dash in reversed(list(zip(ways, DASHES, strict=False))):
-        _trace(d, [at(p) for p in f["punkter"]], dash)
+        _walk(d, at, at(here), f, dash)
     for f in ways:
         x, y = at(world(f["lon"], f["lat"]))
         sign(d.page, Place(f["lager"], 0, 0), x, y, 6.0)
@@ -490,11 +546,13 @@ def _near(d: Pages, tiles: Tiles, r: dict) -> None:
     _number(d, *at(here), r)
     _scale(d, box, _width(area))
     y = box[3] + 36
-    row = min(22.0, (d.bottom - y) / len(found))
+    most = int((d.bottom - y) / 11.5) + 1
+    left, found = found[most - 1 :] if len(found) > most else [], found[: most - bool(found[most:])]
+    row = min(22.0, (d.bottom - y) / (len(found) + bool(left)))
     for f in found:
         place, dash = Place(f["lager"], 0, 0), None
         sign(d.page, place, d.x0 + 6, y - 3.5, 4.8)
-        name = LAYERS[f["lager"]].name
+        name = layer(f["lager"]).name
         d.text(d.x0 + 18, y, name, 10, bold=True, width=70)
         if f in ways and len(ways) > 1:
             dash = DASHES[ways.index(f)]
@@ -502,9 +560,16 @@ def _near(d: Pages, tiles: Tiles, r: dict) -> None:
         d.text(d.x0 + 120, y, say(f["meter"]), 11, bold=True)
         d.text(d.x0 + 165, y, minutes(f["meter"]), 8.5, color=GREY)
         room = f"{f['platser']} platser" if f["platser"] else f["namn"]
+        if f["namn"] and f.get("egen") and f["platser"]:
+            room = f"{f['namn']}, {room}"
         said = ", ".join(v for v in (room, f["nära"]) if v)
         d.text(d.x0 + 232, y, said, 9, width=d.x1 - d.x0 - 232)
+        if f.get("gator") and row > 18:
+            d.text(d.x0 + 18, y + 9, "Gå " + " - ".join(f["gator"]), 8, color=GREY,
+                   width=d.x1 - d.x0 - 18)  # fmt: skip
         y += row
+    if left:
+        d.text(d.x0 + 18, y, f"Och {len(left)} slag till, se terminalfönstret.", 8.5, color=GREY)
 
 
 def _level(area) -> int:
@@ -562,7 +627,7 @@ def _answer(d: Pages, tiles: Tiles, a: dict) -> dict:
     close = [(n, f) for n, f in zip(a["namn"], a.get("närmast", ()), strict=False) if f]
     if close:
         sign(d.page, Place(SHELTER, 0, 0), d.x0 + 6, y - 9.5, 4.8)
-        said = "; ".join(f"{n}: {_sheltered(f).removeprefix('skyddsrum ')}" for n, f in close)
+        said = "; ".join(f"{n}: {_told(f).removeprefix('skyddsrum ')}" for n, f in close)
         d.text(d.x0 + 44, y - 6, f"Skyddsrum närmast {said}", 9, width=d.x1 - d.x0 - 44)
         y += 12
     if len(ways) > 1:

@@ -42,6 +42,7 @@ class Layer:
     sign: str  # the letter in its mark; none is the shelters' triangle
     kinds: tuple[str, ...]  # in the map file
     level: int  # the first level it is drawn on: 0 the whole map, 1 a ninth, 2 close by
+    own: bool = False  # from a sheet of one's own
 
 
 LAYERS = {
@@ -55,6 +56,22 @@ LAYERS = {
 }
 
 
+OWN = "egen"
+
+
+def own_layer(name: str, sign: str) -> str:
+    """The key of a layer from a sheet: all there is to know about it, so that it can be
+    drawn from what an answer has kept."""
+    return f"{OWN}:{sign}:{name}"
+
+
+def layer(key: str) -> Layer:
+    if key.startswith(f"{OWN}:"):
+        _, sign, name = key.split(":", 2)
+        return Layer(name, name.lower(), sign, (), 0, own=True)
+    return LAYERS[key]
+
+
 @dataclass
 class Place:
     layer: str
@@ -63,6 +80,7 @@ class Place:
     name: str = ""
     room: int = 0  # how many a shelter is for
     open: bool = True
+    own: bool = False  # from a sheet of one's own
 
 
 @dataclass
@@ -75,8 +93,12 @@ class Places:
 
     def within(self, area, level: int) -> list[Place]:
         x0, y0, x1, y1 = area
-        return [p for p in self.every if LAYERS[p.layer].level <= level
+        return [p for p in self.every if layer(p.layer).level <= level
                 and x0 <= p.x <= x1 and y0 <= p.y <= y1]  # fmt: skip
+
+    @property
+    def own(self) -> bool:
+        return any(p.own for p in self.every)
 
     @property
     def credit(self) -> str:
@@ -174,8 +196,11 @@ def fetch_shelters(area, output: Path) -> int:
     return len(items)
 
 
-def collect(tiles: Tiles, area, layers: list[str], shelters: Path | None = None) -> Places:
-    """Everything to lay out on the ground of a map."""
+def collect(
+    tiles: Tiles, area, layers: list[str], shelters: Path | None = None, own: list[Place] = ()
+) -> Places:
+    """Everything to lay out on the ground of a map. Places of one's own (``own``) are
+    there whatever the theme, right after the shelters."""
     out = Places(list(layers), from_map(tiles, area, layers))
     if SHELTER in layers and shelters and Path(shelters).is_file():
         kept = json.loads(Path(shelters).read_text("utf-8"))
@@ -186,6 +211,13 @@ def collect(tiles: Tiles, area, layers: list[str], shelters: Path | None = None)
                                    not s["begränsat"]))  # fmt: skip
     if not out.date:
         out.layers = [name for name in out.layers if name != SHELTER]
+    out.every += own
+    mine = {p.layer for p in own}
+    out.layers = [
+        *([SHELTER] if SHELTER in mine or SHELTER in out.layers else []),
+        *sorted(k for k in mine if layer(k).own),
+        *[k for k in LAYERS if k != SHELTER and (k in out.layers or k in mine)],
+    ]
     return out
 
 
@@ -215,9 +247,11 @@ def near(tiles: Tiles, places: Places, at, shelters: int = 2) -> list[dict]:
         for i, way in st.nearest(here, spots, shelters if name == SHELTER else 1):
             p = some[i]
             out.append({
-                "lager": name, "namn": p.name, "platser": p.room, "meter": length(way),
+                "lager": name, "egen": p.own, "namn": p.name, "platser": p.room,
+                "meter": length(way),
                 "nära": st.address(spots[i]), "lat": round(lonlat(p.x, p.y)[1], 6),
                 "lon": round(float(lonlat(p.x, p.y)[0]), 6),
                 "punkter": [st.world(*q) for q in way],
+                "gator": st.along(way) if name in (SHELTER, next(iter(tried))) else [],
             })  # fmt: skip
     return out

@@ -28,7 +28,7 @@ from pathlib import Path
 from rmink import transport
 from rmink.devices import DeviceProfile, config_dir, get_device
 from rmink.drawing.workflow import RMINK_FOLDER, make_folders, safe_name
-from rmink.karta import hand, places, sverige
+from rmink.karta import hand, own, places, sverige
 from rmink.karta import theme as themes
 from rmink.karta.build import around, build_answers, build_map
 from rmink.karta.fetch import NoNet, covering, extract, world_map
@@ -198,15 +198,35 @@ def _lay(state: State, tiles: Tiles, area, theme: themes.Theme, tell) -> places.
             old = state.shelters.is_file()
             tell(f"{e} " + ("De som hämtades förut används." if old else
                             "Kartan görs utan skyddsrum."))  # fmt: skip
-    return places.collect(tiles, area, theme.lager, state.shelters)
+    sheets = own.load()
+    mine, lost = own.lay(sheets, tiles, area, _town(tiles, area) if sheets.rows else ())
+    if sheets.rows:
+        tell(f"{len(mine)} av {len(sheets.rows)} egna platser ligger på kartan.")
+    for said in [*sheets.wrong[:5], *lost[:5]]:
+        tell(f"  obs: {said}")
+    if len(sheets.wrong) > 5 or len(lost) > 5:
+        tell("  Fler rader att rätta: kör `rmink karta platser`.")
+    return places.collect(tiles, area, theme.lager, state.shelters, mine)
+
+
+def _town(tiles: Tiles, area) -> list[str]:
+    """The town the area lies in, when the map of Sweden is here to ask."""
+    overview = _data() / "sverige.pmtiles"
+    middle = lonlat((area[0] + area[2]) / 2, (area[1] + area[3]) / 2)
+    try:
+        return [sverige.nearest_town(Tiles(overview), *middle, reach=12_000)]
+    except (OSError, KartaError):
+        return []
 
 
 def _nearby(state: State, tiles: Tiles, at, theme: themes.Theme) -> tuple[list[dict], str]:
     """What is near a place (0 to 1), and who says so."""
-    if not theme.lager:
-        return [], ""
     lon, lat = lonlat(*at)
-    laid = places.collect(tiles, around(lon, lat, places.REACH / 1000), theme.lager, state.shelters)
+    area, sheets = around(lon, lat, places.REACH / 1000), own.load()
+    if not (theme.lager or sheets.rows):
+        return [], ""
+    mine, _ = own.lay(sheets, tiles, area, _town(tiles, area) if sheets.rows else ())
+    laid = places.collect(tiles, area, theme.lager, state.shelters, mine)
     try:
         return places.near(tiles, laid, at), laid.credit
     except KartaError:  # no streets there

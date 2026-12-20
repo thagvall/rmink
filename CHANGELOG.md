@@ -5,6 +5,8 @@
 - Karta: `rmink karta ny` gör en karta att rita på av en PMTiles-fil med OpenStreetMap-data, och `rmink karta svara` läser det som ritats sedan sist och lägger svaret på plattan. Ett rakt streck ger fågelvägen och två vägar längs gatorna, en ritad väg sin längd, och kryss, ringar och pilar blir numrerade poster med närmaste adress på en samlad karta. En ring runt ett förslag är ett val. `--vakta` fortsätter titta och klarar att plattan somnar. Handstilen läses av Claude när `ANTHROPIC_API_KEY` är satt; annars heter punkterna A och B. Ett tema (`--tema`) är en TOML-fil som säger vad symboler, grader och koder betyder; `allman` och `trygghet` följer med. Kartor och svar ligger i `rmink/Karta`. MCP-verktygen är `read_karta` och `answer_karta`. Se `docs/karta.md`.
 - Karta över Sverige: `rmink karta sverige` gör en karta över hela landet att bläddra ned i, till sidor som är cirka 60 km breda. En ring på den hämtar en detaljkarta på 4 x 4 km från Protomaps världskarta och lägger den på plattan. Det hämtade ligger kvar på datorn.
 - Karta: temat `trygghet` lägger ut skyddsrum (från Myndigheten för civilt försvar), sjukvård, apotek, mat, vatten, polis och brandstationer. Ett kryss får vägen till de två närmaste skyddsrummen och avståndet till resten. Teman väljer med `lager`.
+- Karta: egna platser ur Excel- och CSV-filer i en mapp, med koordinater (grader eller SWEREF 99 TM) eller adress. `rmink karta platser --mall` ger en mall. Innehållet stannar på datorn.
+- Karta: första sidan i svaret visar det närmaste skyddsrummet och vägen dit.
 
 ## 2.31.1 — 2026-12-10
 

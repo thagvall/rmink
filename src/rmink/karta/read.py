@@ -69,6 +69,7 @@ class Reading:
     pages: list[MapPage]  # those with ink on them
     pdf: bytes
     theme: Theme
+    own: bool = False  # there are places from one's own sheets on it
 
     @property
     def print(self) -> str:
@@ -211,7 +212,7 @@ def read(data: bytes, device: DeviceProfile) -> Reading:
                              strokes, info.get("tags", []), info))  # fmt: skip
     # a map made before there were themes has the one they all had
     theme = parse(carried["tema"]) if "tema" in carried else load()
-    return Reading(carried["kind"], carried["name"], pages, pdf, theme)
+    return Reading(carried["kind"], carried["name"], pages, pdf, theme, bool(carried.get("egna")))
 
 
 def chosen(page: MapPage) -> int | None:
@@ -282,10 +283,15 @@ def same_place(page: MapPage, mark: Mark, r: dict) -> bool:
 
 
 def picture(reading: Reading, page: MapPage, ids: dict[str, Mark], dpi: int = 150) -> bytes:
-    """The page with its ink, and a red name at each symbol in ``ids``, as a PNG."""
+    """The page with its ink, and a red name at each symbol in ``ids``, as a PNG. It may be
+    sent away to be read, so places from one's own sheets are covered, and the map with them."""
     doc = pymupdf.open("pdf", reading.pdf)
     p = doc[page.number]
     shape = p.new_shape()
+    if reading.own:
+        x0, y0, x1, y1 = page.box
+        shape.draw_rect(pymupdf.Rect(x0 - 1, y0 - 1, x1 + 1, y1 + 45))  # and what they are called
+        shape.finish(color=None, fill=(1, 1, 1))
     for s in page.strokes:
         if len(s) > 1:
             shape.draw_polyline([pymupdf.Point(*q) for q in s.tolist()])

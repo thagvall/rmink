@@ -6,7 +6,8 @@ import math
 
 import pymupdf
 
-from rmink.karta.places import LAYERS, Place
+from rmink.karta.places import Place
+from rmink.karta.places import layer as layer_of
 from rmink.karta.tiles import Tiles
 from rmink.pages import DARK, WHITE, W
 from rmink.workbook.build import plain
@@ -91,13 +92,15 @@ def _thin(paths: list, areas: bool) -> list:
 
 def sign(c, place: Place, x: float, y: float, size: float = 4.2) -> None:
     """The mark of a place: a triangle for a shelter (hollow when it is limited for now),
-    a letter in a black square for the rest. None looks like what a pen draws."""
-    letter = LAYERS[place.layer].sign
+    a letter in a black square for the rest, white when closed. None looks like what a pen
+    draws."""
+    letter = layer_of(place.layer).sign
     if letter:
-        c.draw_rect((x - size, y - size, x + size, y + size), color=WHITE, fill=BLACK, width=0.8)
+        c.draw_rect((x - size, y - size, x + size, y + size), color=WHITE if place.open else BLACK,
+                    fill=BLACK if place.open else WHITE, width=0.8)  # fmt: skip
         big = size * 1.75
         at = (x - W(letter, big, True) / 2, y + big * 0.36)
-        c.insert_text(at, letter, big, "hebo", WHITE)
+        c.insert_text(at, letter, big, "hebo", WHITE if place.open else BLACK)
         return
     corners = [(x, y - size), (x + size, y + size * 0.8), (x - size, y + size * 0.8)]
     c.draw_polyline([*corners, corners[0], corners[1]], color=WHITE, width=2.6)
@@ -236,10 +239,11 @@ class Map:
                 else:
                     self._name(x, y, name, (9.5, 10.5, 12)[level], bold=True, color=DARK)
         for p, x, y in marks:
-            text = str(p.room) if p.room else p.name
-            if text and level and (p.room == 0 or level == 2):
-                self._name(x + 7, y + 2.3, text, 6.5 if p.room == 0 else 6.0, align="left")
-        shown = {kind for name in self.layers for kind in LAYERS[name].kinds}
+            number = p.room and not layer_of(p.layer).sign
+            text = str(p.room) if number else p.name
+            if text and level and (not number or level == 2):
+                self._name(x + 7, y + 2.3, text, 6.0 if number else 6.5, align="left")
+        shown = {kind for name in self.layers for kind in layer_of(name).kinds}
         for what, name, (x, y) in known:
             if name in seen or what in shown:
                 continue
@@ -253,16 +257,22 @@ class Map:
                 self._name(x, y + 2, text, 4.5, color=GREY, halo=False)
 
     def _marks(self) -> list[tuple[Place, float, float]]:
-        """The places laid out on the map. One that would cover another is left out,
-        except shelters, which may stand close."""
+        """The places laid out on the map. One that would cover another is left out, except
+        shelters, which may stand close, and one's own on the pages close by."""
         out = []
-        for p in sorted(self.laid, key=lambda p: (LAYERS[p.layer].level, not LAYERS[p.layer].sign)):
+
+        def first(p: Place) -> tuple:
+            return not p.own, layer_of(p.layer).level, not layer_of(p.layer).sign
+
+        for p in sorted(self.laid, key=first):
             x, y = self.at(p.x, p.y)
-            s = 4.2 if LAYERS[p.layer].sign else 3.2 if self.level < 2 else 4.0
+            letter = bool(layer_of(p.layer).sign)
+            s = 4.2 if letter else 3.2 if self.level < 2 else 4.0
             rect = pymupdf.Rect(x - s, y - s, x + s, y + s)
             if not (self.box + (s, s, -s, -s)).contains(pymupdf.Point(x, y)):
                 continue
-            if any(rect.intersects(t) for t in self.taken) and LAYERS[p.layer].sign:
+            covers = any(rect.intersects(t) for t in self.taken)
+            if covers and letter and not (p.own and self.level == 2):
                 continue
             sign(self.c, p, x, y, s)
             out.append((p, x, y))

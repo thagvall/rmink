@@ -59,6 +59,29 @@ publiceras eller säljs.
 
 Ett eget tema väljer med `lager`, till exempel `lager = ["skyddsrum", "apotek"]`.
 
+## Egna platser ur Excel
+
+```bash
+rmink karta platser --mall   # lägger en mall i mappen och visar vad som lästes
+```
+
+Alla `.xlsx` och `.csv` i mappen läses varje gång en karta görs eller får ett svar. Mappen är
+`~/.config/rmink/karta/platser`, eller den som `RMINK_EGNA_PLATSER` pekar ut.
+
+- **Plats:** `Lat` och `Lon`, `N` och `E` (SWEREF 99 TM), eller `Adress` och `Ort`. Adresser slås upp
+  i kartfilen. Den har inte alla hus, så koordinater är säkrare. Det som inte hittas skrivs ut.
+- **Slag:** till exempel Brunn. Skyddsrum, Sjukvård, Apotek, Mat, Vatten, Polis och Brandstation
+  läggs ihop med de publika. Andra slag får en egen bokstav, eller den i kolumnen `Tecken`.
+- **Övrigt:** `Namn`, `Antal` och `Öppet`. Det som är stängt ritas tomt och räknas inte som närmast.
+
+Kolumnerna känns igen på rubriken, i valfri ordning. En ändring i arket gäller i nästa svar. På en
+karta som redan ligger på plattan syns nya platser först när den görs om.
+
+**Vad som lämnar datorn:** arken skickas aldrig. När Claude läser handstil på en karta med egna
+platser täcks kartan och raderna närmast under den, så bilden visar bara det ritade, teckenförklaringen
+och sidans rubrik. MCP-verktyget `answer_karta` utelämnar dem också. På plattan syns de, och
+plattans egen molnsynk gäller som för andra dokument.
+
 ## Från Sverige till gatan
 
 ```bash
@@ -140,6 +163,5 @@ på datorn. `karta ny` ritar av en fil du har; bara `karta sverige`, ringarna p�
 
 - Att ringens storlek bestämmer hur stor detaljkartan blir.
 - Röst från telefonen som kommentar på en symbol.
-- Egna platser utlagda från början, till exempel ur en Excel-fil.
 - Hjärtstartare: registret kräver en nyckel och tillåter inte kommersiell användning.
 - Trygghetspunkter: det finns ingen samlad nationell källa.
