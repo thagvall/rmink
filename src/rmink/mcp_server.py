@@ -1075,12 +1075,12 @@ def _planner_notebook(notebook: str, via: str | None) -> bytes:
 
 @server.tool()
 def read_karta(name: str | None = None, via: str | None = None) -> list:
-    """Läs det som ritats på en karta (`rmink karta ny`) sedan sist.
+    """Läs allt som är ritat på en karta (`rmink karta ny`).
 
-    Returnerar JSON med `sidor` (sidans nyckel, namn och de nya symbolerna: f1, f2 är
+    Returnerar JSON med `sidor` (sidans nyckel, namn och symbolerna: f1, f2 är
     frågor om avstånd, s1, s2 är kryss, rutor och pilar) och `val` (det förslag som
-    ringats in på det senaste svaret), sedan en bild per sida i samma ordning, där varje
-    ny symbol har sitt namn i rött. Läs handstilen i bilderna: vad koderna i legenden
+    ringats in i det senaste ärendet), sedan en bild per sida i samma ordning, där varje
+    symbol har sitt namn i rött. Läs handstilen i bilderna: vad koderna i legenden
     betyder, och vad som står vid varje symbol och vid strecks ändar. Ge det till
     `answer_karta`; utelämna det du inte kan läsa säkert.
 
@@ -1095,12 +1095,12 @@ def read_karta(name: str | None = None, via: str | None = None) -> list:
     state, way = karta.State.load(name), karta.way(via)
     choice = karta.take_choice(state, way)
     reading = karta.fetch(way, safe_name(state.name), get_device(state.device))
-    todo = karta.new_marks(reading, state)
+    todo = karta.marks_on(reading)
     pages = [
         {"sida": p.key, "namn": p.title, "symboler": karta.describe(p, ids).splitlines()}
         for p, ids in todo
     ]
-    summary = {"karta": state.name, "sidor": pages, "val": choice, "koder": state.codes}
+    summary = {"karta": state.name, "sidor": pages, "val": choice, "koder": reading.theme.koder}
     images = [Image(data=picture(reading, p, ids), format="png") for p, ids in todo]
     return [json.dumps(summary, ensure_ascii=False), *images]
 
@@ -1112,7 +1112,8 @@ def answer_karta(
     """Räkna ut svaren på det som ritats på en karta och lägg dem på plattan.
 
     Ett rakt streck ger fågelvägen och två vägar längs gatorna, en ritad väg sin längd, och
-    kryss, rutor och pilar sin plats. Svaret blir en egen karta; den ritade rörs aldrig.
+    kryss, rutor och pilar sin plats. Det ritade och svaret
+    blir ett eget ärende; kartan rörs aldrig, och allt som står på den räknas varje gång.
 
     Args:
         texts: Handstilen per sidas nyckel från `read_karta`: {"del/6/d": {"koder":
@@ -1142,6 +1143,7 @@ def answer_karta(
         ],
         "utmärkt": records,
         "val": r.choice,
+        "oklart": r.unclear,
         "obs": r.notes,
     }
 

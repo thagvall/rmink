@@ -269,7 +269,7 @@ def build_overview(
         d.end(build.CREDIT)
         shown[str(d.index[ref.key])] = {
             "key": ref.key, "title": ref.title, "box": list(box), "area": list(area),
-            "depth": depth,
+            "depth": depth, "rutor": 3 if depth else 0,
         }  # fmt: skip
     if large:
         _index(d, refs[-2], large)

@@ -2,21 +2,32 @@
 
 Status: byggd (modulen `rmink.karta`, CLI `rmink karta` och MCP-verktygen `read_karta` och
 `answer_karta`). Inte släppt än. Provat på en rm2 över kabeln med `--vakta`: streck, egen väg,
-koder i handstil, val med ring, kryss, grader och den samlade kartan. Sverigekartan och en hämtad
+koder i handstil, val med ring, kryss, ruta och grader. Ärenden är inte provade på plattan än. Sverigekartan och en hämtad
 detaljkarta är också provade. Pilar och utlagda platser är det inte.
 
 ## Idé
 
 En karta på plattan vet vilken mark varje sida visar. Ett streck på den är då ett avstånd, en väg
-ritad längs gatorna en längd, och ett kryss en plats. rmink läser det nya bläcket, räknar på
-gatunätet i kartfilen och lägger svaret på plattan som en egen karta. Kartan du ritar på skrivs
-aldrig över.
+ritad längs gatorna en längd, och ett kryss en plats. rmink läser bläcket och räknar på gatunätet i
+kartfilen.
+
+## Master och ärende
+
+- **Mastern** är kartan du ritar på, till exempel `Kungsholmen`. Den är bara till för frågan, och
+  rmink ändrar den aldrig.
+- **Ett ärende**, till exempel `Kungsholmen 03`, är fråga och svar i ett dokument: först sidorna du
+  ritade på med ditt eget bläck, sedan svaret. Ett ärende ändras inte efteråt.
+- **Du suddar själv.** Allt som ligger på mastern räknas, varje gång. rmink minns inte vad som har
+  fått svar förut, så ett kryss som ligger kvar kommer med i nästa ärende också.
+- Med `--vakta` görs ett nytt ärende när du har ritat något nytt. Att bara sudda ger inget ärende.
+  När `--vakta` startas görs ett ärende av det som redan ligger på mastern.
+- Det som inte gick att tolka får också ett ärende, med vad som var fel och vilka tecken som finns.
 
 ```bash
 rmink --via usb karta ny Kungsholmen --kartdata kungsholmen.pmtiles --send
-rmink --via usb karta svara               # det som är nytt sedan sist
+rmink --via usb karta svara               # allt som är ritat på kartan, som ett ärende
 rmink --via usb karta svara --vakta       # fortsätt titta på alla kartor, och svara på allt
-rmink karta lista                         # utmärkta platser, koder och val som JSON
+rmink karta lista                         # kartorna och hur många ärenden de har, som JSON
 ```
 
 ## Det pennan gör
@@ -26,16 +37,14 @@ rmink karta lista                         # utmärkta platser, koder och val som
 | Rakt streck mellan två punkter | Fågelvägen och två vägar längs gatorna |
 | En ritad väg | Vägen lagd på närmaste gator, och dess längd |
 | Kryss, ruta eller pil | En post med nummer, närmaste adress och det som står bredvid |
-| Ring runt ett förslag, på svaret | Valet, sparat i `rmink karta lista` |
+| Ring runt ett förslag, i ärendet | Valet, som `--vakta` och `read_karta` läser i det senaste ärendet |
 
 I legenden under varje karta skriver du vad dina egna koder betyder, till exempel Hem på raden A1.
-Sedan räcker A1 på kartan. En kod som lästs en gång gäller hela kartan. `!`, `!!` och `!!!` bredvid
+Sedan räcker A1 på kartan. Koden gäller på alla sidor så länge raden står kvar på någon av dem. `!`, `!!` och `!!!` bredvid
 en symbol är vid behov, viktigt och akut.
 
-Svaret på symboler är en samlad karta: allt som är utmärkt hittills, med nummer på sina platser och
-en lista under. Svart nummer är nytt sedan sist, och det nya står först, sedan det mest brådskande.
-En symbol behåller sitt nummer. Suddas den på kartan försvinner den ur nästa svar, men står kvar i
-`rmink karta lista` som borttagen. Koordinaterna finns där också.
+Svaret på symboler är en karta med allt som är utmärkt i ärendet, med nummer på sina platser och en
+lista under, det mest brådskande först. Numren börjar på 1 i varje ärende.
 
 ## Utlagda platser
 
@@ -74,7 +83,7 @@ Alla `.xlsx` och `.csv` i mappen läses varje gång en karta görs eller får et
   läggs ihop med de publika. Andra slag får en egen bokstav, eller den i kolumnen `Tecken`.
 - **Övrigt:** `Namn`, `Antal` och `Öppet`. Det som är stängt ritas tomt och räknas inte som närmast.
 
-Kolumnerna känns igen på rubriken, i valfri ordning. En ändring i arket gäller i nästa svar. På en
+Kolumnerna känns igen på rubriken, i valfri ordning. En ändring i arket gäller i nästa ärende. På en
 karta som redan ligger på plattan syns nya platser först när den görs om.
 
 **En lista att börja från:** när en ring hämtar en karta i ett tema med `lager` skrivs en Excel-fil med
@@ -102,6 +111,8 @@ adresser, med ringen som mitt. Den läggs i `rmink/Karta`, i det tema Sverigekar
 
 - En ring nära mitten av en karta som redan är gjord hämtar inget nytt. Är kartan borttagen från
   plattan läggs den dit igen.
+- En ring som ligger kvar hämtar ingen ny karta så länge den förra finns. Sudda den innan du tar
+  bort en karta du inte vill ha.
 - Utan nät väntar ringen, och kartan hämtas när nätet är tillbaka.
 - Det som har hämtats ligger kvar på datorn, i `~/.config/rmink/karta/data`, och fungerar utan nät.
 - Kartdatan kommer från Protomaps dagliga världskarta. Bara de delar som behövs hämtas, men
@@ -110,8 +121,8 @@ adresser, med ringen som mitt. Den läggs i `rmink/Karta`, i det tema Sverigekar
 
 ## Var det ligger på plattan
 
-Kartor och svar ligger i `rmink/Karta`. Över kabeln kan rmink inte skapa mappen; gör det på plattan
-först. En karta direkt i `rmink` hittas också, och svaren på den läggs i `rmink/Karta`.
+Kartor och ärenden ligger i `rmink/Karta`. Över kabeln kan rmink inte skapa mappen; gör det på plattan
+först. En karta direkt i `rmink` hittas också, och ärendena läggs i `rmink/Karta`.
 
 ## Teman
 
@@ -142,23 +153,23 @@ heter A och B. Genom MCP läser Claude bilderna i samtalet, utan nyckel.
 ## Plattan som somnar
 
 Över kabeln svarar plattan inte när den sover. Varje steg provas fem gånger, och `--vakta` säger
-till en gång och fortsätter sedan tills plattan är tillbaka. Bläck räknas som besvarat först när
-svaret har kommit fram. `--vakta` svarar när kartan ser likadan ut två gånger i rad, så att du
+till en gång och fortsätter sedan tills plattan är tillbaka. Somnar den innan ärendet
+har kommit fram görs det om. `--vakta` svarar när kartan ser likadan ut två gånger i rad, så att du
 hinner rita klart.
 
 ## Kartfilen
 
 En PMTiles-fil (version 3, gzip) med Protomaps grundkarta, gjord av OpenStreetMap-data. Den ligger
 på datorn. `karta ny` ritar av en fil du har; bara `karta sverige`, ringarna på den och skyddsrummen hämtas. Kartans mitt och storlek är kartfilens, om inte `--mitt` och
-`--radie` säger annat. Var filen ligger och vad som är besvarat sparas i
+`--radie` säger annat. Var filen ligger och hur många ärenden kartan har haft sparas i
 `~/.config/rmink/karta/<namn>.json`.
 
 ## Kända gränser
 
 - Vägarna gäller till fots, 80 meter i minuten. Trappor, trafikljus och avstängningar räknas inte.
 - Broar och tunnlar möter andra gator bara i sina ändar.
-- En karta som tas bort på plattan vaktas inte längre. Det som märkts ut på den sparas på datorn i
-  `~/.config/rmink/karta/borttagna` och används igen om kartan kommer tillbaka.
+- En karta som tas bort på plattan vaktas inte längre. Kommer den tillbaka
+  fortsätter numren på ärendena.
 - En ring betyder alltid ett val: den väljer väg på ett svar och hämtar en karta på Sverigekartan.
   Storleken betyder inget. På en detaljkarta räknas en ring som en ruta, eftersom en snabbt ritad ruta
   kan se ut så. Kartor från tiden då ringen var en symbol fungerar som förut.
@@ -167,12 +178,13 @@ på datorn. `karta ny` ritar av en fil du har; bara `karta sverige`, ringarna p�
   en så liten kan förväxlas med ett O, och då avgör Claude.
 - Adressen är "nära". Kartfilen har husnummer men inte deras gator, så numret får gatan det står
   vid. Hörnhus där det är oklart hoppas över. På Kungsholmen stämde jämna och udda sidor för cirka 95 %.
-- Det som skrivs vid en symbol efter att den har fått svar läses inte. Sudda och rita om symbolen.
-- Bara svaret som skickades sist läses efter val.
+- Bara det senaste ärendet läses efter val.
+- rmink kan inte sudda på plattan; över kabeln går det bara att lägga dit nya dokument.
 - `move` är för smal för sidorna.
 
 ## Inte byggt
 
+- En samlad karta över alla ärenden.
 - Röst från telefonen som kommentar på en symbol.
 - Hjärtstartare: registret kräver en nyckel och tillåter inte kommersiell användning.
 - Trygghetspunkter: det finns ingen samlad nationell källa.

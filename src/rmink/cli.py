@@ -1090,10 +1090,10 @@ def _print_karta(r) -> None:
             what = f"{f['platser']} platser" if f["platser"] else f["namn"]
             told = ", ".join(v for v in (say(f["meter"]), what, f["nära"]) if v)
             typer.echo(f"   {layer(f['lager']).name.lower()}: {told}")
-    for note in r.notes:
+    for note in [*r.unclear, *r.notes]:
         typer.secho(f"  obs: {note}", fg="yellow")
     if r.sent:
-        typer.echo(f"Svaret ligger på plattan: {r.sent}")
+        typer.echo(f"Ärendet ligger på plattan: {r.sent}. Nu kan du sudda på kartan.")
 
 
 @karta_app.command("svara")
@@ -1115,7 +1115,10 @@ def karta_svara(
     ] = False,
     via: Via = None,
 ) -> None:
-    """Läs det som ritats på kartan sedan sist och lägg svaret på plattan.
+    """Läs allt som är ritat på kartan, och lägg det med svaret som ett eget ärende på plattan.
+
+    Kartan är en master och ändras aldrig. Det du har ritat ligger kvar tills du suddar, och
+    räknas med varje gång.
 
     Ett rakt streck ger fågelvägen och två vägar, en ritad väg sin längd, och kryss,
     rutor och pilar sin plats. En ring runt ett förslag på svaret är ett val. Plattan
@@ -1138,7 +1141,7 @@ def karta_svara(
             r = karta.look(state, way, texts=given, **kw)
             _print_karta(r)
             if r.empty and not r.notes:
-                typer.echo("Inget nytt är ritat på kartan.")
+                typer.echo("Inget är ritat på kartan.")
             return
         states, gone = ([state], []) if name else karta.present(way)
         if gone:
@@ -1196,15 +1199,15 @@ def karta_platser(
 
 @karta_app.command("lista")
 def karta_lista(name: KartaNamn = None) -> None:
-    """Allt som märkts ut på kartan och varje val, som JSON."""
+    """Kartorna som vaktas, och hur många ärenden var och en har haft."""
     from rmink.karta import workflow as karta
 
     try:
-        s = karta.State.load(name)
+        states = [karta.State.load(name)] if name else karta.State.every()
     except karta.KartaError as e:
         typer.secho(f"fel: {e}", fg="red", err=True)
         raise typer.Exit(1) from e
-    data = {"karta": s.name, "koder": s.codes, "utmärkt": s.records, "val": s.choices}
+    data = [{"karta": s.name, "ärenden": s.number, "tema": s.theme or "allman"} for s in states]
     typer.echo(json.dumps(data, ensure_ascii=False, indent=2))
 
 

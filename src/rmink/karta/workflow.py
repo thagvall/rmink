@@ -1,21 +1,27 @@
-"""A map's rounds: put it on the tablet, answer what is drawn on it, take the choice.
+"""A map's rounds: put it on the tablet, and answer what is drawn on it.
 
    rmink/
      Karta/
-       Kungsholmen              the map to draw on; its ink is never touched
-       Svar Kungsholmen 01      the answers, each round a notebook of its own
+       Kungsholmen              the master: a map to draw on, and never written to
+       Kungsholmen 01           a case: what was drawn on it, and the answer
+
+The master holds only the question. All the ink on it counts, every time: nothing that
+was answered before is remembered, and rubbing out is up to whoever drew it. A case has the
+pages that were drawn on, with their ink, and the answer after them.
+
+While a map is watched, a new case is made when something has been drawn since the last
+one. Rubbing out alone asks nothing.
 
 A map of Sweden (kind "sverige") is answered otherwise: a ring on it fetches a map of
 that place in detail, which is put beside it and watched from then on.
 
-A map straight under rmink/, where the first ones were put, is found there too.
-
-Over the cable the tablet often drops out when it sleeps, so every step is tried a
-few times. Which ink has been answered is kept on this computer.
+A map straight under rmink/, where the first ones were put, is found there too. Over the
+cable the tablet often drops out when it sleeps, so every step is tried a few times.
 """
 
 from __future__ import annotations
 
+import datetime as dt
 import json
 import os
 import re
@@ -30,7 +36,7 @@ from rmink.devices import DeviceProfile, config_dir, get_device
 from rmink.drawing.workflow import RMINK_FOLDER, make_folders, safe_name
 from rmink.karta import hand, own, places, sverige
 from rmink.karta import theme as themes
-from rmink.karta.build import around, build_answers, build_map
+from rmink.karta.build import around, build_answers, build_map, with_question
 from rmink.karta.fetch import NoNet, covering, extract, world_map
 from rmink.karta.read import (
     MapPage,
@@ -40,7 +46,6 @@ from rmink.karta.read import (
     picture,
     read,
     record,
-    same_place,
     work_out,
 )
 from rmink.karta.streets import Streets
@@ -53,6 +58,8 @@ PLACES = (FOLDER, RMINK_FOLDER)  # where a map may be
 TRIES = 5
 WAIT = 3.0  # seconds between tries
 AWAY = "borttagna"  # the maps that are no longer on the tablet
+MONTHS = ("januari", "februari", "mars", "april", "maj", "juni", "juli", "augusti",
+          "september", "oktober", "november", "december")  # fmt: skip
 ASLEEP = "Plattan svarar inte. Väck den, och dra ur kabeln och sätt i den igen om det inte hjälper."
 
 
@@ -91,17 +98,12 @@ def _states() -> Path:
 
 @dataclass
 class State:
-    """Which map file a map was made from, and what on it has been answered."""
+    """Which map file a map was made from, and how many cases it has had."""
 
     name: str
     tiles: str = ""
     device: str = "rm2"
-    answered: list[str] = field(default_factory=list)
-    codes: dict[str, str] = field(default_factory=dict)
-    records: list[dict] = field(default_factory=list)
-    choices: list[dict] = field(default_factory=list)
-    number: int = 0  # of the latest answers
-    waiting: bool = False  # the latest answers have ways to choose between
+    number: int = 0  # of the latest case
     kind: str = "karta"  # or "sverige"
     theme: str = ""  # its own, or what the maps fetched from a map of Sweden get
     centre: list[float] = field(default_factory=list)  # lon, lat
@@ -161,11 +163,15 @@ class State:
 # --- the map --------------------------------------------------------------------------------
 
 
-def _write(pdf: bytes, title: str, output: Path, device: DeviceProfile) -> Path:
+def _write(
+    pdf: bytes, title: str, output: Path, device: DeviceProfile, ink: list[bytes] = ()
+) -> Path:
+    """The document, with ``ink`` on its first pages."""
     import pymupdf
 
     uuids = UuidFactory()
-    pages = [RmdocPage(b"") for _ in pymupdf.open("pdf", pdf)]
+    pages = [RmdocPage(ink[n] if n < len(ink) else b"")
+             for n in range(len(pymupdf.open("pdf", pdf)))]  # fmt: skip
     write_rmdoc(output, title, pages, [str(uuids()) for _ in pages], uuids(), device,
                 str(uuids()), pdf=pdf)  # fmt: skip
     return output
@@ -181,8 +187,8 @@ def new(
         raise KartaError(f"Det finns ingen kartfil {kartdata}.")
     profile = get_device(device)
     chosen_theme = themes.load(theme)
-    state = State(name, str(kartdata), device, codes=dict(chosen_theme.koder),
-                  centre=list(centre or []), theme=theme or "")  # fmt: skip
+    state = State(name, str(kartdata), device, centre=list(centre or []),
+                  theme=theme or "")  # fmt: skip
     tiles = Tiles(kartdata)
     pdf = build_map(tiles, name, profile, centre, radius_km, chosen_theme,
                     lambda area: _lay(state, tiles, area, chosen_theme, tell))  # fmt: skip
@@ -363,10 +369,12 @@ class Round:
     notes: list[str] = field(default_factory=list)
     name: str = ""  # of the map
     maps: list[State] = field(default_factory=list)  # fetched for a ring on Sweden
+    unclear: list[str] = field(default_factory=list)  # what could not be answered, and why
+    waiting: set[str] = field(default_factory=set)  # rings that could not be fetched yet
 
     @property
     def empty(self) -> bool:
-        return not (self.answers or self.records or self.choice or self.maps)
+        return not (self.answers or self.records or self.choice or self.maps or self.unclear)
 
 
 def can_read_hand() -> bool:
@@ -396,36 +404,14 @@ def fetch(via: Transport, title: str, device: DeviceProfile) -> Reading:
         raise KartaError(f'"{title}" finns inte i {FOLDER} på plattan.') from e
 
 
-def _known(state: State, reading: Reading, tiles: Tiles) -> tuple[list[dict], int]:
-    """The records of symbols still on the map, and how many have been rubbed out since.
-
-    Records from before they had an id, a number or an address get them here."""
-    marks = {page.id(m): (page, m) for page in reading.pages for m in page.marks}
-    kept, gone = [], 0
-    for nr, old in enumerate(state.records, 1):
-        r = {"nr": nr} | old
-        if "id" not in r:
-            r["id"] = next((i for i, (p, m) in marks.items() if same_place(p, m, r)), "")
-            if r["id"]:
-                page, mark = marks[r["id"]]
-                fresh = record(tiles, page, mark, reading.theme)
-                r |= {k: fresh[k] for k in ("nära", "från") if k in fresh}
-        there = r["id"] in marks
-        gone += not there and not r.get("borttagen")
-        r["borttagen"] = not there
-        state.records[nr - 1] = r
-        if there:
-            kept.append(r)
-    return kept, gone
-
-
-def new_marks(reading: Reading, state: State) -> list[tuple[MapPage, dict[str, Mark]]]:
-    """The symbols not answered yet, named f1, f2 (questions) and s1, s2 on each page."""
+def marks_on(reading: Reading, only: set[str] | None = None) -> list[tuple[MapPage, dict]]:
+    """The symbols on the map, or ``only`` some of them, named f1, f2 (questions) and
+    s1, s2 on each page."""
     out = []
     for page in reading.pages:
         ids, count = {}, {"f": 0, "s": 0}
         for mark in page.marks:
-            if page.id(mark) in state.answered:
+            if only is not None and page.id(mark) not in only:
                 continue
             kind = "f" if mark.what in ("linje", "väg") else "s"
             count[kind] += 1
@@ -472,45 +458,51 @@ def answer(
     client=None,
     folder: Path | None = None,
     tell: Callable[[str], None] = lambda _: None,
+    only: set[str] | None = None,
 ) -> Round:
-    """Work out what is new on the map and leave the answers on the tablet.
+    """Work out what is on the map and leave it with the answers as a case on the tablet.
 
-    ``texts`` is handwriting someone has read already, by page key. Ink counts as
-    answered only once the answers have arrived."""
+    ``texts`` is handwriting someone has read already, by page key. ``only`` are the marks
+    to answer, when it is not all of them."""
     out = Round(name=state.name)
-    todo = new_marks(reading, state)
-    if not todo:
+    todo = marks_on(reading, only)
+    asked = [p for p in reading.pages if only is None or p in [page for page, _ in todo]]
+    if not todo and not any(map(_on_the_map, asked)):
         return out
     if reading.kind == sverige.KIND:
-        return _answer_sverige(state, todo, via, out, folder, tell)
-    tiles, device = state.open_tiles(), get_device(state.device)
+        return _answer_sverige(state, reading, todo, via, out, folder, tell)
+    tiles, ids_of = state.open_tiles(), {page.key: ids for page, ids in todo}
     reads = use_claude and (client is not None or can_read_hand())
     if texts is None and use_claude and not reads:
         out.notes.append(
             "Handstilen lästes inte: ANTHROPIC_API_KEY är inte satt. Punkterna heter A och B."
         )
-    codes, done, letters, credit = dict(state.codes), [], [], ""
-    for page, ids in todo:
-        said = hand.clean((texts or {}).get(page.key))
+    codes, credit, said, letters = dict(reading.theme.koder), "", {}, {}
+    for page in asked:  # all of the writing first: a code may be explained on another page
+        ids = ids_of.get(page.key, {})
+        said[page.key] = hand.clean((texts or {}).get(page.key))
         if texts is None and reads:
             try:
                 png = picture(reading, page, ids)
-                said, usd = hand.read_page(png, describe(page, ids), client, reading.theme.koder)
+                said[page.key], usd = hand.read_page(
+                    png, describe(page, ids), client, reading.theme.koder
+                )
                 out.usd += usd
             except Exception as e:  # the answer matters more than its names
                 out.notes.append(f"Handstilen på {page.title} gick inte att läsa: {e}")
-        codes |= said["koder"]
+        codes |= said[page.key]["koder"]
+    for page, ids in todo:
         for name, mark in ids.items():
-            written = said["märken"].get(name, {})
+            written = said[page.key]["märken"].get(name, {})
             if mark.unsure and written.get("bokstav"):
-                letters.append(page.id(mark))
+                letters[page.key] = letters.get(page.key, 0) + 1
                 continue
             try:
                 if name[0] == "f":
                     a = work_out(tiles, page, mark)
                     a["namn"] = [_named(written.get("från", "A"), codes),
                                  _named(written.get("till", "B"), codes)]  # fmt: skip
-                    a["fråga"] = said["fråga"]
+                    a["fråga"] = said[page.key]["fråga"]
                     if places.SHELTER in reading.theme.lager:
                         a["närmast"] = []
                         for end in (a["från"], a["till"]):
@@ -528,58 +520,68 @@ def answer(
                     r["närmast"], whose = _nearby(state, tiles, world(r["lon"], r["lat"]),
                                                   reading.theme)  # fmt: skip
                     credit = credit or whose
+                    r["nr"] = len(out.records) + 1
                     out.records.append(r)
             except KartaError as e:
-                out.notes.append(f"{page.title}: {e}")
-                letters.append(page.id(mark))
-                continue
-            done.append(page.id(mark))
-    if letters and via is not None:  # not to be asked about again
-        state.answered += letters
-        state.save()
-    if not (out.answers or out.records):
-        return out
-    every = []
-    if out.records:
-        known, gone = _known(state, reading, tiles)
-        if gone:
-            out.notes.append(f"{gone} tidigare {'symbol' if gone == 1 else 'symboler'} är suddade.")
-        for nr, r in enumerate(out.records, len(state.records) + 1):
-            r["nr"] = nr
-        every = known + [r | {"ny": True} for r in out.records]
-    number = state.number + 1
-    title = f"Svar {safe_name(state.name)} {number:02d}"
-    folder = folder or Path(tempfile.mkdtemp(prefix="rmink-karta-"))
-    pdf = build_answers(tiles, title, out.answers, every, device, credit)
-    for r in out.records:  # the ways there are drawn now, and not kept
-        r["närmast"] = [{k: v for k, v in f.items() if k != "punkter"} for f in r["närmast"]]
-    out.path = _write(pdf, title, folder / f"{title}.rmdoc", device)
-    if via is not None:
-        out.sent = send(out.path, title, via)
-        state.number = number
-        state.waiting = any(len(a["vägar"]) > 1 for a in out.answers)
-        state.codes = codes
-        state.answered += done
-        state.records += out.records
-        state.save()
+                out.unclear.append(f"{page.title}: {e}")
+    for page in asked:
+        if len(ids_of.get(page.key, ())) == letters.get(page.key, 0) and _on_the_map(page):
+            wrote = said[page.key]["fråga"]
+            out.unclear.append(
+                f"{page.title}: " + (f'du skrev "{wrote}", men ' if wrote else "")
+                + "inget tecken kändes igen."
+            )  # fmt: skip
+    if out.answers or out.records or out.unclear:
+        _leave_case(state, reading, asked, via, out, folder, tiles, credit)
     return out
 
 
+def _on_the_map(page: MapPage) -> bool:
+    """Whether there is ink on the map itself, and not only in the legend under it."""
+    x0, y0, x1, y1 = page.box
+    return any(x0 <= x <= x1 and y0 <= y <= y1 for x, y in (s.mean(0) for s in page.strokes))
+
+
+def case_title(state: State, number: int) -> str:
+    return f"{safe_name(state.name)} {number:02d}"
+
+
+def _leave_case(
+    state: State, reading: Reading, pages: list[MapPage], via: Transport | None, out: Round,
+    folder: Path | None, tiles: Tiles, credit: str = "",
+) -> None:  # fmt: skip
+    """What was drawn and what came of it, as one document beside the master."""
+    device, number = get_device(state.device), state.number + 1
+    title = case_title(state, number)
+    folder = folder or Path(tempfile.mkdtemp(prefix="rmink-karta-"))
+    pdf = build_answers(tiles, title, out.answers, out.records, device, credit, out.unclear,
+                        None if reading.kind == sverige.KIND else reading.theme)  # fmt: skip
+    now = dt.datetime.now()
+    when = f"{now.day} {MONTHS[now.month - 1]} {now.year} kl. {now:%H.%M}"
+    pdf = with_question(pdf, reading.pdf, pages, f"Ritat på {state.name}. Svaret gjordes {when}.")
+    out.path = _write(pdf, title, folder / f"{title}.rmdoc", device, [p.raw for p in pages])
+    if via is not None:
+        out.sent = send(out.path, title, via)
+        state.number = number
+        state.save()
+
+
 def _answer_sverige(
-    state: State, todo, via: Transport | None, out: Round, folder: Path | None, tell
+    state: State,
+    reading: Reading,
+    todo,
+    via: Transport | None,
+    out: Round,
+    folder: Path | None,
+    tell,
 ) -> Round:
     """A ring on Sweden is a map in detail, a line the distance as the crow flies."""
-    tiles, device = state.open_tiles(), get_device(state.device)
-
-    def settled(page: MapPage, mark: Mark) -> None:
-        if via is not None:
-            state.answered.append(page.id(mark))
-            state.save()
-
-    lines = []
+    tiles, asked = state.open_tiles(), []
     for page, ids in todo:
         for mark in ids.values():
             ends = [lonlat(*page.ground(p)) for p in mark.points]
+            if mark.what != "ring" or page.info["depth"] < sverige.NEAR:
+                asked += [page] if page not in asked else []
             if mark.what in ("linje", "väg"):
                 far = sum(sverige.metres(a, b) for a, b in zip(ends, ends[1:], strict=False))
                 names = [sverige.nearest_town(tiles, *p) for p in (ends[0], ends[-1])]
@@ -590,12 +592,13 @@ def _answer_sverige(
                     "från": page.ground(mark.points[0]), "till": page.ground(mark.points[-1]),
                     "vägar": [], "namn": names,
                 })  # fmt: skip
-                lines.append((page, mark))
                 continue
             if mark.what not in ("ring", "ruta"):
-                out.notes.append("Kryss och pilar läses på detaljkartorna, inte på Sverige.")
+                out.unclear.append(
+                    f"{page.title}: kryss och pilar läses på detaljkartorna, inte på Sverige."
+                )
             elif page.info["depth"] < sverige.NEAR:
-                out.notes.append(f"{page.title}: gå närmare innan du ringar in en plats.")
+                out.unclear.append(f"{page.title}: gå närmare innan du ringar in en plats.")
             elif near := _made_near(*ends[0]):
                 if via is None or _there(via, near.name):
                     out.notes.append(f'Det finns redan en karta där: "{near.name}".')
@@ -608,23 +611,16 @@ def _answer_sverige(
                     made, path = fetch_map(*ends[0], state.device, state.theme or None, tiles, tell)
                     _send_made(made, path, via, tell)
                     out.maps.append(made)
-                except NoNet as e:  # the ring is still there the next time
+                except NoNet as e:
                     out.notes.append(f"{e} Ringen väntar tills datorn har nät.")
-                    continue
+                    out.waiting.add(page.id(mark))
                 except KartaError as e:
-                    out.notes.append(f"{page.title}: {e}")
-            settled(page, mark)
-    if out.answers:
-        number = state.number + 1
-        title = f"Svar {safe_name(state.name)} {number:02d}"
-        folder = folder or Path(tempfile.mkdtemp(prefix="rmink-karta-"))
-        pdf = build_answers(tiles, title, out.answers, [], device)
-        out.path = _write(pdf, title, folder / f"{title}.rmdoc", device)
-        if via is not None:
-            out.sent = send(out.path, title, via)
-            state.number = number
-        for page, mark in lines:
-            settled(page, mark)
+                    out.unclear.append(f"{page.title}: {e}")
+    if not todo:
+        asked = [page for page in reading.pages if _on_the_map(page)]
+        out.unclear += [f"{page.title}: inget tecken kändes igen." for page in asked]
+    if out.answers or out.unclear:
+        _leave_case(state, reading, asked, via, out, folder, tiles)
     return out
 
 
@@ -638,7 +634,7 @@ def _send_made(made: State, path: Path, via: Transport | None, tell) -> None:
     try:
         sent = send(path, path.stem, via)
     except KartaError as e:
-        made.path.unlink()  # or the ring would be taken for answered
+        made.path.unlink()  # or it would be taken for a map that is there
         raise NotSent(str(e)) from e
     tell(f"Kartan ligger på plattan: {sent}")
 
@@ -683,33 +679,25 @@ def _made_near(lon: float, lat: float) -> State | None:
 
 
 def take_choice(state: State, via: Transport) -> dict | None:
-    """The way ringed on the latest answers, the first time it is seen."""
-    if not state.waiting:
+    """The way ringed on the answer of the latest case, if one is."""
+    if not state.number:
         return None
-    title = f"Svar {safe_name(state.name)} {state.number:02d}"
+    title = case_title(state, state.number)
     try:
         reading = fetch(via, title, get_device(state.device))
     except KartaError:
         return None
     for page in reading.pages:
-        if (n := chosen(page)) is None:
-            continue
-        way_ = page.info["vägar"][n - 1]
-        choice = {"svar": title, "väg": n, "namn": page.info["namn"], **way_}
-        state.choices.append(choice)
-        state.waiting = False
-        state.save()
-        return choice
+        if (n := chosen(page)) is not None:
+            return {"ärende": title, "väg": n, "namn": page.info["namn"],
+                    **page.info["vägar"][n - 1]}  # fmt: skip
     return None
 
 
 def look(state: State, via: Transport, **kw) -> Round:
-    """One round: take the choice on the latest answers, then answer what is new."""
-    choice = take_choice(state, via)
+    """One round: answer everything that is on the map."""
     reading = fetch(via, safe_name(state.name), get_device(state.device))
-    out = answer(state, reading, via, **kw)
-    out.choice = choice
-    return out
+    return answer(state, reading, via, **kw)
 
 
 def present(via: Transport) -> tuple[list[State], list[str]]:
@@ -746,8 +734,9 @@ def watch(
     states: State | list[State], via: Transport, pause: float = 8.0, rounds: int | None = None, **kw
 ):
     """Look at one map or several again and again, and give each round that came to
-    something, or a word about the tablet. New ink is answered once it has stood still
-    between two looks: then the question is finished."""
+    something, or a word about the tablet. What is on a map is answered when something has
+    been drawn on it, once it has stood still between two looks: then the question is
+    finished."""
     watched = [states] if isinstance(states, State) else list(states)
     looks: dict[str, _Look] = {}
     awake, n = True, 0
@@ -761,14 +750,20 @@ def watch(
                     yield "Plattan svarar igen."
                 awake = True
                 if reading.print == seen.before:
-                    if new_marks(reading, state):
-                        out = answer(state, reading, via, **kw)
+                    drawn = bool(reading.ink - seen.handled)
+                    if drawn or seen.waiting:
+                        out = answer(
+                            state, reading, via, only=None if drawn else seen.waiting, **kw
+                        )
                         if not out.empty or out.notes != seen.notes:
                             yield out
-                        seen.notes = out.notes
-                        watched += out.maps
-                    elif choice := take_choice(state, via):
+                        seen.notes, seen.waiting = out.notes, out.waiting
+                        seen.choosing |= any(len(a["vägar"]) > 1 for a in out.answers)
+                        watched += [m for m in out.maps if m.name not in {w.name for w in watched}]
+                    elif seen.choosing and (choice := take_choice(state, via)):
+                        seen.choosing = False
                         yield Round(choice=choice, name=state.name)
+                    seen.handled = reading.ink
                 seen.before = reading.print
             except transport.NotFoundError as e:
                 watched.remove(state)
@@ -794,6 +789,9 @@ class _Look:
     def __init__(self) -> None:
         self.before: str | None = None
         self.notes: list[str] = []
+        self.handled: set = set()  # the ink there was when the map was last answered
+        self.waiting: set[str] = set()  # rings that wait for the net
+        self.choosing = False  # the latest case has ways to choose between
         self.reading: Reading | None = None
         self.stamp: str | None = None
         self.fetched = 0  # times since the stamp changed

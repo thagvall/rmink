@@ -1,10 +1,12 @@
 """rmink karta: a small town in a map file, a map of it, ink on the map, and the answers."""
 
 import gzip
+import io
 import json
 import math
 import struct
 import urllib.error
+import zipfile
 
 import numpy as np
 import pymupdf
@@ -404,12 +406,10 @@ def test_the_nought_in_a_number_is_no_ring():
 def test_claude_can_say_that_a_small_ring_is_a_letter(home):
     info = info_of(home, "Staden", "karta")
     draw(home, "Staden", "karta", [ring(*on_page(info, spot(1000, 2000)), 5)])
-    state = workflow.State.load("Staden")
-    client = Claude('{"märken": {"s1": {"bokstav": "ja"}}}')
-    assert workflow.look(state, home, client=client).empty
+    client = Claude('{"märken": {"s1": {"bokstav": "ja"}}, "fråga": "O"}')
+    r = workflow.look(workflow.State.load("Staden"), home, client=client)
     assert "may be a letter" in client.asked[0]["messages"][0]["content"][1]["text"]
-    workflow.look(workflow.State.load("Staden"), home, client=client)
-    assert len(client.asked) == 1
+    assert not r.records and 'du skrev "O"' in r.unclear[0]
 
 
 def test_writing_is_no_symbol():
@@ -431,18 +431,47 @@ def ask(via, key="karta"):
     return info
 
 
-def test_a_line_is_answered_once(home):
+def test_a_line_is_answered_every_time_it_is_there(home):
     ask(home)
     r = workflow.look(workflow.State.load("Staden"), home)
     (a,) = r.answers
     assert a["typ"] == "linje" and len(a["vägar"]) == 2
     assert a["vägar"][0]["meter"] > a["rakt"] * 1.3
-    assert r.sent == "/rmink/Karta/Svar Staden 01"
+    assert r.sent == "/rmink/Karta/Staden 01"
     assert "ANTHROPIC_API_KEY" in r.notes[0]
     assert a["namn"] == ["A", "B"]
-    text = pymupdf.open("pdf", pdf_of(home, "Svar Staden 01"))[0].get_text()
+    text = pymupdf.open("pdf", pdf_of(home, "Staden 01"))[1].get_text()
     assert "Fågelvägen" in text and "Väg 2" in text
-    assert workflow.look(workflow.State.load("Staden"), home).empty
+    again = workflow.look(workflow.State.load("Staden"), home)
+    assert again.sent == "/rmink/Karta/Staden 02" and len(again.answers) == 1
+
+
+def test_a_case_has_the_question_as_it_was_drawn_before_the_answer(home):
+    ask(home)
+    workflow.look(workflow.State.load("Staden"), home)
+    master = read.read(home.get("/rmink/Karta/Staden"), DEVICE)
+    inside = zipfile.ZipFile(io.BytesIO(home.get("/rmink/Karta/Staden 01")))
+    content = json.loads(inside.read(next(n for n in inside.namelist() if ".content" in n)))
+    first = content["cPages"]["pages"][0]["id"]
+    ink = [n for n in inside.namelist() if n.endswith(".rm")]
+    assert [inside.read(n) for n in ink if first in n] == [master.pages[0].raw]
+    doc = pymupdf.open("pdf", pdf_of(home, "Staden 01"))
+    assert "Din fråga: Staden" in doc[0].get_text() and "Fågelvägen" in doc[1].get_text()
+    (link,) = doc[0].get_links()
+    assert link["page"] == 1
+    # the question's own line is not a choice on the answer
+    assert "karta" not in [p.key for p in read.read(home.get("/rmink/Karta/Staden 01"), DEVICE).pages]
+    assert workflow.take_choice(workflow.State.load("Staden"), home) is None
+
+
+def test_ink_that_is_no_sign_gets_a_case_that_says_so(home):
+    x, y = on_page(info_of(home, "Staden", "karta"), spot(1000, 2000))
+    dots = [[(x + 30 * n, y), (x + 30 * n + 0.5, y + 0.5)] for n in range(3)]
+    draw(home, "Staden", "karta", dots)
+    r = workflow.look(workflow.State.load("Staden"), home)
+    assert not r.answers and not r.records and r.sent == "/rmink/Karta/Staden 01"
+    page = pymupdf.open("pdf", pdf_of(home, "Staden 01"))[1].get_text()
+    assert "Det här förstod jag inte" in page and "inget tecken" in page
 
 
 def test_the_map_itself_is_never_written(home):
@@ -458,20 +487,18 @@ def test_codes_name_the_ends(home):
                        "märken": {"f1": {"från": "A1", "till": "Torget"}}}}  # fmt: skip
     r = workflow.look(workflow.State.load("Staden"), home, texts=texts)
     assert r.answers[0]["namn"] == ["A1 Hem", "Torget"]
-    assert workflow.State.load("Staden").codes == {"A1": "Hem"}
 
 
 def test_a_ring_on_the_answer_is_the_choice(home):
     ask(home)
     state = workflow.State.load("Staden")
+    assert workflow.take_choice(state, home) is None
     workflow.look(state, home)
-    tag = info_of(home, "Svar Staden 01", "svar/1")["tags"][1]["rect"]
+    tag = info_of(home, "Staden 01", "svar/1")["tags"][1]["rect"]
     x, y = (tag[0] + tag[2]) / 2, (tag[1] + tag[3]) / 2
-    draw(home, "Svar Staden 01", "svar/1", [ring(x, y, (tag[2] - tag[0]) / 2 + 6)])
-    r = workflow.look(state, home)
-    assert r.choice["väg"] == 2 and not r.answers
-    assert workflow.look(state, home).empty
-    assert workflow.State.load("Staden").choices[0]["svar"] == "Svar Staden 01"
+    draw(home, "Staden 01", "svar/1", [ring(x, y, (tag[2] - tag[0]) / 2 + 6)])
+    choice = workflow.take_choice(state, home)
+    assert choice["väg"] == 2 and choice["ärende"] == "Staden 01"
 
 
 def test_a_cross_is_a_record_with_its_place(home):
@@ -539,35 +566,19 @@ def cross(p, r=7):
     return [line((x - r, y - r), (x + r, y + r)), line((x + r, y - r), (x - r, y + r))]
 
 
-def test_the_answer_shows_every_symbol_so_far_but_not_what_was_rubbed_out(home):
+def test_a_case_has_what_is_on_the_map_then_and_nothing_else(home):
     info = info_of(home, "Staden", "karta")
     a, b, c = (on_page(info, spot(*p)) for p in ((1000, 2000), (3000, 2000), (2000, 1000)))
     state = workflow.State.load("Staden")
     draw(home, "Staden", "karta", [*cross(a), *cross(b)])
     assert [r["nr"] for r in workflow.look(state, home).records] == [1, 2]
+    first = home.get("/rmink/Karta/Staden 01")
     draw(home, "Staden", "karta", [*cross(a), *cross(c)])  # b is rubbed out, c is new
-    r = workflow.look(state, home)
-    assert [m["nr"] for m in r.records] == [3]
-    assert any("suddade" in note for note in r.notes)
-    page = pymupdf.open("pdf", pdf_of(home, "Svar Staden 02"))[0].get_text()
-    assert "1 ny av 2" in page and "Västra gatan" in page and "Norra gatan" in page
+    assert [m["nr"] for m in workflow.look(state, home).records] == [1, 2]
+    page = pymupdf.open("pdf", pdf_of(home, "Staden 02"))[1].get_text()
+    assert "2 märken" in page and "Västra gatan" in page and "Norra gatan" in page
     assert "Östra gatan" not in page
-    kept = workflow.State.load("Staden").records
-    assert [m.get("borttagen", False) for m in kept] == [False, True, False]
-
-
-def test_records_from_before_the_numbers_are_still_shown(home):
-    info = info_of(home, "Staden", "karta")
-    a, b = (on_page(info, spot(*p)) for p in ((1000, 2000), (3000, 2000)))
-    state = workflow.State.load("Staden")
-    draw(home, "Staden", "karta", cross(a))
-    workflow.look(state, home)
-    state.records = [{k: v for k, v in r.items() if k not in ("id", "nr")} for r in state.records]
-    draw(home, "Staden", "karta", [*cross(a), *cross(b)])
-    r = workflow.look(state, home)
-    assert r.records[0]["nr"] == 2
-    page = pymupdf.open("pdf", pdf_of(home, "Svar Staden 02"))[0].get_text()
-    assert "1 ny av 2" in page and "Västra gatan" in page
+    assert home.get("/rmink/Karta/Staden 01") == first
 
 
 def test_many_symbols_go_on_over_more_pages(mapfile):
@@ -576,13 +587,13 @@ def test_many_symbols_go_on_over_more_pages(mapfile):
     lon, lat = lonlat(*spot(2000, 2000))
     records = [
         {"nr": n, "symbol": "kryss", "typ": "Incident", "text": "!" * (n % 4), "nära": f"Gatan {n}",
-         "lat": lat + n % 7 * 1e-5, "lon": lon, "ny": n > 38}
+         "lat": lat + n % 7 * 1e-5, "lon": lon}
         for n in range(1, 41)
     ]  # fmt: skip
     doc = pymupdf.open("pdf", build_answers(Tiles(mapfile), "Svar", [], records, DEVICE))
     text = "".join(p.get_text() for p in doc)
     assert len(doc) > 1 and all(f"Gatan {n}" in text for n in range(1, 41))
-    assert "2 nya av 40" in doc[0].get_text()
+    assert "40 märken" in doc[0].get_text()
 
 
 # --- themes and folders ---------------------------------------------------------------------
@@ -643,7 +654,7 @@ def test_a_map_straight_under_rmink_is_found_and_answered_in_karta(home):
     ask(home)
     (home.root / "rmink/Karta/Staden.rmdoc").rename(home.root / "rmink/Staden.rmdoc")
     r = workflow.look(workflow.State.load("Staden"), home)
-    assert r.sent == "/rmink/Karta/Svar Staden 01"
+    assert r.sent == "/rmink/Karta/Staden 01"
 
 
 def test_a_map_from_before_the_themes_is_still_read(home, monkeypatch):
@@ -679,7 +690,6 @@ def test_a_map_removed_on_the_tablet_is_forgotten_and_known_again_if_it_returns(
     workflow.send(made, "Byn", home)
     ask(home)
     workflow.look(workflow.State.load("Staden"), home)
-    answered = workflow.State.load("Staden").answered
     file = next(home.root.rglob("Staden.rmdoc"))
     file.rename(tmp_path / "undan")
     states, gone = workflow.present(home)
@@ -689,7 +699,7 @@ def test_a_map_removed_on_the_tablet_is_forgotten_and_known_again_if_it_returns(
     (tmp_path / "undan").rename(file)
     states, gone = workflow.present(home)
     assert {s.name for s in states} == {"Byn", "Staden"} and not gone
-    assert workflow.State.load("Staden").answered == answered
+    assert workflow.State.load("Staden").number == 1
 
 
 def test_nothing_is_forgotten_when_the_tablet_sleeps_or_shows_nothing(home):
@@ -814,17 +824,15 @@ def test_a_cross_gets_the_ways_to_the_nearest_shelters(safe):
         ),
         rel=0.02,
     )
-    assert "punkter" not in json.dumps(workflow.State.load("Trygg").records)
-    doc = pymupdf.open("pdf", pdf_of(safe, "Svar Trygg 01"))
+    doc = pymupdf.open("pdf", pdf_of(safe, "Trygg 01"))
+    assert "punkter" not in json.dumps(json.loads(doc.embfile_get(read.EMBEDDED))["utmärkt"])
+    doc.delete_page(0)  # the question
     assert "skyddsrum" in doc[0].get_text() and "Nära 1 Otryggt" in doc[1].get_text()
     assert "120 platser" in doc[1].get_text()
     # the first page shows the shelter it names, and the way there
     first = doc[0].get_text()
     assert "Triangeln är skyddsrummet" in first and "Från 1 till skyddsrum: Norra gatan" in first
     assert first.count("70 m") == 2 and "Gå Norra gatan" in doc[1].get_text()
-    # and the next time too, though the way is no longer kept
-    draw(safe, "Trygg", "karta", cross((x + 60, y + 60)))
-    assert workflow.look(workflow.State.load("Trygg"), safe).sent
 
 
 def metre():
@@ -838,7 +846,7 @@ def test_what_lies_under_the_pen_is_here(safe):
                                                  spot(1500, 1010)), 9))  # fmt: skip
     r = workflow.look(workflow.State.load("Trygg"), safe)
     assert r.records[0]["typ"] == "Behov"
-    first = pymupdf.open("pdf", pdf_of(safe, "Svar Trygg 01"))[0].get_text()
+    first = pymupdf.open("pdf", pdf_of(safe, "Trygg 01"))[1].get_text()
     assert "skyddsrum här, 60 platser" in first and "0 m," not in first
 
 
@@ -848,7 +856,7 @@ def test_a_line_names_the_shelter_nearest_each_end(safe):
                                        on_page(info, spot(3000, 3000)))])  # fmt: skip
     (a,) = workflow.look(workflow.State.load("Trygg"), safe).answers
     assert [f["platser"] for f in a["närmast"]] == [60, 120]
-    page = pymupdf.open("pdf", pdf_of(safe, "Svar Trygg 01"))[0]
+    page = pymupdf.open("pdf", pdf_of(safe, "Trygg 01"))[1]
     (where,) = page.search_for("Skyddsrum närmast A")
     (choose,) = page.search_for("Ringa in den väg")
     assert where.y1 <= choose.y0 + 2 and choose.y1 < page.rect.height - 20
@@ -1060,7 +1068,7 @@ def test_ones_own_places_are_laid_out_and_found_near(home, brunnar, mapfile, tmp
     r = workflow.look(workflow.State.load("Egen"), home)
     (f,) = r.records[0]["närmast"]
     assert f["namn"] == "Brunn 2" and f["egen"] and f["platser"] == 40  # the near one is closed
-    first = pymupdf.open("pdf", pdf_of(home, "Svar Egen 01"))[0].get_text()
+    first = pymupdf.open("pdf", pdf_of(home, "Egen 01"))[1].get_text()
     assert "Från 1 till brunn: Norra gatan" in first
 
 
@@ -1387,11 +1395,12 @@ def test_a_ring_on_sweden_fetches_a_map_that_is_watched_too(sweden):
             info = info_of(sweden, "Staden 2", "karta")
             a, b = on_page(info, spot(500, 500)), on_page(info, spot(3500, 3500))
             draw(sweden, "Staden 2", "karta", [line(a, b)])
-    assert seen[1].sent == "/rmink/Karta/Svar Staden 2 01"
+    assert seen[1].sent == "/rmink/Karta/Staden 2 01"
     assert any("Hämtar" in s for s in said)
     made = workflow.State.load("Staden 2")
-    assert made.codes["V1"] == "Vatten" and made.centre[1] == pytest.approx(LAT, abs=0.01)
-    assert workflow.look(workflow.State.load("Sverige"), sweden).empty
+    assert made.theme == "trygghet" and made.centre[1] == pytest.approx(LAT, abs=0.01)
+    again = workflow.look(workflow.State.load("Sverige"), sweden)
+    assert again.empty and "redan en karta" in again.notes[0]
 
 
 def test_a_second_ring_at_the_same_place_fetches_nothing(sweden):
@@ -1409,12 +1418,12 @@ def test_a_second_ring_at_the_same_place_fetches_nothing(sweden):
     assert sweden.get("/rmink/Karta/Staden 2")
 
 
-def test_a_ring_from_too_far_away_is_said_so_once(sweden):
+def test_a_ring_from_too_far_away_is_said_so(sweden):
     x, y = at_town(sweden, here(1))
     draw(sweden, "Sverige", f"s{here(1)}", [ring(x, y, 12)])
     state = workflow.State.load("Sverige")
-    assert "gå närmare" in workflow.look(state, sweden).notes[0]
-    assert not workflow.look(state, sweden).notes
+    r = workflow.look(state, sweden)
+    assert "gå närmare" in r.unclear[0] and r.sent == "/rmink/Karta/Sverige 01"
 
 
 def test_a_ring_waits_for_the_net(sweden, monkeypatch, planet):
@@ -1452,7 +1461,7 @@ def test_a_line_on_sweden_is_the_distance(sweden):
     draw(sweden, "Sverige", "s", [line(a, b)])
     (r,) = workflow.look(workflow.State.load("Sverige"), sweden).answers
     assert r["rakt"] == pytest.approx(398e3, rel=0.02) and r["vägar"] == []
-    page = pymupdf.open("pdf", pdf_of(sweden, "Svar Sverige 01"))[0].get_text()
+    page = pymupdf.open("pdf", pdf_of(sweden, "Sverige 01"))[1].get_text()
     assert "Fågelvägen" in page and "km" in page
 
 
@@ -1521,8 +1530,29 @@ def test_a_tablet_that_stays_away_is_said_so_and_nothing_is_lost(home):
     ask(home)
     with pytest.raises(KartaError, match="Väck den"):
         workflow.look(workflow.State.load("Staden"), Sleepy(home, 99))
-    assert workflow.State.load("Staden").answered == []
+    assert workflow.State.load("Staden").number == 0
     assert workflow.look(workflow.State.load("Staden"), home).answers
+
+
+def test_watching_makes_a_case_when_something_is_drawn_not_when_it_is_rubbed_out(home):
+    info = info_of(home, "Staden", "karta")
+    a, b = (on_page(info, spot(*p)) for p in ((1000, 2000), (3000, 2000)))
+    steps = {1: [*cross(a), *cross(b)], 4: cross(a), 7: [], 10: cross(b)}
+    seen, rounds = [], 0
+
+    class Pen(FolderTransport):
+        def stamp(self, path):
+            nonlocal rounds
+            if path.endswith("/Staden"):
+                rounds += 1
+                if rounds in steps:
+                    draw(home, "Staden", "karta", steps[rounds])
+                return str(rounds)
+            return None
+
+    for r in workflow.watch(workflow.State.load("Staden"), Pen(str(home.root)), 0, rounds=14):
+        seen.append((r.sent, len(r.records)))
+    assert seen == [("/rmink/Karta/Staden 01", 2), ("/rmink/Karta/Staden 02", 1)]
 
 
 def test_watching_waits_for_the_pen_and_lives_through_sleep(home):
@@ -1530,7 +1560,7 @@ def test_watching_waits_for_the_pen_and_lives_through_sleep(home):
     seen = list(workflow.watch(workflow.State.load("Staden"), Sleepy(home, 2), 0, rounds=6))
     assert "försöka" in seen[0] and seen[1] == "Plattan svarar igen."
     (r,) = seen[2:]
-    assert r.sent == "/rmink/Karta/Svar Staden 01"
+    assert r.sent == "/rmink/Karta/Staden 01"
 
 
 def test_watching_stops_when_the_map_is_gone(home):
@@ -1564,12 +1594,12 @@ def test_the_commands(home, mapfile, tmp_path):
                "--tema", "trygghet", "-o", tmp_path / "Byn.rmdoc", "--send",
                "--via", via)  # fmt: skip
     assert made.exit_code == 0 and "/rmink/Karta/Byn" in made.output, made.output
-    assert workflow.State.load("Byn").codes["V1"] == "Vatten"
-    assert "Inget nytt" in run("karta", "svara", "Byn", "--via", via).output
+    assert workflow.State.load("Byn").theme == "trygghet"
+    assert "Inget är ritat" in run("karta", "svara", "Byn", "--via", via).output
     ask(home)
     said = run("karta", "svara", "Staden", "--via", via, "--utan-claude")
     assert said.exit_code == 0 and "fågelvägen" in said.output and "väg 2" in said.output
-    assert json.loads(run("karta", "lista", "Staden").output)["karta"] == "Staden"
+    assert json.loads(run("karta", "lista", "Staden").output)[0]["ärenden"] == 1
     assert run("karta", "svara", "Ingen", "--via", via).exit_code == 1
     assert run("karta", "ny", "X", "--kartdata", tmp_path / "Byn.rmdoc").exit_code == 1
     assert run("karta", "ny", "X", "--kartdata", mapfile, "--mitt", "0,0").exit_code == 1

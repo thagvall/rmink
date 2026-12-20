@@ -240,6 +240,7 @@ def build_map(
         d.end(f"{CREDIT} {places.credit}".strip() if level else CREDIT)
         shown[str(d.index[ref.key])] = {
             "key": ref.key, "title": ref.title, "box": list(box), "area": list(area),
+            "rutor": locator[0] if locator else 0,
         }  # fmt: skip
 
     by_key = {ref.key: ref for ref in refs}
@@ -370,13 +371,15 @@ LIST = 21.0  # a row of the list
 
 
 def build_answers(tiles: Tiles, title: str, answers: list[dict], records: list[dict],
-                  device: DeviceProfile, credit: str = "") -> bytes:  # fmt: skip
+                  device: DeviceProfile, credit: str = "", unclear: list[str] = (),
+                  theme: Theme | None = None) -> bytes:  # fmt: skip
     """A page for each question (from :func:`rmink.karta.read.work_out`), then a map with
-    every symbol so far, numbered, and their list. A record that is ``ny`` comes first, and
-    has a page of its own with what is near it (``närmast``, from rmink.karta.places)."""
+    every symbol, numbered, and their list, and for each a page with what is near it
+    (``närmast``, from rmink.karta.places). Last what was ``unclear``, with the signs to use:
+    the theme's, or without one those on the map of Sweden."""
     refs = [PageRef(kind="svar", key=f"svar/{n}", title=f"Svar {n}: {a['where']}", tab="", level=1)
             for n, a in enumerate(answers, 1)]  # fmt: skip
-    records = sorted(records, key=lambda r: (not r.get("ny"), -len(_grade(r)), r["nr"]))
+    records = sorted(records, key=lambda r: (-len(_grade(r)), r["nr"]))
     width, height = page_size(device)
     doc = pymupdf.open()
     layout = Layout(pages=refs)
@@ -387,9 +390,15 @@ def build_answers(tiles: Tiles, title: str, answers: list[dict], records: list[d
     lists += [records[i : i + whole] for i in range(under, len(records), whole)]
     refs += [PageRef(kind="poster", key=f"poster/{n}", title="Utmärkt på kartan", tab="", level=1)
              for n in range(1, len(lists) + 1)]  # fmt: skip
-    around_it = [r for r in records if r.get("ny") and r.get("närmast")]
+    # what the document itself says about each, for whoever goes on with it
+    kept = [{k: [{a: b for a, b in f.items() if a != "punkter"} for f in v] if k == "närmast" else v
+             for k, v in r.items()} for r in records]  # fmt: skip
+    around_it = [r for r in records if r.get("närmast")]
     refs += [PageRef(kind="nara", key=f"nara/{r['nr']}", title=f"Nära {r['nr']} {r['typ']}",
                      tab="", level=1) for r in around_it]  # fmt: skip
+    if unclear:
+        refs.append(PageRef(kind="oklart", key="oklart", title="Det här förstod jag inte", tab="",
+                            level=1))  # fmt: skip
     d = Pages(doc, Layout(pages=refs), width, height, [], title)
     shown = {}
     for n, a in enumerate(answers):
@@ -397,15 +406,13 @@ def build_answers(tiles: Tiles, title: str, answers: list[dict], records: list[d
         shown[str(n)] = _answer(d, tiles, a) | {"key": refs[n].key, "title": refs[n].title}
         d.end(f"{CREDIT} {credit}".strip() if a.get("närmast") else
               CREDIT + " Avstånden gäller till fots.")  # fmt: skip
-    new = sum(bool(r.get("ny")) for r in records)
     for n, part in enumerate(lists):
         d.start(refs[len(answers) + n])
         y = TOP + 8
         if not n:
             y = _overview(d, tiles, records) + 20
         way = any(f["lager"] == SHELTER for r in around_it if (f := _goal(r)))
-        d.bar("Utmärkt på kartan", f"{new} {'ny' if new == 1 else 'nya'} av {len(records)}. "
-              "Svart nummer är nytt sedan sist."
+        d.bar("Utmärkt på kartan", f"{len(records)} {'märke' if len(records) == 1 else 'märken'}."
               + (" Triangeln är skyddsrummet." if way else ""))  # fmt: skip
         for r in part:
             _record(d, y, r)
@@ -417,11 +424,67 @@ def build_answers(tiles: Tiles, title: str, answers: list[dict], records: list[d
                 d.text(d.x0, y, ends + " - ".join(f["gator"]), 9, width=d.x1 - d.x0)
                 y += 13
         d.end(f"{CREDIT} {credit}".strip())
-    for ref, r in zip(refs[len(answers) + len(lists) :], around_it, strict=True):
+    for ref, r in zip(refs[len(answers) + len(lists) :], around_it, strict=False):
         d.start(ref)
         _near(d, tiles, r)
         d.end(f"{CREDIT} {credit}".strip())
-    return _carry(doc, {"kind": "svar", "name": title, "pages": shown})
+    if unclear:
+        d.start(refs[-1])
+        _unclear(d, unclear, theme)
+        d.end()
+    return _carry(doc, {"kind": "svar", "name": title, "pages": shown, "utmärkt": kept})
+
+
+def _unclear(d: Pages, said: list[str], theme: Theme | None) -> None:
+    d.bar(d.ref.title, "Rita om det på kartan, så kommer ett nytt ärende")
+    y = TOP + 18
+    for line in said[:12]:
+        d.page.draw_circle((d.x0 + 3, y - 3.5), 1.6, fill=BLACK)
+        d.text(d.x0 + 12, y, line, 10.5, width=d.x1 - d.x0 - 12)
+        y += 18
+    y += 16
+    d.text(d.x0, y, "Tecken som går att använda", 12, bold=True)
+    signs = [("ring", "Ring: hämta en detaljkarta där"), ("linje", "Streck: hur långt är det?")]
+    if theme:
+        signs = [(s, f"{theme.symbol(s)}: {theme.symboler[s]['text']}") for s in theme.symboler]
+        signs.append(("linje", "Fråga: hur långt är det?"))
+    for what, text in signs:
+        y += 24
+        symbol(d, what, d.x0 + 12, y - 4)
+        d.text(d.x0 + 34, y, text, 10.5)
+
+
+def with_question(answers: bytes, master: bytes, pages: list, what: str) -> bytes:
+    """The answers with the pages that were drawn on before them, as they were printed:
+    with the ink put back on them, question and answer are one document."""
+    doc, source = pymupdf.open("pdf", answers), pymupdf.open("pdf", master)
+    carried = json.loads(doc.embfile_get(EMBEDDED))
+    for n, page in enumerate(pages):
+        doc.insert_pdf(source, from_page=page.number, to_page=page.number, start_at=n,
+                       links=False, annots=False)  # fmt: skip
+    more = len(pages)
+    for n, page in enumerate(pages):
+        p = doc[n]
+        x0, _, x1, y1 = page.box
+        wide = p.rect.width
+        # what leads nowhere here goes: the bar along the top, the tabs, the small grid
+        for rect in ((0, 0, wide, TOP - 3), (x1 + 1, 0, wide, p.rect.height)):
+            p.draw_rect(pymupdf.Rect(rect), color=None, fill=WHITE)
+        if cells := page.info.get("rutor"):
+            side = cells * 17 + 1
+            p.draw_rect((x1 - side, y1 + 3, x1 + 1, y1 + 3.6 + side), color=None, fill=WHITE)
+        p.insert_text((x0, 24), plain(f"Din fråga: {page.title}"), fontname="hebo", fontsize=13)
+        p.insert_text((x0, 37), plain(what), fontname="helv", fontsize=7.5, color=GREY)
+        button = pymupdf.Rect(x1 - 78, 12, x1, 32)
+        p.draw_rect(button, color=BLACK, width=0.6)
+        p.insert_text((x1 - 70, 25.5), "Visa svaret", fontname="helv", fontsize=9.5)
+        p.insert_link({"kind": pymupdf.LINK_GOTO, "from": button, "page": more,
+                       "to": pymupdf.Point(0, 0)})  # fmt: skip
+    carried["pages"] = {str(int(n) + more): v for n, v in carried["pages"].items()}
+    carried["frågor"] = [p.title for p in pages]
+    doc.embfile_del(EMBEDDED)
+    doc.embfile_add(EMBEDDED, json.dumps(carried, ensure_ascii=False).encode())
+    return doc.tobytes(garbage=3, deflate=True)
 
 
 def _grade(r: dict) -> str:
@@ -430,16 +493,15 @@ def _grade(r: dict) -> str:
 
 
 def _number(d: Pages, x: float, y: float, r: dict) -> None:
-    new = bool(r.get("ny"))
     d.page.draw_circle((x, y), 8.2, color=None, fill=WHITE)
-    d.page.draw_circle((x, y), 7, fill=BLACK if new else WHITE, width=1.1)
+    d.page.draw_circle((x, y), 7, fill=BLACK, width=1.1)
     d.text(x, y + 2.8, str(r["nr"]), 8 if r["nr"] < 100 else 6.5, bold=True, align="center",
-           color=WHITE if new else BLACK)  # fmt: skip
+           color=WHITE)  # fmt: skip
 
 
 def _overview(d: Pages, tiles: Tiles, records: list[dict]) -> float:
     """The map round all the symbols, with the shelter nearest each and the way there from
-    the new ones; returns where it ends."""
+    it; returns where it ends."""
     shelters = [(r, f) for r in records if (f := _goal(r))]
     pts = [world(r["lon"], r["lat"]) for r in records]
     pts += [world(*r["från"]) for r in records if "från" in r]

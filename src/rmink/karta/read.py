@@ -12,6 +12,7 @@ import json
 import math
 import zipfile
 from dataclasses import dataclass, field
+from pathlib import Path
 
 import numpy as np
 import pymupdf
@@ -51,6 +52,7 @@ class MapPage:
     strokes: list[np.ndarray]
     tags: list[dict] = field(default_factory=list)
     info: dict = field(default_factory=dict)
+    raw: bytes = b""  # the page's ink as the tablet keeps it
 
     def ground(self, p) -> tuple[float, float]:
         """Where on the earth (Web Mercator, 0 to 1) a point on the page is."""
@@ -71,6 +73,12 @@ class Reading:
     pdf: bytes
     theme: Theme
     own: bool = False  # there are places from one's own sheets on it
+
+    @property
+    def ink(self) -> set[tuple[int, bytes]]:
+        """Every stroke, to see whether something has been drawn since."""
+        return {(p.number, np.round(s).astype("<i4").tobytes())
+                for p in self.pages for s in p.strokes}  # fmt: skip
 
     @property
     def print(self) -> str:
@@ -260,6 +268,7 @@ def read(data: bytes, device: DeviceProfile) -> Reading:
         with zipfile.ZipFile(io.BytesIO(data)) as zf:
             pdf = zf.read(next(n for n in zf.namelist() if n.endswith(".pdf")))
             content = json.loads(zf.read(next(n for n in zf.namelist() if n.endswith(".content"))))
+            inks = {Path(n).stem: zf.read(n) for n in zf.namelist() if n.endswith(".rm")}
         doc = pymupdf.open("pdf", pdf)
         if EMBEDDED not in doc.embfile_names():
             raise KeyError(EMBEDDED)
@@ -279,7 +288,8 @@ def read(data: bytes, device: DeviceProfile) -> Reading:
         strokes = [s.points.astype(float) * k for s in page.strokes]
         marks = find_marks(strokes, info["box"])
         pages.append(MapPage(number, info["key"], info["title"], info["box"], info["area"], marks,
-                             strokes, info.get("tags", []), info))  # fmt: skip
+                             strokes, info.get("tags", []), info,
+                             inks.get(entries[n].get("id", ""), b"")))  # fmt: skip
     # a map made before there were themes has the one they all had
     theme = parse(carried["tema"]) if "tema" in carried else load()
     return Reading(carried["kind"], carried["name"], pages, pdf, theme, bool(carried.get("egna")))
@@ -340,18 +350,11 @@ def record(tiles: Tiles, page: MapPage, mark: Mark, theme: Theme) -> dict:
     shape = theme.shape(mark.what)
     r = {"symbol": shape, "typ": theme.symbol(shape),
          "nära": st.address(st.metres(*pts[-1])), "lat": round(lat, 6),
-         "lon": round(float(lon), 6), "sida": page.title, "id": page.id(mark)}  # fmt: skip
+         "lon": round(float(lon), 6), "sida": page.title}  # fmt: skip
     if mark.what == "pil":
         r["meter"] = math.dist(st.metres(*pts[0]), st.metres(*pts[-1]))
         r["från"] = [round(float(v), 6) for v in lonlat(*pts[0])]
     return r
-
-
-def same_place(page: MapPage, mark: Mark, r: dict) -> bool:
-    """Whether ``r``, from before records had ids, is this mark."""
-    lon, lat = lonlat(*page.ground(mark.points[-1]))
-    alike = {mark.what} | ({"ring", "ruta"} if mark.what in ("ring", "ruta") else set())
-    return r["symbol"] in alike and abs(lat - r["lat"]) < 2e-6 and abs(lon - r["lon"]) < 2e-6
 
 
 def picture(reading: Reading, page: MapPage, ids: dict[str, Mark], dpi: int = 150) -> bytes:
