@@ -656,6 +656,40 @@ def test_a_missing_folder_over_the_cable_is_not_called_sleep(home, tmp_path):
         workflow.send(tmp_path / "Staden.rmdoc", "Staden", Cable(str(tmp_path / "platta")))
 
 
+def test_a_map_removed_on_the_tablet_is_forgotten_and_known_again_if_it_returns(
+    home, mapfile, tmp_path
+):
+    made = workflow.new("Byn", mapfile, tmp_path / "Byn.rmdoc", centre=(LON, LAT), radius_km=1.0)
+    workflow.send(made, "Byn", home)
+    ask(home)
+    workflow.look(workflow.State.load("Staden"), home)
+    answered = workflow.State.load("Staden").answered
+    file = next(home.root.rglob("Staden.rmdoc"))
+    file.rename(tmp_path / "undan")
+    states, gone = workflow.present(home)
+    assert [s.name for s in states] == ["Byn"] and gone == ["Staden"]
+    assert workflow.present(home)[1] == []  # said once
+    assert [s.name for s in workflow.State.every()] == ["Byn"]
+    (tmp_path / "undan").rename(file)
+    states, gone = workflow.present(home)
+    assert {s.name for s in states} == {"Byn", "Staden"} and not gone
+    assert workflow.State.load("Staden").answered == answered
+
+
+def test_nothing_is_forgotten_when_the_tablet_sleeps_or_shows_nothing(home):
+    class Asleep:
+        def ls(self, path):
+            raise TransportError("sover")
+
+    class Empty:
+        def ls(self, path):
+            return []
+
+    for via in (Asleep(), Empty()):
+        states, gone = workflow.present(via)
+        assert [s.name for s in states] == ["Staden"] and not gone
+
+
 def test_every_map_is_watched(home, mapfile, tmp_path):
     made = workflow.new("Byn", mapfile, tmp_path / "Byn.rmdoc", centre=(LON, LAT), radius_km=1.0)
     workflow.send(made, "Byn", home)
@@ -663,7 +697,7 @@ def test_every_map_is_watched(home, mapfile, tmp_path):
     ask(home)
     seen = list(workflow.watch(workflow.State.every(), home, 0, rounds=3))
     assert [s for s in seen if isinstance(s, str)] == [
-        '"Borta" finns inte på plattan och vaktas inte.'
+        '"Borta" är borttagen på plattan och vaktas inte längre.'
     ]
     assert [r.name for r in seen if not isinstance(r, str)] == ["Staden"]
 

@@ -1140,7 +1140,9 @@ def karta_svara(
             if r.empty and not r.notes:
                 typer.echo("Inget nytt är ritat på kartan.")
             return
-        states = [state] if name else karta.State.every()
+        states, gone = ([state], []) if name else karta.present(way)
+        if gone:
+            typer.echo(f"Borttagna på plattan, vaktas inte längre: {', '.join(gone)}.")
         which = ", ".join(s.name for s in states)
         typer.echo(f"Vaktar {which}. Rita på kartan; avsluta med ctrl-C.")
         for r in karta.watch(states, way, **kw):

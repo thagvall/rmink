@@ -152,6 +152,8 @@ på datorn. `karta ny` ritar av en fil du har; bara `karta sverige`, ringarna p�
 
 - Vägarna gäller till fots, 80 meter i minuten. Trappor, trafikljus och avstängningar räknas inte.
 - Broar och tunnlar möter andra gator bara i sina ändar.
+- En karta som tas bort på plattan vaktas inte längre. Det som märkts ut på den sparas på datorn i
+  `~/.config/rmink/karta/borttagna` och används igen om kartan kommer tillbaka.
 - En ring betyder alltid ett val: den väljer väg på ett svar och hämtar en karta på Sverigekartan.
   Storleken betyder inget. På en detaljkarta räknas en ring som en ruta, eftersom en snabbt ritad ruta
   kan se ut så. Kartor från tiden då ringen var en symbol fungerar som förut.

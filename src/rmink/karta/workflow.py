@@ -52,6 +52,7 @@ FOLDER = f"{RMINK_FOLDER}/Karta"
 PLACES = (FOLDER, RMINK_FOLDER)  # where a map may be
 TRIES = 5
 WAIT = 3.0  # seconds between tries
+AWAY = "borttagna"  # the maps that are no longer on the tablet
 ASLEEP = "Plattan svarar inte. Väck den, och dra ur kabeln och sätt i den igen om det inte hjälper."
 
 
@@ -141,6 +142,14 @@ class State:
         if not made:
             raise KartaError("Ingen karta är gjord än. Gör en med `rmink karta ny`.")
         return [cls.load(json.loads(p.read_text("utf-8"))["name"]) for p in made]
+
+    def forget(self) -> None:
+        """Put what is known of the map away: it has been removed from the tablet. Nothing
+        is lost, and it is taken out again if the map comes back (see :func:`present`)."""
+        self.save()
+        away = _states() / AWAY / self.path.name
+        away.parent.mkdir(exist_ok=True)
+        self.path.replace(away)
 
     def open_tiles(self) -> Tiles:
         if not Path(self.tiles).is_file():
@@ -675,6 +684,36 @@ def look(state: State, via: Transport, **kw) -> Round:
     return out
 
 
+def present(via: Transport) -> tuple[list[State], list[str]]:
+    """The maps to watch, and the names of those just forgotten because they have been
+    removed from the tablet. When it does not answer, or has no maps at all, every map is
+    still to be watched: that says nothing about what was removed."""
+
+    def listed() -> set[str]:
+        out = set()
+        for folder in PLACES:
+            try:
+                out |= {e.name for e in via.ls(folder) if not e.folder}
+            except transport.NotFoundError:
+                pass
+        return out
+
+    try:
+        there = patiently(listed, tries=2)
+    except KartaError:
+        return State.every(), []
+    for path in sorted((_states() / AWAY).glob("*.json")):
+        if path.stem in there and not (_states() / path.name).exists():
+            path.replace(_states() / path.name)
+    states = State.every()
+    if not any(safe_name(s.name) in there for s in states):
+        return states, []
+    gone = [s for s in states if safe_name(s.name) not in there]
+    for s in gone:
+        s.forget()
+    return [s for s in states if s not in gone], [s.name for s in gone]
+
+
 def watch(
     states: State | list[State], via: Transport, pause: float = 8.0, rounds: int | None = None, **kw
 ):
@@ -707,7 +746,8 @@ def watch(
                 watched.remove(state)
                 if not watched:
                     raise KartaError(f'"{state.name}" finns inte i {FOLDER} på plattan.') from e
-                yield f'"{state.name}" finns inte på plattan och vaktas inte.'
+                state.forget()
+                yield f'"{state.name}" är borttagen på plattan och vaktas inte längre.'
             except transport.AuthError as e:
                 raise KartaError(str(e)) from e
             except (transport.TransportError, OSError):
