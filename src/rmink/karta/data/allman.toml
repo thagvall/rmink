@@ -6,7 +6,7 @@ egna = ["A1", "A2", "B1", "B2"]            # rows where the reader says what a c
 [symboler.kryss]
 namn = "Incident"
 text = "här är något fel"
-[symboler.ring]
+[symboler.ruta]
 namn = "Önskemål"
 text = "här vill jag ha"
 [symboler.pil]

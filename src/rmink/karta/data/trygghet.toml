@@ -8,7 +8,7 @@ lager = ["skyddsrum", "sjukvard", "apotek", "mat", "vatten", "polis", "brand"]
 [symboler.kryss]
 namn = "Otryggt"
 text = "här känns det fel"
-[symboler.ring]
+[symboler.ruta]
 namn = "Behov"
 text = "här behövs något"
 [symboler.pil]

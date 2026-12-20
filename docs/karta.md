@@ -25,7 +25,7 @@ rmink karta lista                         # utmärkta platser, koder och val som
 |---|---|
 | Rakt streck mellan två punkter | Fågelvägen och två vägar längs gatorna |
 | En ritad väg | Vägen lagd på närmaste gator, och dess längd |
-| Kryss, ring eller pil | En post med nummer, närmaste adress och det som står bredvid |
+| Kryss, ruta eller pil | En post med nummer, närmaste adress och det som står bredvid |
 | Ring runt ett förslag, på svaret | Valet, sparat i `rmink karta lista` |
 
 I legenden under varje karta skriver du vad dina egna koder betyder, till exempel Hem på raden A1.
@@ -43,7 +43,7 @@ Temat `trygghet` lägger ut skyddsrum, sjukvård, apotek, matbutiker, dricksvatt
 brandstationer. De flesta syns först på delarna och närbilderna. Siffran vid ett skyddsrum är antalet
 platser, och ett tomt märke är tillfälligt begränsat.
 
-- Ett kryss, en ring eller en pil får en egen sida i svaret: vägen till de två närmaste skyddsrummen
+- Ett kryss, en ruta eller en pil får en egen sida i svaret: vägen till de två närmaste skyddsrummen
   som inte är begränsade, och avståndet till fots till det närmaste av varje annat slag.
 - Ett streck får en rad om skyddsrummet närmast varje ände.
 - Bara platser inom 2,5 km räknas, och bara de som ligger inom kartfilen.
@@ -118,7 +118,7 @@ rmink --via usb karta ny "Trygghet Kungsholmen" --kartdata kungsholmen.pmtiles -
 rmink karta ny Bygget --kartdata stan.pmtiles --tema bygg.toml      # ett eget tema
 ```
 
-| Tema | Kryss | Ring | Pil | Färdiga koder |
+| Tema | Kryss | Ruta | Pil | Färdiga koder |
 |---|---|---|---|---|
 | `allman` | Incident | Önskemål | Flytta | |
 | `trygghet` | Otryggt | Behov | Flytta | V1 Vatten, M1 Mat, S1 Sjukvård, E1 El |
@@ -152,6 +152,10 @@ på datorn. `karta ny` ritar av en fil du har; bara `karta sverige`, ringarna p�
 
 - Vägarna gäller till fots, 80 meter i minuten. Trappor, trafikljus och avstängningar räknas inte.
 - Broar och tunnlar möter andra gator bara i sina ändar.
+- En ring betyder alltid ett val: den väljer väg på ett svar och hämtar en karta på Sverigekartan.
+  Storleken betyder inget. På en detaljkarta räknas en ring som en ruta, eftersom en snabbt ritad ruta
+  kan se ut så. Kartor från tiden då ringen var en symbol fungerar som förut.
+- En ruta kan ritas i ett till fyra streck.
 - Ett kryss ska vara ungefär en halv till en centimeter. En ring kan vara ned till 3 mm;
   en så liten kan förväxlas med ett O, och då avgör Claude.
 - Adressen är "nära". Kartfilen har husnummer men inte deras gator, så numret får gatan det står
@@ -162,7 +166,6 @@ på datorn. `karta ny` ritar av en fil du har; bara `karta sverige`, ringarna p�
 
 ## Inte byggt
 
-- Att ringens storlek bestämmer hur stor detaljkartan blir.
 - Röst från telefonen som kommentar på en symbol.
 - Hjärtstartare: registret kräver en nyckel och tillåter inte kommersiell användning.
 - Trygghetspunkter: det finns ingen samlad nationell källa.

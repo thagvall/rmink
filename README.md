@@ -191,7 +191,7 @@ Bokningar på samma tid står sida vid sida som ramar på dagen: hel ram när de
 
 ## En karta att fråga (rmink karta)
 
-En karta att rita på: dra ett streck mellan två punkter och få fågelvägen och två vägar längs gatorna tillbaka på plattan, som en egen karta. Ringa in den väg du väljer. En ritad väg får sin längd, och kryss, ringar och pilar blir poster med plats. Avstånden räknas på datorn från en kartfil med OpenStreetMap-data.
+En karta att rita på: dra ett streck mellan två punkter och få fågelvägen och två vägar längs gatorna tillbaka på plattan, som en egen karta. Ringa in den väg du väljer. En ritad väg får sin längd, och kryss, rutor och pilar blir poster med plats. Avstånden räknas på datorn från en kartfil med OpenStreetMap-data.
 
 ```bash
 rmink --via usb karta ny Kungsholmen --kartdata kungsholmen.pmtiles --send

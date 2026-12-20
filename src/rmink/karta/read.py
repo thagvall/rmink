@@ -26,6 +26,7 @@ from rmink.karta.tiles import EARTH, KartaError, Tiles, lonlat
 MARGIN = 350.0  # metres of streets round a question, for ways that go round
 RING = 22.0  # pt across its corners: a ring this large is no letter
 SMALLEST_RING = 12.0  # about 3 mm wide
+LARGEST_SQUARE = 110.0  # corner to corner, when it is drawn in several strokes
 
 
 @dataclass
@@ -33,7 +34,7 @@ class Mark:
     """A symbol: ``points`` is its place, or its two ends, or the way it goes (points on
     the page)."""
 
-    what: str  # kryss, ring, pil, linje or väg
+    what: str  # kryss, ring, ruta, pil, linje or väg
     points: np.ndarray
     strokes: list[int]  # which of the page's strokes it is made of
     unsure: bool = False  # a ring no larger than a letter may be one
@@ -104,6 +105,45 @@ def _round(s: np.ndarray) -> bool:
     return 0.6 < wide / max(high, 1e-6) < 1.7 and off.std() < 0.25 * off.mean()
 
 
+def _dense(s: np.ndarray, step: float = 0.5) -> np.ndarray:
+    """The same stroke with points all along it."""
+    far = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(s, axis=0).T))])
+    at = np.linspace(0, far[-1], max(int(far[-1] / step), 2))
+    return np.stack([np.interp(at, far, s[:, 0]), np.interp(at, far, s[:, 1])], 1)
+
+
+def _square(strokes: list[np.ndarray]) -> bool:
+    """Whether strokes make the four sides of a square, or nearly one, a little tilted at
+    most: there is ink in its corners, which a ring has not, along its sides, and none
+    inside."""
+    ink = np.concatenate([_dense(s) for s in strokes])
+    best = None
+    for turn in np.radians(np.arange(-20, 21, 2.5)):
+        c, s = math.cos(turn), math.sin(turn)
+        p = ink @ np.array([[c, -s], [s, c]])
+        low, size = p.min(0), p.max(0) - p.min(0)
+        if best is None or size.prod() < best[0]:
+            best = size.prod(), (p - low) / np.maximum(size, 1e-6), size
+    _, p, (wide, high) = best
+    if not 0.5 < wide / max(high, 1e-6) < 2:
+        return False
+    corners = sorted(
+        float(np.hypot(*(p - corner).T).min()) for corner in ((0, 0), (0, 1), (1, 0), (1, 1))
+    )
+    # a ring is 0.21 from every corner; one corner may be where the pen did not close it
+    if sum(corners[:3]) / 3 > 0.12 or corners[3] > 0.3:
+        return False
+    inside = np.minimum(p, 1 - p).min(1)
+    if np.quantile(inside, 0.95) > 0.2:
+        return False
+    sides = (p[:, 0], 1 - p[:, 0], p[:, 1], 1 - p[:, 1])
+    for n, side in enumerate(sides):
+        along = p[side < 0.2][:, 1 if n < 2 else 0]
+        if len(np.unique((along * 10).astype(int).clip(0, 9))) < 7:
+            return False
+    return True
+
+
 def _in_a_word(ring: np.ndarray, others: list[np.ndarray]) -> bool:
     """Whether something is written close to the left of it, on the same line: then it is
     the 0 of 10. What stands to the right may be the ring's own code."""
@@ -151,6 +191,17 @@ def find_marks(strokes: list[np.ndarray], box, tags: list[dict] = ()) -> list[Ma
     marks, used = [], set()
     on = [i for i, s in enumerate(strokes)
           if len(s) > 2 and box[0] <= s[:, 0].mean() <= box[2] and box[1] <= s[:, 1].mean() <= box[3]]  # fmt: skip # noqa: E501
+    for count in (2, 3, 4):  # a square drawn side by side
+        for n in range(len(on) - count + 1):
+            some = on[n : n + count]
+            ink = [strokes[i] for i in some]
+            every = np.concatenate(ink)
+            if used & set(some) or not SMALLEST_RING <= _span(every) < LARGEST_SQUARE:
+                continue
+            if sum(map(length, ink)) < 1.9 * _span(every) or not _square(ink):
+                continue
+            used |= set(some)
+            marks.append(Mark("ruta", (every.max(0) + every.min(0))[None] / 2, some))
     for i, j in zip(on, on[1:], strict=False):
         a, b = strokes[i], strokes[j]
         if used & {i, j} or not (13 < _span(a) < 40 and 13 < _span(b) < 40):
@@ -167,6 +218,15 @@ def find_marks(strokes: list[np.ndarray], box, tags: list[dict] = ()) -> list[Ma
         if i in used or _span(s) < SMALLEST_RING:
             continue
         small = _span(s) < RING
+        near = math.dist(s[0], s[-1]) < 0.25 * length(s) and length(s) > 1.9 * _span(s)
+        if (
+            near
+            and _square([s])
+            and not (small and _in_a_word(s, [strokes[j] for j in on if j != i]))
+        ):
+            used.add(i)
+            marks.append(Mark("ruta", (s.max(0) + s.min(0))[None] / 2, [i], small))
+            continue
         if _round(s) and not (small and _in_a_word(s, [strokes[j] for j in on if j != i])):
             used.add(i)
             marks.append(Mark("ring", (s.max(0) + s.min(0))[None] / 2, [i], small))
@@ -217,7 +277,7 @@ def read(data: bytes, device: DeviceProfile) -> Reading:
 
 def chosen(page: MapPage) -> int | None:
     """The way ringed on an answer: the label the last ring goes round."""
-    for mark in reversed([m for m in page.marks if m.what == "ring"]):
+    for mark in reversed([m for m in page.marks if m.what in ("ring", "ruta")]):
         s = strokes_box(page, mark)
         for tag in page.tags:
             x, y = (tag["rect"][0] + tag["rect"][2]) / 2, (tag["rect"][1] + tag["rect"][3]) / 2
@@ -267,7 +327,8 @@ def record(tiles: Tiles, page: MapPage, mark: Mark, theme: Theme) -> dict:
     pts = np.array([page.ground(p) for p in mark.points])
     st = Streets(tiles, _around(pts[-1:], 250.0))
     lon, lat = lonlat(*pts[-1])
-    r = {"symbol": mark.what, "typ": theme.symbol(mark.what),
+    shape = theme.shape(mark.what)
+    r = {"symbol": shape, "typ": theme.symbol(shape),
          "nära": st.address(st.metres(*pts[-1])), "lat": round(lat, 6),
          "lon": round(float(lon), 6), "sida": page.title, "id": page.id(mark)}  # fmt: skip
     if mark.what == "pil":
@@ -279,7 +340,8 @@ def record(tiles: Tiles, page: MapPage, mark: Mark, theme: Theme) -> dict:
 def same_place(page: MapPage, mark: Mark, r: dict) -> bool:
     """Whether ``r``, from before records had ids, is this mark."""
     lon, lat = lonlat(*page.ground(mark.points[-1]))
-    return r["symbol"] == mark.what and abs(lat - r["lat"]) < 2e-6 and abs(lon - r["lon"]) < 2e-6
+    alike = {mark.what} | ({"ring", "ruta"} if mark.what in ("ring", "ruta") else set())
+    return r["symbol"] in alike and abs(lat - r["lat"]) < 2e-6 and abs(lon - r["lon"]) < 2e-6
 
 
 def picture(reading: Reading, page: MapPage, ids: dict[str, Mark], dpi: int = 150) -> bytes:

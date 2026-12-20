@@ -18,7 +18,7 @@ import pymupdf
 from rmink.devices import DeviceProfile
 from rmink.karta.draw import BLACK, GREY, Map, sign
 from rmink.karta.places import OWNER, SHELTER, Place, Places, layer
-from rmink.karta.theme import SHAPES, Theme, load
+from rmink.karta.theme import Theme, load
 from rmink.karta.tiles import EARTH, KartaError, Tiles, world
 from rmink.pages import TOP, WHITE, Pages, Tab, W
 from rmink.sigurd.model import Layout, PageRef
@@ -61,6 +61,8 @@ def symbol(d: Pages, what: str, x: float, y: float) -> None:
     if what == "kryss":
         c.draw_line((x - 5, y - 5), (x + 5, y + 5), width=1.5)
         c.draw_line((x + 5, y - 5), (x - 5, y + 5), width=1.5)
+    elif what == "ruta":
+        c.draw_rect((x - 5.2, y - 5.2, x + 5.2, y + 5.2), width=1.5)
     elif what == "ring":
         c.draw_circle((x, y), 5.6, width=1.5)
     elif what == "pil":
@@ -78,7 +80,7 @@ def _legend(d: Pages, y: float, theme: Theme) -> None:
     for x, head in zip(cols, heads, strict=True):
         d.text(x, y + 11, head, 8, bold=True)
     top = y + 16
-    rows = [(s, theme.symbol(s), theme.symboler[s]["text"]) for s in SHAPES]
+    rows = [(s, theme.symbol(s), theme.symboler[s]["text"]) for s in theme.symboler]
     for i, (what, name, said) in enumerate([*rows, ("linje", "Fråga", "hur långt är det?")]):
         yy = top + ROW * i + ROW / 2
         symbol(d, what, x0 + 10, yy)
@@ -272,10 +274,12 @@ def _help(d: Pages, ref, theme: Theme, places: Places) -> None:
         ("linje", "Hur lång är min väg?", [
             "Rita vägen längs gatorna, på ett ungefär.",
             "Du får längden på gatorna du följde."]),
-        ("ring", "Välj ett förslag", ["Ringa in vägens namn på svarets karta."]),
+        ("ring", "Välj ett förslag", [
+            "Ringa in vägens namn på svarets karta.",
+            "En ring betyder alltid: jag väljer det här."]),
         *[(s, f"{theme.symbol(s)}: {theme.symboler[s]['text']}", [how]) for s, how in (
             ("kryss", "Sätt ett kryss. Skriv !, !! eller !!! bredvid."),
-            ("ring", "Ringa in platsen. Skriv gärna en kod bredvid."),
+            ("ruta", "Rita en ruta på platsen. Skriv gärna en kod bredvid."),
             ("pil", "Rita en pil därifrån och dit."))],
     ):  # fmt: skip
         symbol(d, what, d.x0 + 12, y - 4)
@@ -298,7 +302,7 @@ def _help(d: Pages, ref, theme: Theme, places: Places) -> None:
     if places.layers:
         y += 26
         d.text(d.x0, y, "Utlagt på kartan", 12, bold=True)
-        lines = ["Sätt ett kryss eller en ring, så får du det närmaste av varje slag."]
+        lines = ["Sätt ett kryss eller en ruta, så får du det närmaste av varje slag."]
         if places.own:
             lines.append("En del av platserna kommer från din egen lista.")
         if SHELTER in places.layers:

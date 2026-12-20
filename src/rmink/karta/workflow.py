@@ -402,7 +402,14 @@ def describe(page: MapPage, ids: dict[str, Mark]) -> str:
     """The symbols in words, for whoever reads the handwriting."""
     w, h = page.box[2] + 40, page.box[3] + 180
     place = lambda p: f"{p[0] / w:.0%} from the left, {p[1] / h:.0%} from the top"  # noqa: E731
-    english = {"kryss": "cross", "ring": "ring", "pil": "arrow", "linje": "line", "väg": "way"}
+    english = {
+        "kryss": "cross",
+        "ring": "ring",
+        "ruta": "square",
+        "pil": "arrow",
+        "linje": "line",
+        "väg": "way",
+    }
     return "\n".join(
         f"- {name}: a {english[m.what]}"
         + (" (small: may be a letter)" if m.unsure else "")
@@ -548,7 +555,7 @@ def _answer_sverige(
                 })  # fmt: skip
                 lines.append((page, mark))
                 continue
-            if mark.what != "ring":
+            if mark.what not in ("ring", "ruta"):
                 out.notes.append("Kryss och pilar läses på detaljkartorna, inte på Sverige.")
             elif page.info["depth"] < sverige.NEAR:
                 out.notes.append(f"{page.title}: gå närmare innan du ringar in en plats.")

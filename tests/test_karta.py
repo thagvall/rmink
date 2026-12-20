@@ -336,6 +336,43 @@ def drawn(text):
     return [(s + [DEVICE.width / 2, 0]) * 72 / DEVICE.dpi for s in strokes]
 
 
+def square(x, y, h, strokes=1):
+    c = [(x - h, y - h), (x - h + 1, y + h), (x + h, y + h - 1), (x + h - 1, y - h + 1)]
+    sides = [line(c[n], c[(n + 1) % 4]) for n in range(4)]
+    if strokes == 4:
+        return sides
+    if strokes == 2:  # down and right, then right and down
+        return [np.concatenate(sides[:2]), np.concatenate([sides[3][::-1], sides[2][::-1]])]
+    return [np.concatenate(sides)]
+
+
+@pytest.mark.parametrize("strokes", [1, 2, 4])
+@pytest.mark.parametrize("half", [6, 10, 22])
+def test_a_square_is_a_square_however_it_is_drawn(strokes, half):
+    (m,) = read.find_marks(square(200, 200, half, strokes), BOX)
+    assert m.what == "ruta" and np.abs(m.points[0] - 200).max() < 1
+
+
+@pytest.mark.parametrize("r", [6, 10, 22])
+def test_a_ring_is_no_square(r):
+    assert [m.what for m in read.find_marks([ring(200, 200, r)], BOX)] == ["ring"]
+
+
+def test_a_square_or_a_hasty_ring_is_the_same_symbol(home):
+    info = info_of(home, "Staden", "karta")
+    a, b = on_page(info, spot(1000, 2000)), on_page(info, spot(3000, 2000))
+    draw(home, "Staden", "karta", [*square(*a, 9), ring(*b, 9)])
+    r = workflow.look(workflow.State.load("Staden"), home)
+    assert [(m["symbol"], m["typ"]) for m in r.records] == [("ruta", "Önskemål")] * 2
+
+
+def test_a_map_from_when_a_ring_was_a_symbol_still_has_it():
+    raw = {"namn": "Gammal", "grader": ["a", "b", "c"], "symboler": {
+        s: {"namn": s.upper(), "text": "x"} for s in ("kryss", "ring", "pil")}}  # fmt: skip
+    old = theme.parse(raw)
+    assert old.shape("ring") == old.shape("ruta") == "ring" and old.symbol("ring") == "RING"
+
+
 def test_a_ring_as_small_as_a_letter_is_a_ring():
     (mark,) = read.find_marks(drawn(SMALL_RING), BOX)
     assert mark.what == "ring" and mark.unsure

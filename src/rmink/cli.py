@@ -1118,7 +1118,7 @@ def karta_svara(
     """Läs det som ritats på kartan sedan sist och lägg svaret på plattan.
 
     Ett rakt streck ger fågelvägen och två vägar, en ritad väg sin längd, och kryss,
-    ringar och pilar sin plats. En ring runt ett förslag på svaret är ett val. Plattan
+    rutor och pilar sin plats. En ring runt ett förslag på svaret är ett val. Plattan
     får flera försök när den inte svarar.
 
     Formerna läses här. Handstilen läses av Claude när ANTHROPIC_API_KEY är satt: då

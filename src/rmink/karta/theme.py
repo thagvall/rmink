@@ -15,7 +15,8 @@ from pathlib import Path
 from rmink.karta.places import LAYERS
 from rmink.karta.tiles import KartaError
 
-SHAPES = ("kryss", "ring", "pil")
+SHAPES = ("kryss", "ruta", "pil")
+BEFORE = ("kryss", "ring", "pil")  # on the first maps: a ring is now only a choice
 ROWS = 4  # in the legend
 CODE = re.compile(r"[A-ZÅÄÖ]\d{1,2}")
 DEFAULT = "allman"
@@ -29,6 +30,12 @@ class Theme:
     egna: list[str]  # the codes the reader gives a meaning
     koder: dict[str, str] = field(default_factory=dict)  # the codes that have one
     lager: list[str] = field(default_factory=list)  # places laid out from the start
+
+    def shape(self, what: str) -> str:
+        """The theme's shape for one that was read. A square drawn in haste may look like a
+        ring, so the one counts as the other, whichever the theme has."""
+        other = {"ring": "ruta", "ruta": "ring"}.get(what, what)
+        return what if what in self.symboler else other
 
     def symbol(self, shape: str) -> str:
         return self.symboler[shape]["namn"]
@@ -61,10 +68,10 @@ def parse(raw: dict, what: str = "Temat") -> Theme:
     if extra := set(raw) - set(Theme.__dataclass_fields__):
         raise wrong(f"okänt fält {', '.join(sorted(extra))}.")
     symbols = raw.get("symboler")
-    if not isinstance(symbols, dict) or set(symbols) != set(SHAPES):
+    if not isinstance(symbols, dict) or set(symbols) not in (set(SHAPES), set(BEFORE)):
         raise wrong(f"symboler ska ha {', '.join(SHAPES)}.")
     told = {}
-    for shape in SHAPES:
+    for shape in SHAPES if "ruta" in symbols else BEFORE:
         if not isinstance(symbols[shape], dict):
             raise wrong(f"symboler.{shape} ska ha namn och text.")
         told[shape] = {k: text(symbols[shape].get(k), f"symboler.{shape}.{k}")
