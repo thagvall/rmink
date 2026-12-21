@@ -25,7 +25,8 @@ CROSS = "M{0} {1} l12 12 m0 -12 l-12 12"
 
 
 def _sq(x, y, letter) -> str:
-    return f'<rect x="{x - 7}" y="{y - 7}" width="14" height="14" fill="{INK}"/>' + _t(
+    half = 7 if len(letter) == 1 else 11  # two letters need a wider mark
+    return f'<rect x="{x - half}" y="{y - 7}" width="{2 * half}" height="14" fill="{INK}"/>' + _t(
         x, y + 3.8, letter, 10, fill="#ffffff", anchor="middle"
     )
 
@@ -60,7 +61,7 @@ ICONS.update(
             _pen("M27 46 L64 44 L66 22 L103 19 L105 40 L104 62 L30 66 Z", 2.6)
             + _sq(66, 22, "V")
             + _sq(104, 62, "V")
-            + _sq(27, 46, "M")
+            + _sq(27, 46, "SM")
         ),
         "laget": _svg(
             _dash("M70 44 L28 22 M70 44 L128 18 M70 44 L120 62")
