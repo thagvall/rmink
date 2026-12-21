@@ -46,6 +46,7 @@ from rmink.karta.read import (
     picture,
     read,
     record,
+    round_of,
     work_out,
 )
 from rmink.karta.streets import Streets
@@ -299,8 +300,8 @@ def fetch_map(
     Streets(tiles, around(lon, lat, 1.0))  # says so when there are none
     name = _free_name(sverige.name_of(tiles, overview, lon, lat))
     output = Path(tempfile.mkdtemp(prefix="rmink-karta-")) / f"{safe_name(name)}.rmdoc"
-    if themes.load(theme).lager:
-        _start_list(tiles, lon, lat, name, tell)
+    if laid := themes.load(theme).lager:
+        _start_list(tiles, lon, lat, name, tell, laid)
     tell(f"Ritar kartan {name} ...")
     path = new(name, part, output, device, (lon, lat), RADIUS, theme, tell)
     made = State.load(name)
@@ -309,10 +310,10 @@ def fetch_map(
     return made, path
 
 
-def _start_list(tiles: Tiles, lon: float, lat: float, name: str, tell) -> None:
+def _start_list(tiles: Tiles, lon: float, lat: float, name: str, tell, laid=()) -> None:
     """The sheet for a fetched map. That it cannot be written must not stop the map."""
     try:
-        path = own.start_list(tiles, around(lon, lat, RADIUS), safe_name(name))
+        path = own.start_list(tiles, around(lon, lat, RADIUS), safe_name(name), tuple(laid))
     except OSError as e:
         tell(f"  obs: listan med platser gick inte att skriva: {e}")
         return
@@ -326,7 +327,7 @@ def start_lists(states: list[State], tell: Callable[[str], None]) -> None:
     for s in states:
         fetched = s.centre and not s.listed and Path(s.tiles).parent == _data().resolve()
         if fetched and Path(s.tiles).is_file() and themes.load(s.theme or None).lager:
-            _start_list(s.open_tiles(), *s.centre, s.name, tell)
+            _start_list(s.open_tiles(), *s.centre, s.name, tell, themes.load(s.theme or None).lager)
             s.listed = True
             s.save()
 
@@ -370,6 +371,8 @@ class Round:
     name: str = ""  # of the map
     maps: list[State] = field(default_factory=list)  # fetched for a ring on Sweden
     unclear: list[str] = field(default_factory=list)  # what could not be answered, and why
+    route: dict | None = None  # the round through the visits, in a theme that has one
+    private: bool = False  # the theme says that what is on the map stays on this computer
     waiting: set[str] = field(default_factory=set)  # rings that could not be fetched yet
 
     @property
@@ -464,7 +467,8 @@ def answer(
 
     ``texts`` is handwriting someone has read already, by page key. ``only`` are the marks
     to answer, when it is not all of them."""
-    out = Round(name=state.name)
+    out = Round(name=state.name, private=reading.theme.privat)
+    use_claude = use_claude and not out.private
     todo = marks_on(reading, only)
     asked = [p for p in reading.pages if only is None or p in [page for page, _ in todo]]
     if not todo and not any(map(_on_the_map, asked)):
@@ -524,6 +528,11 @@ def answer(
                     out.records.append(r)
             except KartaError as e:
                 out.unclear.append(f"{page.title}: {e}")
+    if reading.theme.rutt:
+        try:
+            out.route = round_of(tiles, out.records)
+        except KartaError as e:
+            out.unclear.append(f"Rutten: {e}")
     for page in asked:
         if len(ids_of.get(page.key, ())) == letters.get(page.key, 0) and _on_the_map(page):
             wrote = said[page.key]["fråga"]
@@ -555,7 +564,8 @@ def _leave_case(
     title = case_title(state, number)
     folder = folder or Path(tempfile.mkdtemp(prefix="rmink-karta-"))
     pdf = build_answers(tiles, title, out.answers, out.records, device, credit, out.unclear,
-                        None if reading.kind == sverige.KIND else reading.theme)  # fmt: skip
+                        None if reading.kind == sverige.KIND else reading.theme,
+                        out.route)  # fmt: skip
     now = dt.datetime.now()
     when = f"{now.day} {MONTHS[now.month - 1]} {now.year} kl. {now:%H.%M}"
     pdf = with_question(pdf, reading.pdf, pages, f"Ritat på {state.name}. Svaret gjordes {when}.")

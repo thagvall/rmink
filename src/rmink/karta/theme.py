@@ -30,6 +30,8 @@ class Theme:
     egna: list[str]  # the codes the reader gives a meaning
     koder: dict[str, str] = field(default_factory=dict)  # the codes that have one
     lager: list[str] = field(default_factory=list)  # places laid out from the start
+    rutt: bool = False  # the crosses of a case are visits, to go round from the square
+    privat: bool = False  # no picture of the map goes to Claude, and no place leaves by a tool
 
     def shape(self, what: str) -> str:
         """The theme's shape for one that was read. A square drawn in haste may look like a
@@ -92,6 +94,9 @@ def parse(raw: dict, what: str = "Temat") -> Theme:
     if not isinstance(layers, list) or (bad := [v for v in layers if v not in LAYERS]):
         raise wrong(f"okänt lager {bad[0]}. Välj bland {', '.join(LAYERS)}."
                     if isinstance(layers, list) else "lager ska vara en lista.")  # fmt: skip
+    for flag in ("rutt", "privat"):
+        if not isinstance(raw.get(flag, False), bool):
+            raise wrong(f"{flag} ska vara true eller false.")
     return Theme(
         text(raw.get("namn"), "namn"),
         told,
@@ -99,6 +104,8 @@ def parse(raw: dict, what: str = "Temat") -> Theme:
         list(own),
         {k: text(v, f"koder.{k}") for k, v in codes.items()},
         list(dict.fromkeys(layers)),
+        raw.get("rutt", False),
+        raw.get("privat", False),
     )
 
 

@@ -9,6 +9,7 @@ from __future__ import annotations
 import heapq
 import math
 from collections import defaultdict
+from itertools import permutations
 
 import numpy as np
 
@@ -19,6 +20,7 @@ ZOOM = 15  # the tiles the streets are read from
 CELL = 60.0  # metres: lines are only compared with those in the same square
 NEAR = 60.0  # metres an address may be from what it is said to be near
 CORNER = 0.7  # a house is on a street this much nearer than the next one
+EVERY = 8  # places in a round: up to so many, every order is tried
 LOOSE = 3.0  # metres a line's end may be from the street it belongs to
 
 
@@ -235,6 +237,47 @@ class Streets:
                     best[j], came[j] = far + d, i
                     heapq.heappush(todo, (far + d, j))
         return out[:count]
+
+    def round(self, spots: list, fixed: bool = True) -> tuple[list[int], dict]:
+        """The shortest way through all of ``spots``, one after the other and not back
+        again: the order to take them in, and the way between every two of them (by the
+        pair of their numbers, the lower first). With ``fixed`` it starts at the first.
+        Up to ``EVERY`` spots every order is tried; with more, the nearest is taken next
+        and the order is then mended two at a time."""
+        at = [self.snap(p) for p in spots]
+        ways = {}
+        for i in range(len(at)):
+            for j in range(i + 1, len(at)):
+                ways[i, j] = np.array([self.nodes[n] for n in self._shortest(at[i], at[j])])
+        far = {pair: length(w) if len(w) > 1 else 0.0 for pair, w in ways.items()}
+
+        def total(order) -> float:
+            return sum(far[min(a, b), max(a, b)] for a, b in zip(order, order[1:], strict=False))
+
+        n = len(spots)
+        if n <= EVERY:
+            rest = range(1, n) if fixed else range(n)
+            head = (0,) if fixed else ()
+            return list(min((head + p for p in permutations(rest)), key=total)), ways
+        starts = [0] if fixed else range(n)
+        best: list[int] = []
+        for s in starts:
+            order, left = [s], set(range(n)) - {s}
+            while left:
+                nxt = min(left, key=lambda j: far[min(order[-1], j), max(order[-1], j)])
+                order.append(nxt)
+                left.remove(nxt)
+            better = True
+            while better:  # turn a stretch round when that is shorter
+                better = False
+                for i in range(1 if fixed else 0, n - 1):
+                    for j in range(i + 1, n):
+                        new = order[:i] + order[i : j + 1][::-1] + order[j + 1 :]
+                        if total(new) < total(order) - 1e-6:
+                            order, better = new, True
+            if not best or total(order) < total(best):
+                best = order
+        return best, ways
 
     def follow(self, drawn: np.ndarray, reach: float = 10.0) -> np.ndarray:
         """The way through the streets that lies closest to a line drawn by hand."""

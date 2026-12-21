@@ -1,0 +1,24 @@
+# Home care: the visits of a day, and the round between them on foot.
+# The addresses are someone's home: no picture of the map goes to Claude, whoever
+# watches it. Send it over the cable, and not through the cloud.
+namn = "Hemtjänst"
+grader = ["Vanligt besök", "Tidspassat", "Först"]
+egna = ["A1", "A2"]
+rutt = true  # the crosses are gone round from the square, the shortest way
+privat = true
+
+[symboler.kryss]
+namn = "Besök"
+text = "hit ska jag i dag"
+[symboler.ruta]
+namn = "Utgångspunkt"
+text = "härifrån börjar jag"
+[symboler.pil]
+namn = "Flytta"
+text = "härifrån och dit"
+
+[koder]  # printed in the legend, two on a row
+D1 = "Dubbelbemanning"
+N1 = "Nyckel"
+M1 = "Medicin"
+L1 = "Lyft"

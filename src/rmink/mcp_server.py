@@ -1101,6 +1101,10 @@ def read_karta(name: str | None = None, via: str | None = None) -> list:
         for p, ids in todo
     ]
     summary = {"karta": state.name, "sidor": pages, "val": choice, "koder": reading.theme.koder}
+    if reading.theme.privat:  # where someone lives is not for a conversation
+        summary["obs"] = ("Kartans tema är privat: inga bilder lämnas ut. Kör answer_karta "
+                          "utan texter; svaret läggs på plattan.")  # fmt: skip
+        return [json.dumps(summary, ensure_ascii=False)]
     images = [Image(data=picture(reading, p, ids), format="png") for p, ids in todo]
     return [json.dumps(summary, ensure_ascii=False), *images]
 
@@ -1130,6 +1134,8 @@ def answer_karta(
     records = [
         m | {"närmast": [f for f in m.get("närmast", ()) if not f.get("egen")]} for m in r.records
     ]
+    if r.private:  # the places stay on the tablet
+        records = [{"nr": m["nr"], "typ": m["typ"]} for m in r.records]
     return {
         "sent_as": r.sent,
         "svar": [
@@ -1142,6 +1148,11 @@ def answer_karta(
             for a in r.answers
         ],
         "utmärkt": records,
+        "rutt": r.route
+        and {
+            "ordning": [r.route["sträckor"][0]["från"], *(s["till"] for s in r.route["sträckor"])],
+            "meter": round(r.route["meter"]),
+        },
         "val": r.choice,
         "oklart": r.unclear,
         "obs": r.notes,

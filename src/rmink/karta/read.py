@@ -10,6 +10,7 @@ import hashlib
 import io
 import json
 import math
+import re
 import zipfile
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -22,7 +23,7 @@ from rmink.ingest.rm import read_rmdoc
 from rmink.karta.build import EMBEDDED, around
 from rmink.karta.streets import Streets, length
 from rmink.karta.theme import Theme, load, parse
-from rmink.karta.tiles import EARTH, KartaError, Tiles, lonlat
+from rmink.karta.tiles import EARTH, KartaError, Tiles, lonlat, world
 
 MARGIN = 350.0  # metres of streets round a question, for ways that go round
 RING = 22.0  # pt across its corners: a ring this large is no letter
@@ -355,6 +356,46 @@ def record(tiles: Tiles, page: MapPage, mark: Mark, theme: Theme) -> dict:
         r["meter"] = math.dist(st.metres(*pts[0]), st.metres(*pts[-1]))
         r["från"] = [round(float(v), 6) for v in lonlat(*pts[0])]
     return r
+
+
+def round_of(tiles: Tiles, records: list[dict]) -> dict | None:
+    """The round through the visits of a case: from the square, when there is one, to every
+    cross, the shortest way on foot. The records are numbered anew in that order, the rest
+    after them. A number written at every cross is the order its reader had in mind, and
+    is told with how much longer it is. None with fewer than two places to go between."""
+    start = next((r for r in records if r["symbol"] in ("ruta", "ring")), None)
+    stops = ([start] if start else []) + [r for r in records if r["symbol"] == "kryss"]
+    if len(stops) < 2:
+        return None
+    pts = np.array([world(r["lon"], r["lat"]) for r in stops])
+    st = Streets(tiles, _around(pts, MARGIN))
+    order, ways = st.round([st.metres(*p) for p in pts], fixed=start is not None)
+
+    def way(a: int, b: int) -> np.ndarray:
+        return ways[a, b] if a < b else ways[b, a][::-1]
+
+    def far(some: list[int]) -> float:
+        return sum(length(way(a, b)) for a, b in zip(some, some[1:], strict=False))
+
+    rest = [r for r in records if not any(r is s for s in stops)]
+    for nr, r in enumerate([*(stops[i] for i in order), *rest], 1):
+        r["nr"] = nr
+    records.sort(key=lambda r: r["nr"])
+    legs = []
+    for a, b in zip(order, order[1:], strict=False):
+        w = way(a, b)
+        legs.append({"från": stops[a]["nr"], "till": stops[b]["nr"], "meter": length(w),
+                     "gator": st.along(w) if len(w) > 1 else [],
+                     "punkter": [st.world(*p) for p in w]})  # fmt: skip
+    out = {"start": start is not None, "sträckor": legs, "meter": far(order)}
+    said = [re.match(r"\s*(\d{1,2})\b", r.get("text", "")) for r in stops[bool(start) :]]
+    if all(said) and len({int(m.group(1)) for m in said}) == len(said):
+        visits = sorted(range(bool(start), len(stops)),
+                        key=lambda i: int(said[i - bool(start)].group(1)))  # fmt: skip
+        mine = ([0] if start else []) + visits
+        if mine != order:
+            out["egen"] = {"ordning": [stops[i]["nr"] for i in mine], "meter": far(mine)}
+    return out
 
 
 def picture(reading: Reading, page: MapPage, ids: dict[str, Mark], dpi: int = 150) -> bytes:

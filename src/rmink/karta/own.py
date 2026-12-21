@@ -416,17 +416,19 @@ COLS = (("Namn", 34), ("Slag", 16), ("Lat", 11), ("Lon", 11), ("Närmaste adress
         ("Antal", 9), ("Öppet", 9), ("Tecken", 9))  # fmt: skip
 
 
-def start_list(tiles: Tiles, area, name: str) -> Path | None:
+def start_list(tiles: Tiles, area, name: str, laid: tuple[str, ...] = ()) -> Path | None:
     """Write a sheet with places on a new map, for its reader to go on with: schools, shops
     and the like that the map file has. None when there are none, or a sheet of that name.
-    What another sheet has already is left out."""
+    What another sheet has already is left out, and so are the kinds of the layers ``laid``:
+    the map shows those anyway."""
+    shown = {kind for key in laid for kind in LAYERS[key].kinds}
     path = folder() / f"{name} platser.xlsx"
     if path.exists():
         return None
     metre = 1 / (40_075_016.686 * math.cos(math.radians(lonlat(*area[:2])[1])))
     had = [(r.kind.lower(), r.at) for r in load().rows if r.at]
     rows: list[tuple[str, str, tuple[float, float], str]] = []
-    for kind, called, at in pois(tiles, area, OTHERS):
+    for kind, called, at in pois(tiles, area, [k for k in OTHERS if k not in shown]):
         slag, sign = OTHERS[kind]
         if kind == "place_of_worship" and not re.search("kyrk|kapell", called, re.I):
             slag, sign = "Trossamfund", "J"

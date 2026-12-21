@@ -1090,6 +1090,10 @@ def _print_karta(r) -> None:
             what = f"{f['platser']} platser" if f["platser"] else f["namn"]
             told = ", ".join(v for v in (say(f["meter"]), what, f["nära"]) if v)
             typer.echo(f"   {layer(f['lager']).name.lower()}: {told}")
+    if r.route:
+        legs = r.route["sträckor"]
+        order = " - ".join(str(n) for n in [legs[0]["från"], *(leg["till"] for leg in legs)])
+        typer.echo(f"Rutt: {order}, {say(r.route['meter'])}, {minutes(r.route['meter'])}")
     for note in [*r.unclear, *r.notes]:
         typer.secho(f"  obs: {note}", fg="yellow")
     if r.sent:

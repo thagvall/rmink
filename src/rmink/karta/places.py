@@ -53,6 +53,11 @@ LAYERS = {
     "vatten": Layer("Vatten", "dricksvatten", "V", ("drinking_water", "water_point"), 1),
     "polis": Layer("Polis", "polis", "P", ("police",), 0),
     "brand": Layer("Brandstation", "brandstation", "B", ("fire_station",), 0),
+    # what a home is near; the letters are those of the list to start from (own.OTHERS)
+    "skola": Layer("Skola", "skola", "K", ("school",), 1),
+    "forskola": Layer("Förskola", "förskola", "Ö", ("kindergarten",), 1),
+    "station": Layer("Station", "station", "T", ("station",), 1),
+    "bibliotek": Layer("Bibliotek", "bibliotek", "L", ("library",), 1),
 }
 
 
@@ -219,7 +224,8 @@ def collect(
     out.layers = [
         *([SHELTER] if SHELTER in mine or SHELTER in out.layers else []),
         *sorted(k for k in mine if layer(k).own),
-        *[k for k in LAYERS if k != SHELTER and (k in out.layers or k in mine)],
+        *[k for k in out.layers if k != SHELTER],  # in the order the theme has them
+        *[k for k in LAYERS if k != SHELTER and k not in out.layers and k in mine],
     ]
     return out
 

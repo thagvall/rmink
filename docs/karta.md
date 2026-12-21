@@ -3,7 +3,8 @@
 Status: byggd (modulen `rmink.karta`, CLI `rmink karta` och MCP-verktygen `read_karta` och
 `answer_karta`). Inte släppt än. Provat på en rm2 över kabeln med `--vakta`: streck, egen väg,
 koder i handstil, val med ring, kryss, ruta och grader. Ärenden är inte provade på plattan än. Sverigekartan och en hämtad
-detaljkarta är också provade. Pilar och utlagda platser är det inte.
+detaljkarta är också provade. Pilar och utlagda platser är det inte, och inte heller rutten, de nya
+lagren (skola, förskola, station, bibliotek) eller exemplen i `exempel/karta/`.
 
 ## Idé
 
@@ -79,7 +80,8 @@ Alla `.xlsx` och `.csv` i mappen läses varje gång en karta görs eller får et
 
 - **Plats:** `Lat` och `Lon`, `N` och `E` (SWEREF 99 TM), eller `Adress` och `Ort`. Adresser slås upp
   i kartfilen. Den har inte alla hus, så koordinater är säkrare. Det som inte hittas skrivs ut.
-- **Slag:** till exempel Brunn. Skyddsrum, Sjukvård, Apotek, Mat, Vatten, Polis och Brandstation
+- **Slag:** till exempel Brunn. Skyddsrum, Sjukvård, Apotek, Mat, Vatten, Polis, Brandstation, Skola,
+  Förskola, Station och Bibliotek
   läggs ihop med de publika. Andra slag får en egen bokstav, eller den i kolumnen `Tecken`.
 - **Övrigt:** `Namn`, `Antal` och `Öppet`. Det som är stängt ritas tomt och räknas inte som närmast.
 
@@ -138,10 +140,38 @@ rmink karta ny Bygget --kartdata stan.pmtiles --tema bygg.toml      # ett eget t
 |---|---|---|---|---|
 | `allman` | Incident | Önskemål | Flytta | |
 | `trygghet` | Otryggt | Behov | Flytta | V1 Vatten, M1 Mat, S1 Sjukvård, E1 El |
+| `laget` | Objekt | Jämför | Flytta | |
+| `hemtjanst` | Besök | Utgångspunkt | Flytta | D1 Dubbelbemanning, N1 Nyckel, M1 Medicin, L1 Lyft |
 
 Ett eget tema är en TOML-fil. Utgå från `src/rmink/karta/data/trygghet.toml`. Legenden har fyra
 rader för koder, med två färdiga koder eller en egen på varje. Temat följer med i kartan, så filen
 behövs bara när kartan görs.
+
+Ett tema kan också ha:
+
+- `lager`: platser som läggs ut och söks nära det du märker ut. Välj bland skyddsrum, sjukvard, apotek,
+  mat, vatten, polis, brand, skola, forskola, station och bibliotek. Sidan "Nära" visar dem i temats
+  ordning, med vägen till det första utritad.
+- `rutt = true`: kryssen i ett ärende är besök. Ärendets första sida är "Dagens rutt": från rutan, om
+  det finns en, till alla kryss i den ordning som ger kortast väg till fots, med meter och minuter per
+  sträcka och summan. Numren på kartan följer den ordningen. Står det en siffra vid varje kryss visas
+  också hur mycket längre den ordningen är.
+- `privat = true`: ingen bild av kartan skickas till Claude, vem som än vaktar den, och MCP-verktygen
+  lämnar inte ut platserna. Handstilen läses då inte.
+
+## Tillämpningar
+
+Fyra exempel ligger i `exempel/karta/`, vart och ett med en startfil att dubbelklicka på och en
+`LÄS MIG.md`. Allt i dem är påhittat och ligger på Kungsholmen.
+
+| Mapp | Tema | Det man ritar | Svaret |
+|---|---|---|---|
+| `forvaltning` | eget, i mappen | Kryss = fel, ruta = åtgärd | Felanmälningar med adress, brådskande först |
+| `evenemang` | eget, i mappen | Banan, och poster för vätska och sjukvård | Banans längd, och närmaste sjukvård per post |
+| `laget` | `laget` | Ett kryss på bostaden | Gångavstånd till skola, förskola, station, mat, apotek, bibliotek |
+| `hemtjanst` | `hemtjanst` | En ruta där dagen börjar, ett kryss per besök | Dagens rutt med gångtid per sträcka |
+
+De två första har också ett Excel-ark med egna platser. `exempel/karta/bygg.py` skriver om mapparna.
 
 ## Vad som läses var
 
@@ -167,6 +197,10 @@ på datorn. `karta ny` ritar av en fil du har; bara `karta sverige`, ringarna p�
 ## Kända gränser
 
 - Vägarna gäller till fots, 80 meter i minuten. Trappor, trafikljus och avstängningar räknas inte.
+- En rutt slutar vid sista besöket och går inte tillbaka. Upp till åtta platser provas alla ordningar;
+  med fler är ordningen bra men inte säkert den kortaste. Tider för besöken räknas inte.
+- Skolor, förskolor, stationer och bibliotek kommer ur OpenStreetMap och har luckor. Rader i ett eget
+  ark med de slagen läggs ihop med de publika, och syns då först på delarna, inte på översikten.
 - Broar och tunnlar möter andra gator bara i sina ändar.
 - En karta som tas bort på plattan vaktas inte längre. Kommer den tillbaka
   fortsätter numren på ärendena.

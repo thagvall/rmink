@@ -460,7 +460,9 @@ def test_a_case_has_the_question_as_it_was_drawn_before_the_answer(home):
     (link,) = doc[0].get_links()
     assert link["page"] == 1
     # the question's own line is not a choice on the answer
-    assert "karta" not in [p.key for p in read.read(home.get("/rmink/Karta/Staden 01"), DEVICE).pages]
+    assert "karta" not in [
+        p.key for p in read.read(home.get("/rmink/Karta/Staden 01"), DEVICE).pages
+    ]
     assert workflow.take_choice(workflow.State.load("Staden"), home) is None
 
 
@@ -634,6 +636,8 @@ def test_a_theme_of_your_own(mapfile, tmp_path):
         ('namn = "Trygghet"', "namn = 3", "ska vara en text"),
         ('namn = "Trygghet"', "namn = ", "gick inte att läsa"),
         ("grader =", "farg = 1\ngrader =", "okänt fält"),
+        ("grader =", 'rutt = "ja"\ngrader =', "rutt ska vara true eller false"),
+        ("grader =", "privat = 1\ngrader =", "privat ska vara true eller false"),
     ],
 )
 def test_a_theme_that_is_wrong_is_said_so(tmp_path, old, new, says):
@@ -1198,7 +1202,7 @@ def test_a_map_from_before_gets_its_list_once(sweden, monkeypatch):
     (made,) = workflow.look(workflow.State.load("Sverige"), sweden).maps
     assert made.listed
     asked = []
-    monkeypatch.setattr(own, "start_list", lambda tiles, area, name: asked.append(name))
+    monkeypatch.setattr(own, "start_list", lambda tiles, area, name, laid=(): asked.append(name))
     made.listed = False
     made.save()
     workflow.start_lists(workflow.State.every(), print)
@@ -1619,3 +1623,129 @@ def test_the_tools_for_claude(home, monkeypatch):
     assert json.loads(summary)["sidor"][0]["sida"] == "karta" and image
     said = mcp_server.answer_karta({"karta": {"märken": {"f1": {"från": "Hem"}}}}, "Staden")
     assert said["svar"][0]["från"] == "Hem" and len(said["svar"][0]["vägar"]) == 2
+
+
+# --- what a home is near, and a round of visits --------------------------------------------
+
+
+def with_places(tmp_path, items):
+    """A map file with the streets and ``items``: (name, kind, where in the tile)."""
+    layer = part(1, b"pois") + number(15, 2) + number(5, 4096)
+    values = []
+    for name, kind, at in items:
+        values += [name, kind]
+        tags = b"".join(map(varint, (0, len(values) - 2, 1, len(values) - 1)))
+        point = b"".join(varint(v) for v in (9, zigzag(at[0]), zigzag(at[1])))
+        layer += part(2, part(2, tags) + number(3, 1) + part(4, point))
+    layer += part(3, b"name") + part(3, b"kind")
+    layer += b"".join(part(4, part(1, v.encode())) for v in values)
+    data = gzip.compress(tile(STREETS) + part(3, layer))
+    wx, wy = world(LON, LAT)
+    tid = hilbert(15, int(wx * 2**15), int(wy * 2**15))
+    fetch._write(tmp_path / "p.pmtiles", [(tid, 1, len(data), 0)], data, (17, 59, 19, 60), [15], 1)
+    return Tiles(tmp_path / "p.pmtiles"), (*spot(0, 0), *spot(4095, 4095))
+
+
+def test_a_home_gets_the_way_to_the_school_and_the_rest_that_is_near(tmp_path):
+    tiles, area = with_places(tmp_path, [
+        ("Holmens skola", "school", (3000, 1100)), ("Solen", "kindergarten", (1100, 3000)),
+        ("Centralen", "station", (3000, 2900)), ("Boken", "library", (1000, 600)),
+        ("Macken", "fuel", (2500, 1000))])  # fmt: skip
+    laget = theme.load("laget")
+    assert not laget.rutt and "skyddsrum" not in laget.lager
+    laid = places.collect(tiles, area, laget.lager)
+    assert {p.layer for p in laid.every} == {"skola", "forskola", "station", "bibliotek"}
+    found = places.near(tiles, laid, spot(1000, 1000))
+    assert [f["lager"] for f in found] == ["skola", "forskola", "station", "bibliotek"]
+    school = found[0]
+    assert school["namn"] == "Holmens skola" and school["gator"] == ["Norra gatan"]
+    signs = [places.layer(k).sign for k in places.LAYERS]
+    assert len(set(signs)) == len(signs)
+    # the list to start from leaves out what the theme shows anyway
+    own.start_list(tiles, area, "Holmen", tuple(laget.lager))
+    assert {r.kind for r in own.load().rows} == {"Drivmedel"}
+
+
+def test_a_round_takes_the_places_in_the_shortest_order(streets, monkeypatch):
+    spots = [streets.metres(*spot(*p)) for p in ((1000, 1000), (3000, 3000), (3000, 1000),
+                                                 (2000, 1000))]  # fmt: skip
+    side = math.dist(spots[0], spots[2])
+    order, ways = streets.round(spots)
+    assert order == [0, 3, 2, 1]
+    far = sum(length(ways[min(a, b), max(a, b)]) for a, b in zip(order, order[1:], strict=False))
+    assert far == pytest.approx(2 * side, rel=0.01)
+    # without a place to start from it begins at an end, and many places are not all tried
+    assert streets.round(spots[1:], fixed=False)[0] in ([0, 1, 2], [2, 1, 0])
+    monkeypatch.setattr("rmink.karta.streets.EVERY", 2)
+    assert streets.round(spots)[0] == [0, 3, 2, 1]
+    assert streets.round(spots[1:], fixed=False)[0] in ([0, 1, 2], [2, 1, 0])
+
+
+def stop(symbol, at, text=""):
+    lon, lat = lonlat(*spot(*at))
+    return {"symbol": symbol, "typ": symbol, "lon": float(lon), "lat": lat, "text": text,
+            "nära": "", "nr": 0}  # fmt: skip
+
+
+def test_the_round_of_a_case_numbers_the_visits_in_its_order(mapfile):
+    tiles = Tiles(mapfile)
+    far, near = stop("kryss", (3000, 3000), "1"), stop("kryss", (2000, 1000), "2 N1")
+    start, moved = stop("ruta", (1000, 1000)), stop("pil", (3000, 2000))
+    records = [far, moved, near, start]
+    route = read.round_of(tiles, records)
+    assert [r["nr"] for r in (start, near, far, moved)] == [1, 2, 3, 4] and records[0] is start
+    assert route["start"] and [(s["från"], s["till"]) for s in route["sträckor"]] == [
+        (1, 2),
+        (2, 3),
+    ]
+    assert route["sträckor"][0]["gator"] == ["Norra gatan"]
+    assert route["meter"] == pytest.approx(sum(s["meter"] for s in route["sträckor"]))
+    # the order written at the crosses is the other way round, and longer
+    assert route["egen"]["ordning"] == [1, 3, 2] and route["egen"]["meter"] > route["meter"]
+    assert read.round_of(tiles, [stop("kryss", (1000, 1000))]) is None
+    assert "egen" not in read.round_of(tiles, [stop("kryss", (1000, 1000)),
+                                              stop("kryss", (3000, 1000), "!!")])  # fmt: skip
+
+
+def test_a_theme_with_a_round_answers_with_it_first(home, mapfile, tmp_path, monkeypatch):
+    made = workflow.new("Vård", mapfile, tmp_path / "v.rmdoc", centre=(LON, LAT), radius_km=1.0,
+                        theme="hemtjanst")  # fmt: skip
+    workflow.send(made, "Vård", home)
+    assert "Utgångspunkt" in text_of(home, "Vård", "karta")
+    info = info_of(home, "Vård", "karta")
+    a, b, c, d = (on_page(info, spot(*p)) for p in ((1000, 1000), (3000, 3000), (3000, 1000),
+                                                    (2000, 1000)))  # fmt: skip
+    draw(home, "Vård", "karta", [*cross(b), *square(*a, 9), *cross(c), *cross(d)])
+    client = Claude("{}")  # where someone lives is not shown to Claude, whoever asks
+    r = workflow.look(workflow.State.load("Vård"), home, client=client)
+    assert not client.asked and r.private and not r.notes
+    assert [m["typ"] for m in r.records] == ["Utgångspunkt", "Besök", "Besök", "Besök"]
+    assert [m["nära"] for m in r.records][1:3] == ["Norra gatan"] * 2
+    legs = r.route["sträckor"]
+    assert [(s["från"], s["till"]) for s in legs] == [(1, 2), (2, 3), (3, 4)]
+    doc = pymupdf.open("pdf", pdf_of(home, "Vård 01"))
+    carried = json.loads(doc.embfile_get(read.EMBEDDED))
+    assert (
+        carried["rutt"]["meter"] == r.route["meter"]
+        and "punkter" not in carried["rutt"]["sträckor"][0]
+    )
+    page = next(p.get_text() for p in doc if "Dagens rutt" in p.get_text())
+    assert "3 besök" in page and "Summa" in page and "Start till 2" in page
+    assert workflow.State.load("Vård").theme == "hemtjanst"
+    from rmink import mcp_server
+
+    monkeypatch.setattr(transport, "default", lambda: home)
+    (summary,) = mcp_server.read_karta("Vård")
+    assert "privat" in json.loads(summary)["obs"]
+    said = mcp_server.answer_karta({}, "Vård")
+    assert said["utmärkt"][0] == {"nr": 1, "typ": "Utgångspunkt"} and said["rutt"]["meter"] > 0
+
+
+def test_a_theme_without_a_round_has_none(home):
+    info = info_of(home, "Staden", "karta")
+    a, b = (on_page(info, spot(*p)) for p in ((1000, 2000), (3000, 2000)))
+    draw(home, "Staden", "karta", [*cross(a), *cross(b)])
+    r = workflow.look(workflow.State.load("Staden"), home)
+    assert r.route is None and len(r.records) == 2
+    assert not any("Dagens rutt" in p.get_text()
+                   for p in pymupdf.open("pdf", pdf_of(home, "Staden 01")))  # fmt: skip

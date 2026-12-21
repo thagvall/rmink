@@ -372,13 +372,18 @@ LIST = 21.0  # a row of the list
 
 def build_answers(tiles: Tiles, title: str, answers: list[dict], records: list[dict],
                   device: DeviceProfile, credit: str = "", unclear: list[str] = (),
-                  theme: Theme | None = None) -> bytes:  # fmt: skip
-    """A page for each question (from :func:`rmink.karta.read.work_out`), then a map with
+                  theme: Theme | None = None, route: dict | None = None) -> bytes:  # fmt: skip
+    """First the round through the visits (``route``, from :func:`rmink.karta.read.round_of`)
+    when there is one. Then a page for each question (from
+    :func:`rmink.karta.read.work_out`), a map with
     every symbol, numbered, and their list, and for each a page with what is near it
     (``närmast``, from rmink.karta.places). Last what was ``unclear``, with the signs to use:
     the theme's, or without one those on the map of Sweden."""
-    refs = [PageRef(kind="svar", key=f"svar/{n}", title=f"Svar {n}: {a['where']}", tab="", level=1)
-            for n, a in enumerate(answers, 1)]  # fmt: skip
+    first = [PageRef(kind="rutt", key="rutt", title="Dagens rutt", tab="", level=1)] * bool(route)
+    refs = first + [
+        PageRef(kind="svar", key=f"svar/{n}", title=f"Svar {n}: {a['where']}", tab="", level=1)
+        for n, a in enumerate(answers, 1)
+    ]
     records = sorted(records, key=lambda r: (-len(_grade(r)), r["nr"]))
     width, height = page_size(device)
     doc = pymupdf.open()
@@ -401,6 +406,11 @@ def build_answers(tiles: Tiles, title: str, answers: list[dict], records: list[d
                             level=1))  # fmt: skip
     d = Pages(doc, Layout(pages=refs), width, height, [], title)
     shown = {}
+    if route:
+        d.start(refs[0])
+        _round(d, tiles, records, route)
+        d.end(CREDIT + " Gångtiden är utan tiden för besöken.")
+    refs = refs[len(first) :]
     for n, a in enumerate(answers):
         d.start(refs[n])
         shown[str(n)] = _answer(d, tiles, a) | {"key": refs[n].key, "title": refs[n].title}
@@ -432,7 +442,73 @@ def build_answers(tiles: Tiles, title: str, answers: list[dict], records: list[d
         d.start(refs[-1])
         _unclear(d, unclear, theme)
         d.end()
-    return _carry(doc, {"kind": "svar", "name": title, "pages": shown, "utmärkt": kept})
+    carried = {"kind": "svar", "name": title, "pages": shown, "utmärkt": kept}
+    if route:
+        carried["rutt"] = route | {
+            "sträckor": [{k: v for k, v in leg.items() if k != "punkter"}
+                         for leg in route["sträckor"]]
+        }  # fmt: skip
+    return _carry(doc, carried)
+
+
+def _round(d: Pages, tiles: Tiles, records: list[dict], route: dict) -> None:
+    """The round on a map, and under it each stretch with how far it is and the sum."""
+    legs, by = route["sträckor"], {r["nr"]: r for r in records}
+    stops = [by[legs[0]["från"]], *(by[leg["till"]] for leg in legs)]
+    pts = np.array([*(world(r["lon"], r["lat"]) for r in stops),
+                    *(p for leg in legs for p in leg["punkter"])])  # fmt: skip
+    (x0, y0), (x1, y1) = pts.min(0), pts.max(0)
+    metre = 1e-6 / _width((x0, y0, x0 + 1e-6, y0))
+    half = max(x1 - x0, y1 - y0, 300 * metre) / 2 * 1.2
+    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    area = (cx - half, cy - half, cx + half, cy + half)
+    box = _open(d, tiles, area, _level(area))
+    k = (box[2] - box[0]) / (2 * half)
+
+    def at(p) -> tuple[float, float]:
+        return box[0] + (p[0] - area[0]) * k, box[1] + (p[1] - area[1]) * k
+
+    visits = len(stops) - route["start"]
+    d.bar("Dagens rutt", f"{visits} besök, {say(route['meter'])}, {minutes(route['meter'])}")
+    for leg, a, b in zip(legs, stops[:-1], stops[1:], strict=True):
+        here, there = at(world(a["lon"], a["lat"])), at(world(b["lon"], b["lat"]))
+        way = [at(p) for p in leg["punkter"]]
+        for p, q in ((here, way[0]), (way[-1], there)):
+            if math.dist(p, q) > 4:
+                _trace(d, [p, q], "[1.5 2.5] 0", 1.6)
+        if len(way) > 1:
+            _trace(d, way, width=2.6)
+    for r in stops:
+        _number(d, *at(world(r["lon"], r["lat"])), r)
+    _scale(d, box, _width(area))
+    y = box[3] + 34
+    rows = len(legs) + 1 + ("egen" in route)
+    row = min(19.0, (d.bottom - y) / rows)
+    most = len(legs) if row >= 9.5 else int((d.bottom - y) / 9.5) - 2 - ("egen" in route)
+    row, size = max(row, 9.5), 9.5 if row >= 12 else 8.0
+    for n, leg in enumerate(legs[:most]):
+        a, b = by[leg["från"]], by[leg["till"]]
+        first = "Start" if route["start"] and not n else str(a["nr"])
+        d.text(d.x0, y, f"{first} till {b['nr']}", size, bold=True)
+        d.text(d.x0 + 62, y, say(leg["meter"]), size, bold=True)
+        d.text(d.x0 + 106, y, minutes(leg["meter"]), size - 1, color=GREY)
+        told = ", ".join(v for v in (b.get("text", "").strip("! "), b["nära"]) if v)
+        d.text(d.x0 + 186, y, told, size - 0.5, width=d.x1 - d.x0 - 186)
+        y += row
+    if most < len(legs):
+        d.text(d.x0, y, f"Och {len(legs) - most} sträckor till.", size, color=GREY)
+        y += row
+    d.page.draw_line((d.x0, y - row + 4), (d.x1, y - row + 4), color=LIGHT, width=0.5)
+    d.text(d.x0, y, "Summa", size + 1, bold=True)
+    d.text(d.x0 + 62, y, say(route["meter"]), size + 1, bold=True)
+    d.text(d.x0 + 106, y, minutes(route["meter"]), size, color=GREY)
+    if mine := route.get("egen"):
+        more = mine["meter"] - route["meter"]
+        said = " - ".join("Start" if route["start"] and not n else str(nr)
+                          for n, nr in enumerate(mine["ordning"]))  # fmt: skip
+        d.text(d.x0, y + row, f"Din ordning ({said}): {say(mine['meter'])}, "
+               f"{say(more)} längre." if more >= 7.5 else
+               f"Din ordning ({said}) är lika lång.", size, width=d.x1 - d.x0)  # fmt: skip
 
 
 def _unclear(d: Pages, said: list[str], theme: Theme | None) -> None:
