@@ -13,6 +13,8 @@ from pathlib import Path
 from rmink.karta import own
 
 HERE = Path(__file__).resolve().parent
+# Every example has the same ground: all of Kungsholmen, as the map Starta kartan.command makes.
+CENTRE, RADIUS = "59.333,18.025", "1.9"
 
 START = """#!/bin/bash
 # Dubbelklicka: {what}
@@ -56,8 +58,8 @@ EXAMPLES = {
     "forvaltning": {
         "name": "Förvaltning Kungsholmen",
         "what": "en karta för rondering och felanmälan, som rmink vaktar och svarar på.",
-        "centre": "59.3329,18.0369",
-        "radius": "0.6",
+        "centre": CENTRE,
+        "radius": RADIUS,
         "theme": """# Property management: what is wrong where, and what is to be done about it.
 namn = "Förvaltning"
 grader = ["När det passar", "Den här veckan", "I dag"]
@@ -117,14 +119,15 @@ skickas aldrig någonstans.
 
 ## Det som inte finns
 
-Ytor räknas inte, och vägar gäller till fots. Kartan täcker 600 meter åt varje håll från föreningen.
+Ytor räknas inte, och vägar gäller till fots. Kartan visar hela Kungsholmen; föreningens hus syns
+först på delarna och närbilderna.
 """,
     },
     "evenemang": {
         "name": "Lopp Kungsholmen",
         "what": "en karta för att planera ett lopp, som rmink vaktar och svarar på.",
-        "centre": "59.333,18.022",
-        "radius": "1.9",
+        "centre": CENTRE,
+        "radius": RADIUS,
         "theme": """# An event or a race: where things stand, and what is missing where.
 namn = "Evenemang"
 grader = ["Bra att ha", "Behövs", "Måste lösas"]
@@ -193,8 +196,8 @@ EXAMPLES |= {
     "laget": {
         "name": "Läget Kungsholmen",
         "what": "en karta där ett kryss på en bostad ger gångavståndet till det som ligger nära.",
-        "centre": "59.333,18.030",
-        "radius": "1.0",
+        "centre": CENTRE,
+        "radius": RADIUS,
         "builtin": "laget",
         "readme": """# Läget: vad en bostad har nära
 
@@ -219,8 +222,8 @@ innan de används i ett prospekt.
     "hemtjanst": {
         "name": "Hemtjänst Kungsholmen",
         "what": "en karta där dagens besök blir en rutt, som rmink vaktar och svarar på.",
-        "centre": "59.333,18.030",
-        "radius": "1.0",
+        "centre": CENTRE,
+        "radius": RADIUS,
         "builtin": "hemtjanst",
         "flags": " --utan-claude",
         "readme": """# Hemtjänst: dagens rutt

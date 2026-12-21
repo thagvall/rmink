@@ -21,7 +21,7 @@ if [ ! -f "$SENT" ]; then
   echo "Lägger kartan $NAME i rmink/Karta på plattan ..."
   mkdir -p output "$(dirname "$SENT")"
   until rmink karta ny "$NAME" --tema "$HERE/evenemang.toml" --kartdata "$DATA" \
-      --mitt 59.333,18.022 --radie 1.9 -o "output/$NAME.rmdoc" --send --via usb; do
+      --mitt 59.333,18.025 --radie 1.9 -o "output/$NAME.rmdoc" --send --via usb; do
     read -r -p "Rätta det som står ovan (eller väck plattan och sätt i kabeln igen). Tryck sedan på retur. "
   done
   touch "$SENT"

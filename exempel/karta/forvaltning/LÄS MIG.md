@@ -23,4 +23,5 @@ skickas aldrig någonstans.
 
 ## Det som inte finns
 
-Ytor räknas inte, och vägar gäller till fots. Kartan täcker 600 meter åt varje håll från föreningen.
+Ytor räknas inte, och vägar gäller till fots. Kartan visar hela Kungsholmen; föreningens hus syns
+först på delarna och närbilderna.
