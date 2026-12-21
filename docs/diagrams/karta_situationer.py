@@ -1,5 +1,5 @@
 # ruff: noqa: E501  (diagram texts read best on one line)
-"""One slide of `rmink karta` in use: five people, each in a situation of their own.
+"""One slide of `rmink karta` in use: six people, each in a situation of their own.
 
     python docs/diagrams/karta_situationer.py            # writes karta/rmink-karta-situationer.drawio
     python docs/diagrams/karta_situationer.py --export   # and an .svg and a .png next to it (needs draw.io)
@@ -388,6 +388,57 @@ ROWS = [
 ]
 
 
+# --- an exercise of a home guard unit: the sixth row ---------------------------------------
+
+CUTS["hemvarn"] = ("Övning Kungsholmen", 0, 59.3330, 18.0250)
+INKS["hemvarn"] = (
+    cross(30, 32) + note(35, 34, "1. grp") + cross(66, 50) + note(71, 52, "2. grp")
+    + square(22, 62) + note(27, 64, "D1 !!") + square(52, 74) + note(57, 76, "M1 !")
+    + pen("M34 36 L60 49 M55 44 L60 49 L53 50")
+)  # fmt: skip
+ANSWERS["hemvarn"] = answer(
+    "Svar: Övning 01",
+    [
+        ("1  Behov  D1  !!", "Före nästa skede"),
+        ("närmaste drivmedel", "meter, min"),
+        ("2  Behov  M1  !", "Vid tillfälle"),
+        ("3  Enhet  1. grp", ""),
+        ("4  Enhet  2. grp", ""),
+        ("5  Förflyttning", "meter, min"),
+    ],
+    "Stannar på datorn",
+)
+PEOPLE["hemvarn"] = person(
+    f'<path d="M18 12 Q30 -2 42 12 Z" fill="{INK}"/><path d="M16 12 h28" stroke="{INK}" stroke-width="2.2" stroke-linecap="round"/>'
+)
+ROWS.append(
+    (
+        "hemvarn",
+        "Maria, kompanichef i hemvärnet",
+        "Ordergivning i staben före en utbildningsdag, en påhittad övning",
+        [
+            "Stab, samband, förläggning, kök, drivmedel, fordon och förråd ligger på kartan ur arket.",
+            "Bara öppna uppgifter: en platta är inget godkänt system.",
+        ],
+        [
+            "Kryss där varje grupp står, med gruppens namn.",
+            "Ruta där något saknas: D1 drivmedel, M1 mat, med ! till !!!.",
+            "Pil för en förflyttning, streck för en marschväg.",
+        ],
+        [
+            "Lägesbilden: enheter och behov numrerade, det mest brådskande först.",
+            "Närmaste plats av varje slag ur arket, och vägen dit.",
+            "Förflyttningens längd och gångtid.",
+        ],
+        [
+            "Kvartermästaren får behoven som lista.",
+            "Nästa skede börjar på en tom karta: varje ärende är läget vid en tidpunkt.",
+            "Temat är privat: över kabeln, inget till Claude.",
+        ],
+    )
+)
+
+
 def lines(title: str, rows: list[str], sub: str = "") -> str:
     out = [f"<b>{esc(title)}</b>"] if title else []
     if sub:
@@ -399,7 +450,7 @@ def lines(title: str, rows: list[str], sub: str = "") -> str:
 def diagram() -> Diagram:
     d = Diagram(
         "rmink-karta-situationer",
-        "rmink karta i bruk: fem personer, fem situationer",
+        "rmink karta i bruk: sex personer, sex situationer",
         "Samma karta över Kungsholmen och samma penna. Temat och arket gör den till ett verktyg för just den dagen.",
         title_size=28,
     )

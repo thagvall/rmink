@@ -262,7 +262,105 @@ kortast väg. Med fler än åtta platser är ordningen bra men inte säkert den 
 """,
     },
 }
-NAMES = {"forvaltning": "förvaltning", "laget": "läget", "hemtjanst": "hemtjänst"}
+EXAMPLES |= {
+    "hemvarn": {
+        "name": "Övning Kungsholmen",
+        "what": "en karta för att planera och följa en övning, som rmink vaktar och svarar på.",
+        "centre": CENTRE,
+        "radius": RADIUS,
+        "flags": " --utan-claude",
+        "theme": """# An exercise of a home guard unit: where units and resources stand, what is missing
+# where, and who moves where. Private: no picture of the map goes to Claude.
+namn = "Övning"
+grader = ["Vid tillfälle", "Före nästa skede", "Omedelbart"]
+egna = ["A1"]  # six codes fill three of the legend's four rows
+privat = true
+lager = ["sjukvard"]
+
+[symboler.kryss]
+namn = "Enhet"
+text = "här står en grupp eller en post"
+[symboler.ruta]
+namn = "Behov"
+text = "här saknas något"
+[symboler.pil]
+namn = "Förflyttning"
+text = "härifrån och dit"
+
+[koder]  # printed in the legend, two on a row
+M1 = "Mat"
+D1 = "Drivmedel"
+S1 = "Sjukvård"
+F1 = "Fordon"
+U1 = "Materiel"
+V1 = "Vapen"
+""",
+        "sheet": "Övning.xlsx",
+        "rows": [
+            ("Stabsplats", "Stab", 59.32900, 18.02300, "ST"),
+            ("Sambandscentral", "Samband", 59.32930, 18.02380, "SB"),
+            ("Förläggning", "Förläggning", 59.33450, 18.00500, "FL"),
+            ("Kök och utspisning", "Mat", 59.33400, 18.00620, "M"),
+            ("Drivmedelsplats", "Drivmedel", 59.34000, 18.00700, "D"),
+            ("Fordonsuppställning", "Fordon", 59.33850, 18.01900, "F"),
+            ("Förråd", "Materiel", 59.33800, 18.01800, "U"),
+            ("Förbandsplats", "Sjukvård", 59.33000, 18.00200, ""),
+            ("Samlingsplats", "Samlingsplats", 59.32560, 18.02150, "SP"),
+        ],
+        "about": "Övningen och förbandet finns inte. Alla platser är påhittade och utlagda i parker och på idrottsplatser på Kungsholmen.",
+        "readme": """# Övning: planera, genomföra och följa upp på kartan
+
+Ett exempel på en tillämpning av `rmink karta` för ett hemvärnsförband eller en frivilligorganisation.
+Övningen, förbandet och platserna är påhittade.
+
+## Så används den
+
+1. Dubbelklicka på `Starta hemvärn.command` med plattan i kabeln. Första gången läggs kartan
+   "Övning Kungsholmen" i `rmink/Karta`.
+2. Rita på kartan:
+   - **Kryss** där en grupp eller en post står. Skriv gruppens namn eller den egna koden A1 bredvid.
+   - **Ruta** där något saknas, med en kod: M1 Mat, D1 Drivmedel, S1 Sjukvård, F1 Fordon, U1 Materiel,
+     V1 Vapen. Utropstecken säger hur bråttom: ! vid tillfälle, !! före nästa
+     skede, !!! omedelbart.
+   - **Pil** för en förflyttning, och ett **streck** längs gatorna för en väg. Svaret är längden och
+     gångtiden.
+3. Svaret är ett eget dokument: punkterna numrerade, det mest brådskande först, med adress,
+   koordinat och närmaste plats av varje slag ur arket, till exempel närmaste drivmedelsplats.
+4. Kartan är en master och ändras inte. Ett nytt skede eller en ny dag börjar med en tom karta, och
+   varje ärende ligger kvar som en bild av läget då.
+
+## Arket
+
+`Övning.xlsx` har stabsplats, sambandscentral, förläggning, kök, drivmedel, fordon, förråd,
+förbandsplats och samlingsplats. Märkena på kartan har samma bokstav som koderna: M, D, F och U.
+Stab är ST, samband SB, förläggning FL och samlingsplats SP. Byt raderna mot dina egna.
+
+En `.gpx`- eller `.geojson`-fil i mappen ritas streckad på alla sidor, till exempel övningsområdets
+gräns eller en marschväg.
+
+## Säkerhet
+
+Var en stab, ett förråd eller en drivmedelsplats ligger kan vara skyddsvärda uppgifter. rmink och en
+vanlig platta är inte godkända system för sådana. Använd exemplet för öppna uppgifter, till exempel en
+utbildningsdag, och fråga förbandets säkerhetsansvariga innan något annat läggs in.
+
+Temat är märkt privat och startfilen kör över kabeln med `--utan-claude`: ingen bild av kartan går
+till Claude, och arket läses bara på datorn. Skicka inte kartan eller ärendena genom reMarkables moln.
+
+## Det som inte finns
+
+Kartan vet inget om befälsordning, tider eller skeden: vem som ansvarar skrivs bredvid märket. Den
+räknar inte förbrukning eller lager, och håller inte reda på vad som är åtgärdat. Vägar räknas till
+fots, 80 meter i minuten, inte för fordon. Terräng utanför gator och stigar fungerar sämre.
+""",
+    },
+}
+NAMES = {
+    "forvaltning": "förvaltning",
+    "laget": "läget",
+    "hemtjanst": "hemtjänst",
+    "hemvarn": "hemvärn",
+}
 
 
 # The course of the made-up race: round the island along the water, from the park and back.

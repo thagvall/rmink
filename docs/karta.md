@@ -168,7 +168,7 @@ Ett tema kan också ha:
 
 ## Tillämpningar
 
-Fyra exempel ligger i `exempel/karta/`, vart och ett med en startfil att dubbelklicka på och en
+Fem exempel ligger i `exempel/karta/`, vart och ett med en startfil att dubbelklicka på och en
 `LÄS MIG.md`. Allt i dem är påhittat och ligger på Kungsholmen.
 
 | Mapp | Tema | Det man ritar | Svaret |
@@ -177,8 +177,9 @@ Fyra exempel ligger i `exempel/karta/`, vart och ett med en startfil att dubbelk
 | `evenemang` | eget, i mappen | Banan, och poster för vätska och sjukvård | Banans längd, och närmaste sjukvård per post |
 | `laget` | `laget` | Ett kryss på bostaden | Gångavstånd till skola, förskola, station, mat, apotek, bibliotek |
 | `hemtjanst` | `hemtjanst` | En ruta där dagen börjar, ett kryss per besök | Dagens rutt med gångtid per sträcka |
+| `hemvarn` | eget, i mappen, privat | Kryss = enhet, ruta = behov, pil = förflyttning | Lägesbild med behoven först, och närmaste resurs ur arket |
 
-De två första har också ett Excel-ark med egna platser. `exempel/karta/bygg.py` skriver om mapparna.
+De två första och `hemvarn` har också ett Excel-ark med egna platser. `exempel/karta/bygg.py` skriver om mapparna.
 
 ## Vad som läses var
 
