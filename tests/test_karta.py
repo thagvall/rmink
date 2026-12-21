@@ -971,6 +971,19 @@ def brunnar(tmp_path):
     return tmp_path / "egna"
 
 
+def test_a_mark_may_have_two_letters(home, mapfile, tmp_path):
+    workbook(tmp_path / "egna" / "Lopp.xlsx", {"Blad1": [
+        ["Namn", "Slag", "Lat", "Lon", "Tecken"],
+        ["Starten", "Start och mål", *degrees(1200, 1010), "sm."],
+        ["Tältet", "Vätska", *degrees(2500, 1010), "v"],
+    ]})  # fmt: skip
+    assert own.describe(own.load()) == ["Start och mål (SM): 1", "Vätska (V): 1"]
+    made = workflow.new("Tecken", mapfile, tmp_path / "t.rmdoc", centre=(LON, LAT), radius_km=1.0)
+    workflow.send(made, "Tecken", home)
+    page = text_of(home, "Tecken", "karta")
+    assert "SM" in page and "Start och mål" in page
+
+
 def test_a_sheet_is_read_by_what_its_columns_are_called(brunnar):
     sheets = own.load()
     assert not sheets.wrong and [r.name for r in sheets.rows] == ["Brunn 1", "Brunn 2"]

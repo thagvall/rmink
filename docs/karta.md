@@ -82,7 +82,9 @@ Alla `.xlsx` och `.csv` i mappen läses varje gång en karta görs eller får et
   i kartfilen. Den har inte alla hus, så koordinater är säkrare. Det som inte hittas skrivs ut.
 - **Slag:** till exempel Brunn. Skyddsrum, Sjukvård, Apotek, Mat, Vatten, Polis, Brandstation, Skola,
   Förskola, Station och Bibliotek
-  läggs ihop med de publika. Andra slag får en egen bokstav, eller den i kolumnen `Tecken`.
+  läggs ihop med de publika. Andra slag får en egen bokstav, eller den i kolumnen `Tecken`: en
+  eller två bokstäver, till exempel SM för start och mål. Ge platsen samma bokstav som dess kod i
+  temat (V för V1 Vätska), så står inte två olika för samma sak.
 - **Övrigt:** `Namn`, `Antal` och `Öppet`. Det som är stängt ritas tomt och räknas inte som närmast.
 
 Kolumnerna känns igen på rubriken, i valfri ordning. En ändring i arket gäller i nästa ärende. På en

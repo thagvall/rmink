@@ -16,7 +16,7 @@ import numpy as np
 import pymupdf
 
 from rmink.devices import DeviceProfile
-from rmink.karta.draw import BLACK, GREY, Map, sign
+from rmink.karta.draw import BLACK, GREY, Map, breadth, sign
 from rmink.karta.places import OWNER, SHELTER, Place, Places, layer
 from rmink.karta.theme import Theme, load
 from rmink.karta.tiles import EARTH, KartaError, Tiles, world
@@ -153,7 +153,8 @@ def _laid(d: Pages, y: float, places: Places, area, level: int, right: float) ->
     late = [layer(n).name.lower() for n in places.layers if n in inside - here]
     x, last = d.x0, y if late else y + 12
     for n, (place, text) in enumerate(items):
-        wide = 13 + W(text, 8) + 10
+        mark = 2 * breadth(place, 4.0) if place else 8.0  # two letters are wider than one
+        wide = mark + 5 + W(text, 8) + 10
         if x + wide > right - (0 if y < last else 50):
             if y >= last:
                 d.text(x, y, f"+{len(items) - n}, se Hjälp", 8, color=GREY)
@@ -162,8 +163,8 @@ def _laid(d: Pages, y: float, places: Places, area, level: int, right: float) ->
         if place is None:  # a stretch of one's own, as it is drawn
             d.page.draw_line((x, y - 2.8), (x + 9, y - 2.8), width=1.8, dashes="[3.5 1.5] 0")
         else:
-            sign(d.page, place, x + 4.5, y - 2.8, 4.0)
-        d.text(x + 12, y, text, 8)
+            sign(d.page, place, x + mark / 2 + 0.5, y - 2.8, 4.0)
+        d.text(x + mark + 4, y, text, 8)
         x += wide
     if late:
         said = late[0] if len(late) == 1 else f"{', '.join(late[:-1])} och {late[-1]}"
@@ -331,13 +332,14 @@ def _help(d: Pages, ref, theme: Theme, places: Places) -> None:
         x, y = d.x0, y + 20
         marks = [(Place(name, 0, 0), layer(name).name) for name in places.layers]
         for place, text in [*marks, (Place(SHELTER, 0, 0, open=False), "Tomt: stängt")]:
-            wide = 15 + W(text, 9) + 12
+            mark = 2 * breadth(place, 4.6)
+            wide = mark + 5.8 + W(text, 9) + 12
             if x + wide > d.x1:
                 x, y = d.x0, y + 15
             if y > d.bottom:
                 break
-            sign(d.page, place, x + 5, y - 3, 4.6)
-            d.text(x + 14, y, text, 9)
+            sign(d.page, place, x + mark / 2 + 0.4, y - 3, 4.6)
+            d.text(x + mark + 4.8, y, text, 9)
             x += wide
     d.end()
 
@@ -722,7 +724,7 @@ def _near(d: Pages, tiles: Tiles, r: dict) -> None:
     row = min(22.0, (d.bottom - y) / (len(found) + bool(left)))
     for f in found:
         place, dash = Place(f["lager"], 0, 0), None
-        sign(d.page, place, d.x0 + 6, y - 3.5, 4.8)
+        sign(d.page, place, d.x0 + 1.2 + breadth(place, 4.8), y - 3.5, 4.8)
         name = layer(f["lager"]).name
         d.text(d.x0 + 18, y, name, 10, bold=True, width=70)
         if f in ways and len(ways) > 1:

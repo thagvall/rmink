@@ -7,6 +7,7 @@
 - Karta: temat `trygghet` lägger ut skyddsrum (från Myndigheten för civilt försvar), sjukvård, apotek, mat, vatten, polis och brandstationer. Ett kryss får vägen till de två närmaste skyddsrummen och avståndet till resten. Teman väljer med `lager`.
 - Karta: ett tema kan ha `rutt = true`, och då är ärendets första sida "Dagens rutt": från rutan till alla kryss i den ordning som ger kortast väg till fots, med meter och minuter per sträcka. Ett tema med `privat = true` skickar aldrig en bild av kartan till Claude. Nya lager att lägga ut och söka nära: skola, förskola, station och bibliotek. Två teman till följer med: `laget` (vad en bostad har nära) och `hemtjanst` (dagens besök som en rutt). Fyra exempel med startfil ligger i `exempel/karta/`.
 - Karta: egna sträckor. En GPX- eller GeoJSON-fil i mappen med egna platser ritas streckad på alla kartans sidor som den går över, med namn och längd under kartan.
+- Karta: märket för en egen plats får ha två bokstäver, till exempel SM för start och mål. Kolumnen `Tecken` i arket styr.
 - Karta: egna platser ur Excel- och CSV-filer i en mapp, med koordinater (grader eller SWEREF 99 TM) eller adress. `rmink karta platser --mall` ger en mall, och en hämtad karta får en lista att börja från. Innehållet stannar på datorn.
 - Karta: första sidan i svaret visar det närmaste skyddsrummet och vägen dit.
 

@@ -262,7 +262,7 @@ def _rows(title: str, sheet: str, rows: list[list[str]], out: Sheets, several: b
         out.rows.append(Row(
             where, cell("namn"), kind.strip(), world(*at) if at else None, address.strip(), town,
             int(room.group(0)) if room else 0, cell("öppet").lower() not in CLOSED,
-            cell("tecken")[:1].upper(),
+            "".join(c for c in cell("tecken") if c.isalnum())[:2].upper(),  # one letter or two
         ))  # fmt: skip
     return True
 

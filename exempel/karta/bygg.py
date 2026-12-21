@@ -153,7 +153,7 @@ T1 = "Toalett"
 """,
         "sheet": "Lopp.xlsx",
         "rows": [
-            ("Start och mål", "Start och mål", 59.32870, 18.02450, "M"),
+            ("Start och mål", "Start och mål", 59.32870, 18.02450, "SM"),
             ("Vätska Kristineberg", "Vätska", 59.33350, 18.00600, "V"),
             ("Vätska Hornsberg", "Vätska", 59.34050, 18.01200, "V"),
             ("Vätska Karlberg", "Vätska", 59.33950, 18.03300, "V"),

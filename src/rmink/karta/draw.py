@@ -129,15 +129,21 @@ def _thin(paths: list, areas: bool) -> list:
     return out
 
 
+def breadth(place: Place, size: float = 4.2) -> float:
+    """Half the width of a place's mark: two letters need more room than one."""
+    return size * 1.6 if len(layer_of(place.layer).sign) > 1 else size
+
+
 def sign(c, place: Place, x: float, y: float, size: float = 4.2) -> None:
     """The mark of a place: a triangle for a shelter (hollow when it is limited for now),
-    a letter in a black square for the rest, white when closed. None looks like what a pen
-    draws."""
+    a letter or two in a black box for the rest, white when closed. None looks like what a
+    pen draws."""
     letter = layer_of(place.layer).sign
     if letter:
-        c.draw_rect((x - size, y - size, x + size, y + size), color=WHITE if place.open else BLACK,
+        wide = breadth(place, size)
+        c.draw_rect((x - wide, y - size, x + wide, y + size), color=WHITE if place.open else BLACK,
                     fill=BLACK if place.open else WHITE, width=0.8)  # fmt: skip
-        big = size * 1.75
+        big = size * (1.75 if len(letter) == 1 else 1.5)
         at = (x - W(letter, big, True) / 2, y + big * 0.36)
         c.insert_text(at, letter, big, "hebo", WHITE if place.open else BLACK)
         return
@@ -302,7 +308,9 @@ class Map:
             number = p.room and not layer_of(p.layer).sign
             text = str(p.room) if number else p.name
             if text and level and (not number or level == 2):
-                self._name(x + 7, y + 2.3, text, 6.0 if number else 6.5, align="left")
+                self._name(
+                    x + breadth(p) + 2.8, y + 2.3, text, 6.0 if number else 6.5, align="left"
+                )
         shown = {kind for name in self.layers for kind in layer_of(name).kinds}
         for what, name, (x, y) in known:
             if name in seen or what in shown:
@@ -329,8 +337,9 @@ class Map:
             x, y = self.at(p.x, p.y)
             letter = bool(layer_of(p.layer).sign)
             s = 4.2 if letter else 3.2 if self.level < 2 else 4.0
-            rect = pymupdf.Rect(x - s, y - s, x + s, y + s)
-            if not (self.box + (s, s, -s, -s)).contains(pymupdf.Point(x, y)):
+            w = breadth(p, s)
+            rect = pymupdf.Rect(x - w, y - s, x + w, y + s)
+            if not (self.box + (w, s, -w, -s)).contains(pymupdf.Point(x, y)):
                 continue
             covers = any(rect.intersects(t) for t in self.taken)
             if covers and letter and not (p.own and self.level == 2):
