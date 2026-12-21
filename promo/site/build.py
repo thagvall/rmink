@@ -44,15 +44,16 @@ TEXT = {
     "sv": {
         "file": "home-sv.html", "path": "/",
         "home": "/", "sketch": "/ritning", "skola": "/skola", "bygg": "/bygg",
-        "title": "rmink: skriv för hand, rmink gör resten",
+        "title": "rmink för reMarkable: skriv för hand, rmink gör resten",
         "desc": "Gratis och öppen källkod. Foton blir riktiga reMarkable-pennstreck, handritningar blir digitala "
                 "ritningar och arbetsböcker rättas, direkt på din platta.",
         "image_alt": "rmink på en reMarkable",
         "nav": ("Förmågor", "rmink för", "Film"),
         "open_tool": "Öppna verktyget", "copy": "Kopiera", "copied": "Kopierat", "close": "Stäng",
         "h1": ("Skriv för hand.", "rmink gör resten."),
-        "lede": "Foton blir riktiga pennstreck, handritningar blir digitala ritningar och arbetsböcker rättas, "
-                "direkt på din reMarkable. Inte en bild bakom anteckningarna.",
+        "hero_eyebrow": "För din reMarkable",
+        "lede": "Foton och PDF:er blir riktigt digitalt bläck på din reMarkable, inte en bild bakom anteckningarna. "
+                "Sudda, flytta och färga om strecken, precis som din egen handstil.",
         "try": "Prova gratis", "watch": "Se filmen",
         "free_note": "Gratis och öppen källkod. Inget konto behövs.",
         "photo": "ett foto", "ink": "riktigt, redigerbart bläck på plattan",
@@ -249,6 +250,7 @@ def home() -> str:
 <main>
 <section class="hero"><div class="wrap">
   <div class="text">
+    <span class="eyebrow">{t["hero_eyebrow"]}</span>
     <h1><span>{t["h1"][0]}</span><span class="stroke">{t["h1"][1]}</span></h1>
     <p class="lede">{t["lede"]}</p>
     <div class="actions">
