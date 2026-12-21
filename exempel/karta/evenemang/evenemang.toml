@@ -1,0 +1,21 @@
+# An event or a race: where things stand, and what is missing where.
+namn = "Evenemang"
+grader = ["Bra att ha", "Behövs", "Måste lösas"]
+egna = ["A1", "A2"]
+lager = ["sjukvard", "vatten"]
+
+[symboler.kryss]
+namn = "Post"
+text = "här står något eller någon"
+[symboler.ruta]
+namn = "Behov"
+text = "här saknas något"
+[symboler.pil]
+namn = "Flytta"
+text = "härifrån och dit"
+
+[koder]  # printed in the legend, two on a row
+V1 = "Vätska"
+F1 = "Funktionär"
+S1 = "Sjukvård"
+T1 = "Toalett"
