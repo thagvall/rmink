@@ -132,7 +132,8 @@ först på delarna och närbilderna.
 namn = "Evenemang"
 grader = ["Bra att ha", "Behövs", "Måste lösas"]
 egna = ["A1", "A2"]
-lager = ["sjukvard", "vatten"]
+# the letters of the places are those of the codes: V for Vätska, S for Sjukvård, T for Toalett
+lager = ["sjukvard"]
 
 [symboler.kryss]
 namn = "Post"
@@ -152,14 +153,14 @@ T1 = "Toalett"
 """,
         "sheet": "Lopp.xlsx",
         "rows": [
-            ("Start och mål", "Start och mål", 59.32870, 18.02450, "G"),
-            ("Vätska Kristineberg", "Vätska", 59.33350, 18.00600, "D"),
-            ("Vätska Hornsberg", "Vätska", 59.34050, 18.01200, "D"),
-            ("Vätska Karlberg", "Vätska", 59.33950, 18.03300, "D"),
-            ("Vätska Norr Mälarstrand", "Vätska", 59.32700, 18.04000, "D"),
+            ("Start och mål", "Start och mål", 59.32870, 18.02450, "M"),
+            ("Vätska Kristineberg", "Vätska", 59.33350, 18.00600, "V"),
+            ("Vätska Hornsberg", "Vätska", 59.34050, 18.01200, "V"),
+            ("Vätska Karlberg", "Vätska", 59.33950, 18.03300, "V"),
+            ("Vätska Norr Mälarstrand", "Vätska", 59.32700, 18.04000, "V"),
             ("Sjukvårdstält vid målet", "Sjukvård", 59.32900, 18.02500, ""),
             ("Sjukvårdstält Hornsberg", "Sjukvård", 59.34000, 18.02000, ""),
-            ("Toaletter vid starten", "Toalett", 59.32850, 18.02350, "W"),
+            ("Toaletter vid starten", "Toalett", 59.32850, 18.02350, "T"),
         ],
         "about": "Loppet finns inte. Start, mål, vätskestationer och tält är påhittade och utlagda runt Kungsholmen.",
         "readme": """# Evenemang: planera ett lopp på kartan

@@ -2,7 +2,8 @@
 namn = "Evenemang"
 grader = ["Bra att ha", "Behövs", "Måste lösas"]
 egna = ["A1", "A2"]
-lager = ["sjukvard", "vatten"]
+# the letters of the places are those of the codes: V for Vätska, S for Sjukvård, T for Toalett
+lager = ["sjukvard"]
 
 [symboler.kryss]
 namn = "Post"
