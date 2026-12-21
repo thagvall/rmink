@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+import math
 import os
 import urllib.error
 import urllib.parse
@@ -89,12 +90,38 @@ class Place:
 
 
 @dataclass
+class Line:
+    """A stretch of one's own on the ground, such as the course of a race."""
+
+    name: str
+    points: list[tuple[float, float]]  # Web Mercator, 0 to 1
+
+    @property
+    def metres(self) -> float:
+        far = 0.0
+        for (ax, ay), (bx, by) in zip(self.points, self.points[1:], strict=False):
+            wide = EARTH * math.cos(math.radians(lonlat(ax, (ay + by) / 2)[1]))
+            far += math.hypot(bx - ax, by - ay) * wide
+        return far
+
+    def crosses(self, area) -> bool:
+        """Whether any of it may lie on this ground: a stretch of it is within the corners
+        of ``area`` grown by itself."""
+        x0, y0, x1, y1 = area
+        for (ax, ay), (bx, by) in zip(self.points, self.points[1:], strict=False):
+            if max(ax, bx) >= x0 and min(ax, bx) <= x1 and max(ay, by) >= y0 and min(ay, by) <= y1:
+                return True
+        return False
+
+
+@dataclass
 class Places:
     """What is laid out on a map."""
 
     layers: list[str] = field(default_factory=list)
     every: list[Place] = field(default_factory=list)
     date: str = ""  # of the register of shelters
+    lines: list[Line] = field(default_factory=list)  # one's own, drawn on every page
 
     def within(self, area, level: int) -> list[Place]:
         x0, y0, x1, y1 = area
@@ -103,7 +130,7 @@ class Places:
 
     @property
     def own(self) -> bool:
-        return any(p.own for p in self.every)
+        return any(p.own for p in self.every) or bool(self.lines)
 
     @property
     def credit(self) -> str:

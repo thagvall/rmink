@@ -36,7 +36,7 @@ from rmink.devices import DeviceProfile, config_dir, get_device
 from rmink.drawing.workflow import RMINK_FOLDER, make_folders, safe_name
 from rmink.karta import hand, own, places, sverige
 from rmink.karta import theme as themes
-from rmink.karta.build import around, build_answers, build_map, with_question
+from rmink.karta.build import around, build_answers, build_map, say, with_question
 from rmink.karta.fetch import NoNet, covering, extract, world_map
 from rmink.karta.read import (
     MapPage,
@@ -223,7 +223,11 @@ def _lay(state: State, tiles: Tiles, area, theme: themes.Theme, tell) -> places.
         tell(f"  obs: {said}")
     if len(sheets.wrong) > 5 or len(lost) > 5:
         tell("  Fler rader att rätta: kör `rmink karta platser`.")
-    return places.collect(tiles, area, theme.lager, state.shelters, mine)
+    laid = places.collect(tiles, area, theme.lager, state.shelters, mine)
+    laid.lines = [line for line in sheets.lines if line.crosses(area)]
+    for line in laid.lines:
+        tell(f"Egen sträcka på kartan: {line.name}, {say(line.metres)}.")
+    return laid
 
 
 def _town(tiles: Tiles, area) -> list[str]:

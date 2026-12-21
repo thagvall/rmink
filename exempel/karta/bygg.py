@@ -171,7 +171,8 @@ Ett exempel på en tillämpning av `rmink karta`. Loppet och dess stationer är 
 1. Dubbelklicka på `Starta evenemang.command` med plattan i kabeln. Första gången läggs kartan
    "Lopp Kungsholmen" i `rmink/Karta`.
 2. Rita på kartan:
-   - **Banan** som en väg längs gatorna. Svaret är banans längd, lagd på närmaste gator.
+   - **En ny sträckning** som en väg längs gatorna, bredvid den streckade banan. Svaret är dess längd,
+     lagd på närmaste gator.
    - **Kryss** för en post, **ruta** där något saknas, **pil** för något som ska flyttas.
    - Koder: V1 Vätska, F1 Funktionär, S1 Sjukvård, T1 Toalett. `!!!` är det som måste lösas.
 3. Varje kryss, ruta och pil får en egen sida med gångavståndet till närmaste sjukvård, vätska och
@@ -182,6 +183,12 @@ Ett exempel på en tillämpning av `rmink karta`. Loppet och dess stationer är 
 
 `Lopp.xlsx` har start och mål, vätskestationer, sjukvårdstält och toaletter. Byt raderna mot dina egna.
 Arket läses på datorn och skickas aldrig någonstans.
+
+## Banan
+
+`Banan.gpx` är loppets sträcka. Den ritas streckad på översikten, delarna och närbilderna, och dess
+längd står under kartan. Byt filen mot din egen bana: en GPX-fil ur en klocka eller en ruttplanerare,
+eller en GeoJSON-fil. Alla `.gpx` och `.geojson` i mappen ritas.
 
 ## Det som inte finns
 
@@ -257,6 +264,36 @@ kortast väg. Med fler än åtta platser är ordningen bra men inte säkert den 
 NAMES = {"forvaltning": "förvaltning", "laget": "läget", "hemtjanst": "hemtjänst"}
 
 
+# The course of the made-up race: round the island along the water, from the park and back.
+COURSE = [(59.3287, 18.0245), (59.3262, 18.0200), (59.3305, 18.0010), (59.3385, 18.0045),
+          (59.3415, 18.0150), (59.3395, 18.0300), (59.3378, 18.0380), (59.3335, 18.0510),
+          (59.3275, 18.0545), (59.3270, 18.0400), (59.3287, 18.0245)]  # fmt: skip
+MAP = Path("~/ClaudeProjects/trygghetspunkt/mobile/assets/kungsholmen.pmtiles").expanduser()
+
+
+def course(path: Path) -> None:
+    """Write the course as a GPX file: the shortest way on foot through ``COURSE``, on the
+    streets of the map file. Left as it is when the map file is not on this computer."""
+    if not MAP.is_file():
+        return
+    import numpy as np
+
+    from rmink.karta.build import around
+    from rmink.karta.streets import Streets
+    from rmink.karta.tiles import Tiles, lonlat, world
+
+    st = Streets(Tiles(MAP), around(18.025, 59.333, 2.3))
+    spots = [st.metres(*world(lon, lat)) for lat, lon in COURSE]
+    way = np.concatenate([st.ways(a, b, 1)[0] for a, b in zip(spots, spots[1:], strict=False)])
+    pts = "".join(
+        '<trkpt lat="{1:.6f}" lon="{0:.6f}"/>'.format(*lonlat(*st.world(*p))) for p in way
+    )
+    path.write_text(
+        '<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="rmink" '
+        'xmlns="http://www.topografix.com/GPX/1/1"><trk><name>Banan</name><trkseg>'
+        f"{pts}</trkseg></trk></gpx>\n", "utf-8")  # fmt: skip
+
+
 def main() -> None:
     for key, e in EXAMPLES.items():
         out = HERE / key
@@ -274,6 +311,8 @@ def main() -> None:
             tema=tema, sheets=SHEETS if "rows" in e else NO_SHEETS, flags=e.get("flags", ""),
             **{k: e[k] for k in ("name", "what", "centre", "radius")}), "utf-8")  # fmt: skip
         start.chmod(0o755)
+        if key == "evenemang":
+            course(out / "Banan.gpx")
         (out / "LÄS MIG.md").write_text(e["readme"], "utf-8")
         print(out)
 

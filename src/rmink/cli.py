@@ -1197,6 +1197,9 @@ def karta_platser(
     typer.echo(f"Filer: {', '.join(sheets.files) or 'inga'}")
     for said in own.describe(sheets):
         typer.echo(f"  {said}")
+    for line in sheets.lines:
+        km = f"{line.metres / 1000:.1f}".replace(".", ",")
+        typer.echo(f"  Sträcka: {line.name}, {km} km")
     for said in sheets.wrong:
         typer.secho(f"  obs: {said}", fg="yellow")
 

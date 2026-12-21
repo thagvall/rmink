@@ -88,6 +88,11 @@ Alla `.xlsx` och `.csv` i mappen läses varje gång en karta görs eller får et
 Kolumnerna känns igen på rubriken, i valfri ordning. En ändring i arket gäller i nästa ärende. På en
 karta som redan ligger på plattan syns nya platser först när den görs om.
 
+**Egna sträckor:** en `.gpx`-fil (spår eller rutt) eller en `.geojson`-fil (linjer) i samma mapp ritas
+streckad på översikten, delarna och närbilderna, till exempel banan för ett lopp. Namnet och längden
+står under kartan. Sträckan ritas när kartan görs: en ändrad fil syns först när kartan görs om. Den
+ritas inte i ärendena, och inget räknas mot den.
+
 **En lista att börja från:** när en ring hämtar en karta i ett tema med `lager` skrivs en Excel-fil med
 kartans namn i mappen. Den har skolor, bibliotek, kyrkor, idrott, toaletter, närbutiker, drivmedel,
 stationer och färjelägen ur OpenStreetMap. Platser som redan står i ett annat ark tas inte med. Listan

@@ -145,6 +145,8 @@ def _laid(d: Pages, y: float, places: Places, area, level: int, right: float) ->
     here = {p.layer for p in places.within(area, level)}
     closed = any(not p.open for p in places.within(area, level))
     items = [(Place(name, 0, 0), layer(name).name) for name in places.layers if name in here]
+    items += [(None, f"{line.name} {say(line.metres)}") for line in places.lines
+              if line.crosses(area)]  # fmt: skip
     if closed:
         items.append((Place(SHELTER, 0, 0, open=False), "Tomt: stängt eller begränsat"))
     inside = {p.layer for p in places.within(area, 2)}
@@ -157,7 +159,10 @@ def _laid(d: Pages, y: float, places: Places, area, level: int, right: float) ->
                 d.text(x, y, f"+{len(items) - n}, se Hjälp", 8, color=GREY)
                 break
             x, y = d.x0, y + 12
-        sign(d.page, place, x + 4.5, y - 2.8, 4.0)
+        if place is None:  # a stretch of one's own, as it is drawn
+            d.page.draw_line((x, y - 2.8), (x + 9, y - 2.8), width=1.8, dashes="[3.5 1.5] 0")
+        else:
+            sign(d.page, place, x + 4.5, y - 2.8, 4.0)
         d.text(x + 12, y, text, 8)
         x += wide
     if late:
@@ -234,7 +239,7 @@ def build_map(
         _scale(d, box, wide)
         if locator:
             _locator(d, d.x1, box[3] + 4, *locator)
-        if places.layers:
+        if places.layers or places.lines:
             _laid(d, box[3] + 27, places, area, level, d.x1 - 56 if locator else d.x1)
         _legend(d, box[3] + (56 if level == 1 else 46), theme)
         d.end(f"{CREDIT} {places.credit}".strip() if level else CREDIT)
@@ -308,8 +313,14 @@ def _help(d: Pages, ref, theme: Theme, places: Places) -> None:
         y += 26
         d.text(d.x0, y, "Utlagt på kartan", 12, bold=True)
         lines = ["Sätt ett kryss eller en ruta, så får du det närmaste av varje slag."]
-        if places.own:
+        if any(p.own for p in places.every):
             lines.append("En del av platserna kommer från din egen lista.")
+        if places.lines:
+            lines.append(
+                "Den streckade linjen är din egen sträcka: "
+                + ", ".join(f"{v.name} {say(v.metres)}" for v in places.lines)
+                + "."
+            )
         if SHELTER in places.layers:
             lines += ["Siffran vid ett skyddsrum är antalet platser. Ett tomt märke är begränsat.",
                       "Skyddsrummen är låsta i fredstid, och uppgifterna kan ha ändrats.",

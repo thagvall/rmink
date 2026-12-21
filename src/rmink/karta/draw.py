@@ -15,6 +15,7 @@ from rmink.workbook.build import plain
 BLACK = (0.0, 0.0, 0.0)
 GREY = (0.45, 0.45, 0.45)
 VEIL = 0.48  # how much of the map's ink the white over it takes away
+OWN_LINE = (1.8, 2.4, 3.0)  # how wide a stretch of one's own is, level by level
 
 GREEN = {"forest", "wood", "park", "nature_reserve", "grass", "meadow", "scrub", "cemetery",
          "golf_course", "pitch", "playground", "garden", "farmland"}  # fmt: skip
@@ -158,6 +159,7 @@ class Map:
         self.taken: list[pymupdf.Rect] = []  # where a name already stands
         self.laid = places.within(area, level) if places and not self.far else []
         self.layers = places.layers if places else []
+        self.lines = [line for line in places.lines if line.crosses(area)] if places else []
 
     def at(self, wx: float, wy: float) -> tuple[float, float]:
         return self.box.x0 + (wx - self.wx0) * self.k, self.box.y0 + (wy - self.wy0) * self.k
@@ -346,6 +348,15 @@ class Map:
         covered, then the box's edge."""
         self.c.shape.draw_rect(self.box)
         self.c.shape.finish(color=None, fill=WHITE, fill_opacity=VEIL)
+        # one's own stretches: over the veil, and cut off by what covers the rim. Dashed, so
+        # that they do not look like what a pen draws.
+        wide = OWN_LINE[min(self.level, 2)] if not self.far else OWN_LINE[0]
+        for line in self.lines:
+            pts = [pymupdf.Point(self.at(*p)) for p in line.points]
+            for color, width, dashes in ((WHITE, wide + 2.4, None), (BLACK, wide, "[7 3] 0")):
+                self.c.shape.draw_polyline(pts)
+                self.c.shape.finish(color=color, width=width, dashes=dashes, closePath=False,
+                                    lineJoin=1, lineCap=0)  # fmt: skip
         b, pad = self.box, 600
         for r in (
             (b.x0 - pad, b.y0 - pad, b.x0, b.y1 + pad),

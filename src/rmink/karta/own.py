@@ -15,6 +15,7 @@ import csv
 import datetime as dt
 import functools
 import io
+import json
 import math
 import os
 import re
@@ -27,7 +28,7 @@ from xml.sax.saxutils import escape
 import numpy as np
 
 from rmink.devices import config_dir
-from rmink.karta.places import LAYERS, SHELTER, Place, own_layer, pois
+from rmink.karta.places import LAYERS, SHELTER, Line, Place, own_layer, pois
 from rmink.karta.streets import Streets, _nearest
 from rmink.karta.tiles import KartaError, Tiles, lonlat, world
 
@@ -78,6 +79,7 @@ class Sheets:
     rows: list[Row] = field(default_factory=list)
     wrong: list[str] = field(default_factory=list)  # what could not be read, and why
     files: list[str] = field(default_factory=list)
+    lines: list[Line] = field(default_factory=list)  # from .gpx and .geojson files
 
 
 def folder() -> Path:
@@ -276,6 +278,16 @@ def load() -> Sheets:
         ending = path.suffix.lower()
         if ending == ".xls":
             out.wrong.append(f"{path.name}: spara den som .xlsx i Excel.")
+        if ending in (".gpx", ".geojson"):
+            try:
+                found = _lines(path)
+                out.lines += found
+                out.files.append(path.name)
+                if not found:
+                    out.wrong.append(f"{path.name}: hittar ingen sträcka i filen.")
+            except (OSError, ElementTree.ParseError, ValueError, KeyError, TypeError) as e:
+                out.wrong.append(f"{path.name}: gick inte att läsa ({e}).")
+            continue
         if ending not in (".xlsx", ".xlsm", ".csv"):
             continue
         try:
@@ -290,6 +302,45 @@ def load() -> Sheets:
         except (OSError, zipfile.BadZipFile, ElementTree.ParseError, KeyError, IndexError,
                 ValueError, csv.Error) as e:  # fmt: skip
             out.wrong.append(f"{path.name}: gick inte att läsa ({e}).")
+    return out
+
+
+def _lines(path: Path) -> list[Line]:
+    """The stretches of a GPX file (tracks and routes) or a GeoJSON file (LineString and
+    MultiLineString), each with its name, or the file's."""
+    if path.stat().st_size > LARGEST:
+        raise ValueError("filen är för stor")
+    out: list[Line] = []
+
+    def add(name: str, pairs) -> None:
+        pts = [world(lon, lat) for lon, lat in pairs
+               if SWEDEN[0] <= lon <= SWEDEN[2] and SWEDEN[1] <= lat <= SWEDEN[3]]  # fmt: skip
+        if len(pts) > 1:
+            out.append(Line(name.strip() or path.stem, pts))
+
+    if path.suffix.lower() == ".gpx":
+
+        def tag(e) -> str:
+            return e.tag.rsplit("}", 1)[-1]
+
+        root = ElementTree.fromstring(path.read_bytes())
+        for whole in root:
+            if tag(whole) not in ("trk", "rte"):
+                continue
+            name = next((e.text or "" for e in whole if tag(e) == "name"), "")
+            parts = [s for s in whole if tag(s) == "trkseg"] or [whole]
+            for seg in parts:
+                add(name, [(float(p.get("lon")), float(p.get("lat")))
+                           for p in seg if tag(p) in ("trkpt", "rtept")])  # fmt: skip
+        return out
+    data = json.loads(path.read_text("utf-8"))
+    features = data.get("features", [data]) if isinstance(data, dict) else []
+    for f in features:
+        g = f.get("geometry", f) or {}
+        name = str((f.get("properties") or {}).get("name") or "")
+        some = {"LineString": [g.get("coordinates")], "MultiLineString": g.get("coordinates")}
+        for coords in some.get(g.get("type"), []) or []:
+            add(name, [(float(c[0]), float(c[1])) for c in coords])
     return out
 
 

@@ -130,9 +130,9 @@ EASY = [
         "Evenemang och lopp",
         "Finns som exempel: exempel/karta/evenemang",
         [
-            "Ritar: banan som en väg, kryss för vätska, funktionärer och sjukvård.",
+            "Banan ligger streckad på alla sidor. Ritar: kryss för vätska, funktionärer och sjukvård.",
             "Får: banans längd på gatorna, och avståndet från varje post till närmaste sjukvård.",
-            "Behövs: ett tema och ett ark med start, mål och stationer.",
+            "Behövs: ett tema, ett ark med start, mål och stationer, och banan som GPX-fil.",
         ],
     ),
     (

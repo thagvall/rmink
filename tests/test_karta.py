@@ -1749,3 +1749,38 @@ def test_a_theme_without_a_round_has_none(home):
     assert r.route is None and len(r.records) == 2
     assert not any("Dagens rutt" in p.get_text()
                    for p in pymupdf.open("pdf", pdf_of(home, "Staden 01")))  # fmt: skip
+
+
+def test_a_stretch_of_ones_own_is_drawn_on_every_page_it_crosses(home, mapfile, tmp_path):
+    folder = tmp_path / "egna"
+    folder.mkdir()
+    (a, b), (c, d) = lonlat(*spot(1000, 1500)), lonlat(*spot(3000, 1500))
+    (folder / "Banan.gpx").write_text(
+        '<gpx xmlns="http://www.topografix.com/GPX/1/1"><trk><name>Banan</name><trkseg>'
+        f'<trkpt lat="{b}" lon="{a}"/><trkpt lat="{d}" lon="{c}"/></trkseg></trk></gpx>',
+        "utf-8",
+    )
+    way = {"type": "LineString", "coordinates": [[float(a), b], [float(a), b - 0.001]]}
+    point = {"type": "Point", "coordinates": [float(a), b]}
+    features = [{"type": "Feature", "properties": {}, "geometry": g} for g in (way, point)]
+    (folder / "led.geojson").write_text(json.dumps({"features": features}))
+    (folder / "trasig.gpx").write_text("<gpx><trk>", "utf-8")
+    (folder / "tom.gpx").write_text("<gpx/>", "utf-8")
+    sheets = own.load()
+    assert [(v.name, len(v.points)) for v in sheets.lines] == [("Banan", 2), ("led", 2)]
+    side = math.dist(*(Streets(Tiles(mapfile), (*spot(100, 100), *spot(4000, 4000))).metres(*p)
+                       for p in (spot(1000, 1500), spot(3000, 1500))))  # fmt: skip
+    assert sheets.lines[0].metres == pytest.approx(side, rel=0.01)
+    assert sorted(w.split(":")[0] for w in sheets.wrong) == ["tom.gpx", "trasig.gpx"]
+    said = []
+    made = workflow.new("Lopp", mapfile, tmp_path / "l.rmdoc", centre=(LON, LAT), radius_km=1.0,
+                        tell=said.append)  # fmt: skip
+    assert any(s.startswith("Egen sträcka på kartan: Banan") for s in said)
+    workflow.send(made, "Lopp", home)
+    doc = pymupdf.open("pdf", pdf_of(home, "Lopp"))
+    with_it = [n for n, p in enumerate(doc) if "Banan" in p.get_text()]
+    # the whole map, the part it goes through and its close-ups, but not every page
+    assert with_it[0] == 0 and 3 <= len(with_it) < len(doc) - 1
+    assert all(b"[7 3] 0 d" in doc[n].read_contents() for n in with_it)
+    assert not any(b"[7 3] 0 d" in p.read_contents() for n, p in enumerate(doc) if n not in with_it)
+    assert read.read(workflow._get(home, "Lopp"), DEVICE).own  # the map is veiled for Claude
