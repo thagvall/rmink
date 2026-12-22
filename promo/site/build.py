@@ -557,6 +557,7 @@ def skola() -> str:
              "direkt på plattan. Inga tangentbord, inga skärmar att klicka i.",
         folder="skola", video="skola/rmink-skola-real-sv-4x5", poster="skola/poster.jpg", watch="Se filmen (71 s)",
         scene_film=("laxan", "Se filmen Läxan (60 s)"),
+        scene={"page": "skola-laxa.png", "focus": (.5, .36), "tip": (.13, .4), "hand": "red"},
         steps=steps, steps_h="Ett varv i en arbetsbok", body=body, image="/promo/skola/og.jpg",
     )  # fmt: skip
 
@@ -829,6 +830,16 @@ def images() -> None:
     }.items():
         page(OUT / src, name)
     page(hand_drawing(), "bygg-r00.png")
+    # Alva's answered page, as the film Läxan shows it: a frame of the film, cut to the page.
+    import io
+    import subprocess
+
+    frame = subprocess.run(
+        ["ffmpeg", "-v", "error", "-ss", "25.5", "-i", str(OUT / "rmink-laxa-sv-9x16-tommy.mp4"),
+         "-frames:v", "1", "-f", "image2pipe", "-c:v", "png", "-"],
+        check=True, capture_output=True,
+    ).stdout  # fmt: skip
+    page(Image.open(io.BytesIO(frame)).crop((211, 572, 930, 1531)), "skola-laxa.png")
 
     # One telling page of each context that has no pictures in promo/out: a page of a
     # made-up example, straight from the PDF rmink wrote. The files are only read.
