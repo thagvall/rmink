@@ -5,24 +5,28 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tack · rmink</title>
 <style>
-:root { --paper: #f4f2ec; --surface: #fbfaf7; --ink: #1d1d1b; --muted: #6b6a65; --line: #dcd8cd; --accent: #2b5fd9; color-scheme: light; }
-@media (prefers-color-scheme: dark) {
-  :root { --paper: #171716; --surface: #212120; --ink: #ecebe6; --muted: #a3a29b; --line: #353532; --accent: #7ea2ff; color-scheme: dark; }
-}
+/* Night blue, as the top of the other pages: the colours and typefaces are Hegwaldr's. */
+@font-face { font-family: "Barlow Semi Condensed"; src: url("/fonts/barlow-semi-condensed-latin-800-normal.woff2") format("woff2"); font-weight: 800; font-display: swap; }
+@font-face { font-family: "Inter"; src: url("/fonts/inter-latin-500-normal.woff2") format("woff2"); font-weight: 400 500; font-display: swap; }
+@font-face { font-family: "Inter"; src: url("/fonts/inter-latin-700-normal.woff2") format("woff2"); font-weight: 700 800; font-display: swap; }
+:root { --night: #0E1A2B; --raised: #16253A; --line: #2A3A52; --ink: #E8EEF6; --muted: #9DAEC4; --gul: #FFD633; --on-gul: #0F2240; color-scheme: dark; }
 * { box-sizing: border-box; }
 body {
-  margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 16px;
-  background: var(--paper); color: var(--ink);
-  font: 16px/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  margin: 0; min-height: 100vh; display: grid; place-items: center; align-content: center; gap: 28px; padding: 16px;
+  background: var(--night); color: var(--ink);
+  font: 500 16px/1.55 "Inter", -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
 }
 main {
-  max-width: 440px; text-align: center; background: var(--surface);
-  border: 1px solid var(--line); border-radius: 14px; padding: 32px 28px;
+  max-width: 440px; text-align: center; background: var(--raised);
+  border: 1px solid var(--line); border-radius: 6px; padding: 32px 28px;
 }
-svg { width: 96px; height: auto; color: var(--ink); }
-h1 { font-size: 24px; margin: 12px 0 8px; }
+main svg { width: 96px; height: auto; color: #7FA8DE; }
+h1 { font: 800 34px/1.05 "Barlow Semi Condensed", "Arial Narrow", Arial, sans-serif; text-transform: uppercase; letter-spacing: .01em; margin: 12px 0 8px; }
 p { color: var(--muted); margin: 0 0 20px; }
-a { display: inline-block; padding: 10px 18px; border-radius: 10px; background: var(--accent); color: #fff; text-decoration: none; font-weight: 600; }
+main a { display: inline-block; padding: 10px 18px; border-radius: 6px; background: var(--gul); color: var(--on-gul); text-decoration: none; font-weight: 700; }
+a:focus-visible { outline: 3px solid var(--gul); outline-offset: 3px; }
+.by { display: flex; align-items: center; gap: 10px; margin: 0; color: var(--ink); font-size: 14px; }
+.by svg { height: 34px; width: auto; }
 </style>
 </head>
 <body>
@@ -34,5 +38,6 @@ a { display: inline-block; padding: 10px 18px; border-radius: 10px; background: 
   <p>Ditt stöd håller rmink gratis för alla och betalar för servern. Lycka till med skrivandet.</p>
   <a href="/">Tillbaka till rmink</a>
 </main>
+<p class="by"><span>rmink av</span>{{hegwaldr}}</p>
 </body>
 </html>

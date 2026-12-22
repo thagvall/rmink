@@ -1,4 +1,5 @@
 import io
+import re
 import zipfile
 
 import pytest
@@ -98,6 +99,32 @@ def test_support_links_follow_env(client, monkeypatch):
     assert 'id="support-btn"' in client.get("/").text
     r = client.get("/thanks")
     assert r.status_code == 200 and "Tack!" in r.text
+
+
+def test_the_tool_looks_like_the_rest_of_the_site(client):
+    """Hegwaldr's colours and typefaces, the hand in the empty preview and the logo in the foot."""
+    page = client.get("/app").text
+    assert "{{" not in page
+    for value in ("#0E1A2B", "#0B1F3A", "#FFD633", "#1F4E8C", "Barlow Semi Condensed", "Inter"):
+        assert value in page, value
+    assert 'class="hand-pic"' in page and 'aria-label="Hegwaldr"' in page and "rmink av" in page
+    thanks = client.get("/thanks").text
+    assert "{{" not in thanks and 'aria-label="Hegwaldr"' in thanks and "#FFD633" in thanks
+
+
+def test_the_fonts_come_with_the_package(client):
+    """`rmink web` has no site around it, so the tool serves its own typefaces."""
+    pages = client.get("/app").text + client.get("/thanks").text
+    names = set(re.findall(r'url\("/fonts/([^"]+)"\)', pages))
+    assert len(names) == 5
+    for name in names:
+        r = client.get(f"/fonts/{name}")
+        assert r.status_code == 200 and r.headers["content-type"] == "font/woff2"
+        assert r.content[:4] == b"wOF2"
+    # Only the fonts: not the licence texts beside them, and nothing outside the folder.
+    assert client.get("/fonts/LICENSE-inter.txt").status_code == 404
+    assert client.get("/fonts/saknas.woff2").status_code == 404
+    assert client.get("/fonts/..%2Fog.jpg").status_code == 404
 
 
 def test_repair_endpoint(client, examples, tmp_path):

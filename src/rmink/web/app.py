@@ -30,6 +30,7 @@ from rmink.support import demo_url, source_url, support_url
 from rmink.web import rounds
 
 _STATIC = Path(__file__).parent / "static"
+_FONT = re.compile(r"[a-z0-9-]+\.woff2")
 _ALLOWED = BUILTIN_SUFFIXES | plugin_suffixes()
 _PREVIEW_WIDTH = 720
 _STYLE_WIDTH = 320
@@ -57,6 +58,18 @@ class Limits:
             timeout_s=float(env("RMINK_TIMEOUT_S", "120")),
             concurrency=int(env("RMINK_CONCURRENCY", "2")),
         )
+
+
+def _page(name: str) -> str:
+    """One of the tool's own pages, with the pictures it shares with the site filled in:
+    {{hand}} is the empty preview and {{hegwaldr}} the logo that signs the page.
+    promo/site/build.py writes both files."""
+    page = (_STATIC / name).read_text(encoding="utf-8")
+    for key in ("hand", "hegwaldr"):
+        mark = "{{" + key + "}}"
+        if mark in page:
+            page = page.replace(mark, (_STATIC / f"{key}.svg").read_text(encoding="utf-8"))
+    return page
 
 
 def _safe_stem(name: str) -> str:
@@ -152,8 +165,17 @@ def create_app(limits: Limits | None = None) -> FastAPI:
         h = request.headers
         scheme = h.get("x-forwarded-proto", request.url.scheme).split(",")[0].strip()
         host = h.get("x-forwarded-host", h.get("host", request.url.netloc)).split(",")[0].strip()
-        page = (_STATIC / "index.html").read_text(encoding="utf-8")
-        return page.replace("{{base}}", f"{scheme}://{host}")
+        return _page("index.html").replace("{{base}}", f"{scheme}://{host}")
+
+    # The brand's typefaces. The hosted site has them as plain files; here they come
+    # from the package, so that `rmink web` looks the same.
+    @app.get("/fonts/{name}")
+    def font(name: str) -> FileResponse:
+        path = _STATIC / "fonts" / name
+        if not _FONT.fullmatch(name) or not path.is_file():
+            raise HTTPException(404, "Typsnittet finns inte")
+        cache = {"Cache-Control": "public, max-age=31536000, immutable"}
+        return FileResponse(path, media_type="font/woff2", headers=cache)
 
     @app.get("/og.jpg")
     def og_image() -> FileResponse:
@@ -220,7 +242,7 @@ def create_app(limits: Limits | None = None) -> FastAPI:
 
     @app.get("/thanks", response_class=HTMLResponse)
     def thanks() -> str:
-        return (_STATIC / "thanks.html").read_text(encoding="utf-8")
+        return _page("thanks.html")
 
     @app.post("/api/preview")
     async def preview(
