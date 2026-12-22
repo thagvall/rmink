@@ -455,9 +455,16 @@ def get_started(t: dict, prompt: str, example: str, usb: str) -> str:
 def vertical(*, path: str, title: str, desc: str, eyebrow: str, h1: tuple[str, str], lede: str,
              folder: str, video: str, poster: str, watch: str, steps: str, steps_h: str, body: str, image: str,
              steps_eyebrow: str = "Riktiga sidor, inte en mockup", scene: dict | None = None,
-             steps_more: str = "") -> str:  # fmt: skip
+             steps_more: str = "", scene_film: tuple[str, str] | None = None) -> str:  # fmt: skip
+    """`scene_film` (a film's id on /filmer, the button's words) lets the picture play
+    another film than the page's own: the one the picture is taken from."""
     t = dict(TEXT["sv"])
     scene = picture(CONTEXT[folder] | (scene or {}), lazy=False)
+    play = f'data-video="default"><span>▶ {watch}</span>'
+    if scene_film:
+        film = next(f for f in FILMS if f[0] == scene_film[0])
+        play = (f'data-video="/promo/{film[5]}" data-poster="/promo/filmer/{film[0]}.jpg" '
+                f'data-ratio="{film[4][0]}/{film[4][1]}"><span>▶ {scene_film[1]}</span>')
     return (
         head(t, title=title, desc=desc, path=path, image=image)
         + f"""</head>
@@ -474,7 +481,7 @@ def vertical(*, path: str, title: str, desc: str, eyebrow: str, h1: tuple[str, s
     </div>
     <span class="tag">{t["claude_tag"]}</span>
   </div>
-  <div class="bild stor">{scene}<button type="button" class="spela" data-video="default"><span>▶ {watch}</span></button></div>
+  <div class="bild stor">{scene}<button type="button" class="spela" {play}</button></div>
 </div></section>
 
 <section><div class="wrap">
@@ -549,6 +556,7 @@ def skola() -> str:
         lede="Arbetsböcker på din reMarkable. Claude skriver dem, eleven svarar för hand, och svaren rättas "
              "direkt på plattan. Inga tangentbord, inga skärmar att klicka i.",
         folder="skola", video="skola/rmink-skola-real-sv-4x5", poster="skola/poster.jpg", watch="Se filmen (71 s)",
+        scene_film=("laxan", "Se filmen Läxan (60 s)"),
         steps=steps, steps_h="Ett varv i en arbetsbok", body=body, image="/promo/skola/og.jpg",
     )  # fmt: skip
 
