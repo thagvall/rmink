@@ -1,13 +1,15 @@
 """The public pages in deploy/vercel: links that are already out in posts must
 keep working, and every link on a generated page must lead somewhere."""
 
+import importlib.util
 import json
 import re
 from pathlib import Path
 
 import pytest
 
-DEPLOY = Path(__file__).parent.parent / "deploy" / "vercel"
+ROOT = Path(__file__).parent.parent
+DEPLOY = ROOT / "deploy" / "vercel"
 PUBLIC = DEPLOY / "public"
 CONFIG = json.loads((DEPLOY / "vercel.json").read_text())
 REWRITES = {r["source"]: r["destination"] for r in CONFIG["rewrites"]}
@@ -30,8 +32,8 @@ def test_rewrites_point_at_files():
 
 @pytest.mark.parametrize(
     "url",
-    ["/", "/sv", "/skola", "/bygg", "/filmer", "/video", "/video/sv", "/sketch", "/sketch/sv", "/skiss",
-     "/sketch/video", "/sketch/video/sv", "/ritning", "/ritning/video"],
+    ["/", "/sv", "/skola", "/bygg", "/filmer", "/video", "/video/sv", "/sketch", "/sketch/sv",
+     "/skiss", "/sketch/video", "/sketch/video/sv", "/ritning", "/ritning/video"],
 )  # fmt: skip
 def test_public_urls_exist(url):
     assert url in REWRITES
@@ -78,3 +80,77 @@ def test_the_site_is_swedish_only():
     assert REWRITES["/"] == REWRITES["/sv"] == "/home-sv.html"
     redirects = {r["source"]: r["destination"] for r in CONFIG["redirects"]}
     assert redirects["/promo/rmink-promo-en.mp4"] == "/promo/rmink-promo-sv.mp4"
+
+
+# The contexts of "rmink för": promo/site/build.py lists them and promo/site/scenes.py draws them.
+
+
+@pytest.fixture(scope="module")
+def build():
+    path = ROOT / "promo" / "site" / "build.py"
+    spec = importlib.util.spec_from_file_location("site_build", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def _stones() -> dict[str, str]:
+    home = (PUBLIC / "home-sv.html").read_text(encoding="utf-8")
+    return dict(re.findall(r'<article class="sten" id="for-([a-z]+)">(.*?)</article>', home, re.S))
+
+
+def test_every_context_has_a_scene_a_page_and_its_words(build):
+    stones = _stones()
+    assert list(stones) == [c["key"] for c in build.CONTEXTS] and len(stones) == 8
+    home = (PUBLIC / "home-sv.html").read_text(encoding="utf-8")
+    for c in build.CONTEXTS:
+        stone = stones[c["key"]]
+        # The scene with its people, described for the one who cannot see it.
+        assert f'src="/scenes/{c["key"]}.svg" alt="{c["alt"]}"' in stone and len(c["alt"]) > 20
+        assert (PUBLIC / "scenes" / f"{c['key']}.svg").is_file()
+        # Their table, with a real page on the tablet and the hand in the context's sleeve.
+        assert f'src="/home/{c["page"]}"' in stone and (PUBLIC / "home" / c["page"]).is_file()
+        assert 'href="#pen-hand"' in stone and c["hand"] in build.scenes.HANDS
+        assert c["name"] in stone and c["who"] in stone and c["need"] in stone
+        # The chapter row under the top leads here.
+        assert f'<a href="#for-{c["key"]}">{c["short"]}</a>' in home
+
+
+def test_a_context_on_its_way_promises_nothing(build):
+    # The site does not promise what a visitor cannot do: only a context that is there
+    # today has a link.
+    stones = _stones()
+    for c in build.CONTEXTS:
+        stone = stones[c["key"]]
+        if "href" in c:
+            assert "Finns nu" in stone and f'href="{c["href"]}"' in stone
+        else:
+            assert "På väg" in stone and "<a " not in stone and "<button" not in stone
+    assert sum("href" in c for c in build.CONTEXTS) == 4
+
+
+def test_the_map_names_where_its_data_comes_from():
+    assert "© OpenStreetMap-bidragsgivare" in _stones()["karta"]
+
+
+def test_the_drawn_pictures_are_the_generators(build):
+    # Run promo/site/build.py after a change in scenes.py: the files it writes are what is served.
+    scenes = build.scenes
+    for key, draw in scenes.SCENES.items():
+        text = (PUBLIC / "scenes" / f"{key}.svg").read_text(encoding="utf-8")
+        assert text == draw(), key
+        # Vector shapes only: nothing fetched, nothing embedded.
+        assert "<image" not in text and "http://" not in text.replace("http://www.w3.org/", "")
+    static = ROOT / "src" / "rmink" / "web" / "static"
+    assert (static / "hand.svg").read_text(encoding="utf-8") == scenes.preview()
+    # The films read the same hands and people.
+    assert (ROOT / "promo" / "shapes.js").read_text(encoding="utf-8") == scenes.film_shapes()
+    for name in build.FONT_FILES:
+        assert (static / "fonts" / name).read_bytes() == (PUBLIC / "fonts" / name).read_bytes()
+
+
+def test_the_rune_stone_top_is_kept_for_the_contexts():
+    # The brand allows the rounded top for picture crops, sparingly: one rule carries it.
+    css = (PUBLIC / "site.css").read_text(encoding="utf-8")
+    rules = [r for r in css.split("}") if "border-radius" in r and "var(--r-stone)" in r]
+    assert len(rules) == 2 and all(".bild" in rule or ".spela" in rule for rule in rules)

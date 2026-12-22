@@ -1,12 +1,12 @@
 # rmink bygg-video: bastun
 
-En tyst, textad video (60 s, svenska). Kim ritar en bastu inomhus i stugan,
-Claude ritar den digitalt och ställer två frågor, Kim svarar på SVAR-raderna,
+En tyst, textad video (60 s, svenska). Stefan ritar en bastu inomhus i stugan,
+Claude ritar den digitalt och ställer två frågor, Stefan svarar på SVAR-raderna,
 och r02 går till ett möte med snickaren. Snickaren ringar in bastudörren och
 skriver "utåt", och r03 vänder den, innan firman bygger efter r03.
 16:9 och 4:5.
 
-Kim, firman, handritningen och handstilen är påhittade. Sidorna är inte foton
+Stefan, firman, handritningen och handstilen är påhittade. Sidorna är inte foton
 av en platta, men de är rminks egna: `pages.py` skriver ritningen som JSON, som
 Claude skulle göra, och bygger r01–r03 med `build_revision`. Inget skickas eller
 sparas i ritningsmappen. Plattan är reMarkable 2 från `promo/laxa-video/`;

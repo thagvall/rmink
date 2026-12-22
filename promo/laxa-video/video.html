@@ -63,6 +63,7 @@ svg text { font-family: -apple-system, "SF Pro Text", "Helvetica Neue", sans-ser
 <img id="corner" src="../brand/hegwaldr-lockup-color-dark.svg" alt="Hegwaldr">
 <div id="intro"><img src="../brand/hegwaldr-lockup-color-dark.svg" alt="Hegwaldr"><div class="by"><b>rmink</b> – av Hegwaldr</div><div class="slogan">Ristat för att hålla.</div></div>
 <div id="end"><div class="big">Skriv för hand.<span>rmink rättar.</span></div><div class="url">rmink.vercel.app/skola</div><div class="small">Gratis och öppen källkod. Med din egen Claude.</div><div class="by">rmink – av</div><img src="../brand/hegwaldr-lockup-color.svg" alt="Hegwaldr"></div>
+<script src="../shapes.js"></script>
 <script>
 const Q = new URLSearchParams(location.search);
 const W = +(Q.get("w") || 1920), H = +(Q.get("h") || 1080), LAND = W > H;
@@ -176,51 +177,13 @@ for (let i = 0; i < 26; i++) {
 }
 el("ellipse", { cx: L.stage[0], cy: L.stage[1], rx: W * .62, ry: H * .68, fill: "url(#pool)" }, table);
 
-// Things on the table, seen from above
-const props = group(table);
-// In the standing formats the cup stands to the right of the tablet, clear of the name and score
-const mugX = LAND ? 150 : PHONE ? 1035 : 1010, mugY = LAND ? 860 : 1160 + OY;
-el("circle", { cx: mugX, cy: mugY + 10, r: 72, fill: "#000", opacity: .3, filter: "url(#soft)" }, props);
-el("circle", { cx: mugX, cy: mugY, r: 64, fill: "#d8533f" }, props);
-el("circle", { cx: mugX, cy: mugY, r: 50, fill: "#f4ecdd" }, props);
-el("path", { d: `M${mugX + 60} ${mugY - 14} h34 a12 12 0 0 1 0 28 h-34`, fill: "none", stroke: "#d8533f", "stroke-width": 13 }, props);
-const plateX = LAND ? 410 : 90, plateY = LAND ? 880 : 1160 + OY;
-el("circle", { cx: plateX, cy: plateY, r: 92, fill: "#efe9dc" }, props);
-el("circle", { cx: plateX, cy: plateY, r: 72, fill: "none", stroke: "#d8cfbb", "stroke-width": 2 }, props);
-for (const [dx, dy] of [[-26, -14], [28, -20], [4, 28]]) {
-  el("circle", { cx: plateX + dx, cy: plateY + dy, r: 25, fill: "#b9793d" }, props);
-  el("path", { d: `M${plateX + dx - 12} ${plateY + dy} q12 -14 24 0 q-12 14 -24 0`, fill: "none", stroke: "#efd7a8", "stroke-width": 4 }, props);
-}
-
 // ------------------------------------------------------------- hands
 // Each hand's origin is the point that touches: the pen tip or the fingertip.
-function penHand(parent, sleeve, sleeve2, skin) {
-  const g = group(parent);
-  el("path", { d: "M92 74 C170 150 260 240 420 400", fill: "none", stroke: sleeve, "stroke-width": 92, "stroke-linecap": "round" }, g);
-  for (const d of [165, 235, 305]) {
-    el("path", { d: `M${60 + d} ${50 + d} l40 -42 M${60 + d} ${50 + d} l-40 42`, stroke: sleeve2, "stroke-width": 20, "stroke-linecap": "round" }, g);
-  }
-  el("path", { d: "M46 22 C74 -8 124 6 138 42 C150 74 124 112 90 112 C54 110 26 60 46 22Z", fill: skin }, g);
-  el("line", { x1: 3, y1: -4, x2: 148, y2: -128, stroke: "#3b3c3f", "stroke-width": 12, "stroke-linecap": "round" }, g);
-  el("line", { x1: 138, y1: -119, x2: 150, y2: -130, stroke: "#5a5c60", "stroke-width": 12, "stroke-linecap": "round" }, g);
-  el("path", { d: "M0 0 L9 -15 L20 -2 Z", fill: "#1d1d1b" }, g);
-  el("path", { d: "M34 12 C46 -6 66 -22 82 -14", fill: "none", stroke: skin, "stroke-width": 25, "stroke-linecap": "round" }, g);
-  el("path", { d: "M44 30 C56 14 78 -2 100 2", fill: "none", stroke: skin, "stroke-width": 25, "stroke-linecap": "round" }, g);
-  el("path", { d: "M58 46 C78 44 100 30 118 30", fill: "none", stroke: skin, "stroke-width": 23, "stroke-linecap": "round" }, g);
-  el("path", { d: "M66 -26 C80 -8 62 22 40 26", fill: "none", stroke: "#000", "stroke-opacity": .1, "stroke-width": 3 }, g);
-  return g;
-}
-function fingerHand(parent, sleeve, skin) {
-  const g = group(parent);
-  el("path", { d: "M104 130 C170 200 240 280 380 430", fill: "none", stroke: sleeve, "stroke-width": 104, "stroke-linecap": "round" }, g);
-  el("path", { d: "M58 72 C100 44 160 74 158 124 C154 166 108 186 76 158 C48 132 38 92 58 72Z", fill: skin }, g);
-  el("path", { d: "M2 2 L66 86", stroke: skin, "stroke-width": 27, "stroke-linecap": "round" }, g);
-  for (const [x, y, x2, y2] of [[96, 66, 66, 92], [126, 76, 88, 110], [146, 100, 104, 132]]) {
-    el("path", { d: `M${x} ${y} L${x2} ${y2}`, stroke: skin, "stroke-width": 27, "stroke-linecap": "round" }, g);
-    el("path", { d: `M${x + 8} ${y - 8} L${x2 + 2} ${y2 - 6}`, stroke: "#000", "stroke-opacity": .08, "stroke-width": 2 }, g);
-  }
-  return g;
-}
+// The shapes are the website's (promo/shapes.js, written from promo/site/scenes.py).
+const shapes = RminkShapes(group);
+const penHand = shapes.penHand;
+// A pointing hand has no cuff colour of its own in this film: a darker band of the sleeve.
+const fingerHand = (parent, sleeve, skin) => shapes.fingerHand(parent, sleeve, "rgb(0 0 0 / .28)", skin);
 
 // ------------------------------------------------------------- laptop
 const lap = group();

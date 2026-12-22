@@ -7,6 +7,10 @@
 
 site.css and site.js in deploy/vercel/public are hand-written. Pictures need
 Pillow and the local promo/out, which is why they are a separate step.
+
+The drawn pictures come from scenes.py: the table from above with the tablet, the
+hand and the pen, and one scene with people for each context in CONTEXTS. A new
+context is one entry there and one scene in scenes.py.
 """
 
 from __future__ import annotations
@@ -16,6 +20,10 @@ import json
 import sys
 import tomllib
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import scenes  # noqa: E402
+from scenes import bord, thing  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 PUBLIC = ROOT / "deploy" / "vercel" / "public"
@@ -63,25 +71,20 @@ TEXT = {
         "open_tag": "Öppet i webbläsaren", "claude_tag": "Med din Claude",
         "cards": [
             ("Bild till bläck", "Anteckningar, handritningar, logotyper och PDF:er blir streck du kan sudda, lassa, "
-             "flytta och färga om, precis som din egen handstil.", "open", "/app", "Öppna verktyget", "note-ink-sv.png"),
+             "flytta och färga om, precis som din egen handstil.", "open", "/app", "Öppna verktyget", "note"),
             ("Handritning till ritning", "Rita på plattan och få tillbaka en digital ritning med mått, symboler och "
              "ritningshuvud. Markera med pennan så kommer nästa revision.",
-             "claude", "/bygg", "Läs om rmink bygg", "bygg-r08.png"),
+             "claude", "/bygg", "Läs om rmink bygg", "ritning"),
             ("Arbetsböcker", "Claude skriver en länkad arbetsbok. Du svarar för hand, handstilen blir text och "
-             "svaren rättas, med facit i ett dolt lager.", "claude", "/skola", "Läs om rmink skola", "skola-marked.png"),
+             "svaren rättas, med facit i ett dolt lager.", "claude", "/skola", "Läs om rmink skola", "arbetsbok"),
         ],
         "also": ["Fem gråtonsstilar", "PDF och SVG som vektorer", "Skicka direkt till din reMarkable",
                  "Ta fotot med mobilen", "Flera filer i en anteckningsbok"],
         "for_eyebrow": "rmink för",
-        "for_h": "Gjort för ett visst jobb",
-        "for_lede": "Samma penna, riktad mot en publik och ett behov.",
-        "audience": [
-            ("skola", "/skola", "För lärare, föräldrar och elever", "Öva för hand, utan skärmar att klicka i.",
-             "8 grupper · 65 moment · åk 1–9", "Läs om rmink skola", "skola-answers.png"),
-            ("bygg", "/bygg", "För dig som bygger, ritar eller granskar småhus",
-             "Från handritning till ritning, i revisionsvarv.",
-             "33 ritsymboler · 53 granskningsregler · 43 varuslag", "Läs om rmink bygg", "bygg-r00.png"),
-        ],
+        "for_h": "Samma penna, olika jobb",
+        "for_lede": "Åtta sammanhang där pennan gör jobbet. Fyra finns nu, fyra är på väg.",
+        "live": "Finns nu", "soon": "På väg",
+        "map_credit": "Kartdata © OpenStreetMap-bidragsgivare.",
         "how_eyebrow": "Bild till bläck",
         "how_h": "Från foto till platta",
         "how": [
@@ -121,8 +124,90 @@ TEXT = {
 }
 
 
+# The carpenter's ring round the sauna door on r02, as the sauna film draws it (page pixels).
+RING = ("M750 404 C819 400 865 457 862 513 C858 580 810 619 741 618 C677 616 641 566 644 503 "
+        "C648 448 686 402 761 406")  # fmt: skip
+
+# The contexts of "rmink för", in the order the page shows them. scenes.SCENES has the scene
+# of each. On the table under the scene lies `page` (a file in public/home, see images()):
+# `focus` is the page point in the middle of the picture, `tip` the one the pen touches, both
+# in parts of the page from its top left. `things` are scenes.thing() arguments. A context
+# with `href` is one a visitor can use today; without it the page says "På väg" and
+# promises nothing.
+CONTEXTS = [
+    {"key": "skola", "short": "Skola", "name": "rmink skola", "who": "För lärare, föräldrar och elever",
+     "need": "Öva för hand. Svaren rättas direkt på plattan.",
+     "alt": "Alva gör läxan vid köksbordet, med pappa bredvid.",
+     "page": "skola-marked.png", "focus": (.5, .57), "tip": (.4, .4), "hand": "red",
+     "href": "/skola", "link": "Läs om rmink skola"},
+    {"key": "bygg", "short": "Bygg", "name": "rmink bygg", "who": "För dig som bygger, ritar eller granskar",
+     "need": "Rita för hand. Få en digital ritning tillbaka, varv för varv.",
+     "alt": "Stefan och snickaren går igenom ritningen i stugan.",
+     "page": "bygg-bastu-r02.png", "focus": (.5, .27), "tip": (.542, .217), "hand": "orange", "ink": RING,
+     "things": [("rule", 76, 34, 28, 82)],
+     "href": "/bygg", "link": "Läs om rmink bygg"},
+    {"key": "kalender", "short": "Kalender", "name": "rmink kalender", "who": "För dig som planerar med penna",
+     "need": "Boka och bocka av med pennan. Kalendern i mobilen följer med.",
+     "alt": "Veckan planeras vid skrivbordet, med mobilen bredvid plattan.",
+     "page": "kalender-dag.png", "focus": (.47, .42), "tip": (.745, .527), "hand": "blue",
+     "things": [("phone", 86.5, 10, 10.5)],
+     "href": "/filmer?film=kalendern", "link": "Se filmen Kalendern"},
+    {"key": "konsult", "short": "Konsult", "name": "rmink konsult", "who": "För konsulter och deras kunder",
+     "need": "Sätt ett kryss på skalan. Märkets plats blir ett tal.",
+     "alt": "En konsult och en kund i ett möte, med en radar på tavlan bakom dem.",
+     "page": "konsult-radar.png", "focus": (.53, .5), "tip": (.71, .467), "hand": "grey",
+     "href": f"{GITHUB}/blob/main/docs/forms.md", "link": "Läs om formulären"},
+    {"key": "karta", "short": "Karta", "name": "rmink karta", "who": "För dig som leder, letar eller planerar",
+     "need": "Märk ut på kartan. Få avstånd, väg och det som ligger nära.",
+     "alt": "En person vid en väggkarta med en väg och platser utmärkta.",
+     "page": "karta-nara.png", "focus": (.5, .4), "tip": (.755, .443), "hand": "forest",
+     "things": [("compass", 86, 12, 12)], "credit": True},
+    {"key": "konst", "short": "Konst", "name": "rmink konst", "who": "För dig som tecknar",
+     "need": "Huvud, kropp och rörelser från många vinklar, som streck att rita vidare på.",
+     "alt": "En tecknare i ateljén, med ett huvud på staffliet.",
+     "page": "konst-huvud.png", "focus": (.47, .38), "tip": (.62, .43), "hand": "dark",
+     "things": [("pencil", 71, 44, 30, 78)]},
+    {"key": "beredskap", "short": "Beredskap", "name": "rmink beredskap", "who": "För samordnaren på en trygghetspunkt",
+     "need": "Hushåll, behov och förråd i en pärm att kryssa i.",
+     "alt": "Samordnaren och en granne framför trygghetspunktens förråd, med en lykta på bordet.",
+     "page": "beredskap-laget.png", "focus": (.47, .3), "tip": (.62, .452), "hand": "olive",
+     "things": [("torch", 76, 38, 28, -82)]},
+    {"key": "sigurd", "short": "Sigurd", "name": "rmink för Sigurd", "who": "För verksamhetsarkitekter",
+     "need": "En arkitekturmodell som en länkad pärm att bläddra i.",
+     "alt": "En arkitekt framför en skärm med en modell av rutor och relationer.",
+     "page": "sigurd-vy.png", "focus": (.45, .36), "tip": (.56, .46), "hand": "navy"},
+]  # fmt: skip
+CONTEXT = {c["key"]: c for c in CONTEXTS}
+
+
 def e(text: str) -> str:
     return html.escape(text, quote=True)
+
+
+def picture(c: dict, *, lazy: bool = True) -> str:
+    """A context's picture: the scene with its people, and under it their table with a real page."""
+    loading = ' loading="lazy"' if lazy else ""
+    return (
+        f'<img class="scen" src="/scenes/{c["key"]}.svg" alt="{e(c["alt"])}" width="1100" height="825"{loading}>'
+        + bord(c["page"], aspect=16 / 9, zoom=c.get("zoom", .84), focus=c["focus"], at=c.get("at", (.44, .5)),
+               tip=c["tip"], hand=c["hand"], size=.62, ink=c.get("ink", ""), lazy=lazy,
+               things="".join(thing(*args) for args in c.get("things", [])))
+    )  # fmt: skip
+
+
+def stone(t: dict, c: dict) -> str:
+    """One context under "rmink för": its picture with the rune stone's rounded top, then the words."""
+    live = "href" in c
+    rel = ' rel="noopener"' if live and c["href"].startswith("http") else ""
+    more = f'\n      <a class="more" href="{c["href"]}"{rel}>{c["link"]}&nbsp;→</a>' if live else ""
+    credit = f'\n      <p class="credit">{t["map_credit"]}</p>' if c.get("credit") else ""
+    return f"""    <article class="sten" id="for-{c["key"]}">
+      <div class="bild">{picture(c)}</div>
+      <span class="lage {"nu" if live else "snart"}">{t["live"] if live else t["soon"]}</span>
+      <h3>{c["name"]}</h3>
+      <p class="who">{c["who"]}</p>
+      <p class="need">{c["need"]}</p>{credit}{more}
+    </article>"""
 
 
 def head(t: dict, *, title: str, desc: str, path: str, image: str) -> str:
@@ -217,37 +302,41 @@ def cmd(t: dict, command: str) -> str:
 
 def home() -> str:
     t = TEXT["sv"]
+    photo = '<img class="foto" src="/home/note-photo-sv.jpg" alt="{}" width="480" height="600"{}>'
+    # The top: the note as ink on the tablet, the photo it came from, and the hand that goes on writing.
+    top = bord("note-ink-sv.png", aspect=.92, zoom=.64, at=(.63, .5), tip=(.76, .9), cls="fri", alt=t["ink"], lazy=False,
+               extra=photo.format(t["photo"], ""))  # fmt: skip
+    close_ups = {
+        "note": bord("note-ink-sv.png", aspect=4 / 3, zoom=.8, focus=(.5, .52), at=(.56, .5), tip=(.556, .243), size=.8,
+                     extra=photo.format("", ' loading="lazy"')),
+        "ritning": bord("bygg-r01.png", aspect=4 / 3, zoom=1.0, focus=(.5, .74), tip=(.8, .845), hand="green", size=.8),
+        "arbetsbok": bord("skola-marked.png", aspect=4 / 3, zoom=1.0, focus=(.5, .57), tip=(.4, .4), hand="red", size=.8),
+    }  # fmt: skip
     cards = "\n".join(
         f"""    <article class="card">
-      <div class="sheet"><img src="/home/{img}" alt="" loading="lazy" width="800" height="1067"></div>
+      {close_ups[pic]}
       <span class="tag{" open" if tag == "open" else ""}">{t["open_tag"] if tag == "open" else t["claude_tag"]}</span>
       <h3>{name}</h3>
       <p>{text}</p>
-      <a class="more" href="{href}">{link} →</a>
+      <a class="more" href="{href}">{link}&nbsp;→</a>
     </article>"""
-        for name, text, tag, href, link, img in t["cards"]
+        for name, text, tag, href, link, pic in t["cards"]
     )
-    audience = "\n".join(
-        f"""    <article class="card audience">
-      <div class="body">
-        <p class="who">{who}</p>
-        <h3>rmink {key}</h3>
-        <p class="need">{need}</p>
-        <p class="facts">{facts}</p>
-        <a class="more" href="{href}">{link} →</a>
-      </div>
-      <div class="sheet"><img src="/home/{img}" alt="" loading="lazy" width="800" height="1067"></div>
-    </article>"""
-        for key, href, who, need, facts, link, img in t["audience"]
-    )
+    chapters = "".join(f'<a href="#for-{c["key"]}">{c["short"]}</a>' for c in CONTEXTS)
+    stones = "\n".join(stone(t, c) for c in CONTEXTS)
     also = "".join(f"<li>{x}</li>" for x in t["also"])
-    how = "\n".join(f"    <li><h3>{a}</h3><p>{b}</p></li>" for a, b in t["how"])
+    # From photo to tablet: the photo beside the phone, the ink as the preview shows it, the page on the tablet.
+    figures = [
+        scenes.tabletop(photo.format("", ' loading="lazy"') + thing("phone", 62, 10, 15, 10), aspect=1.6, cls="foto-mitt"),
+        scenes.tabletop('<img class="blad" src="/home/note-ink-sv.png" alt="" width="800" height="1067" loading="lazy">', aspect=1.6),
+        bord("note-ink-sv.png", aspect=1.6, zoom=.92, focus=(.5, .27), tip=(.52, .33)),
+    ]
+    how = "\n".join(f"    <li>{fig}<h3>{a}</h3><p>{b}</p></li>" for (a, b), fig in zip(t["how"], figures, strict=True))
     return (
         head(t, title=t["title"], desc=t["desc"], path=t["path"], image="/og.jpg")
         + f"""</head>
 <body data-video="{t["video"]}" data-poster="{t["poster"]}">
-{bar(t)}
-<main>
+{bar(t)}{scenes.SPRITE}<main>
 <section class="hero"><div class="wrap">
   <div class="text">
     <span class="eyebrow">{t["hero_eyebrow"]}</span>
@@ -259,11 +348,9 @@ def home() -> str:
     </div>
     <p class="note">{t["free_note"]} <a href="/filmer">{t["more_films"]} →</a></p>
   </div>
-  <figure class="stack">
-    <img class="photo" src="/home/note-photo-sv.jpg" alt="{t["photo"]}" width="480" height="600">
-    <div class="tablet"><img src="/home/note-ink-sv.png" alt="{t["ink"]}" width="800" height="1067"></div>
-  </figure>
+  <figure>{top}</figure>
 </div></section>
+<nav class="kapitel" aria-label="{t["for_eyebrow"]}"><div class="wrap"><span>{t["for_eyebrow"]}</span>{chapters}</div></nav>
 
 <section id="abilities"><div class="wrap">
   <div class="head">
@@ -283,8 +370,8 @@ def home() -> str:
     <h2>{t["for_h"]}</h2>
     <p class="lede">{t["for_lede"]}</p>
   </div>
-  <div class="grid two">
-{audience}
+  <div class="stenar">
+{stones}
   </div>
 </div></section>
 
@@ -366,14 +453,16 @@ def get_started(t: dict, prompt: str, example: str, usb: str) -> str:
 
 
 def vertical(*, path: str, title: str, desc: str, eyebrow: str, h1: tuple[str, str], lede: str,
-             folder: str, video: str, watch: str, steps: str, steps_h: str, body: str, image: str) -> str:  # fmt: skip
+             folder: str, video: str, poster: str, watch: str, steps: str, steps_h: str, body: str, image: str,
+             steps_eyebrow: str = "Riktiga sidor, inte en mockup", scene: dict | None = None,
+             steps_more: str = "") -> str:  # fmt: skip
     t = dict(TEXT["sv"])
+    scene = picture(CONTEXT[folder] | (scene or {}), lazy=False)
     return (
         head(t, title=title, desc=desc, path=path, image=image)
         + f"""</head>
-<body data-video="/promo/{folder}/{video}.mp4" data-poster="/promo/{folder}/poster.jpg">
-{bar(t)}
-<main>
+<body data-video="/promo/{video}.mp4" data-poster="/promo/{poster}">
+{bar(t)}{scenes.SPRITE}<main>
 <section class="hero"><div class="wrap">
   <div class="text">
     <span class="eyebrow">{eyebrow}</span>
@@ -385,16 +474,14 @@ def vertical(*, path: str, title: str, desc: str, eyebrow: str, h1: tuple[str, s
     </div>
     <span class="tag">{t["claude_tag"]}</span>
   </div>
-  <button type="button" class="poster" data-video="default" aria-label="{watch}">
-    <img src="/promo/{folder}/poster.jpg" alt="" width="864" height="1080"><span>▶ {watch}</span>
-  </button>
+  <div class="bild stor">{scene}<button type="button" class="spela" data-video="default"><span>▶ {watch}</span></button></div>
 </div></section>
 
 <section><div class="wrap">
-  <div class="head"><span class="eyebrow">Riktiga sidor, inte en mockup</span><h2>{steps_h}</h2></div>
+  <div class="head"><span class="eyebrow">{steps_eyebrow}</span><h2>{steps_h}</h2></div>
   <ol class="steps four">
 {steps}
-  </ol>
+  </ol>{steps_more}
 </div></section>
 {body}</main>
 {footer(t)}{dialog(t)}</body>
@@ -403,11 +490,19 @@ def vertical(*, path: str, title: str, desc: str, eyebrow: str, h1: tuple[str, s
     )
 
 
-def step(img: str, h: str, p: str) -> str:
-    return (
-        f'    <li><div class="tablet"><img src="/home/{img}" alt="" loading="lazy" width="800" height="1067"></div>'
-        f"<h3>{h}</h3><p>{p}</p></li>"
-    )
+def step(img: str, h: str, p: str, *, zoom: float = 1.08, focus: tuple[float, float] = (.5, .5),
+         tip: tuple[float, float] | None = None, hand: str = "blue", ink: str = "") -> str:  # fmt: skip
+    """One step of a round: the page on the tablet, near enough to read what the step is about,
+    and the hand where the pen is at work."""
+    return f"    <li>{bord(img, aspect=1, zoom=zoom, focus=focus, tip=tip, hand=hand, size=.7 / zoom, ink=ink)}<h3>{h}</h3><p>{p}</p></li>"
+
+
+def film_button(key: str, words: str) -> str:
+    """A button that plays one film of /filmer, by its id there."""
+    film = next(f for f in FILMS if f[0] == key)
+    return (f'<p class="mer-film"><button type="button" class="btn" data-video="/promo/{film[5]}" '
+            f'data-poster="/promo/filmer/{key}.jpg" data-ratio="{film[4][0]}/{film[4][1]}">'
+            f'<span class="play" aria-hidden="true">▶</span> {words}</button></p>')
 
 
 def skola() -> str:
@@ -421,10 +516,13 @@ def skola() -> str:
     )
     topics = sum(len(g["topic"]) for g in groups)
     steps = "\n".join([
-        step("skola-cover.png", "Claude skriver", "En arbetsbok med innehåll, länkar och svarsrutor landar i rätt ämnesmapp."),
-        step("skola-answers.png", "Eleven svarar", "Med pennan, som på papper. Skriv i rutan och kryssa i flerval."),
+        step("skola-cover.png", "Claude skriver", "En arbetsbok med innehåll, länkar och svarsrutor landar i rätt ämnesmapp.",
+             focus=(.5, .42)),
+        step("skola-answers.png", "Eleven svarar", "Med pennan, som på papper. Skriv i rutan och kryssa i flerval.",
+             tip=(.7, .41), hand="red"),
         step("skola-marked.png", "rmink rättar", "Handstilen blir text och varje svar får poäng och kommentar."),
-        step("skola-facit.png", "Tänd facit", "Facit ligger i ett dolt lager: rätt svar och hur man tänker."),
+        step("skola-facit.png", "Tänd facit", "Facit ligger i ett dolt lager: rätt svar och hur man tänker.",
+             focus=(.5, .58)),
     ])  # fmt: skip
     body = (
         f"""<section><div class="wrap">
@@ -450,20 +548,43 @@ def skola() -> str:
         eyebrow="rmink skola", h1=("Skriv för hand.", "rmink rättar."),
         lede="Arbetsböcker på din reMarkable. Claude skriver dem, eleven svarar för hand, och svaren rättas "
              "direkt på plattan. Inga tangentbord, inga skärmar att klicka i.",
-        folder="skola", video="rmink-skola-real-sv-4x5", watch="Se filmen (71 s)",
+        folder="skola", video="skola/rmink-skola-real-sv-4x5", poster="skola/poster.jpg", watch="Se filmen (71 s)",
         steps=steps, steps_h="Ett varv i en arbetsbok", body=body, image="/promo/skola/og.jpg",
     )  # fmt: skip
 
 
 def bygg() -> str:
     steps = "\n".join([
-        step("bygg-r00.png", "Du ritar", "För hand på plattan: mått, text och frågor."),
-        step("bygg-r01.png", "rmink ritar digitalt", "Raka linjer, måttlinjer och ritningshuvud. Svara med pennan på SVAR-raderna."),
-        step("bygg-alt.png", "Välj alternativ", "Upp till fyra lösningar med lager, U-värde, vikt och kostnadsnivå."),
-        step("bygg-r08.png", "Nästa revision", "Äldre revisioner flyttas till Tidigare. Garaget här är revision 8."),
+        step("bygg-r00.png", "Rita för hand", "För hand på plattan: mått, text och frågor.", focus=(.5, .45),
+             tip=(.675, .605), hand="green"),
+        step("bygg-r01.png", "rmink ritar digitalt", "Raka linjer, måttlinjer och ritningshuvud. Svara med pennan på SVAR-raderna.",
+             focus=(.5, .6), tip=(.8, .845), hand="green"),
+        step("bygg-alt.png", "Välj alternativ", "Upp till fyra lösningar med lager, U-värde, vikt och kostnadsnivå.",
+             focus=(.5, .42)),
+        step("bygg-r08.png", "Nästa revision", "Äldre revisioner flyttas till Tidigare. Garaget här är revision 8.",
+             focus=(.5, .42)),
+    ])  # fmt: skip
+    bastu = "\n".join([
+        step("bygg-bastu-r01.png", "Två frågor på ritningen", "Kamin med ved eller el? Hur långt är det till tomtgränsen? "
+             "Stefan svarar på SVAR-raderna.", focus=(.5, .58)),
+        step("bygg-bastu-r02.png", "Mötet med snickaren", "Snickaren ringar in bastudörren med pennan: den ska öppnas utåt.",
+             focus=(.5, .36), tip=(.542, .217), hand="orange", ink=RING),
+        step("bygg-bastu-r03.png", "Nästa revision", "I revision 3 är dörren vänd, och ändringen står i listan under ritningen.",
+             focus=(.5, .36)),
     ])  # fmt: skip
     body = (
-        """<section><div class="wrap">
+        f"""<section id="bastun"><div class="wrap">
+  <div class="head"><span class="eyebrow">Exempel 2 · Bastun</span>
+    <h2>En bastu, från stugan till snickaren</h2>
+    <p class="lede">Stefan ritar en bastu för hand, svarar på frågorna och tar ritningen till ett möte.</p>
+  </div>
+  <ol class="steps">
+{bastu}
+  </ol>
+  {film_button("bastun", "Se filmen Bastun (60 s)")}
+</div></section>
+"""
+        + """<section><div class="wrap">
   <div class="head"><span class="eyebrow">Det här ingår</span>
     <h2>Mer än raka streck</h2>
     <p class="lede">Claude slår upp, och rmink räknar i kod i stället för att gissa.</p>
@@ -492,8 +613,12 @@ def bygg() -> str:
         eyebrow="rmink bygg", h1=("Rita du.", "rmink ritar digitalt."),
         lede="Från handritning till ritning, i revisionsvarv, för småhus, altaner och garage. Du markerar med "
              "pennan på plattan, och nästa revision kommer tillbaka dit.",
-        folder="bygg", video="rmink-bygg-real-sv-4x5", watch="Se filmen (60 s)",
-        steps=steps, steps_h="Ett garage, från handritning till revision 8", body=body, image="/promo/bygg/og.jpg",
+        folder="bygg", video="garage/rmink-garage-sv-4x5", poster="filmer/garaget.jpg", watch="Se filmen (60 s)",
+        steps=steps, steps_h="Ett garage, från handritning i varv med frågor och alternativ", body=body,
+        image="/promo/bygg/og.jpg",
+        # The page is about the garage, so its picture shows the garage: the answer on r01
+        steps_eyebrow="Exempel 1 · Garaget", steps_more="\n  " + film_button("garaget", "Se filmen Garaget (60 s)"),
+        scene={"page": "bygg-r01.png", "focus": (.5, .74), "tip": (.8, .845), "hand": "green", "ink": ""},
     )  # fmt: skip
 
 
@@ -518,7 +643,7 @@ FILMS = [
     ("garaget", "Garaget och alternativen", "Hur tjock ska plattan vara? rmink visar alternativen A–D med för- "
      "och nackdelar, och svaret skrivs med pennan.", 60, (4, 5), "garage/rmink-garage-sv-4x5.mp4",
      "rmink-garage-sv-4x5-tommy.mp4", 30),
-    ("bastun", "Bastun", "Kim ritar en bastu i stugan, svarar på frågorna och tar ritningen till snickaren, "
+    ("bastun", "Bastun", "Stefan ritar en bastu i stugan, svarar på frågorna och tar ritningen till snickaren, "
      "som ringar in dörren.", 60, (4, 5), "bastu/rmink-bastu-sv-4x5.mp4", "rmink-bastu-sv-4x5-tommy.mp4", 30),
     ("ritning", "Från handritning till digital ritning", "Hela tanken i ett svep: rita, få en digital ritning, "
      "markera och få nästa revision. Med varianter, detaljer och export.", 161, (4, 5),
@@ -535,8 +660,16 @@ FILMS = [
 ]  # fmt: skip
 
 
+# The context each film of /filmer belongs to; the one about the tool itself has none.
+FILM_CONTEXT = {
+    "laxan": "skola", "skolan": "skola", "arbetsboken": "skola", "kalendern": "kalender", "bygg": "bygg",
+    "garaget": "bygg", "bastun": "bygg", "ritning": "bygg", "bastun-ops": "bygg", "ops": "bygg",
+}  # fmt: skip
+
+
 def filmer() -> str:
     t = dict(TEXT["sv"])
+    label = lambda key: CONTEXT[FILM_CONTEXT[key]]["short"] if key in FILM_CONTEXT else t["foot_image"]  # noqa: E731
     title = "rmink: filmer"
     desc = "Korta filmer om rmink på reMarkable: läxan, kalendern, skolan, bygg och ritningar. Gjorda för mobilen."
     cards = "\n".join(
@@ -545,6 +678,7 @@ def filmer() -> str:
         data-ratio="{w}/{h}" data-film="{key}" aria-label="Spela {e(name)}">
         <img src="/promo/filmer/{key}.jpg" alt="" loading="lazy" width="540" height="675"><span>▶ {secs} s</span>
       </button>
+      <span class="lage">{label(key)}</span>
       <h3>{e(name)}</h3>
       <p>{e(text)}</p>
       <p class="links"><a href="/filmer?film={key}">Länk till filmen</a> · <a href="/promo/{file}">Bara videon</a></p>
@@ -607,6 +741,52 @@ def films() -> None:
         print(key, dest.relative_to(PUBLIC), f"{dest.stat().st_size / 1e6:.1f} MB")
 
 
+def hand_drawing():
+    """The garage as the owner would draw it by hand: the page of the film Garaget och
+    alternativen (promo/garage-video), with the same lines and words. The real r00 was
+    typed, so the hand drawing is arranged; the pages after it are the real ones."""
+    from PIL import Image, ImageDraw, ImageFont
+
+    k = 2
+    im = Image.new("RGB", (1404 * k, 1872 * k), "white")
+    d = ImageDraw.Draw(im)
+    ink = (26, 26, 24)
+
+    def curve(p0, p1, p2, p3):
+        pts = []
+        for i in range(61):
+            t, u = i / 60, 1 - i / 60
+            pts.append(tuple(k * (u**3 * a + 3 * u * u * t * b + 3 * u * t * t * c + t**3 * e)
+                             for a, b, c, e in zip(p0, p1, p2, p3, strict=True)))
+        d.line(pts, fill=ink, width=5 * k, joint="curve")
+
+    curve((302, 402), (520, 394), (860, 408), (1100, 400))
+    curve((1100, 400), (1106, 560), (1096, 800), (1102, 1000))
+    curve((1102, 1000), (860, 1006), (520, 994), (298, 1000))
+    curve((298, 1000), (294, 800), (306, 600), (302, 402))
+    for text, x, y, size in [("6000", 630, 378, 76), ("4500", 1122, 722, 76), ("Garage", 590, 712, 98),
+                             ("Bottenplatta - hur tjock?", 245, 1160, 76), ("Alternativ?", 245, 1240, 76)]:
+        font = ImageFont.truetype(str(OUT / "assets" / "Caveat.ttf"), size * k)
+        font.set_variation_by_axes([700])
+        d.text((x * k, y * k), text, font=font, fill=ink, anchor="ls")
+    return im
+
+
+def stamped(page: str) -> str:
+    """Give each film and poster address a mark made from the file, so a browser that has
+    kept an older film under the same name fetches the new one."""
+    import hashlib
+    import re
+
+    def mark(m):
+        file = PUBLIC / m[2].lstrip("/")
+        if not file.is_file():
+            return m[0]
+        return f'{m[1]}="{m[2]}?v={hashlib.sha1(file.read_bytes()).hexdigest()[:8]}"'
+
+    return re.sub(r'(data-video|data-poster)="(/promo/[^"?]+)"', mark, page)
+
+
 def images() -> None:
     """Scale the real output in promo/out for the web. Pages are cropped to the
     tablet's shape so the cards and frames line up."""
@@ -615,8 +795,8 @@ def images() -> None:
     dest = PUBLIC / "home"
     dest.mkdir(exist_ok=True)
 
-    def page(src: Path, name: str, width: int = 800) -> None:
-        im = Image.open(src).convert("RGB")
+    def page(src: Path | Image.Image, name: str, width: int = 800) -> None:
+        im = (src if isinstance(src, Image.Image) else Image.open(src)).convert("RGB")
         im = im.crop((0, 0, im.width, min(im.height, round(im.width * 4 / 3))))
         im = im.resize((width, round(width * 4 / 3)), Image.LANCZOS)
         # A few greys are enough for black ink on white, and far smaller.
@@ -627,7 +807,6 @@ def images() -> None:
     photo.thumbnail((480, 600))
     photo.save(dest / "note-photo-sv.jpg", quality=82, optimize=True)
     for src, name in {
-        "bygg/r00-p01.png": "bygg-r00.png",
         "bygg/r01-p01.png": "bygg-r01.png",
         "bygg/r01-p02.png": "bygg-alt.png",
         "bygg/r08-p01.png": "bygg-r08.png",
@@ -635,8 +814,37 @@ def images() -> None:
         "real/r01-p02.png": "skola-answers.png",
         "real/r02-p02.png": "skola-marked.png",
         "real/r02-p02-facit.png": "skola-facit.png",
+        "bastu/r01-p01.png": "bygg-bastu-r01.png",
+        "bastu/r02-p01.png": "bygg-bastu-r02.png",
+        "bastu/r03-p01.png": "bygg-bastu-r03.png",
+        "kalender/r02-2026-12-14.png": "kalender-dag.png",
     }.items():
         page(OUT / src, name)
+    page(hand_drawing(), "bygg-r00.png")
+
+    # One telling page of each context that has no pictures in promo/out: a page of a
+    # made-up example, straight from the PDF rmink wrote. The files are only read.
+    import pymupdf
+
+    def pdf_page(doc: pymupdf.Document, index: int, name: str) -> None:
+        pm = doc[index].get_pixmap(matrix=pymupdf.Matrix(3, 3))
+        page(Image.frombytes("RGB", (pm.width, pm.height), pm.samples), name)
+
+    from rmink.devices import get_device
+    from rmink.forms import catalog
+    from rmink.forms.build import build_pdf
+
+    methods = pymupdf.open(stream=build_pdf(catalog.catalogue(), get_device("rm2")))
+    radar = next(i for i, p in enumerate(methods) if p.get_text().startswith("Radar"))
+    pdf_page(methods, radar, "konsult-radar.png")
+    for src, index, name in [
+        (ROOT / "output" / "Bjorkbacken-r01.pdf", 0, "beredskap-laget.png"),
+        (ROOT / "output" / "Kommun-demo r01.pdf", 13, "sigurd-vy.png"),
+        # The worktrees of the branches karta and konst.
+        (ROOT.parent / "rmink-karta" / "output" / "Läget Kungsholmen 01.pdf", 2, "karta-nara.png"),
+        (ROOT.parent / "rmink-konst" / "output" / "Huvudet r01.pdf", 13, "konst-huvud.png"),
+    ]:
+        pdf_page(pymupdf.open(src), index, name)
 
 
 def fonts() -> None:
@@ -650,8 +858,36 @@ def fonts() -> None:
         shutil.copyfile(brand / name, out / name)
 
 
+def write_scenes() -> None:
+    """One SVG for each context's scene, where the pages read them."""
+    out = PUBLIC / "scenes"
+    out.mkdir(exist_ok=True)
+    for key, draw in scenes.SCENES.items():
+        (out / f"{key}.svg").write_text(draw(), encoding="utf-8")
+
+
+def tool_assets() -> None:
+    """What the web tool (/app, served from the package) needs to look like the site: the fonts,
+    the picture of its empty preview and Hegwaldr's logo for its night-blue foot."""
+    import shutil
+
+    static = ROOT / "src" / "rmink" / "web" / "static"
+    brand = ROOT / "promo" / "brand"
+    (static / "fonts").mkdir(exist_ok=True)
+    # The licence travels with the fonts (SIL Open Font License).
+    for name in [*FONT_FILES, "LICENSE-barlow-semi-condensed.txt", "LICENSE-inter.txt"]:
+        shutil.copyfile(brand / name, static / "fonts" / name)
+    (static / "hand.svg").write_text(scenes.preview(), encoding="utf-8")
+    logo = (brand / "hegwaldr-lockup-color-dark.svg").read_text().replace("<svg ", '<svg role="img" aria-label="Hegwaldr" ', 1)
+    (static / "hegwaldr.svg").write_text(logo, encoding="utf-8")
+
+
 def main() -> None:
     fonts()
+    write_scenes()
+    # The films draw the same hands and people (promo/<film>/video.html loads the file).
+    (ROOT / "promo" / "shapes.js").write_text(scenes.film_shapes(), encoding="utf-8")
+    tool_assets()
     if "--images" in sys.argv:
         images()
     if "--films" in sys.argv:
@@ -663,7 +899,7 @@ def main() -> None:
         "filmer.html": filmer(),
     }
     for name, content in pages.items():
-        (PUBLIC / name).write_text(content, encoding="utf-8")
+        (PUBLIC / name).write_text(stamped(content), encoding="utf-8")
         print(name, len(content))
     # The rewrites these pages need, for a quick look when something 404s.
     print(json.dumps(sorted(pages)))

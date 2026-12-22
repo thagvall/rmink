@@ -36,7 +36,7 @@ def base(r: int, date: str, kamin: str) -> Drawing:
             Element(id="lave", kind="rect", points=[(960, 420), (1100, 953)], category="hidden"),
             Element(id="t1", kind="text", points=[(740, 700)], text="BASTU", size=34, category="text"),
             Element(id="t2", kind="text", points=[(322, 520)], text="OMKL.", size=30, category="text"),
-            Element(id="t3", kind="text", points=[(975, 700)], text="LAVE", size=24, category="text"),
+            Element(id="t3", kind="text", points=[(975, 700)], text="LAVA", size=24, category="text"),
             Element(id="t4", kind="text", points=[(600, 590)], text=kamin, size=22, category="text"),
         ],
         dimensions=[

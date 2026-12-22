@@ -68,6 +68,7 @@ svg text { font-family: -apple-system, "SF Pro Text", "Helvetica Neue", sans-ser
 <div id="tag"><span class="name"></span><span class="score"></span></div>
 <div id="rail"></div>
 <div id="end"><div class="big">Rita för hand.<span>Öppna i Open PDF Studio.</span></div><div class="url">rmink.vercel.app/bygg</div><div class="small">rmink är gratis och öppen källkod.<br>Open PDF Studio är fri programvara från OpenAEC.</div><div class="by">rmink – av</div><img src="../brand/hegwaldr-lockup-color.svg" alt="Hegwaldr"></div>
+<script src="../shapes.js"></script>
 <script>
 const Q = new URLSearchParams(location.search);
 const W = +(Q.get("w") || 1920), H = +(Q.get("h") || 1080), LAND = W > H;
@@ -139,13 +140,13 @@ const railEls = STEPS.map(([n]) => { const d = document.createElement("div"); d.
 
 const BEATS = [
   [.5, 4.2, "Bastubygget", "Allt börjar\nmed en ritning.", "Tre gånger två meter, med el-aggregat, glasdörr och ett sidofönster."],
-  [T.sketch + .2, T.ask, "1 · Ritning", "Handritning\npå plattan.", "Lavar, aggregat, lampa, ventilation och glasdörr. Med egna ord och mått."],
+  [T.sketch + .2, T.ask, "1 · Ritning", "Handritning\npå plattan.", "Lavor, aggregat, lampa, ventilation och glasdörr. Med egna ord och mått."],
   [T.ask + .2, T.ai, "2 · Rita digitalt", "En mening\ntill Claude.", "Ritningen synkar från plattan. Claude med rmink ritar digitalt."],
   [T.r01 + .2, T.ans, "3 · Digital", "Digital ritning,\noch fyra frågor.", "3000 × 2000 mm. Fönstret, ventilationen, dörren och glaset behöver svar."],
   [T.ans + .2, T.r02, "4 · Svar", "Svara med\npennan.", "Fönster 1,5 × 1 m. Frånluft. Standardmått på dörren. Härdat glas."],
   [T.r02 + .2, T.ark, "5 · Varv för varv", "Svaren\nritas in.", "Fönster 15×10, frånluft och luftintag, glasdörr 7×20. Efter tio varv är r10 klar."],
   [T.ark + .2, T.ops, "6 · PDF", "Ritningen blir\nen PDF.", "A3 i skala 1:20. Väggar, text, mått och symboler ligger på egna lager."],
-  [T.ops + .2, T.meas, "7 · Lager", "Öppna i Open\nPDF Studio.", "Släck mått, text och symboler. Väggar, lavar och aggregat står kvar."],
+  [T.ops + .2, T.meas, "7 · Lager", "Öppna i Open\nPDF Studio.", "Släck mått, text och symboler. Väggar, lavor och aggregat står kvar."],
   [T.meas + .2, T.end, "8 · Mät", "Skalan följer\nmed.", "Gaveln mäts till 2 001 mm. På ritningen stod 2 meter."],
 ];
 const scrim = document.getElementById("scrim");
@@ -190,33 +191,11 @@ el("ellipse", { cx: L.stage[0], cy: L.stage[1], rx: W * .62, ry: H * .68, fill: 
 
 // ------------------------------------------------------------- hands
 // Each hand's origin is the point that touches: the pen tip or the fingertip.
-function penHand(parent, sleeve, sleeve2, skin) {
-  const g = group(parent);
-  el("path", { d: "M92 74 C170 150 260 240 420 400", fill: "none", stroke: sleeve, "stroke-width": 92, "stroke-linecap": "round" }, g);
-  for (const d of [165, 235, 305]) {
-    el("path", { d: `M${60 + d} ${50 + d} l40 -42 M${60 + d} ${50 + d} l-40 42`, stroke: sleeve2, "stroke-width": 20, "stroke-linecap": "round" }, g);
-  }
-  el("path", { d: "M46 22 C74 -8 124 6 138 42 C150 74 124 112 90 112 C54 110 26 60 46 22Z", fill: skin }, g);
-  el("line", { x1: 3, y1: -4, x2: 148, y2: -128, stroke: "#3b3c3f", "stroke-width": 12, "stroke-linecap": "round" }, g);
-  el("line", { x1: 138, y1: -119, x2: 150, y2: -130, stroke: "#5a5c60", "stroke-width": 12, "stroke-linecap": "round" }, g);
-  el("path", { d: "M0 0 L9 -15 L20 -2 Z", fill: "#1d1d1b" }, g);
-  el("path", { d: "M34 12 C46 -6 66 -22 82 -14", fill: "none", stroke: skin, "stroke-width": 25, "stroke-linecap": "round" }, g);
-  el("path", { d: "M44 30 C56 14 78 -2 100 2", fill: "none", stroke: skin, "stroke-width": 25, "stroke-linecap": "round" }, g);
-  el("path", { d: "M58 46 C78 44 100 30 118 30", fill: "none", stroke: skin, "stroke-width": 23, "stroke-linecap": "round" }, g);
-  el("path", { d: "M66 -26 C80 -8 62 22 40 26", fill: "none", stroke: "#000", "stroke-opacity": .1, "stroke-width": 3 }, g);
-  return g;
-}
-function fingerHand(parent, sleeve, skin) {
-  const g = group(parent);
-  el("path", { d: "M104 130 C170 200 240 280 380 430", fill: "none", stroke: sleeve, "stroke-width": 104, "stroke-linecap": "round" }, g);
-  el("path", { d: "M58 72 C100 44 160 74 158 124 C154 166 108 186 76 158 C48 132 38 92 58 72Z", fill: skin }, g);
-  el("path", { d: "M2 2 L66 86", stroke: skin, "stroke-width": 27, "stroke-linecap": "round" }, g);
-  for (const [x, y, x2, y2] of [[96, 66, 66, 92], [126, 76, 88, 110], [146, 100, 104, 132]]) {
-    el("path", { d: `M${x} ${y} L${x2} ${y2}`, stroke: skin, "stroke-width": 27, "stroke-linecap": "round" }, g);
-    el("path", { d: `M${x + 8} ${y - 8} L${x2 + 2} ${y2 - 6}`, stroke: "#000", "stroke-opacity": .08, "stroke-width": 2 }, g);
-  }
-  return g;
-}
+// The shapes are the website's (promo/shapes.js, written from promo/site/scenes.py).
+const shapes = RminkShapes(group);
+const penHand = shapes.penHand;
+// A pointing hand has no cuff colour of its own in this film: a darker band of the sleeve.
+const fingerHand = (parent, sleeve, skin) => shapes.fingerHand(parent, sleeve, "rgb(0 0 0 / .28)", skin);
 
 // ------------------------------------------------------------- laptop
 const lap = group();
@@ -412,25 +391,7 @@ for (const [x, y] of [[440, 740], [496, 740], [552, 740], [468, 690], [524, 690]
   el("circle", { cx: x, cy: y, r: 14, fill: "none", stroke: "#8c6239", "stroke-width": 3 }, kin);
 }
 // People
-function person(x, o) {
-  const g = group(kin);
-  el("path", { d: `M${x - 150} 780 C${x - 150} 590 ${x - 88} 500 ${x} 500 C${x + 90} 500 ${x + 150} 590 ${x + 160} 780Z`, fill: o.shirt }, g);
-  if (o.vest) {
-    el("path", { d: `M${x - 118} 780 C${x - 110} 620 ${x - 70} 530 ${x - 34} 510 L${x} 610 L${x + 34} 510 C${x + 74} 530 ${x + 118} 620 ${x + 124} 780Z`, fill: "#e8792b" }, g);
-    for (const y of [670, 730]) el("rect", { x: x - 122, y, width: 248, height: 15, fill: "#f6e6a6" }, g);
-  }
-  el("rect", { x: x - 25, y: 430, width: 50, height: 90, rx: 20, fill: o.skin }, g);
-  const head = group(g);
-  el("circle", { cx: x, cy: 390, r: 82, fill: o.skin }, head);
-  el("path", { d: `M${x - 84} 400 C${x - 96} 296 ${x - 30} 284 ${x + 10} 290 C${x + 70} 288 ${x + 96} 340 ${x + 84} 402 C${x + 66} 356 ${x + 40} 338 ${x} 342 C${x - 44} 346 ${x - 64} 360 ${x - 84} 400Z`, fill: o.hair }, head);
-  if (o.cap) {
-    el("path", { d: `M${x - 84} 366 C${x - 84} 276 ${x + 84} 276 ${x + 84} 366Z`, fill: "#2f4258" }, head);
-    el("path", { d: `M${x - 112} 372 C${x - 60} 352 ${x} 356 ${x + 40} 366 L${x + 40} 378 C${x - 10} 368 ${x - 70} 372 ${x - 112} 384Z`, fill: "#22303f" }, head);
-  }
-  const eyes = [-30, 30].map((dx) => el("circle", { cx: x + dx - (o.look || 0), cy: 402, r: 7, fill: "#1d1d1b" }, head));
-  el("path", { d: `M${x - 22 - (o.look || 0)} 442 q22 14 44 0`, fill: "none", stroke: "#8f4a3a", "stroke-width": 5, "stroke-linecap": "round" }, head);
-  return { g, head, eyes, x };
-}
+const person = (x, o) => shapes.person(kin, x, o);
 const kim = person(720, { shirt: "#4f7a5a", skin: "#e7b48f", hair: "#6b6a68" });
 const snick = person(1120, { shirt: "#3b5068", skin: "#d9a57f", hair: "#3b2a1e", cap: true, vest: true, look: 10 });
 // Table and what is on it
@@ -528,9 +489,9 @@ function seek(t) {
   stake.setAttribute("opacity", 1);
   flames.forEach((f, i) => set(f, { transform: `translate(${260 + Math.sin(t * 7 + i * 2) * 8 + (i - 1) * 26} 612) scale(${(1.1 - i * .25) * (1 + Math.sin(t * 11 + i * 3) * .1)} ${(1.15 - i * .28) * (1 + Math.sin(t * 13 + i) * .14)})` }));
   glow.setAttribute("opacity", .14 + .05 * Math.sin(t * 9));
-  set(kim.head, { transform: `rotate(${Math.sin(t * 1.1) * 1.6 + (meeting ? 5 : 3)} 720 460)` });
-  set(snick.head, { transform: `rotate(${Math.sin(t * 1.4) * 2 - 4} 1120 460)` });
-  [[kim, .4], [snick, 1.5]].forEach(([p, a]) => p.eyes.forEach((e) => set(e, { r: (t + a) % 2.9 < .12 ? 1.5 : 7 })));
+  kim.turn(Math.sin(t * 1.1) * 1.6 + (meeting ? 5 : 3));
+  snick.turn(Math.sin(t * 1.4) * 2 - 4);
+  [[kim, .4], [snick, 1.5]].forEach(([p, a]) => p.blink((t + a) % 2.9 < .12));
 
   // Laptop: once to ask, once in the meeting
   const lapA = eOut(P(t, T.ask, T.ask + .7)) * (1 - eIO(P(t, T.ai - .8, T.ai - .1)));
@@ -585,7 +546,7 @@ function seek(t) {
   ring.draw(0);
   word.draw(0);
 
-  // Kim's hand
+  // Stefan's hand
   const rest = { x: 400, y: 640 };
   const kIn = Math.max(Math.min(P(t, T.sketch, T.sketch + .5), 1 - P(t, skEnd + .1, skEnd + .6)), Math.min(P(t, T.ans + .7, T.ans + 1.3), 1 - P(t, T.r02 - .6, T.r02)));
   const kTip = sTip || aTip;

@@ -10,6 +10,8 @@ ljusa videon), som lämnas som den är.
 python promo/make_face.py PORTRAIT.jpg                 # en gång: promo/out/face.jpg
 python promo/make_shade.py                             # en gång: porträttet i varje skuggningsstil
 python promo/promo-video/pages.py                      # riktigt bläck → promo/out/promo/
+rmink web --port 8792 --no-open &                      # verktyget, för skärmbilderna
+python promo/promo-video/web.py                        # riktiga webbsidan → promo/out/promo/web-*.png
 python promo/promo-video/render.py sv wide --stills 3.5,10,16,21,27,33,38,47,51,54,62,69,72,78
 python promo/promo-video/render.py sv phone            # → promo/out/rmink-promo-sv-9x16.mp4
 python promo/promo-video/render.py sv tall             # → …-4x5.mp4
@@ -32,9 +34,11 @@ streck för streck:
 - "Hej!" och "rmink" i handstil, och Hegwaldrs logotyp från dess SVG
 - skuggningsstilarna: omvandlarens egna förhandsbilder (`make_shade.py`)
 
-Förhandsvisningen i webbappsscenen är samma streck. Ritat för videon: plattan
-och dess verktygsfält (som i läxvideon), datorn, webbappen (den riktiga var på
-engelska när videon gjordes, så den är ritad på svenska med samma delar),
+Webbappen i datorn är den riktiga: `web.py` öppnar verktyget (`rmink web`), släpper in
+lappen, väljer Paper Pro och laddar ner, och sparar en skärmbild av hela sidan i varje
+läge. Videon visar dem som fönstret skulle, lutar sig in mot förhandsvisningen och rullar
+ner till knappen som sidan gjorde. Ritat för videon: plattan och dess verktygsfält (som i
+läxvideon), datorn runt webbsidan, handen som släpper fotot och pekar,
 Claude-fönstret, glasögonen och markeringsramarna. Omvandlat bläck är
 användarens eget innehåll, så ingen sida bär Hegwaldr-skölden.
 

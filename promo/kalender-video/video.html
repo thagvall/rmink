@@ -57,6 +57,7 @@ svg text { font-family: -apple-system, "SF Pro Text", "Helvetica Neue", sans-ser
 <img id="corner" src="../brand/hegwaldr-lockup-color-dark.svg" alt="Hegwaldr">
 <div id="intro"><img src="../brand/hegwaldr-lockup-color-dark.svg" alt="Hegwaldr"><div class="by"><b>rmink</b> – av Hegwaldr</div><div class="slogan">Ristat för att hålla.</div></div>
 <div id="end"><div class="big">Skriv för hand.<span>rmink bokar.</span></div><div class="url">rmink.vercel.app</div><div class="small">Gratis och öppen källkod. Med din egen Claude.</div><div class="by">rmink – av</div><img src="../brand/hegwaldr-lockup-color.svg" alt="Hegwaldr"></div>
+<script src="../shapes.js"></script>
 <script>
 // The calendar video. Made for the phone (1080×1920); the pages on the tablet are
 // rmink's own, rendered by pages.py into ../out/kalender/.
@@ -113,7 +114,7 @@ const along = (t, pts) => {
 // ------------------------------------------------------------- timeline
 const T = { nav: 4.5, book: 14, task: 32, read: 37.5, back: 49.5, tick: 58.5, google: 68.5, end: 80.5 };
 window.DURATION = 86.5;
-const STEPS = [["Kalendern", T.nav], ["Boka", T.book], ["Uppgift", T.task], ["Läs av", T.read], ["Nästa varv", T.back], ["Bocka av", T.tick], ["Google", T.google]];
+const STEPS = [["Kalendern", T.nav], ["Boka", T.book], ["Uppgift", T.task], ["Läs av", T.read], ["Nästa varv", T.back], ["Bocka av", T.tick], ["Google Kalender", T.google]];
 const rail = document.getElementById("rail");
 const railEls = STEPS.map(([n]) => { const d = document.createElement("div"); d.textContent = n; rail.appendChild(d); return d; });
 // When things happen inside the steps
@@ -135,11 +136,11 @@ const BEATS = [
   [T.read + .2, T.read + 6, "4 · Läs av", "Läs av\nfrån mobilen.", "Plattan synkar. Öppna kalendersidan och tryck Läs plattan."],
   [T.read + 6, T.back, "4 · Läs av", "Claude läser\nhandstilen.", "Rätta om något blev fel. Google Kalender hämtas samtidigt."],
   [T.back + .2, T.back + 4.6, "5 · Nästa varv", "Bläcket har\nblivit bokningar.", "Lunch till halv två, offert till kvart i tre. Kundmötet har streckad ram: preliminärt."],
-  [T.back + 4.6, T.tick, "5 · Nästa varv", "Googles möten\nstår där också.", "Ståuppmöte och Budget 2027 kom från Google Kalender."],
+  [T.back + 4.6, T.tick, "5 · Nästa varv", "Google Kalenders\nmöten står där också.", "Ståuppmöte och Budget 2027 kom från Google Kalender."],
   [T.tick + .2, T.tick + 5.4, "6 · Bocka av", "Kryssa\nmed pennan.", "En ruta för uppgiften som är klar. En ruta i ramen för mötet som blir av."],
   [T.tick + 5.4, T.google, "6 · Bocka av", "Nästa läsning:\navbockat.", "Uppgiften är klar och kundmötet bekräftat."],
-  [T.google + .2, GO.cal, "7 · Google", "Och tillbaka\ntill Google.", "Be Claude lägga in det du bokat på plattan."],
-  [GO.cal, T.end, "7 · Google", "Samma kalender\növerallt.", "Lunch, offert och kundmöte ligger nu i Google Kalender."],
+  [T.google + .2, GO.cal, "7 · Google Kalender", "Och tillbaka till\nGoogle Kalender.", "Be Claude lägga in det du bokat på plattan."],
+  [GO.cal, T.end, "7 · Google Kalender", "Samma kalender\növerallt.", "Lunch, offert och kundmöte ligger nu i Google Kalender."],
 ];
 const beatEls = BEATS.map(([, , c, t, b]) => {
   const d = document.createElement("div"); d.className = "beat";
@@ -170,33 +171,11 @@ for (let i = 0; i < 30; i++) {
 el("ellipse", { cx: L.stage[0], cy: L.stage[1], rx: W * .62, ry: H * .68, fill: "url(#pool)" }, table);
 // ------------------------------------------------------------- hands
 // Each hand's origin is the point that touches: the pen tip or the fingertip.
-function penHand(parent, sleeve, sleeve2, skin) {
-  const g = group(parent);
-  el("path", { d: "M92 74 C170 150 260 240 420 400", fill: "none", stroke: sleeve, "stroke-width": 92, "stroke-linecap": "round" }, g);
-  for (const d of [165, 235, 305]) {
-    el("path", { d: `M${60 + d} ${50 + d} l40 -42 M${60 + d} ${50 + d} l-40 42`, stroke: sleeve2, "stroke-width": 20, "stroke-linecap": "round" }, g);
-  }
-  el("path", { d: "M46 22 C74 -8 124 6 138 42 C150 74 124 112 90 112 C54 110 26 60 46 22Z", fill: skin }, g);
-  el("line", { x1: 3, y1: -4, x2: 148, y2: -128, stroke: "#3b3c3f", "stroke-width": 12, "stroke-linecap": "round" }, g);
-  el("line", { x1: 138, y1: -119, x2: 150, y2: -130, stroke: "#5a5c60", "stroke-width": 12, "stroke-linecap": "round" }, g);
-  el("path", { d: "M0 0 L9 -15 L20 -2 Z", fill: "#1d1d1b" }, g);
-  el("path", { d: "M34 12 C46 -6 66 -22 82 -14", fill: "none", stroke: skin, "stroke-width": 25, "stroke-linecap": "round" }, g);
-  el("path", { d: "M44 30 C56 14 78 -2 100 2", fill: "none", stroke: skin, "stroke-width": 25, "stroke-linecap": "round" }, g);
-  el("path", { d: "M58 46 C78 44 100 30 118 30", fill: "none", stroke: skin, "stroke-width": 23, "stroke-linecap": "round" }, g);
-  el("path", { d: "M66 -26 C80 -8 62 22 40 26", fill: "none", stroke: "#000", "stroke-opacity": .1, "stroke-width": 3 }, g);
-  return g;
-}
-function fingerHand(parent, sleeve, skin) {
-  const g = group(parent);
-  el("path", { d: "M104 130 C170 200 240 280 380 430", fill: "none", stroke: sleeve, "stroke-width": 104, "stroke-linecap": "round" }, g);
-  el("path", { d: "M58 72 C100 44 160 74 158 124 C154 166 108 186 76 158 C48 132 38 92 58 72Z", fill: skin }, g);
-  el("path", { d: "M2 2 L66 86", stroke: skin, "stroke-width": 27, "stroke-linecap": "round" }, g);
-  for (const [x, y, x2, y2] of [[96, 66, 66, 92], [126, 76, 88, 110], [146, 100, 104, 132]]) {
-    el("path", { d: `M${x} ${y} L${x2} ${y2}`, stroke: skin, "stroke-width": 27, "stroke-linecap": "round" }, g);
-    el("path", { d: `M${x + 8} ${y - 8} L${x2 + 2} ${y2 - 6}`, stroke: "#000", "stroke-opacity": .08, "stroke-width": 2 }, g);
-  }
-  return g;
-}
+// The shapes are the website's (promo/shapes.js, written from promo/site/scenes.py).
+const shapes = RminkShapes(group);
+const penHand = shapes.penHand;
+// A pointing hand has no cuff colour of its own in this film: a darker band of the sleeve.
+const fingerHand = (parent, sleeve, skin) => shapes.fingerHand(parent, sleeve, "rgb(0 0 0 / .28)", skin);
 const SLEEVE = "#1F4E8C", SLEEVE2 = "#3A6DB5", SKIN = "#e7b48f";
 
 // ------------------------------------------------------------- tablet

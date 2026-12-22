@@ -64,6 +64,7 @@ svg text { font-family: -apple-system, "SF Pro Text", "Helvetica Neue", sans-ser
 <img id="corner" src="../brand/hegwaldr-lockup-color-dark.svg" alt="Hegwaldr">
 <div id="intro"><img src="../brand/hegwaldr-lockup-color-dark.svg" alt="Hegwaldr"><div class="by"><b>rmink</b> – av Hegwaldr</div><div class="slogan">Ristat för att hålla.</div></div>
 <div id="end"><div class="big">Skriv på papper.<span>rmink gör bläck av det.</span></div><div class="url">rmink.vercel.app</div><img class="qr" src="../out/qr-app.svg" alt=""><div class="small">Gratis och öppen källkod. Gillar du det? Stöd med 100 kr.<br>rmink är ett fristående projekt utan koppling till reMarkable AS.</div><div class="by">rmink – av</div><img class="lock" src="../brand/hegwaldr-lockup-color.svg" alt="Hegwaldr"></div>
+<script src="../shapes.js"></script>
 <script>
 const Q = new URLSearchParams(location.search);
 const W = +(Q.get("w") || 1920), H = +(Q.get("h") || 1080), LAND = W > H;
@@ -134,7 +135,7 @@ const BEATS = [
   [T.hook, T.what, "rmink", "Handskrivet blir\nriktigt bläck.", "Dina anteckningar på papper, som pennstreck på din reMarkable."],
   [T.what + .2, T.photo, "Inte en bild", "Riktiga\npennstreck.", "Varje linje är ett eget streck som du kan redigera på plattan."],
   [T.photo + .2, T.device, "1 · Foto", "Släpp in\nett foto.", "I webbappen ser du bläcket direkt, innan något laddas ner."],
-  [T.device + .2, T.usb, "2 · Platta", "Välj din platta.", "Ladda sedan ner anteckningsboken."],
+  [T.device + .2, T.usb, "2 · Platta", "Välj din platta.", "Ladda ner anteckningsboken, eller skicka den direkt till plattan via reMarkable Cloud."],
   [T.usb + .2, T.erase, "3 · Överför", "Till plattan.", "Ladda upp via USB, eller dra in filen i reMarkable-appen."],
   [T.erase + .2, T.color, "4 · Redigera", "Sudda\noch flytta.", "Strecken är dina. Ta bort en rad och flytta teckningen."],
   [T.color + .2, T.face, "5 · Färg", "Färga om\npå Paper Pro.", "Precis som med dina egna pennstreck."],
@@ -177,39 +178,18 @@ for (let i = 0; i < 26; i++) {
 el("ellipse", { cx: L.stage[0], cy: L.stage[1], rx: W * .62, ry: H * .68, fill: "url(#pool)" }, table);
 // ------------------------------------------------------------- hands
 // Each hand's origin is the point that touches: the pen tip or the fingertip.
-function penHand(parent, sleeve, sleeve2, skin) {
-  const g = group(parent);
-  el("path", { d: "M92 74 C170 150 260 240 420 400", fill: "none", stroke: sleeve, "stroke-width": 92, "stroke-linecap": "round" }, g);
-  for (const d of [165, 235, 305]) {
-    el("path", { d: `M${60 + d} ${50 + d} l40 -42 M${60 + d} ${50 + d} l-40 42`, stroke: sleeve2, "stroke-width": 20, "stroke-linecap": "round" }, g);
-  }
-  el("path", { d: "M46 22 C74 -8 124 6 138 42 C150 74 124 112 90 112 C54 110 26 60 46 22Z", fill: skin }, g);
-  el("line", { x1: 3, y1: -4, x2: 148, y2: -128, stroke: "#3b3c3f", "stroke-width": 12, "stroke-linecap": "round" }, g);
-  el("line", { x1: 138, y1: -119, x2: 150, y2: -130, stroke: "#5a5c60", "stroke-width": 12, "stroke-linecap": "round" }, g);
-  el("path", { d: "M0 0 L9 -15 L20 -2 Z", fill: "#1d1d1b" }, g);
-  el("path", { d: "M34 12 C46 -6 66 -22 82 -14", fill: "none", stroke: skin, "stroke-width": 25, "stroke-linecap": "round" }, g);
-  el("path", { d: "M44 30 C56 14 78 -2 100 2", fill: "none", stroke: skin, "stroke-width": 25, "stroke-linecap": "round" }, g);
-  el("path", { d: "M58 46 C78 44 100 30 118 30", fill: "none", stroke: skin, "stroke-width": 23, "stroke-linecap": "round" }, g);
-  el("path", { d: "M66 -26 C80 -8 62 22 40 26", fill: "none", stroke: "#000", "stroke-opacity": .1, "stroke-width": 3 }, g);
-  return g;
-}
-function fingerHand(parent, sleeve, skin) {
-  const g = group(parent);
-  el("path", { d: "M104 130 C170 200 240 280 380 430", fill: "none", stroke: sleeve, "stroke-width": 104, "stroke-linecap": "round" }, g);
-  el("path", { d: "M58 72 C100 44 160 74 158 124 C154 166 108 186 76 158 C48 132 38 92 58 72Z", fill: skin }, g);
-  el("path", { d: "M2 2 L66 86", stroke: skin, "stroke-width": 27, "stroke-linecap": "round" }, g);
-  for (const [x, y, x2, y2] of [[96, 66, 66, 92], [126, 76, 88, 110], [146, 100, 104, 132]]) {
-    el("path", { d: `M${x} ${y} L${x2} ${y2}`, stroke: skin, "stroke-width": 27, "stroke-linecap": "round" }, g);
-    el("path", { d: `M${x + 8} ${y - 8} L${x2 + 2} ${y2 - 6}`, stroke: "#000", "stroke-opacity": .08, "stroke-width": 2 }, g);
-  }
-  return g;
-}
+// The shapes are the website's (promo/shapes.js, written from promo/site/scenes.py).
+const shapes = RminkShapes(group);
+const penHand = shapes.penHand;
+// A pointing hand has no cuff colour of its own in this film: a darker band of the sleeve.
+const fingerHand = (parent, sleeve, skin) => shapes.fingerHand(parent, sleeve, "rgb(0 0 0 / .28)", skin);
 const OUTDIR = "../out/promo/";
 const STYLES = [["none", "Linjer"], ["hatch", "Hatchning"], ["crosshatch", "Korshatch"], ["stipple", "Prickar"], ["pencil", "Blyerts"]];
-const PICS = ["note-thumb.jpg", "face-thumb.jpg", ...STYLES.map(([s]) => `shade-${s}.png`)];
+const PICS = ["web-empty.png", "web-preview.png", "web-pro.png", "web-downloaded.png", "note-thumb.jpg", "face-thumb.jpg", ...STYLES.map(([s]) => `shade-${s}.png`)];
 
 async function build() {
   const DATA = await (await fetch(OUTDIR + "data.json")).json();
+  const WEB = await (await fetch(OUTDIR + "web.json")).json();
   const PIC = {};
   await Promise.all(PICS.map(async (name) => {       // as data, so no frame waits for a picture
     const blob = await (await fetch(OUTDIR + name)).blob();
@@ -235,36 +215,21 @@ async function build() {
   el("rect", { x: -70, y: 590, width: 1040, height: 150, rx: 22, fill: "#35363b" }, lap);
   for (let r = 0; r < 3; r++) for (let c = 0; c < 15; c++) el("rect", { x: -42 + c * 66, y: 606 + r * 38, width: 60, height: 32, rx: 6, fill: "#1f2024" }, lap);
   const web = group(lap), chatG = group(lap);
-  // The web app, redrawn in Swedish (the real one is in English)
-  el("rect", { width: 900, height: 58, fill: "#fff" }, web);
-  el("line", { x1: 0, y1: 58, x2: 900, y2: 58, stroke: "#e4e0d6", "stroke-width": 2 }, web);
-  el("text", { x: 30, y: 39, "font-size": 27, "font-weight": 800, fill: "#1d1d1b", text: "rmink" }, web);
-  el("text", { x: 122, y: 38, "font-size": 17, fill: "#6b6a64", text: "Foton, ritningar, logotyper och PDF:er → redigerbart bläck" }, web);
-  el("text", { x: 870, y: 37, "font-size": 16, fill: "#8a887f", "text-anchor": "end", class: "mono", text: "rmink.vercel.app" }, web);
-  const drop = el("rect", { x: 30, y: 84, width: 400, height: 150, rx: 12, fill: "#fff", stroke: "#b9b6ab", "stroke-width": 2.5, "stroke-dasharray": "10 8" }, web);
-  const dropText = el("text", { x: 230, y: 152, "font-size": 24, "font-weight": 700, fill: "#1d1d1b", "text-anchor": "middle", text: "Släpp filer här" }, web);
-  const dropSub = el("text", { x: 230, y: 184, "font-size": 16, fill: "#8a887f", "text-anchor": "middle", text: "JPG, PNG, HEIC, SVG eller PDF" }, web);
-  const fileRow = group(web, { opacity: 0 });
-  el("rect", { x: 30, y: 246, width: 400, height: 44, rx: 8, fill: "#fff", stroke: "#e4e0d6", "stroke-width": 2 }, fileRow);
-  el("text", { x: 46, y: 275, "font-size": 18, fill: "#1d1d1b", text: "helgens-plan.jpg" }, fileRow);
-  el("text", { x: 414, y: 275, "font-size": 16, fill: "#8a887f", "text-anchor": "end", text: "1,0 MB" }, fileRow);
-  el("text", { x: 30, y: 326, "font-size": 18, "font-weight": 700, fill: "#1d1d1b", text: "Platta" }, web);
-  const DEV = [["rM2", "svartvit"], ["Pure", "svartvit"], ["Pro", "färg"], ["Move", "färg"]];
-  const devBtns = DEV.map(([n, sub], i) => {
-    const g = group(web, { transform: `translate(${30 + i * 101} 340)` });
-    const r = el("rect", { width: 95, height: 58, rx: 9, fill: "#ece8de" }, g);
-    const a = el("text", { x: 47, y: 26, "font-size": 18, "font-weight": 700, "text-anchor": "middle", fill: "#1d1d1b", text: n }, g);
-    const b = el("text", { x: 47, y: 46, "font-size": 13, "text-anchor": "middle", fill: "#6b6a64", text: sub }, g);
-    return { r, a, b };
-  });
-  const dl = el("rect", { x: 30, y: 424, width: 400, height: 54, rx: 10, fill: "#2b5fd9" }, web);
-  el("text", { x: 230, y: 458, "font-size": 20, "font-weight": 700, fill: "#fff", "text-anchor": "middle", text: "Ladda ner anteckningsbok" }, web);
-  const saved = el("text", { x: 230, y: 512, "font-size": 17, fill: "#2a7a4b", "font-weight": 700, "text-anchor": "middle", opacity: 0, text: "✓ Helgens plan.rmdoc sparad i Hämtade filer" }, web);
-  const stat = el("text", { x: 470, y: 104, "font-size": 15, fill: "#6b6a64", opacity: 0, text: "1 sida · 168 streck" }, web);
-  el("rect", { x: 470, y: 116, width: 318, height: 424, rx: 4, fill: "#fff", stroke: "#e4e0d6", "stroke-width": 2 }, web);
-  const prevG = group(web, { transform: "translate(470 116) scale(.1963)" });
-  const prev = strokes(prevG, "note", 2.2);
+  // The web app: screenshots of the real tool (promo/promo-video/web.py), each the whole
+  // page. The window shows the top of it and scrolls down to the button, as the page did.
+  const WK = 900 / WEB.view.width, wbox = (state, key) => WEB.boxes[state][key].map((v) => v * WK);
+  el("rect", { width: 900, height: 560, fill: "#0E1A2B" }, web);
+  el("rect", { width: 900, height: 560, rx: 6 }, el("clipPath", { id: "webclip" }, defs));
+  const webView = group(web, { "clip-path": "url(#webclip)" }), webPage = group(webView);
+  const shots = Object.fromEntries(["empty", "preview", "pro", "downloaded"].map((n) =>
+    [n, el("image", { href: PIC[`web-${n}.png`], width: 900, opacity: 0 }, webPage)]));
+  const [dx, dy, dw, dh] = wbox("empty", "drop");
+  const drop = el("rect", { x: dx, y: dy, width: dw, height: dh, rx: 6, fill: "#7FA8DE", "fill-opacity": .12, stroke: "#7FA8DE", "stroke-width": 3, opacity: 0 }, webPage);
+  const [bx, by, bw, bh] = wbox("downloaded", "download");
+  const dl = el("rect", { x: bx, y: by, width: bw, height: bh, rx: 4, fill: "#0B1F3A", opacity: 0 }, webView);
   const flyPhoto = el("image", { href: PIC["note-thumb.jpg"], width: 96, height: 120 }, web);
+  const mid = (b) => [b[0] + b[2] / 2, b[1] + b[3] / 2], ZOOM = 1.6, ZX = 6, ZY = 150,
+    proAt = mid(wbox("preview", "pro")).map((v, i) => (v - [ZX, ZY][i]) * ZOOM), dlAt = mid([bx, by, bw, bh]);
   // Claude
   el("rect", { width: 900, height: 58, fill: "#fff" }, chatG);
   el("line", { x1: 0, y1: 58, x2: 900, y2: 58, stroke: "#e4e0d6", "stroke-width": 2 }, chatG);
@@ -388,22 +353,22 @@ icon(670, ["M0 -10 L10 -5 L0 0 L-10 -5 Z", "M-10 0 L0 5 L10 0", "M-10 5 L0 10 L1
     const isWeb = t < T.claude - 1;
     web.setAttribute("display", isWeb ? "inline" : "none"); chatG.setAttribute("display", isWeb ? "none" : "inline");
     const a = T.photo, inDrop = eIO(P(t, a + .6, a + 1.5)), took = t >= a + 1.9;
-    set(flyPhoto, { x: mix(560, 182, inDrop), y: mix(-190, 98, inDrop), opacity: t >= a + .5 && !took ? 1 : 0 });
-    set(drop, { stroke: inDrop > .6 && !took ? "#2b5fd9" : "#b9b6ab" });
-    set(dropText, { opacity: inDrop > .5 && !took ? .15 : 1 }); set(dropSub, { opacity: inDrop > .5 && !took ? .15 : 1 });
-    fileRow.setAttribute("opacity", took ? 1 : 0);
-    const shownPrev = P(t, a + 2.3, a + 3.3) * prev.length;
-    prev.forEach((s, i) => s.p.setAttribute("opacity", i < shownPrev ? 1 : 0));
-    stat.setAttribute("opacity", t >= a + 3.3 ? 1 : 0);
-    const pro = t >= T.device + 1.2;
-    devBtns.forEach((d, i) => { const on = pro ? i === 2 : i === 0; set(d.r, { fill: on ? "#1d1d1b" : "#ece8de" }); set(d.a, { fill: on ? "#fff" : "#1d1d1b" }); set(d.b, { fill: on ? "#d9d6cc" : "#6b6a64" }); });
-    prev.forEach((s) => s.p.setAttribute("stroke", pro || s.c === "#000000" ? (s.c === "#000000" ? "#1d1d1b" : s.c) : "#77766f"));
-    const pressDl = T.device + 3;
-    set(dl, { fill: t >= pressDl && t < pressDl + .25 ? "#1e46a8" : "#2b5fd9" });
-    saved.setAttribute("opacity", P(t, pressDl + .3, pressDl + .6));
+    set(flyPhoto, { x: mix(560, dx + dw / 2 - 48, inDrop), y: mix(-190, dy + dh / 2 - 60, inDrop), opacity: t >= a + .5 && !took ? 1 : 0 });
+    drop.setAttribute("opacity", inDrop > .6 && !took ? 1 : 0);
+    const pro = t >= T.device + 1.2, pressDl = T.device + 3, done = t >= pressDl + .3;
+    const seen = P(t, a + 2.3, a + 2.9);                 // the preview arrives when the lines are drawn
+    shots.empty.setAttribute("opacity", 1 - seen);
+    shots.preview.setAttribute("opacity", !pro ? seen : 0);
+    shots.pro.setAttribute("opacity", pro && !done ? 1 : 0);
+    shots.downloaded.setAttribute("opacity", done ? 1 : 0);
+    const down = eIO(P(t, T.device + 1.7, T.device + 2.5)) * WEB.scroll.downloaded * WK;
+    // Lean in on the preview while the ink arrives and the tablet is chosen, then back out
+    const near = eIO(P(t, a + 1.9, a + 2.7)) * (1 - eIO(P(t, T.device + 1.7, T.device + 2.5))), z = 1 + (ZOOM - 1) * near;
+    webPage.setAttribute("transform", `translate(${-ZX * z * near} ${-ZY * z * near - down}) scale(${z})`);
+    dl.setAttribute("opacity", t >= pressDl && t < pressDl + .25 ? .25 : 0);
     let fx = 600, fy = 700, fop = 0, dip = 0;
     if (isWeb) {
-      [fx, fy] = along(t, [[T.device + .3, 620, 700], [T.device + 1.1, 290, 380], [T.device + 1.6, 290, 380], [T.device + 2.8, 330, 462], [T.device + 3.6, 330, 462], [T.device + 4.3, 620, 720]]);
+      [fx, fy] = along(t, [[T.device + .3, 620, 700], [T.device + 1.1, ...proAt], [T.device + 1.6, ...proAt], [T.device + 2.8, ...dlAt], [T.device + 3.6, ...dlAt], [T.device + 4.3, 620, 720]]);
       fop = fade(t, T.device + .2, T.device + 4.3, .3);
       dip = Math.exp(-Math.pow((t - T.device - 1.2) * 7, 2)) + Math.exp(-Math.pow((t - pressDl) * 7, 2));
     } else {

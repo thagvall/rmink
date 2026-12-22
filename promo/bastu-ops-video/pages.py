@@ -37,7 +37,7 @@ def text(i: int, at: tuple[float, float], s: str, size: float = 22) -> Element:
 
 def r10() -> Drawing:
     labels = [
-        ((1092, 215), "ÖVRE LAVE"), ((1092, 333), "UNDRE LAVE"), ((1092, 502), "LAMPA"),
+        ((1092, 215), "ÖVRE LAVA"), ((1092, 333), "UNDRE LAVA"), ((1092, 502), "LAMPA"),
         ((293, 485), "F 15X10", 20), ((495, 615), "A"), ((953, 648), "G 7X20", 20),
         ((948, 790), "GLASDÖRR 7X20,"), ((948, 825), "HÄRDAT GLAS"), ((425, 920), "AGGREGAT (EL-BASTU)"),
         ((230, 1105), "TRÄHUS - TRÄLASUR"), ((230, 1145), "TAKHÖJD 2,5 m"),

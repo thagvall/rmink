@@ -34,7 +34,39 @@ som de är; omvandlat bläck är användarens eget innehåll och bär ingen logo
 
 ## Den publika webbplatsen
 
-`promo/site/build.py` skapar startsidan, `/skola` och `/bygg` i
-`deploy/vercel/public/`; lägg till `--images` för att skala om bilderna från `out/`.
-`promo/site/og.py <adress>` tar delningsbilderna från en körande kopia av
-webbplatsen. En ny målgrupp är en post i `audience` i `build.py` plus en sida.
+`promo/site/build.py` skapar startsidan, `/skola`, `/bygg` och `/filmer` i
+`deploy/vercel/public/`; lägg till `--images` för att hämta sidbilderna från `out/`
+och ur exemplens PDF:er. `promo/site/og.py <adress>` tar delningsbilderna från en
+körande kopia av webbplatsen.
+
+Bilderna är ritade, inte fotade, och kommer ur `promo/site/scenes.py`, som bär
+filmernas former. Det finns två sorter:
+
+- **Vid bordet** (`bord`): plattan uppifrån med en riktig sida, handen med pennan
+  i sammanhangets ärmfärg och ett föremål bredvid. Du anger vilken punkt på sidan
+  som ska ligga mitt i bilden (`focus`) och var pennspetsen står (`tip`), båda som
+  delar av sidan räknat från dess övre vänstra hörn.
+- **Scenen** (`SCENES`): människorna vid sitt bord, framifrån, en SVG per sammanhang
+  i `deploy/vercel/public/scenes/`.
+
+Ett nytt sammanhang under "rmink för" är tre saker:
+
+1. en post i `CONTEXTS` i `build.py` (namn, vem det är för, behovet på en rad,
+   bildtext, sidbild, ärmfärg, föremål),
+2. en scen i `scenes.py`, tillagd i `SCENES` under samma nyckel,
+3. en sidbild i `images()`, om sidan inte redan finns i `public/home/`.
+
+Har posten `href` står det **Finns nu** och hela rutan leder dit. Utan `href` står
+det **På väg**, utan länk och utan löfte: sajten lovar inte det en besökare inte
+kan göra själv. Bara påhittade exempel visas, aldrig en kunds material, och en
+kartbild behöver sin källrad (`credit`).
+
+Filmerna ritar samma händer och personer. Bygget skriver `promo/shapes.js` ur
+`scenes.py`, och en film läser in den med `<script src="../shapes.js">` och
+`RminkShapes(group)`, som ger `penHand`, `fingerHand` och `person`. Ändra formerna
+i `scenes.py`, kör bygget och rendera om filmen; ändra aldrig i `shapes.js`.
+
+Samma körning skriver det som verktyget `/app` behöver för att se ut som resten:
+typsnitten, bilden i den tomma förhandsvisningen (`hand.svg`) och Hegwaldrs
+logotyp, alla i `src/rmink/web/static/`. Verktyget ligger i paketet, så dess
+utseende går ut först med en ny version.

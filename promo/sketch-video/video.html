@@ -113,6 +113,7 @@ body.tall .chip { font-size: calc(var(--fs-chip) * .9); }
 <div id="rail"></div>
 <img id="corner" src="../brand/hegwaldr-lockup-color-dark.svg" alt="Hegwaldr">
 <div id="intro"><img src="../brand/hegwaldr-lockup-color-dark.svg" alt="Hegwaldr"><div class="by"></div><div class="slogan"></div></div>
+<script src="../shapes.js"></script>
 <script>
 const Q = new URLSearchParams(location.search);
 const LANG = "sv";
@@ -282,19 +283,11 @@ const ICONS = [
   [762, ["M-8 0 h.1 M0 0 h.1 M8 0 h.1"]],
 ];
 // The hand's origin is the pen tip.
+// The shape is the website's (promo/shapes.js, written from promo/site/scenes.py).
+const shapes = RminkShapes((parent) => el("g", {}, parent));
 function penHand(parent) {
-  const sleeve = "#1F4E8C", sleeve2 = "#3A6DB5", skin = "#e7b48f";
-  const g = el("g", { display: "none" }, parent);
-  el("path", { d: "M92 74 C170 150 260 240 420 400", fill: "none", stroke: sleeve, "stroke-width": 92, "stroke-linecap": "round" }, g);
-  for (const d of [165, 235, 305]) el("path", { d: `M${60 + d} ${50 + d} l40 -42 M${60 + d} ${50 + d} l-40 42`, stroke: sleeve2, "stroke-width": 20, "stroke-linecap": "round" }, g);
-  el("path", { d: "M46 22 C74 -8 124 6 138 42 C150 74 124 112 90 112 C54 110 26 60 46 22Z", fill: skin }, g);
-  el("line", { x1: 3, y1: -4, x2: 148, y2: -128, stroke: "#3b3c3f", "stroke-width": 12, "stroke-linecap": "round" }, g);
-  el("line", { x1: 138, y1: -119, x2: 150, y2: -130, stroke: "#5a5c60", "stroke-width": 12, "stroke-linecap": "round" }, g);
-  el("path", { d: "M0 0 L9 -15 L20 -2 Z", fill: "#1d1d1b" }, g);
-  el("path", { d: "M34 12 C46 -6 66 -22 82 -14", fill: "none", stroke: skin, "stroke-width": 25, "stroke-linecap": "round" }, g);
-  el("path", { d: "M44 30 C56 14 78 -2 100 2", fill: "none", stroke: skin, "stroke-width": 25, "stroke-linecap": "round" }, g);
-  el("path", { d: "M58 46 C78 44 100 30 118 30", fill: "none", stroke: skin, "stroke-width": 23, "stroke-linecap": "round" }, g);
-  el("path", { d: "M66 -26 C80 -8 62 22 40 26", fill: "none", stroke: "#000", "stroke-opacity": .1, "stroke-width": 3 }, g);
+  const g = shapes.penHand(parent, "#1F4E8C", "#3A6DB5", "#e7b48f");
+  g.setAttribute("display", "none");
   return g;
 }
 let tabN = 0;
