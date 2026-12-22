@@ -11,7 +11,7 @@ from rmink.konst import fagel, linjer, vaxt
 from rmink.konst import har as hair
 from rmink.konst.kamera import Kamera
 from rmink.konst.mesh import Mesh, load_obj
-from rmink.konst.modell import Del, Modell, cut, load_model
+from rmink.konst.modell import Del, Modell, cut, load_model, posed
 from rmink.konst.pose import Skelett, join, place, pose
 from rmink.konst.raster import depth_picture, in_front
 from rmink.konst.vy import HAR, HJALP, KONTUR, SKUGGA, Ruta, Stil, draw
@@ -397,3 +397,51 @@ def test_a_person_is_read_with_hair_and_shown_as_a_part_in_views_of_its_theme(tm
     path, pages = konst_bok.write(book, models, tmp_path / "folk.rmdoc", get_device("rm2"), seed=1)
     drawn = [p for p in pages if p.strokes]
     assert drawn and all(HAR in p.layers for p in drawn)
+
+
+def test_a_model_with_a_skeleton_is_posed_and_its_hair_follows_the_head():
+    mesh, skelett = rod()
+    top = skelett.ends[-1]
+    hairs = top + np.linspace([0.0, 0.0, 0.0], [0.0, 0.1, 0.0], 16)[None] + np.zeros((3, 1, 3))
+    har = hair.Har(hairs, np.ones(3, dtype=np.int8), ["har", "bryn"])  # fine hairs: no form
+    one = Modell("Stav", mesh, tuple(mesh.centre), mesh.radius, antydda=None, har=har)
+    with pytest.raises(ValueError, match="inget skelett"):
+        posed(one, {})
+    names = list(skelett.names)
+    names[-1] = "huvud"  # the upper bone is the head here
+    one.skelett = Skelett(names, skelett.parents, skelett.starts, skelett.ends, skelett.thick, 0.0)
+    bent = posed(one, {"huvud": [1, 0, 0]})
+    assert bent.mesh.points[:, 1].min() == pytest.approx(0.0)
+    tips = bent.har.punkter[:, -1] - bent.har.punkter[:, 0]
+    assert np.allclose(tips, [0.1, 0.0, 0.0], atol=1e-6)  # the hair points where the head does
+    assert bent.mesh.points[:, 0].max() > mesh.points[:, 0].max() + 0.3
+
+
+def test_the_poses_of_a_book_may_be_taken_by_a_person(tmp_path):
+    folder = tmp_path / "personer"
+    folder.mkdir()
+    mesh, skelett = rod()
+    lines = ["o hud"] + [f"v {x} {y} {z}" for x, y, z in mesh.points]
+    lines += [f"f {a + 1} {b + 1} {c + 1}" for a, b, c in mesh.faces]
+    (folder / "anna.obj").write_text("\n".join(lines))
+    bones = ""
+    for i, name in enumerate(skelett.names):
+        parent = f'foralder = "{skelett.names[skelett.parents[i]]}"\n' if i else ""
+        start, end = skelett.starts[i].tolist(), skelett.ends[i].tolist()
+        bones += (
+            f"[skelett.ben.{'huvud' if i else name}]\n{parent}start = {start}\n"
+            f"slut = {end}\ntjocklek = {float(skelett.thick[i])}\n"
+        )
+    (folder / "anna.toml").write_text(f'namn = "Anna"\n[skelett]\nmitt = 0.0\n{bones}')
+    poser = tmp_path / "bok.toml"
+    poser.write_text(
+        'titel = "Rörelser"\n[a]\nnamn = "A"\n[a.stallning.rak]\nnamn = "Rak"\n'
+        '[a.stallning.rak.ben]\n[a.stallning.bojd]\nnamn = "Böjd"\n'
+        "[a.stallning.bojd.ben]\nhuvud = [1, 0, 0]\n"
+    )
+    models, data = konst_bok.figurer(tmp_path, poser, "anna", folder)
+    assert data["titel"] == "Rörelser Anna"
+    assert np.ptp(models["a/bojd"].mesh.points[:, 0]) > np.ptp(models["a/rak"].mesh.points[:, 0])
+    assert models["a/bojd"].namn == "Böjd"
+    with pytest.raises(ValueError, match="Hittar inte personen"):
+        konst_bok.figurer(tmp_path, poser, "bo", folder)

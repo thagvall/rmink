@@ -95,6 +95,16 @@ def pose(mesh: Mesh, skelett: Skelett, weights: np.ndarray, riktningar: dict) ->
     """The mesh with each bone pointing as ``riktningar`` says (a direction x,
     y, z per bone name; a bone not named follows its parent), standing on
     y = 0. A name without ``v_`` or ``h_`` in front sets both sides, mirrored."""
+    wanted = directions(skelett, riktningar)
+    rot, at = _bones(skelett, wanted)
+    points = move(mesh.points, skelett, weights, rot, at)
+    points[:, 1] -= points[:, 1].min()
+    return Mesh(points, mesh.faces, mesh.group, list(mesh.names))
+
+
+def directions(skelett: Skelett, riktningar: dict) -> dict:
+    """The direction of each bone by its full name. A name without ``v_`` or
+    ``h_`` in front sets both sides, mirrored."""
     wanted = {}
     for name, direction in riktningar.items():
         direction = np.array(direction, float)
@@ -107,6 +117,11 @@ def pose(mesh: Mesh, skelett: Skelett, weights: np.ndarray, riktningar: dict) ->
     unknown = [n for n in riktningar if n not in skelett.names and f"v_{n}" not in skelett.names]
     if unknown:
         raise ValueError(f"Okänt ben i ställningen: {', '.join(unknown)}")
+    return wanted
+
+
+def _bones(skelett: Skelett, wanted: dict) -> tuple[np.ndarray, np.ndarray]:
+    """How each bone is turned, and where it starts, in the pose."""
     count = len(skelett.names)
     rot = np.zeros((count, 3, 3))
     at = np.zeros((count, 3))
@@ -119,14 +134,23 @@ def pose(mesh: Mesh, skelett: Skelett, weights: np.ndarray, riktningar: dict) ->
             at[b] = skelett.starts[b]
         rest = base @ (skelett.ends[b] - skelett.starts[b])
         rot[b] = _turn(rest, wanted[name]) @ base if name in wanted else base
-    points = np.zeros_like(mesh.points)
-    for b in range(count):
+    return rot, at
+
+
+def bones(skelett: Skelett, riktningar: dict) -> tuple[np.ndarray, np.ndarray]:
+    """``(B, 3, 3)`` turns and ``(B, 3)`` starts of the bones in a pose."""
+    return _bones(skelett, directions(skelett, riktningar))
+
+
+def move(points, skelett: Skelett, weights: np.ndarray, rot, at) -> np.ndarray:
+    """Points that follow the bones by ``weights``, where the pose puts them."""
+    out = np.zeros_like(points)
+    for b in range(len(skelett.names)):
         share = weights[:, b]
         used = share > 1e-4
-        moved = (mesh.points[used] - skelett.starts[b]) @ rot[b].T + at[b]
-        points[used] += share[used, None] * moved
-    points[:, 1] -= points[:, 1].min()
-    return Mesh(points, mesh.faces, mesh.group, list(mesh.names))
+        moved = (points[used] - skelett.starts[b]) @ rot[b].T + at[b]
+        out[used] += share[used, None] * moved
+    return out
 
 
 def place(

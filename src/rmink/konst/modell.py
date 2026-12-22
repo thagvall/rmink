@@ -12,6 +12,7 @@ from scipy.spatial import cKDTree
 from . import har as hair
 from . import linjer
 from .mesh import Mesh, curvature, load_obj
+from .pose import Skelett, bones, move
 
 CAP = "lock"  # the group that closes the cut; never drawn
 
@@ -35,6 +36,7 @@ class Modell:
     plan: float | None = None  # draw the edges between planes: how sharp, in 1 / radius
     antydda: float | None = 200.0  # strength of suggestive contours; None for none
     har: hair.Har | None = None  # hair, eyebrows and marked curves; its form is in the mesh
+    skelett: Skelett | None = None  # what the model is posed with, if it can be
 
     def __post_init__(self) -> None:
         self.shape = curvature(self.mesh)
@@ -101,4 +103,48 @@ def load_model(path: str | Path) -> Modell:
         data.get("plan"),
         data.get("antydda", 200.0) or None,
         har,
+        Skelett.from_toml(data["skelett"]) if "skelett" in data else None,
     )
+
+
+HEAD = "huvud"  # the bone that the eyes, the hair and the parts of the head follow
+RIGID = ("oga", "iris", hair.GROUP)  # groups that are not skin: they follow the head whole
+
+
+def weights(modell: Modell) -> np.ndarray:
+    """How much each point of the model follows each bone of its skeleton."""
+    if modell.skelett is None:
+        raise ValueError(f"{modell.namn} har inget skelett och kan inte ställas i en ställning.")
+    w = modell.skelett.weights(modell.mesh)
+    whole = np.unique(modell.mesh.faces[modell.mesh.part(*RIGID)])
+    w[whole] = 0.0
+    w[whole, modell.skelett.names.index(HEAD)] = 1.0
+    return w
+
+
+def posed(modell: Modell, riktningar: dict, vikter: np.ndarray | None = None) -> Modell:
+    """The model in a pose, standing on y = 0: the skin follows the bones,
+    and the hair and the parts of the head follow the head."""
+    vikter = weights(modell) if vikter is None else vikter
+    skelett = modell.skelett
+    rot, at = bones(skelett, riktningar)
+    points = move(modell.mesh.points, skelett, vikter, rot, at)
+    lift = np.array([0.0, -points[:, 1].min(), 0.0])
+    mesh = Mesh(points + lift, modell.mesh.faces, modell.mesh.group, list(modell.mesh.names))
+    h = skelett.names.index(HEAD)
+
+    def with_head(p: np.ndarray) -> np.ndarray:
+        return (np.asarray(p, float) - skelett.starts[h]) @ rot[h].T + at[h] + lift
+
+    har = modell.har
+    if har is not None:
+        outer = har.outer  # chosen where the form was worked out, then moved along
+        har = hair.Har(with_head(har.punkter), har.slag, list(har.namn))
+        har.__dict__["outer"] = with_head(outer)
+    used = mesh.points[np.unique(mesh.faces)]
+    mitt = (used.min(0) + used.max(0)) / 2
+    delar = {k: Del(d.namn, tuple(with_head(d.mitt)), d.radie) for k, d in modell.delar.items()}
+    return Modell(
+        modell.namn, mesh, tuple(mitt), float(np.linalg.norm(used - mitt, axis=1).max()), delar,
+        plan=modell.plan, antydda=modell.antydda, har=har, skelett=None,
+    )  # fmt: skip

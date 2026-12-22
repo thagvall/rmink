@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 import pymupdf
@@ -23,6 +23,8 @@ from ..writer.rm_v6 import write_page
 from . import AREA
 from .kamera import Kamera
 from .modell import Modell, load_model
+from .modell import posed as in_pose
+from .modell import weights as follow
 from .vy import HAR, HJALP, LAYERS, Ruta, Stil, draw
 
 _REVISION = re.compile(r" r(\d+)$")
@@ -445,9 +447,13 @@ def kroppen(stil: Stil = Stil.blyerts, skugga: float = 0.6, pen: Pen = Pen.FINEL
     return Bok("Kroppen", "Kroppen", intro, sidor, tabs, stil, skugga, pen)
 
 
-def figurer(modeller: Path, poser: Path) -> tuple[dict[str, Modell], dict]:
+def figurer(
+    modeller: Path, poser: Path, person: str | None = None, personer: Path | None = None
+) -> tuple[dict[str, Modell], dict]:
     """The figure in every pose of the file ``poser``, by "tema/ställning",
-    and the file's contents."""
+    and the file's contents. With ``person`` the poses are taken by that
+    person, made beforehand and kept in the folder ``personer``, and the
+    book is named after them."""
     import tomllib
 
     import numpy as np
@@ -456,6 +462,15 @@ def figurer(modeller: Path, poser: Path) -> tuple[dict[str, Modell], dict]:
     from .pose import Skelett, join, place, pose
 
     data = tomllib.loads(Path(poser).read_text())
+    if personer:
+        data["personmapp"] = str(Path(personer).resolve())
+    if person:
+        data["person"] = person
+        folder = Path(poser).parent / data.get("personmapp", "modeller/personer")
+        if not (folder / f"{person}.obj").exists():
+            raise ValueError(f"Hittar inte personen {person} i {folder}.")
+        described = tomllib.loads((folder / f"{person}.toml").read_text())
+        data["titel"] = f"{data.get('titel', 'Rörelser')} {described.get('namn', person)}"
     files = {"kvinna": "figur", "man": "man"}
     loaded: dict[str, tuple] = {}
 
@@ -468,15 +483,21 @@ def figurer(modeller: Path, poser: Path) -> tuple[dict[str, Modell], dict]:
         return loaded[who]
 
     out = {}
+    people: dict[str, tuple] = {}
     for tema, theme in data.items():
         if not isinstance(theme, dict):  # the file's own keys, such as titel
             continue
         for key, stallning in theme.get("stallning", {}).items():
-            if "person" in stallning:  # a person made beforehand, with hair and parts
-                from dataclasses import replace
-
-                folder = Path(poser).parent / data.get("personmapp", "modeller/personer")
-                made = load_model(folder / f"{stallning['person']}.obj")
+            if "person" in stallning or ("ben" in stallning and "person" in data):
+                # a person made beforehand, with hair and parts; posed if the pose has bones
+                who = stallning.get("person", data.get("person"))
+                if who not in people:
+                    folder = Path(poser).parent / data.get("personmapp", "modeller/personer")
+                    made = load_model(folder / f"{who}.obj")
+                    people[who] = (made, follow(made) if made.skelett else None)
+                made, follows = people[who]
+                if "ben" in stallning:
+                    made = in_pose(made, stallning["ben"], follows)
                 stallning.setdefault("namn", made.namn)  # the person's own name on the pages
                 out[f"{tema}/{key}"] = replace(made, namn=stallning["namn"])
                 continue

@@ -976,7 +976,9 @@ konst_app = typer.Typer(
 app.add_typer(konst_app, name="konst")
 
 
-def _konst(book, output, modeller, modell, device, send, via, pdf, poser=None):
+def _konst(
+    book, output, modeller, modell, device, send, via, pdf, poser=None, person=None, personer=None
+):
     import pymupdf
 
     from rmink import cloud, transport
@@ -987,7 +989,7 @@ def _konst(book, output, modeller, modell, device, send, via, pdf, poser=None):
     try:
         root = modeller or Path(__file__).resolve().parents[2] / "exempel" / "konst" / "modeller"
         if callable(book):  # the book of poses is made from the figures
-            loaded, poses = bok.figurer(root, poser or root.parent / "poser.toml")
+            loaded, poses = bok.figurer(root, poser or root.parent / "poser.toml", person, personer)
             book = book(poses)
         else:
             files = {"huvud": modell or root / "huvud.obj", "plan": root / "planhuvud.obj"}
@@ -1072,14 +1074,20 @@ def konst_bok(
         float, typer.Option(help="Hur tät skuggan är: 0 ingen, 0.6 en aning, 1.5 mycket")
     ] = 0.6,
     penna: Annotated[str, typer.Option(help="fineliner | pencil")] = "fineliner",
-    vilken: Annotated[
-        str, typer.Option("--bok", help="huvudet | kroppen | rorelser")
-    ] = "huvudet",
+    vilken: Annotated[str, typer.Option("--bok", help="huvudet | kroppen | rorelser")] = "huvudet",
     modeller: _KonstModeller = None,
     modell: _KonstModell = None,
     poser: Annotated[
         Path | None,
         typer.Option(help="Fil med ställningar för --bok rorelser (annars poser.toml)"),
+    ] = None,
+    person: Annotated[
+        str | None,
+        typer.Option(help="En person ur --personer som tar ställningarna i --bok rorelser"),
+    ] = None,
+    personer: Annotated[
+        Path | None,
+        typer.Option(help="Mappen med personer gjorda med tools/konst_manniska.py"),
     ] = None,
     device: Device = "rm2",
     send: _KonstSend = False,
@@ -1096,6 +1104,10 @@ def konst_bok(
     och springa, hoppa och stretch.
     Samma mapp har poser_dans.toml (pardans), djur.toml (djur), vaxter.toml
     (blommor och växter) och faglar.toml (fåglar).
+
+    Med --person och --personer tas ställningarna av en person gjord med MakeHuman
+    (exempel/konst/personer.toml), med hår, i stället för av figuren; boken får
+    personens namn efter sitt eget.
 
     Varje vy är pennstreck på lagren Konturer och Skuggor; Hjälplinjer är släckt tills
     du tänder det. Innehåll, vinkelkartor och flikar är fasta och leder mellan sidorna.
@@ -1121,7 +1133,7 @@ def konst_bok(
 
     else:
         made = getattr(bok, vilken)(chosen, skugga, pen)
-    _konst(made, output, modeller, modell, device, send, via, pdf, poser)
+    _konst(made, output, modeller, modell, device, send, via, pdf, poser, person, personer)
 
 
 sigurd_app = typer.Typer(

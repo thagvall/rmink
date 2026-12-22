@@ -15,7 +15,8 @@ Each person becomes three files in UT:
 - ``<person>.npz``: hairs and marked curves, ``punkter`` (n, K, 3) with one row
   of K points each, and ``slag``, which kind each is, an index into ``namn``
   (iris, har, bryn, fransar, skagg);
-- ``<person>.toml``: the name, and where the head and the face are.
+- ``<person>.toml``: the name, where the head and the face are, and the
+  skeleton the person is posed with.
 
 In metres, x to the person's left, y up, z towards the viewer of the front.
 """
@@ -37,6 +38,27 @@ MACROS = {
 }  # fmt: skip
 HAIR = ("har", "bryn", "fransar", "skagg")  # the kinds of hair a person may have
 POINTS = 16  # points kept of each hair
+
+# The skeleton rmink poses a body with, from MakeHuman's joint markers: bone,
+# parent, the joints it runs between, and how thick the body is around it on
+# an average person (measured again on each person). Bones of a side are
+# given for the left and mirrored.
+BONES = [
+    ("backen", "", "spine-3", "pelvis", 0.15),
+    ("rygg", "backen", "spine-3", "spine-1", 0.15),
+    ("brost", "rygg", "spine-1", "neck", 0.16),
+    ("hals", "brost", "neck", "head", 0.05),
+    ("huvud", "hals", "head", "head-2", 0.16),
+]
+SIDE = [
+    ("nyckel", "brost", "l-clavicle", "l-shoulder", 0.06),
+    ("overarm", "nyckel", "l-shoulder", "l-elbow", 0.055),
+    ("underarm", "overarm", "l-elbow", "l-hand", 0.045),
+    ("hand", "underarm", "l-hand", "l-finger-3-3", 0.05),
+    ("lar", "backen", "l-upper-leg", "l-knee", 0.09),
+    ("vad", "lar", "l-knee", "l-ankle", 0.06),
+    ("fot", "vad", "l-ankle", "l-foot-1", 0.05),
+]
 
 
 def service(package: str, key: str):
@@ -76,6 +98,59 @@ def faces_of(obj, level: int) -> tuple[np.ndarray, list[list[int]]]:
     out = ours(world(shown, mesh)), [list(p.vertices) for p in mesh.polygons]
     shown.to_mesh_clear()
     return out
+
+
+def joints_of(base) -> dict[str, np.ndarray]:
+    """Where MakeHuman's joint markers are on this person: small cubes in the
+    mesh that follow its shape and are hidden with the other helpers."""
+    hidden = [m for m in base.modifiers if m.type == "MASK" and m.show_viewport]
+    for mod in hidden:
+        mod.show_viewport = False
+    bpy.context.view_layer.update()
+    shown = base.evaluated_get(bpy.context.evaluated_depsgraph_get())
+    mesh = shown.to_mesh()
+    points = ours(world(shown, mesh))
+    names = {g.index: g.name for g in base.vertex_groups if g.name.startswith("joint-")}
+    members: dict[str, list[int]] = {}
+    for vertex in mesh.vertices:
+        for g in vertex.groups:
+            if g.group in names:
+                members.setdefault(names[g.group][6:], []).append(vertex.index)
+    shown.to_mesh_clear()
+    for mod in hidden:
+        mod.show_viewport = True
+    bpy.context.view_layer.update()
+    return {name: points[idx].mean(0) for name, idx in members.items()}
+
+
+def skeleton(joints: dict[str, np.ndarray], skin: np.ndarray) -> str:
+    """The person's skeleton as the ``[skelett]`` part of its TOML file."""
+    lines = ["[skelett]", "mitt = 0.0"]
+    for kind, rows in (("ben", BONES), ("sida", SIDE)):
+        for name, parent, a, b, usual in rows:
+            start, end = joints[a].copy(), joints[b].copy()
+            if name == "backen":  # points down from the small of the back, past the hip joints
+                end[1] -= 0.03
+            # how far the skin is from the bone around its middle
+            along = end - start
+            t = (skin - start) @ along / (along @ along)
+            away = np.linalg.norm(skin - (start + np.clip(t, 0, 1)[:, None] * along), axis=1)
+            near = (t > 0.25) & (t < 0.75) & (away < 2.2 * usual)
+            if kind == "sida":
+                near &= skin[:, 0] > 0
+                reach = 1.1
+            else:  # the trunk is measured front to back, where no arm is in the way
+                near &= np.abs(skin[:, 0]) < 0.06
+                reach = 1.5
+            thick = float(np.percentile(away[near], 85)) * reach if near.sum() > 20 else usual
+            thick = float(np.clip(thick, 0.7 * usual, 1.8 * usual))
+            lines += ["", f"[skelett.{kind}.{name}]"]
+            if parent:
+                lines.append(f'foralder = "{parent}"')
+            lines.append("start = [" + ", ".join(f"{v:.4f}" for v in start) + "]")
+            lines.append("slut = [" + ", ".join(f"{v:.4f}" for v in end) + "]")
+            lines.append(f"tjocklek = {thick:.4f}")
+    return "\n".join(lines) + "\n"
 
 
 def hair_of(obj, basemesh, keep: int) -> np.ndarray:
@@ -133,6 +208,7 @@ def person(key: str, spec: dict, uttryck: dict, out: Path, hairs: Path, keep: in
         face.load_targets(base, load_microsoft_visemes=False, load_arkit_faceunits=True)
         for name, weight in look.items():
             base.data.shape_keys.key_blocks[name].value = float(weight)
+    joints = joints_of(base)
     eyes = human.add_mhclo_asset(
         asset.find_asset_absolute_path("low-poly.mhclo", asset_subdir="eyes"), base,
         asset_type="Eyes", set_up_rigging=False,
@@ -213,7 +289,7 @@ def person(key: str, spec: dict, uttryck: dict, out: Path, hairs: Path, keep: in
         f"mitt = [{mitt[0]:.4f}, {mitt[1]:.4f}, {mitt[2]:.4f}]\nradie = {radie * 1.05:.4f}\n\n"
         f'[delar.ansikte]\nnamn = "Ansiktet"\n'
         f"mitt = [{face[0]:.4f}, {face[1] - 0.12 * reach:.4f}, {face[2] + 0.2 * reach:.4f}]\n"
-        f"radie = {reach * 0.86:.4f}\n"
+        f"radie = {reach * 0.86:.4f}\n\n" + skeleton(joints, skin)
     )
     print(f"{key}: {len(skin)} punkter i huden, {sum(len(r) for r in rows)} hår")
 
