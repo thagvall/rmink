@@ -1,0 +1,4 @@
+# Ett huvud byggt av plan: kanterna mellan planen ritas.
+namn = "Planhuvudet"
+plan = 5.0              # hur skarp en kant ska vara för att ritas
+antydda = 400           # bara de starkaste antydda konturerna

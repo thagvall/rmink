@@ -1,0 +1,97 @@
+# Fåglar: varje fågel byggs av enkla delar i konst/fagel.py (fagel). vinklar
+# är vyerna av varje fågel, vridning och lutning.
+titel = "Fåglar"
+vridning = 60
+vinklar = [[0, 5], [45, 5], [90, 5], [135, 5], [180, 5], [225, 5], [270, 5], [315, 5], [45, 35], [135, 35], [60, 70], [45, -30]]
+inledning = "Femton fåglar: sittande, stående, simmande och flygande. Varje grupp har en sida med sina fåglar; tryck på en så visas den runt om, uppifrån och underifrån i små vyer, och varje liten vy öppnas i stor storlek, som pennstreck du kan sudda, flytta och rita om. Fåglarna är byggda av enkla former och är förenklade: släta kroppar utan fjäderteckning, tänkta som grund att rita vidare på."
+
+[sma]
+namn = "Småfåglar"
+flik = "Små"
+
+[sma.stallning.smafagel]
+namn = "Småfågel"
+text = "Rund kropp, kort näbb, stjärten snett nedåt; som en sparv eller mes."
+fagel = "smafagel"
+
+[sma.stallning.skata]
+namn = "Skata"
+text = "Som småfågeln men större, med lång stjärt där mittfjädrarna är längst."
+fagel = "skata"
+
+[sma.stallning.svala]
+namn = "Svala i flykten"
+text = "Smala, spetsiga vingar svepta bakåt och kluven stjärt."
+fagel = "svala"
+
+[sma.stallning.kolibri]
+namn = "Kolibri"
+text = "Står stilla i luften: kroppen snett, vingarna uppåt bakåt, lång tunn näbb."
+fagel = "kolibri"
+
+[vatten]
+namn = "Vid vattnet"
+flik = "Vatten"
+
+[vatten.stallning.anka]
+namn = "And"
+text = "Simmar: båtformad kropp, platt näbb, stjärten uppåt. Benen syns inte."
+fagel = "anka"
+
+[vatten.stallning.svan]
+namn = "Svan"
+text = "Simmar: lång hals i S-form, vingarna lätt resta."
+fagel = "svan"
+
+[vatten.stallning.hager]
+namn = "Häger"
+text = "Står: långa ben med leden bakåt, halsen i S-form, lång rak näbb."
+fagel = "hager"
+
+[vatten.stallning.flamingo]
+namn = "Flamingo"
+text = "Står på ett ben med det andra uppdraget, böjd näbb."
+fagel = "flamingo"
+
+[vatten.stallning.mas]
+namn = "Mås i flykten"
+text = "Långa smala vingar som går upp vid kroppen och ner mot spetsen."
+fagel = "mas"
+
+[vatten.stallning.pingvin]
+namn = "Pingvin"
+text = "Står upprätt, vingarna som paddlar längs sidorna."
+fagel = "pingvin"
+
+[rov]
+namn = "Rovfåglar och ugglor"
+flik = "Rov"
+
+[rov.stallning.orn_flyger]
+namn = "Örn i flykten"
+text = "Breda vingar med spretande fjädrar ytterst, bred stjärt, krokig näbb."
+fagel = "orn_flyger"
+
+[rov.stallning.orn_sitter]
+namn = "Örn på gren"
+text = "Upprätt, vingarna hopfällda längs kroppen."
+fagel = "orn_sitter"
+
+[rov.stallning.uggla]
+namn = "Uggla"
+text = "Upprätt med stort huvud utan hals, ögonen framåt, örontofsar."
+fagel = "uggla"
+
+[gard]
+namn = "På gården"
+flik = "Gård"
+
+[gard.stallning.hona]
+namn = "Höna"
+text = "Rund kropp, liten kam, stjärten som en upprätt solfjäder."
+fagel = "hona"
+
+[gard.stallning.tupp]
+namn = "Tupp"
+text = "Större kam och haklappar, långa bågböjda stjärtfjädrar."
+fagel = "tupp"

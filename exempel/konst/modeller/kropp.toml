@@ -1,0 +1,40 @@
+# Mått i modellens egna enheter (meter): x åt modellens vänstra sida sedd
+# framifrån, y uppåt, z mot betraktaren.
+namn = "Kroppen"
+
+[hjalplinjer]           # snitt som ritas på lagret Hjälplinjer
+mitt = -1.34            # x
+axlar = 1.40            # y
+midja = 1.10
+hoft = 0.90
+knan = 0.48
+
+[delar.bal]
+namn = "Bålen"
+mitt = [-1.34, 1.12, 0.03]
+radie = 0.34
+
+[delar.huvud]
+namn = "Huvudet"
+mitt = [-1.34, 1.53, 0.04]
+radie = 0.16
+
+[delar.arm]
+namn = "Armen"
+mitt = [-1.64, 1.06, 0.01]
+radie = 0.38
+
+[delar.hand]
+namn = "Handen"
+mitt = [-1.71, 0.78, 0.07]
+radie = 0.12
+
+[delar.ben]
+namn = "Benet"
+mitt = [-1.45, 0.45, 0.0]
+radie = 0.48
+
+[delar.fot]
+namn = "Foten"
+mitt = [-1.46, 0.06, 0.02]
+radie = 0.15

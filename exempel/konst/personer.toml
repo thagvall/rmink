@@ -1,0 +1,169 @@
+# Personer till rmink konst, gjorda med MakeHuman (tools/konst_manniska.py).
+# kon 0 är kvinna och 1 man; alder 0.5 är ung vuxen och 1 gammal; muskler och
+# vikt går från 0 till 1. har, bryn, fransar och skagg är hår som kurvor
+# (Hair editor), frisyr en färdig frisyr ur MakeHumans systempaket. som: samma
+# som en annan person, utom det som anges.
+har = 6000
+
+[uttryck.leende]
+mouthSmileLeft = 1.0
+mouthSmileRight = 1.0
+cheekSquintLeft = 0.7
+cheekSquintRight = 0.7
+eyeSquintLeft = 0.4
+eyeSquintRight = 0.4
+
+[uttryck.arg]
+browDownLeft = 1.0
+browDownRight = 1.0
+noseSneerLeft = 0.7
+noseSneerRight = 0.7
+mouthPressLeft = 0.7
+mouthPressRight = 0.7
+mouthFrownLeft = 0.5
+mouthFrownRight = 0.5
+eyeSquintLeft = 0.5
+eyeSquintRight = 0.5
+
+[uttryck.forvanad]
+browInnerUp = 1.0
+browOuterUpLeft = 1.0
+browOuterUpRight = 1.0
+eyeWideLeft = 1.0
+eyeWideRight = 1.0
+jawOpen = 0.35
+
+[uttryck.ledsen]
+browInnerUp = 1.0
+mouthFrownLeft = 1.0
+mouthFrownRight = 1.0
+mouthShrugLower = 0.5
+eyeSquintLeft = 0.3
+eyeSquintRight = 0.3
+
+[person.ung_kvinna]
+namn = "Ung kvinna"
+kon = 0.0
+alder = 0.5
+muskler = 0.5
+vikt = 0.5
+har = "straight_hair_to_shoulder"
+bryn = "wild_eyebrow"
+fransar = "basic_lashes_upper"
+
+[person.stark_man]
+namn = "Vältränad man"
+kon = 1.0
+alder = 0.5
+muskler = 1.0
+vikt = 0.5
+har = "basic_short_hair"
+bryn = "wild_thick_eyebrow"
+skagg = "wild_beard"
+[person.stark_man.former]   # enskilda former ur MakeHuman, mapp/namn
+"torso/torso-muscle-pectoral-incr" = 1.0
+"torso/torso-muscle-dorsi-incr" = 1.0
+"torso/torso-vshape-incr" = 0.8
+"stomach/stomach-tone-incr" = 1.0
+"arms/l-upperarm-muscle-incr" = 1.0
+"arms/r-upperarm-muscle-incr" = 1.0
+"arms/l-upperarm-shoulder-muscle-incr" = 1.0
+"arms/r-upperarm-shoulder-muscle-incr" = 1.0
+"arms/l-lowerarm-muscle-incr" = 0.8
+"arms/r-lowerarm-muscle-incr" = 0.8
+
+[person.aldre_kvinna]
+namn = "Äldre kvinna"
+kon = 0.0
+alder = 0.88
+muskler = 0.3
+vikt = 0.68
+frisyr = "bob02"
+bryn = "wild_eyebrow"
+[person.aldre_kvinna.former]
+"stomach/stomach-tone-decr" = 0.8
+"torso/measure-hips-circ-incr" = 0.6
+
+[person.kraftig_man]
+namn = "Kraftig man"
+kon = 1.0
+alder = 0.68
+muskler = 0.4
+vikt = 1.0
+afrikansk = 1.0
+asiatisk = 0.0
+kaukasisk = 0.0
+frisyr = "short04"
+bryn = "wild_thick_eyebrow"
+[person.kraftig_man.former]
+"stomach/stomach-pregnant-incr" = 0.7
+"stomach/stomach-tone-decr" = 1.0
+"torso/measure-waist-circ-incr" = 1.0
+"arms/l-upperarm-fat-incr" = 1.0
+"arms/r-upperarm-fat-incr" = 1.0
+
+# samma kvinna med andra frisyrer
+[person.har_vagigt]
+som = "ung_kvinna"
+namn = "Vågigt till axlarna"
+har = "hair_to_shoulder"
+
+[person.har_kort]
+som = "ung_kvinna"
+namn = "Kort"
+har = "basic_short_hair"
+
+[person.har_bob]
+som = "ung_kvinna"
+namn = "Page med lugg"
+har = []
+frisyr = "bob01"
+
+[person.har_page]
+som = "ung_kvinna"
+namn = "Page"
+har = []
+frisyr = "bob02"
+
+[person.har_langt]
+som = "ung_kvinna"
+namn = "Långt"
+har = []
+frisyr = "long01"
+
+[person.har_svans]
+som = "ung_kvinna"
+namn = "Hästsvans"
+har = []
+frisyr = "ponytail01"
+
+[person.har_bakat]
+som = "ung_kvinna"
+namn = "Bakåtkammat"
+har = []
+frisyr = "short04"
+
+# samma kvinna, håret i hästsvans så att ansiktet är fritt, med olika uttryck
+[person.neutral]
+som = "har_svans"
+namn = "Neutral"
+
+[person.leende]
+som = "har_svans"
+namn = "Leende"
+uttryck = "leende"
+
+[person.arg]
+som = "har_svans"
+namn = "Arg"
+uttryck = "arg"
+
+[person.forvanad]
+som = "har_svans"
+namn = "Förvånad"
+uttryck = "forvanad"
+
+[person.ledsen]
+som = "har_svans"
+namn = "Ledsen"
+uttryck = "ledsen"

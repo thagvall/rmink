@@ -1,0 +1,77 @@
+# Mannen som ställs i olika ställningar, bredvid figur.obj. Samma upplägg som
+# figur.toml: mått i meter, x åt modellens vänstra sida, y uppåt, z framåt.
+namn = "Mannen"
+
+[skelett]
+mitt = -2.264
+
+[skelett.ben.backen]
+start = [0, 0.975, 0.03]
+slut = [0, 0.86, 0.03]
+tjocklek = 0.16
+
+[skelett.ben.rygg]
+foralder = "backen"
+start = [0, 0.995, 0.03]
+slut = [0, 1.21, 0.02]
+tjocklek = 0.16
+
+[skelett.ben.brost]
+foralder = "rygg"
+start = [0, 1.21, 0.02]
+slut = [0, 1.445, 0.0]
+tjocklek = 0.18
+
+[skelett.ben.hals]
+foralder = "brost"
+start = [0, 1.445, 0.0]
+slut = [0, 1.51, 0.02]
+tjocklek = 0.055
+
+[skelett.ben.huvud]
+foralder = "hals"
+start = [0, 1.51, 0.02]
+slut = [0, 1.66, 0.05]
+tjocklek = 0.16
+
+[skelett.sida.nyckel]
+foralder = "brost"
+start = [0.03, 1.405, 0.0]
+slut = [0.19, 1.37, -0.02]
+tjocklek = 0.065
+
+[skelett.sida.overarm]
+foralder = "nyckel"
+start = [0.19, 1.37, -0.02]
+slut = [0.285, 1.10, -0.02]
+tjocklek = 0.06
+
+[skelett.sida.underarm]
+foralder = "overarm"
+start = [0.285, 1.10, -0.02]
+slut = [0.375, 0.895, 0.03]
+tjocklek = 0.05
+
+[skelett.sida.hand]
+foralder = "underarm"
+start = [0.375, 0.895, 0.03]
+slut = [0.44, 0.72, 0.07]
+tjocklek = 0.055
+
+[skelett.sida.lar]
+foralder = "backen"
+start = [0.095, 0.925, 0.0]
+slut = [0.125, 0.505, 0.0]
+tjocklek = 0.095
+
+[skelett.sida.vad]
+foralder = "lar"
+start = [0.125, 0.505, 0.0]
+slut = [0.172, 0.085, -0.05]
+tjocklek = 0.065
+
+[skelett.sida.fot]
+foralder = "vad"
+start = [0.172, 0.085, -0.05]
+slut = [0.2, 0.02, 0.11]
+tjocklek = 0.055

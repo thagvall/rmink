@@ -1,0 +1,104 @@
+# Blommor och växter: varje växt byggs av enkla delar i konst/vaxt.py (vaxt),
+# med egna mått (matt), till exempel hur långt en blomma slagit ut. vinklar är
+# vyerna av varje växt, vridning och lutning; vridning är hur den lilla bilden
+# på gruppens sida är vänd.
+titel = "Blommor och växter"
+vridning = 30
+vinklar = [[0, 10], [45, 10], [90, 10], [135, 10], [30, 40], [120, 40], [0, 75], [30, -25]]
+inledning = "Blommor, bladväxter, träd och en svamp, var och en från sidan, snett uppifrån, nästan rakt uppifrån och underifrån. Varje grupp har en sida med sina växter; tryck på en så visas den i små vyer, och varje liten vy öppnas i stor storlek, som pennstreck du kan sudda, flytta och rita om. Växterna är byggda av enkla former (kronblad, blad, stjälkar) och är förenklade: inga bladnerver, taggar eller hår."
+
+[blommor]
+namn = "Blommor"
+flik = "Blom"
+
+[blommor.stallning.tulpan]
+namn = "Tulpan"
+text = "Sex kronblad i en bägare på rak stjälk, långa blad från marken."
+vaxt = "tulpan"
+matt = { oppen = 0.7 }
+
+[blommor.stallning.tulpanknopp]
+namn = "Tulpan i knopp"
+text = "Samma tulpan innan den slagit ut: kronbladen sluter sig om varandra."
+vaxt = "tulpan"
+matt = { oppen = 0.05 }
+
+[blommor.stallning.prastkrage]
+namn = "Prästkrage"
+text = "En krans av smala strålblommor runt en kullrig mitt."
+vaxt = "prastkrage"
+
+[blommor.stallning.solros]
+namn = "Solros"
+text = "Stor skiva med två varv kronblad, vänd snett uppåt; hjärtformade blad på skaft."
+vaxt = "solros"
+
+[blommor.stallning.lilja]
+namn = "Lilja"
+text = "Sex kronblad som rullar bakåt, ståndare och pistill som sticker ut, smala blad i spiral."
+vaxt = "lilja"
+
+[blommor.stallning.vallmo]
+namn = "Vallmo"
+text = "Fyra breda, skrynkliga kronblad runt en frökapsel, och en nickande knopp."
+vaxt = "vallmo"
+
+[blommor.stallning.ros]
+namn = "Ros"
+text = "Kronblad i spiral, tätt i mitten och utvikta ytterst; blad med tre småblad."
+vaxt = "ros"
+matt = { oppen = 0.8 }
+
+[blommor.stallning.rosknopp]
+namn = "Ros i knopp"
+text = "Samma ros innan den slagit ut, foderbladen pekar uppåt."
+vaxt = "ros"
+matt = { oppen = 0.15 }
+
+[blommor.stallning.nackros]
+namn = "Näckros"
+text = "Fyra varv spetsiga kronblad som reser sig mot mitten, på runda flytblad."
+vaxt = "nackros"
+
+[blad]
+namn = "Blad och krukväxter"
+flik = "Blad"
+
+[blad.stallning.ormbunke]
+namn = "Ormbunke"
+text = "Sex bågböjda blad från en punkt, varje blad med småblad i par."
+vaxt = "ormbunke"
+
+[blad.stallning.krukvaxt]
+namn = "Krukväxt"
+text = "Breda blad på långa skaft ur en kruka."
+vaxt = "krukvaxt"
+
+[blad.stallning.suckulent]
+namn = "Suckulent"
+text = "En rosett av tjocka blad i spiral, i kruka."
+vaxt = "suckulent"
+
+[blad.stallning.kaktus]
+namn = "Kaktus"
+text = "En räfflad pelare med två armar."
+vaxt = "kaktus"
+
+[trad]
+namn = "Träd och svamp"
+flik = "Träd"
+
+[trad.stallning.gran]
+namn = "Gran"
+text = "Förenklad: våningar av grenar som smalnar uppåt."
+vaxt = "gran"
+
+[trad.stallning.trad]
+namn = "Lövträd utan löv"
+text = "Stammen delar sig om och om igen i allt tunnare grenar."
+vaxt = "trad"
+
+[trad.stallning.flugsvamp]
+namn = "Flugsvamp"
+text = "Välvd hatt med prickar, ring på foten."
+vaxt = "flugsvamp"

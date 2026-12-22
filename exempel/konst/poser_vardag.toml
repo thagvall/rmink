@@ -1,0 +1,472 @@
+# Fler ställningar för figuren: sitta, huka, gå och springa, hoppa och stretch.
+# Samma upplägg som poser.toml: varje ben får en riktning [x, y, z], x åt
+# figurens vänstra sida, y uppåt, z framåt. titel är bokens namn, flik är
+# temats korta namn på fliken.
+titel = "Rörelser 2"
+
+[sitta]
+namn = "Sitta"
+
+[sitta.stallning.stol]
+namn = "Sitta på stol"
+text = "Rak rygg, låren vågräta, händerna på låren. Stolen är inte ritad."
+[sitta.stallning.stol.ben]
+lar = [0.15, -0.05, 1]
+vad = [0, -1, 0.05]
+fot = [0.1, -0.25, 1]
+overarm = [0.15, -1, 0.25]
+underarm = [-0.1, -0.4, 1]
+hand = [-0.2, -0.3, 1]
+
+[sitta.stallning.skraddare]
+namn = "Skräddarställning"
+text = "Sitta på golvet med benen i kors och händerna på knäna."
+[sitta.stallning.skraddare.ben]
+lar = [1, -0.12, 0.7]
+v_vad = [-1, -0.05, 0.1]
+h_vad = [1, -0.05, 0.45]
+fot = [-1, -0.2, 0.4]
+overarm = [0.35, -1, 0.3]
+underarm = [0.5, -0.5, 0.8]
+hand = [0.3, -0.5, 0.8]
+
+[sitta.stallning.rakaben]
+namn = "Raka ben"
+text = "Sitta på golvet med benen raka fram, lätt bakåtlutad med stöd på händerna."
+[sitta.stallning.rakaben.ben]
+lar = [0.1, 0, 1]
+vad = [0.05, -0.02, 1]
+fot = [0, 1, 0.3]
+rygg = [0, 1, -0.35]
+brost = [0, 1, -0.3]
+hals = [0, 1, 0]
+huvud = [0, 1, 0.1]
+overarm = [0.2, -0.7, -0.7]
+underarm = [0.15, -0.6, -0.8]
+hand = [0.2, -0.2, -1]
+
+[sitta.stallning.halar]
+namn = "Sitta på hälarna"
+text = "På knä med sätet mot hälarna och händerna på låren."
+[sitta.stallning.halar.ben]
+lar = [0.1, -0.15, 1]
+vad = [0, -0.1, -1]
+fot = [0, -0.15, -1]
+overarm = [0.15, -1, 0.25]
+underarm = [-0.1, -0.5, 1]
+hand = [-0.2, -0.3, 1]
+
+[sitta.stallning.knan]
+namn = "Uppdragna knän"
+text = "Sitta på golvet med knäna uppdragna och armarna om benen."
+[sitta.stallning.knan.ben]
+lar = [0.1, 0.75, 0.65]
+vad = [0, -0.9, 0.45]
+fot = [0, -0.2, 1]
+rygg = [0, 1, 0.15]
+brost = [0, 1, 0.3]
+hals = [0, 1, 0.15]
+huvud = [0, 1, 0.05]
+overarm = [0.1, -0.4, 1]
+underarm = [-0.5, -0.1, 1]
+hand = [-1, 0, 0.2]
+
+[huka]
+namn = "Huka"
+
+[huka.stallning.djup]
+namn = "Djup huksittning"
+text = "Hälarna i golvet, knäna utåt, bålen lutad framåt."
+[huka.stallning.djup.ben]
+lar = [0.45, 0.25, 1]
+vad = [-0.1, -1, -0.35]
+fot = [0.3, -0.25, 1]
+rygg = [0, 1, 0.35]
+brost = [0, 1, 0.35]
+hals = [0, 1, 0.1]
+huvud = [0, 1, 0]
+overarm = [0.1, -0.3, 1]
+underarm = [-0.3, 0, 1]
+hand = [-0.5, 0, 1]
+
+[huka.stallning.halvhuk]
+namn = "Halvhuk"
+text = "Knäböj till hälften: sätet bakåt, bålen framåt, armarna rakt fram."
+[huka.stallning.halvhuk.ben]
+lar = [0.1, -0.5, 1]
+vad = [0, -1, -0.35]
+fot = [0.1, -0.25, 1]
+rygg = [0, 1, 0.45]
+brost = [0, 1, 0.45]
+hals = [0, 1, 0.2]
+huvud = [0, 1, 0.1]
+overarm = [0.05, 0, 1]
+underarm = [0, 0, 1]
+hand = [0, 0, 1]
+
+[huka.stallning.ettkna]
+namn = "På ett knä"
+text = "Ena knät i golvet, den andra foten fram, en hand på knät."
+[huka.stallning.ettkna.ben]
+v_lar = [0.1, 0, 1]
+v_vad = [0, -1, 0]
+v_fot = [0.1, -0.25, 1]
+h_lar = [0, -1, 0.05]
+h_vad = [0, -0.05, -1]
+h_fot = [0, -0.2, -1]
+v_overarm = [0.15, -1, 0.3]
+v_underarm = [-0.1, -0.4, 1]
+v_hand = [-0.2, -0.3, 1]
+
+[huka.stallning.start]
+namn = "Startställning"
+text = "Som i ett sprintlopp: händerna i golvet, höften högt, ett ben fram och ett bak."
+[huka.stallning.start.ben]
+backen = [0, 0.1, -1]
+hals = [0, 0.1, 1]
+huvud = [0, 0.3, 1]
+overarm = [0.05, -1, 0.1]
+underarm = [0, -1, 0.1]
+hand = [0, -1, 0.3]
+v_lar = [0, -0.6, 0.8]
+v_vad = [0, -0.8, -0.6]
+v_fot = [0, -0.8, 0.5]
+h_lar = [0, -0.9, 0.3]
+h_vad = [0, -0.35, -1]
+h_fot = [0, -1, 0.3]
+
+[ga]
+namn = "Gå och springa"
+flik = "Gå"
+
+[ga.stallning.halen]
+namn = "Gå: hälen i"
+text = "Främre hälen tar mark, bakre foten rullar av. Armarna pendlar mot benen."
+[ga.stallning.halen.ben]
+v_lar = [0, -1, 0.4]
+v_vad = [0, -1, 0.3]
+v_fot = [0, 0.15, 1]
+h_lar = [0, -1, -0.3]
+h_vad = [0, -1, -0.55]
+h_fot = [0, -0.8, 0.6]
+h_overarm = [-0.1, -1, 0.35]
+h_underarm = [0, -1, 0.6]
+h_hand = [0, -1, 0.6]
+v_overarm = [0.1, -1, -0.3]
+v_underarm = [0.05, -1, -0.1]
+v_hand = [0, -1, 0]
+
+[ga.stallning.mitt]
+namn = "Gå: mitt i steget"
+text = "Vikten rakt över stödbenet, det andra benet svänger förbi."
+[ga.stallning.mitt.ben]
+v_lar = [0, -1, 0]
+v_vad = [0, -1, 0]
+v_fot = [0.1, -0.25, 1]
+h_lar = [0, -1, 0.25]
+h_vad = [0, -1, -0.6]
+h_fot = [0, -0.7, 0.7]
+overarm = [0.1, -1, 0]
+underarm = [0.05, -1, 0.15]
+hand = [0, -1, 0.15]
+
+[ga.stallning.luften]
+namn = "Springa: i luften"
+text = "Främre knät drivs upp, bakre benet skjuter ifrån, armarna vinklade."
+[ga.stallning.luften.ben]
+rygg = [0, 1, 0.15]
+brost = [0, 1, 0.15]
+hals = [0, 1, 0.1]
+huvud = [0, 1, 0]
+v_lar = [0, -0.5, 1]
+v_vad = [0, -1, -0.3]
+v_fot = [0, -0.5, 1]
+h_lar = [0, -1, -0.6]
+h_vad = [0, -0.6, -1]
+h_fot = [0, -1, -0.3]
+h_overarm = [-0.1, -0.8, 0.6]
+h_underarm = [0.2, 0.6, 1]
+h_hand = [0.2, 0.6, 1]
+v_overarm = [0.1, -0.7, -0.7]
+v_underarm = [0, -1, 0.3]
+v_hand = [0, -1, 0.3]
+
+[ga.stallning.landning]
+namn = "Springa: landning"
+text = "Foten sätts i under kroppen, den bakre hälen pendlar upp."
+[ga.stallning.landning.ben]
+rygg = [0, 1, 0.12]
+brost = [0, 1, 0.12]
+hals = [0, 1, 0.1]
+huvud = [0, 1, 0]
+h_lar = [0, -1, 0.3]
+h_vad = [0, -1, 0]
+h_fot = [0, -0.2, 1]
+v_lar = [0, -1, -0.2]
+v_vad = [0, 0.15, -1]
+v_fot = [0, 0.4, -1]
+v_overarm = [0.1, -0.8, 0.6]
+v_underarm = [-0.2, 0.6, 1]
+v_hand = [-0.2, 0.6, 1]
+h_overarm = [-0.1, -0.7, -0.7]
+h_underarm = [0, -1, 0.3]
+h_hand = [0, -1, 0.3]
+
+[hoppa]
+namn = "Hoppa"
+
+[hoppa.stallning.sats]
+namn = "Sats"
+text = "Ner i knäna, bålen framåt, armarna bakåt innan avstampet."
+[hoppa.stallning.sats.ben]
+lar = [0.1, -0.6, 1]
+vad = [0, -1, -0.5]
+fot = [0.1, -0.25, 1]
+rygg = [0, 1, 0.6]
+brost = [0, 1, 0.6]
+hals = [0, 1, 0.3]
+huvud = [0, 1, 0.2]
+overarm = [0.15, -0.5, -1]
+underarm = [0.1, -0.3, -1]
+hand = [0.1, -0.3, -1]
+
+[hoppa.stallning.upp]
+namn = "Upphopp"
+text = "Hela kroppen sträckt, armarna upp, tårna pekar nedåt."
+[hoppa.stallning.upp.ben]
+lar = [0.03, -1, 0]
+vad = [0, -1, 0]
+fot = [0, -1, 0.25]
+overarm = [0.25, 1, 0.1]
+underarm = [0.1, 1, 0.1]
+hand = [0, 1, 0]
+
+[hoppa.stallning.spagat]
+namn = "Spagathopp"
+text = "Ett ben rakt fram och ett rakt bak i luften, armarna åt sidorna."
+[hoppa.stallning.spagat.ben]
+v_lar = [0, -0.15, 1]
+v_vad = [0, -0.1, 1]
+v_fot = [0, -0.3, 1]
+h_lar = [0, -0.25, -1]
+h_vad = [0, -0.1, -1]
+h_fot = [0, -0.2, -1]
+overarm = [1, 0.2, 0]
+underarm = [1, 0.1, 0]
+hand = [1, 0, 0]
+
+[hoppa.stallning.grupp]
+namn = "Grupperat hopp"
+text = "Knäna dras upp mot bröstet i luften."
+[hoppa.stallning.grupp.ben]
+lar = [0.1, 0.5, 1]
+vad = [0, -1, -0.2]
+fot = [0, -1, 0.3]
+rygg = [0, 1, 0.15]
+brost = [0, 1, 0.25]
+overarm = [0.15, -0.6, 1]
+underarm = [-0.1, -0.5, 1]
+hand = [-0.3, -0.5, 1]
+
+[hoppa.stallning.landning]
+namn = "Landning"
+text = "Knäna fjädrar, bålen framåt, armarna fram för balansen."
+[hoppa.stallning.landning.ben]
+lar = [0.15, -0.8, 1]
+vad = [0, -1, -0.4]
+fot = [0.1, -0.25, 1]
+rygg = [0, 1, 0.4]
+brost = [0, 1, 0.4]
+hals = [0, 1, 0.15]
+huvud = [0, 1, 0.1]
+overarm = [0.2, -0.3, 1]
+underarm = [0, 0.1, 1]
+hand = [0, 0.1, 1]
+
+[stretchsta]
+namn = "Stretch, stående"
+flik = "Stretch"
+
+[stretchsta.stallning.upp]
+namn = "Sträck upp"
+text = "Hela kroppen: upp på tå och armarna så högt det går."
+[stretchsta.stallning.upp.ben]
+lar = [0.03, -1, 0]
+vad = [0, -1, 0]
+fot = [0, -0.8, 0.6]
+overarm = [0.2, 1, 0]
+underarm = [0.05, 1, 0]
+hand = [0, 1, 0]
+
+[stretchsta.stallning.sida]
+namn = "Sidoböj"
+text = "Sidan av bålen: ena armen över huvudet, kroppen böjs åt andra hållet."
+[stretchsta.stallning.sida.ben]
+lar = [0.2, -1, 0]
+vad = [0.05, -1, 0]
+rygg = [0.4, 1, 0]
+brost = [0.85, 1, 0]
+hals = [0.8, 1, 0]
+huvud = [0.6, 1, 0]
+h_overarm = [0.9, 1, 0]
+h_underarm = [1, 0.5, 0]
+h_hand = [1, 0.2, 0]
+v_overarm = [0.25, -1, 0]
+v_underarm = [0.1, -1, 0.05]
+
+[stretchsta.stallning.fram]
+namn = "Framåtfällning"
+text = "Baksida lår och rygg: fäll från höften och låt armar och huvud hänga."
+[stretchsta.stallning.fram.ben]
+backen = [0, -0.5, -1]
+lar = [0.03, -1, -0.08]
+vad = [0, -1, 0.05]
+fot = [0.1, -0.25, 1]
+rygg = [0, -0.3, 1]
+brost = [0, -0.8, 0.6]
+hals = [0, -1, 0.3]
+huvud = [0, -1, 0.1]
+overarm = [0.05, -1, 0.1]
+underarm = [0, -1, 0.1]
+hand = [0, -1, 0]
+
+[stretchsta.stallning.utfall]
+namn = "Utfall"
+text = "Höftböjaren: bakre knät i golvet, höften fram, armarna upp."
+[stretchsta.stallning.utfall.ben]
+v_lar = [0, -0.1, 1]
+v_vad = [0, -1, 0]
+v_fot = [0.1, -0.25, 1]
+h_lar = [0, -0.6, -1]
+h_vad = [0, -0.15, -1]
+h_fot = [0, -0.2, -1]
+overarm = [0.2, 1, 0]
+underarm = [0.05, 1, 0]
+hand = [0, 1, 0]
+
+[stretchsta.stallning.framsida]
+namn = "Lårets framsida"
+text = "Stå på ett ben och dra den andra hälen mot sätet."
+[stretchsta.stallning.framsida.ben]
+v_lar = [0, -1, 0]
+v_vad = [0, -1, 0]
+v_fot = [0.1, -0.25, 1]
+h_lar = [0, -1, -0.15]
+h_vad = [0, 0.6, -1]
+h_fot = [0, 1, -0.3]
+h_overarm = [-0.1, -1, -0.4]
+h_underarm = [0, -1, -0.6]
+h_hand = [0, -0.6, -1]
+v_overarm = [1, -0.2, 0.3]
+v_underarm = [1, 0, 0.3]
+v_hand = [1, 0, 0.2]
+
+[stretchsta.stallning.axel]
+namn = "Axeln"
+text = "Ena armen rakt över bröstet, den andra drar den intill."
+[stretchsta.stallning.axel.ben]
+h_overarm = [1, -0.3, 0.75]
+h_underarm = [1, -0.1, 0.35]
+h_hand = [1, 0, 0.1]
+v_overarm = [0.2, -1, 0.5]
+v_underarm = [-0.6, 0.7, 0.6]
+v_hand = [-0.3, 1, 0]
+
+[stretchgolv]
+namn = "Stretch, på golvet"
+flik = "Golv"
+
+[stretchgolv.stallning.framsitt]
+namn = "Sittande framåtfällning"
+text = "Baksida lår och rygg: raka ben, fäll bålen fram över dem."
+[stretchgolv.stallning.framsitt.ben]
+backen = [0, -1, -0.5]
+lar = [0.08, 0, 1]
+vad = [0.03, 0, 1]
+fot = [0, 1, 0.2]
+rygg = [0, 0.5, 1]
+brost = [0, 0.25, 1]
+hals = [0, 0.2, 1]
+huvud = [0, 0.1, 1]
+overarm = [0.1, -0.25, 1]
+underarm = [0.05, -0.15, 1]
+hand = [0, 0, 1]
+
+[stretchgolv.stallning.fjaril]
+namn = "Fjärilen"
+text = "Ljumskarna: fotsulorna ihop, knäna faller utåt, händerna om fötterna."
+[stretchgolv.stallning.fjaril.ben]
+lar = [1, -0.1, 0.6]
+vad = [-1, -0.05, 0.35]
+fot = [-0.2, -0.2, 1]
+rygg = [0, 1, 0.15]
+brost = [0, 1, 0.25]
+overarm = [0.15, -1, 0.4]
+underarm = [-0.3, -0.6, 1]
+hand = [-0.3, -0.5, 1]
+
+[stretchgolv.stallning.kobra]
+namn = "Kobran"
+text = "Framsidan av bålen: ligg på mage, tryck upp bröstet med händerna."
+[stretchgolv.stallning.kobra.ben]
+backen = [0, -0.12, -1]
+lar = [0.06, -0.05, -1]
+vad = [0.03, 0, -1]
+fot = [0, -0.1, -1]
+rygg = [0, 0.35, 1]
+brost = [0, 0.9, 0.6]
+hals = [0, 1, 0.2]
+huvud = [0, 1, 0]
+overarm = [0.1, -0.6, -0.8]
+underarm = [0, -0.9, 0.45]
+hand = [0, -0.1, 1]
+
+[stretchgolv.stallning.barnet]
+namn = "Barnets ställning"
+text = "Ryggen: sitt på hälarna, fäll fram över låren, armarna långt fram."
+[stretchgolv.stallning.barnet.ben]
+backen = [0, -0.8, -0.6]
+lar = [0.12, -0.1, 1]
+vad = [0, -0.1, -1]
+fot = [0, -0.1, -1]
+rygg = [0, 0.45, 1]
+brost = [0, 0.1, 1]
+hals = [0, -0.2, 1]
+huvud = [0, -0.5, 1]
+overarm = [0.15, 0, 1]
+underarm = [0.05, -0.1, 1]
+hand = [0, -0.05, 1]
+
+[stretchgolv.stallning.katten]
+namn = "Katten"
+text = "Ryggen: stå på alla fyra, skjut rygg och släpp ner huvudet."
+[stretchgolv.stallning.katten.ben]
+backen = [0, 0, -1]
+lar = [0.05, -1, 0.05]
+vad = [0, -0.05, -1]
+fot = [0, -0.1, -1]
+rygg = [0, 0.3, 1]
+brost = [0, -0.25, 1]
+hals = [0, -0.8, 0.6]
+huvud = [0, -1, 0.2]
+overarm = [0.05, -1, 0]
+underarm = [0, -1, 0.05]
+hand = [0, -0.1, 1]
+
+[stretchgolv.stallning.baksida]
+namn = "Lårets baksida"
+text = "Ligg på rygg, ett ben rakt upp, händerna bakom låret."
+[stretchgolv.stallning.baksida.ben]
+backen = [0, 0, 1]
+v_lar = [0.05, 0, 1]
+v_vad = [0, 0, 1]
+v_fot = [0, 1, 0.2]
+h_lar = [0, 1, -0.15]
+h_vad = [0, 1, -0.1]
+h_fot = [0, 0.3, -1]
+h_overarm = [0, 1, 0.4]
+h_underarm = [0.1, 1, 0.3]
+h_hand = [0.2, 1, 0.2]
+v_overarm = [-0.2, 1, 0.4]
+v_underarm = [-0.4, 1, 0.3]
+v_hand = [-0.4, 1, 0.2]
