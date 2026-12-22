@@ -61,3 +61,33 @@ def test_chain_joins_collinear_but_not_perpendicular():
     out = chain_polylines([a, b, c], gap=2)
     lengths = sorted(len(p) for p in out)
     assert len(out) == 2 and lengths == [2, 4]
+
+
+def test_a_paper_coloured_shape_on_top_leaves_a_hole_in_the_fill(tmp_path):
+    # A logo's white field on its coloured shield: the field must stay empty.
+    from rmink.api import render
+    from rmink.options import ConvertOptions
+
+    def crosses_the_middle(shapes: str) -> bool:
+        path = tmp_path / "mark.svg"
+        path.write_text(
+            f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">{shapes}</svg>',
+            encoding="utf-8",
+        )
+        page = render([path], ConvertOptions(device="pro", seed=1)).document.pages[0]
+        everything = np.vstack([s.points for s in page.strokes])
+        lo, size = everything.min(axis=0), np.ptp(everything, axis=0)
+        for stroke in page.strokes:
+            p = (stroke.points - lo) / size
+            a, b = p[:-1], p[1:]
+            level = (np.abs(a[:, 1] - b[:, 1]) < 0.01) & (np.abs(a[:, 1] - 0.5) < 0.1)
+            if (
+                level & (np.minimum(a[:, 0], b[:, 0]) < 0.5) & (np.maximum(a[:, 0], b[:, 0]) > 0.5)
+            ).any():
+                return True
+        return False
+
+    shield = '<rect x="0" y="0" width="100" height="100" fill="#1F4E8C"/>'
+    field = '<rect x="30" y="30" width="40" height="40" fill="#fff"/>'
+    assert crosses_the_middle(shield)
+    assert not crosses_the_middle(shield + field)
