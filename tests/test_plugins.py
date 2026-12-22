@@ -112,7 +112,9 @@ def test_a_pack_adds_knowledge_symbols_and_groups(installed):
     assert heater["pack"] == "exempel"
     assert knowledge.validate(data) == []
     assert any(h["id"] == "sauna_heater" for h in knowledge.lookup("bastuaggregat"))
-    assert any(h["id"] == "lave" for h in knowledge.lookup("bastulave", "term"))
+    assert any(h["id"] == "lava" for h in knowledge.lookup("bastulava", "term"))
+    # The older spelling still finds it.
+    assert any(h["id"] == "lava" for h in knowledge.lookup("bastulave", "term"))
 
     name, paths = symbols.symbols()["sauna_heater"]
     assert name == "Bastuaggregat" and len(paths) == 4
@@ -129,14 +131,14 @@ def test_the_users_own_files_go_on_top(installed, tmp_path):
     own = tmp_path / "config/rmink/knowledge"
     own.mkdir(parents=True)
     (own / "terms.toml").write_text(
-        '[[term]]\nid = "lave"\nterm = "Lave"\nabbr = "LV"\nen = "Bench"\ncat = "inredning"\n'
+        '[[term]]\nid = "lava"\nterm = "Lava"\nabbr = "LV"\nen = "Bench"\ncat = "inredning"\n'
         'syn = []\nref = ""\ndef = "Vår egen text."\n',
         encoding="utf-8",
     )
     packs.reset()
     assert [p.name for p in packs.all_packs()] == ["exempel", packs.USER]
-    laves = [t for t in knowledge.load()["terms"]["term"] if t["id"] == "lave"]
-    assert len(laves) == 1 and laves[0]["def"] == "Vår egen text." and laves[0]["pack"] == "egna"
+    lavas = [t for t in knowledge.load()["terms"]["term"] if t["id"] == "lava"]
+    assert len(lavas) == 1 and lavas[0]["def"] == "Vår egen text." and lavas[0]["pack"] == "egna"
     assert len(knowledge.builtin()["terms"]["term"]) + 1 == len(knowledge.load()["terms"]["term"])
 
 

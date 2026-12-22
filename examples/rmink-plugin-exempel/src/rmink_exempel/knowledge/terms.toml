@@ -1,9 +1,9 @@
 [[term]]
-id = "lave"
-term = "Lave"
+id = "lava"
+term = "Lava"
 abbr = ""
 en = "Sauna bench"
 cat = "inredning"
-syn = ["bastulave", "lavar", "bastubänk"]
+syn = ["bastulava", "lavor", "bastubänk", "lave", "bastulave", "lavar"]
 ref = ""
-def = "Bänk i bastu, oftast i två höjder. Övre laven sitter ungefär 1,1 m under taket."
+def = "Bänk i bastu, oftast i två höjder. Övre lavan sitter ungefär 1,1 m under taket."

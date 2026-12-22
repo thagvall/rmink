@@ -183,7 +183,7 @@ def info() -> None:
 def _info() -> str:
     return (
         "rmink-exempel brings: the transport zip:FILE, the pack exempel (symbol "
-        "sauna_heater, term lave, workbook group kartor), .geojson in and geojson out."
+        "sauna_heater, term lava, workbook group kartor), .geojson in and geojson out."
     )
 
 
