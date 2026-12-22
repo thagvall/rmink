@@ -138,7 +138,7 @@ CONTEXTS = [
     {"key": "skola", "short": "Skola", "name": "rmink skola", "who": "För lärare, föräldrar och elever",
      "need": "Öva för hand. Svaren rättas direkt på plattan.",
      "alt": "Alva gör läxan vid köksbordet, med pappa bredvid.",
-     "page": "skola-marked.png", "focus": (.5, .57), "tip": (.4, .4), "hand": "red",
+     "page": "skola-laxa.png", "focus": (.5, .36), "tip": (.13, .4), "hand": "red",
      "href": "/skola", "link": "Läs om rmink skola"},
     {"key": "bygg", "short": "Bygg", "name": "rmink bygg", "who": "För dig som bygger, ritar eller granskar",
      "need": "Rita för hand. Få en digital ritning tillbaka, varv för varv.",
@@ -557,7 +557,6 @@ def skola() -> str:
              "direkt på plattan. Inga tangentbord, inga skärmar att klicka i.",
         folder="skola", video="skola/rmink-skola-real-sv-4x5", poster="skola/poster.jpg", watch="Se filmen (71 s)",
         scene_film=("laxan", "Se filmen Läxan (60 s)"),
-        scene={"page": "skola-laxa.png", "focus": (.5, .36), "tip": (.13, .4), "hand": "red"},
         steps=steps, steps_h="Ett varv i en arbetsbok", body=body, image="/promo/skola/og.jpg",
     )  # fmt: skip
 
