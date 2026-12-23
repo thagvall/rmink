@@ -61,7 +61,7 @@ TEXT = {
         "h1": ("Skriv för hand.", "rmink gör resten."),
         "hero_eyebrow": "För din reMarkable",
         "lede": "Foton och PDF:er blir riktigt digitalt bläck på din reMarkable, inte en bild bakom anteckningarna. "
-                "Sudda, flytta och färga om strecken, precis som din egen handstil.",
+                "Sudda, flytta och förstora strecken, precis som din egen handstil.",
         "try": "Prova gratis", "watch": "Se filmen",
         "free_note": "Gratis och öppen källkod. Inget konto behövs.",
         "photo": "ett foto", "ink": "riktigt, redigerbart bläck på plattan",
@@ -70,8 +70,8 @@ TEXT = {
         "abilities_lede": "Den första fungerar i webbläsaren direkt. De andra två körs i din egen Claude.",
         "open_tag": "Öppet i webbläsaren", "claude_tag": "Med din Claude",
         "cards": [
-            ("Bild till bläck", "Anteckningar, handritningar, logotyper och PDF:er blir streck du kan sudda, lassa, "
-             "flytta och färga om, precis som din egen handstil.", "open", "/app", "Öppna verktyget", "note"),
+            ("Bild till bläck", "Foton, anteckningar, handritningar, logotyper och PDF:er blir streck du kan sudda, lassa, "
+             "flytta och förstora, precis som din egen handstil.", "open", "/app", "Öppna verktyget", "note"),
             ("Handritning till ritning", "Rita på plattan och få tillbaka en digital ritning med mått, symboler och "
              "ritningshuvud. Markera med pennan så kommer nästa revision.",
              "claude", "/bygg", "Läs om rmink bygg", "ritning"),
@@ -88,9 +88,9 @@ TEXT = {
         "how_eyebrow": "Bild till bläck",
         "how_h": "Från foto till platta",
         "how": [
-            ("Släpp in ett foto", "Ett foto av anteckningar, en handritning, en logotyp eller en PDF. I mobilen tar du fotot direkt."),
+            ("Släpp in ett foto", "Ett porträtt, dina anteckningar, en handritning, en logotyp eller en PDF. I mobilen tar du fotot direkt."),
             ("Se bläcket", "Välj platta och stil. Förhandsvisningen visar precis vad du får."),
-            ("Lägg det på plattan", "Skicka direkt till reMarkable, eller ladda ner anteckningsboken och lägg över den."),
+            ("Lägg det på plattan", "Skicka direkt till reMarkable, eller ladda ner anteckningsboken. Sudda, ändra storlek och rita vidare med pennan."),
         ],
         "claude_h": "rmink i din egen Claude",
         "claude_p": "Handritningar, ritningar och arbetsböcker körs i din egen Claude, på ditt eget Claude-konto. "
@@ -119,7 +119,7 @@ TEXT = {
         "films": "Filmer", "more_films": "Fler filmer",
         "devices": "Testat på reMarkable 2. Paper Pro, Paper Pure och Move är i beta.",
         "legal": "rmink är fri programvara (AGPL-3.0). Fristående från reMarkable AS.",
-        "video": "/promo/rmink-promo-sv.mp4", "poster": "/promo/poster-sv.jpg",
+        "video": "/promo/3d/rmink-3d-sv-16x9.mp4", "poster": "/promo/3d/poster-sv.jpg", "ratio": "16/9",
     },
 }
 
@@ -302,12 +302,12 @@ def cmd(t: dict, command: str) -> str:
 
 def home() -> str:
     t = TEXT["sv"]
-    photo = '<img class="foto" src="/home/note-photo-sv.jpg" alt="{}" width="480" height="600"{}>'
-    # The top: the note as ink on the tablet, the photo it came from, and the hand that goes on writing.
-    top = bord("note-ink-sv.png", aspect=.92, zoom=.64, at=(.63, .5), tip=(.76, .9), cls="fri", alt=t["ink"], lazy=False,
+    photo = '<img class="foto" src="/home/face-photo.jpg" alt="{}" width="480" height="600"{}>'
+    # The top: the portrait as ink on the tablet, the photo it came from, and the hand that has drawn the glasses.
+    top = bord("face-ink.png", aspect=.92, zoom=.64, at=(.63, .5), tip=(.848, .398), cls="fri", alt=t["ink"], lazy=False,
                extra=photo.format(t["photo"], ""))  # fmt: skip
     close_ups = {
-        "note": bord("note-ink-sv.png", aspect=4 / 3, zoom=.8, focus=(.5, .52), at=(.56, .5), tip=(.556, .243), size=.8,
+        "note": bord("face-ink.png", aspect=4 / 3, zoom=.8, focus=(.5, .45), at=(.6, .5), tip=(.848, .398), size=.8,
                      extra=photo.format("", ' loading="lazy"')),
         "ritning": bord("bygg-r01.png", aspect=4 / 3, zoom=1.0, focus=(.5, .74), tip=(.8, .845), hand="green", size=.8),
         "arbetsbok": bord("skola-marked.png", aspect=4 / 3, zoom=1.0, focus=(.5, .57), tip=(.4, .4), hand="red", size=.8),
@@ -325,17 +325,21 @@ def home() -> str:
     chapters = "".join(f'<a href="#for-{c["key"]}">{c["short"]}</a>' for c in CONTEXTS)
     stones = "\n".join(stone(t, c) for c in CONTEXTS)
     also = "".join(f"<li>{x}</li>" for x in t["also"])
-    # From photo to tablet: the photo beside the phone, the ink as the preview shows it, the page on the tablet.
+    # From photo to tablet: the portrait beside the phone, its ink in three styles, and on the tablet with the
+    # shirt erased, the head made smaller and glasses drawn on.
+    portrait = photo.format("", ' loading="lazy"')
+    sheets = "".join(f'<img class="blad {place}" src="/home/face-{n}.png" alt="{alt}" width="600" height="800" loading="lazy">'
+                     for n, place, alt in (("raster", "bak v", "Raster"), ("blyerts", "bak h", "Blyerts"), ("kontur", "", "Kontur")))  # fmt: skip
     figures = [
-        scenes.tabletop(photo.format("", ' loading="lazy"') + thing("phone", 62, 10, 15, 10), aspect=1.6, cls="foto-mitt"),
-        scenes.tabletop('<img class="blad" src="/home/note-ink-sv.png" alt="" width="800" height="1067" loading="lazy">', aspect=1.6),
-        bord("note-ink-sv.png", aspect=1.6, zoom=.92, focus=(.5, .27), tip=(.52, .33)),
+        scenes.tabletop(portrait + thing("phone", 62, 10, 15, 10), aspect=1.6, cls="foto-mitt"),
+        scenes.tabletop(sheets, aspect=1.6),
+        bord("face-edit.png", aspect=1.6, zoom=.86, focus=(.5, .43), tip=(.745, .418)),
     ]
     how = "\n".join(f"    <li>{fig}<h3>{a}</h3><p>{b}</p></li>" for (a, b), fig in zip(t["how"], figures, strict=True))
     return (
         head(t, title=t["title"], desc=t["desc"], path=t["path"], image="/og.jpg")
         + f"""</head>
-<body data-video="{t["video"]}" data-poster="{t["poster"]}">
+<body data-video="{t["video"]}" data-poster="{t["poster"]}" data-ratio="{t["ratio"]}">
 {bar(t)}{scenes.SPRITE}<main>
 <section class="hero"><div class="wrap">
   <div class="text">
@@ -718,6 +722,18 @@ def filmer() -> str:
     )
 
 
+def long_film() -> None:
+    """The film behind "Se filmen" on the home page (promo/3d-video), made small enough for the web, and its poster."""
+    import subprocess
+
+    dest = PUBLIC / "promo" / "3d" / "rmink-3d-sv-16x9.mp4"
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    run = lambda *a: subprocess.run(["ffmpeg", "-v", "error", "-y", *map(str, a)], check=True)  # noqa: E731
+    run("-i", OUT / "rmink-3d-sv-16x9-tommy.mp4", "-c:v", "libx264", "-preset", "slow", "-crf", 32, "-pix_fmt", "yuv420p",
+        "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", dest)  # fmt: skip
+    run("-ss", 1.5, "-i", dest, "-frames:v", 1, "-vf", "scale=1280:-2", "-q:v", 4, dest.with_name("poster-sv.jpg"))
+
+
 def films() -> None:
     """Copy the films of /filmer from promo/out and take a poster from each. A film
     that its own page already put on the site is left where it is."""
@@ -829,6 +845,7 @@ def images() -> None:
     }.items():
         page(OUT / src, name)
     page(hand_drawing(), "bygg-r00.png")
+    face(dest)
     # Alva's answered page, as the film Läxan shows it: a frame of the film, cut to the page.
     import io
     import subprocess
@@ -863,6 +880,50 @@ def images() -> None:
         (ROOT.parent / "rmink-konst" / "output" / "Huvudet r01.pdf", 13, "konst-huvud.png"),
     ]:
         pdf_page(pymupdf.open(src), index, name)
+
+
+def face(dest: Path) -> None:
+    """The portrait (promo/make_face.py) as rmink draws it, and what the pen then does with it.
+
+    face-ink has glasses drawn on; in face-edit the shirt is erased and the head made smaller first, as in the 3D film.
+    """
+    import math
+
+    from PIL import Image, ImageDraw
+
+    from rmink.api import style_previews
+    from rmink.options import ConvertOptions, Shading
+
+    src = OUT / "face.jpg"
+    Image.open(src).convert("RGB").resize((480, 600), Image.LANCZOS).save(dest / "face-photo.jpg", quality=82, optimize=True)
+    names = {Shading.none: "kontur", Shading.halftone: "raster", Shading.pencil: "blyerts"}
+    got = {p.style: p.image.convert("RGB") for p in style_previews(src, ConvertOptions(device="rm2"), list(names))}
+    for style, name in names.items():
+        got[style].resize((600, 800), Image.LANCZOS).quantize(16).save(dest / f"face-{name}.png", optimize=True)
+
+    def glasses(im: Image.Image, k: float, left: float, top: float, width: int) -> None:
+        """Round the eyes of a portrait whose corner is at (left, top) and scale k."""
+        d, pen = ImageDraw.Draw(im), {"fill": "#16181c", "width": width, "joint": "curve"}
+        (ax, ay), (bx, by), ear = ((left + x * k, top + y * k) for x, y in ((355, 505), (620, 465), (800, 440)))
+        r = 103 * k
+        for x, y in ((ax, ay), (bx, by)):
+            turn = [i / 60 * 6.45 - .3 for i in range(61)]
+            d.line([(x + math.cos(a) * (r + a), y + math.sin(a) * (r + a) * .86) for a in turn], **pen)
+        d.line([(ax + r, ay - 12 * k), ((ax + bx) / 2, (ay + by) / 2 - 28 * k), (bx - r, by + 7 * k)], **pen)
+        d.line([(bx + r, by - 8 * k), ear], **pen)
+
+    im = got[Shading.none].copy()
+    w, h = im.size
+    head = im.copy()
+    for x, y, dx, dy in ((0, 1445, w, 430), (1100, 1370, 304, 90), (860, 90, 544, 66), (0, 90, 420, 80)):
+        head.paste("white", (x, y, min(w, x + dx), min(h, y + dy)))
+    glasses(im, 1.44, 38, 112, 13)     # the portrait's place and size on the page
+    im.resize((800, 1067), Image.LANCZOS).quantize(32).save(dest / "face-ink.png", optimize=True)
+    small, at = .62, (372 - 140 * .62, 350 - 100 * .62)
+    edit = Image.new("RGB", (w, h), "white")
+    edit.paste(head.resize((round(w * small), round(h * small)), Image.LANCZOS), (round(at[0]), round(at[1])))
+    glasses(edit, 1.44 * small, at[0] + 38 * small, at[1] + 112 * small, 10)
+    edit.resize((800, 1067), Image.LANCZOS).quantize(32).save(dest / "face-edit.png", optimize=True)
 
 
 def fonts() -> None:
@@ -910,6 +971,7 @@ def main() -> None:
         images()
     if "--films" in sys.argv:
         films()
+        long_film()
     pages = {
         "home-sv.html": home(),
         "skola.html": skola(),

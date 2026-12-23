@@ -164,6 +164,9 @@ figure { margin: 0; }
 .bord .foto { position: absolute; left: 3%; bottom: 7%; width: 31%; rotate: -5deg; border: 5px solid #fff; box-shadow: 0 12px 20px -10px rgb(0 0 0 / .7); }
 .bord.foto-mitt .foto { left: 22%; top: 12%; bottom: auto; width: 30%; rotate: -4deg; }
 .bord .blad { position: absolute; left: 30%; top: 10%; width: 40%; background: #fff; box-shadow: 0 12px 20px -10px rgb(0 0 0 / .7); }
+.bord .blad.bak { width: 32%; top: 17%; }
+.bord .blad.bak.v { left: 7%; rotate: -5deg; }
+.bord .blad.bak.h { left: 61%; rotate: 5deg; }
 /* In the hero the table is the hero itself, and the sleeve leaves through its edge. */
 .bord.fri { overflow: visible; border: 0; border-radius: 0; background: none; }
 .bord.fri .foto { left: 0; bottom: 4%; width: 36%; border-width: 6px; }
