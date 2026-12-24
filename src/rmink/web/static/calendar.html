@@ -194,13 +194,14 @@ ul.plain { margin: 0; padding-left: 1.2em; font-size: .95rem; }
       $("#doneTitle").textContent = `Kalender ${rev(r.revision)} är skickad`;
       const list = $("#doneList"); list.replaceChildren();
       const add = (t, cls) => list.append(el("li", cls, t));
-      add(`${r.bookings} bokningar och ${r.tasks} uppgifter.`);
-      r.taken.forEach((t) => add(`Från ${t.source}: ${t.new} nya, ${t.changed} ändrade, ${t.removed} borttagna.`
-        + (t.unseen ? ` ${t.unseen} nyskapade syns inte där än och ligger kvar.` : "")));
+      const n = (count, one, many) => `${count} ${count === 1 ? one : many}`;
+      add(`${n(r.bookings, "bokning", "bokningar")} och ${n(r.tasks, "uppgift", "uppgifter")}.`);
+      r.taken.forEach((t) => add(`Från ${t.source}: ${n(t.new, "ny", "nya")}, ${n(t.changed, "ändrad", "ändrade")}, ${n(t.removed, "borttagen", "borttagna")}.`
+        + (t.unseen ? ` ${n(t.unseen, "nyskapad", "nyskapade")} syns inte där än och ligger kvar.` : "")));
       r.failed.forEach((t) => add(`Kunde inte hämta ${t}.`, "error"));
       r.skipped.forEach((t) => add(`Inte hämtad: ${t}`));
       r.notes.forEach((t) => add(t));
-      if (r.waiting.length) add(`${r.waiting.length} bokningar från plattan finns inte i någon annan kalender än.`);
+      if (r.waiting.length) add(`${n(r.waiting.length, "bokning", "bokningar")} från plattan finns inte i någon annan kalender än.`);
       if (r.earlier_left.length) add(`Ligger kvar bredvid: ${r.earlier_left.join(", ")}.`);
       $("#done").hidden = false; $("#found").hidden = true; reading = null;
       status($("#status"), "");

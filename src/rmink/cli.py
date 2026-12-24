@@ -1080,6 +1080,10 @@ def _planner_left(left: list[str]) -> None:
         )
 
 
+def _count(n: int, one: str, many: str) -> str:
+    return f"{n} {one if n == 1 else many}"
+
+
 @planner_app.command("read")
 def planner_read(
     notebook: Annotated[
@@ -1163,14 +1167,19 @@ def planner_read(
     for note in reading.notes:
         typer.secho(f"  obs: {note}", fg="yellow")
     if reading.added_pages:
-        typer.secho(
-            f"  obs: {reading.added_pages} sidor som lagts till på plattan läses inte", fg="yellow"
-        )
+        added = _count(reading.added_pages, "sida", "sidor")
+        typer.secho(f"  obs: {added} som lagts till på plattan läses inte", fg="yellow")
     if t := reading.taken:
         typer.echo(
-            f"  från {t.source}: {t.new} nya, {t.changed} ändrade, {t.same} som förut, "
-            f"{t.removed} borttagna, {t.outside} utanför kalenderns dagar"
-            + (f", {t.unseen} gjorda där och ännu inte visade" if t.unseen else "")
+            f"  från {t.source}: {_count(t.new, 'ny', 'nya')}, "
+            f"{_count(t.changed, 'ändrad', 'ändrade')}, {t.same} som förut, "
+            f"{_count(t.removed, 'borttagen', 'borttagna')}, {t.outside} utanför kalenderns dagar"
+            + (
+                f", {_count(t.unseen, 'gjord', 'gjorda')} där och ännu inte "
+                f"{'visad' if t.unseen == 1 else 'visade'}"
+                if t.unseen
+                else ""
+            )
         )
         for why in t.skipped:
             typer.secho(f"  inte intagen: {why}", fg="yellow")
@@ -1178,7 +1187,9 @@ def planner_read(
     waiting = json.loads((out / workflow.OUTGOING).read_text("utf-8"))
     if waiting:
         typer.echo(f"  ännu inte i någon kalender: {len(waiting)} ({out / workflow.OUTGOING})")
-    typer.echo(f"{path} ({len(planner.bookings)} bokningar, {len(planner.tasks)} uppgifter)")
+    bookings = _count(len(planner.bookings), "bokning", "bokningar")
+    tasks = _count(len(planner.tasks), "uppgift", "uppgifter")
+    typer.echo(f"{path} ({bookings}, {tasks})")
     if send:
         try:
             sent, left = workflow.send(planner, path, workflow.way(via))
