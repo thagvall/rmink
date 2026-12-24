@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "rmink"
-version = "2.31.1"
+version = "2.32.0"
 description = "Gör bilder, foton, SVG och PDF till riktigt, redigerbart reMarkable-bläck (.rm v6 / .rmdoc)"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -47,6 +47,10 @@ rmink = "rmink.cli:app"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/rmink"]
+
+[tool.hatch.build.targets.sdist]
+# The site's films: PyPI takes no file over 100 MB, and nobody builds rmink from them.
+exclude = ["/deploy/vercel/public/promo"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

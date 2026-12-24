@@ -1,5 +1,14 @@
 # Ändringslogg
 
+## 2.32.0 — 2026-12-24
+
+- `rmink form read` fungerar igen. Sedan 2.29.0 kraschade det för alla formulär: läsningen och nästa revision skrevs, men sökvägen visades aldrig och `--send` skickade inget.
+- En arkitekturmodell från Sigurd som länkad pärm: `rmink sigurd ny modell.json` läser en fil sparad i Sigurd (JSON version 8) och skriver en PDF i plattans format med vyerna som bilder, en sida per nod, typer, register, taggar och status. En nod i en vy leder till nodens sida, och varje relation där leder vidare till noden i andra änden. Pärmen skickas över kabeln eller till en mapp; till molnet bara med `--moln`. Det som skrivs i pärmen läses inte tillbaka än. MCP-verktyget `create_sigurd_binder`. Se docs/sigurd.md.
+- Ett första steg för beredskap: `rmink beredskap ny` skriver samordnarens pärm (läget, hushåll, behov, matchning, lager, inventering, karta och kvitto) och `rmink beredskap katalog` en katalog med 65 ritade artiklar. Båda skriver en PDF på datorn. Exemplet är påhittat, och det som skrivs i pärmen läses inte tillbaka än.
+- Webbappen har Hegwaldrs färger och typsnitt: nattblått sidhuvud, gul knapp för nedladdning, och handen med pennan i den tomma förhandsvisningen. Funktionerna är desamma.
+- En form i papprets färg som ligger ovanpå en fylld form lämnar ett hål i fyllningen, till exempel det vita fältet på en logotyps sköld. Förut fylldes det med sköldens färg.
+- Kalendersidan, `rmink planner read` och `rmink form read` skriver ental när det är en: "1 bokning", "1 uppgift", "1 sida".
+
 ## 2.31.1 — 2026-12-10
 
 - Ordet skiss är borta ur de fasta namnen. Den första handritningen arkiveras som "<namn> r00 handritning" i `Tidigare`; anteckningsböcker som redan heter "<namn> r00 skiss" känns igen som förut. Kommandot heter `rmink handritning`; `rmink sketch` fungerar fortfarande men visas inte i hjälpen.
