@@ -661,7 +661,7 @@ FILMS = [
     ("bygg", "Bygg: garaget", "Ett garage från handritning till revision 8: digital ritning, frågor på "
      "SVAR-rader och ett nytt varv för varje svar.", 60, (4, 5), "bygg/rmink-bygg-real-sv-4x5.mp4", None, 12),
     ("garaget", "Garaget och alternativen", "Hur tjock ska plattan vara? rmink visar alternativen A–D med för- "
-     "och nackdelar, och svaret skrivs med pennan.", 60, (16, 9), YOUTUBE + "4vBSQtsxjQQ",
+     "och nackdelar, och svaret skrivs med pennan.", 60, (16, 9), YOUTUBE + "U4q0dRhPl6k",
      "rmink-garage-sv-4x5-tommy.mp4", 30),
     ("bastun", "Bastun", "Stefan ritar en bastu i stugan, svarar på frågorna och tar ritningen till snickaren, "
      "som ringar in dörren.", 60, (4, 5), "bastu/rmink-bastu-sv-4x5.mp4", "rmink-bastu-sv-4x5-tommy.mp4", 30),
