@@ -64,7 +64,19 @@ def test_page_is_ready_to_share(name):
     image = re.search(r'og:image" content="https://rmink\.vercel\.app(/[^"]+)"', text)
     assert image and (PUBLIC / image[1].lstrip("/")).is_file()
     # A video to open with ?demo, and the source link AGPL-3.0 section 13 asks for.
-    assert 'data-video="/promo/' in text and "github.com/thagvall/rmink" in text
+    assert re.search(r'<body data-video="(/promo/|https://youtu\.be/)', text)
+    assert "github.com/thagvall/rmink" in text
+
+
+def test_a_film_that_moved_to_youtube_leaves_no_dead_address():
+    redirects = {r["source"]: r["destination"] for r in CONFIG["redirects"]}
+    moved = {old: film for old, film in redirects.items() if "youtu.be" in film}
+    pages = "".join((PUBLIC / name).read_text(encoding="utf-8") for name in PAGES)
+    assert len(moved) == 3
+    for old, film in moved.items():
+        assert not (PUBLIC / old.lstrip("/")).exists() and old not in pages and film in pages
+    # Nothing is fetched from YouTube until someone plays a film.
+    assert not re.search(r'src="https://[^"]*youtu', pages)
 
 
 def test_owner_pages_are_not_linked():

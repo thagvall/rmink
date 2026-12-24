@@ -119,7 +119,7 @@ TEXT = {
         "films": "Filmer", "more_films": "Fler filmer",
         "devices": "Testat på reMarkable 2. Paper Pro, Paper Pure och Move är i beta.",
         "legal": "rmink är fri programvara (AGPL-3.0). Fristående från reMarkable AS.",
-        "video": "/promo/3d/rmink-3d-sv-16x9.mp4", "poster": "/promo/3d/poster-sv.jpg", "ratio": "16/9",
+        "video": "https://youtu.be/v-A3qU9u_2Q", "ratio": "16/9",
     },
 }
 
@@ -288,6 +288,8 @@ def dialog(t: dict) -> str:
     return f"""<dialog id="video-dialog" aria-label="{t["nav"][2]}">
   <button type="button" class="close" aria-label="{t["close"]}">×</button>
   <video controls playsinline preload="none"></video>
+  <iframe hidden title="{t["nav"][2]}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
+    referrerpolicy="strict-origin-when-cross-origin"></iframe>
 </dialog>
 <script src="/site.js" defer></script>
 """
@@ -339,7 +341,7 @@ def home() -> str:
     return (
         head(t, title=t["title"], desc=t["desc"], path=t["path"], image="/og.jpg")
         + f"""</head>
-<body data-video="{t["video"]}" data-poster="{t["poster"]}" data-ratio="{t["ratio"]}">
+<body data-video="{t["video"]}" data-ratio="{t["ratio"]}">
 {bar(t)}{scenes.SPRITE}<main>
 <section class="hero"><div class="wrap">
   <div class="text">
@@ -457,22 +459,20 @@ def get_started(t: dict, prompt: str, example: str, usb: str) -> str:
 
 
 def vertical(*, path: str, title: str, desc: str, eyebrow: str, h1: tuple[str, str], lede: str,
-             folder: str, video: str, poster: str, watch: str, steps: str, steps_h: str, body: str, image: str,
+             folder: str, film: str, watch: str, steps: str, steps_h: str, body: str, image: str,
              steps_eyebrow: str = "Riktiga sidor, inte en mockup", scene: dict | None = None,
              steps_more: str = "", scene_film: tuple[str, str] | None = None) -> str:  # fmt: skip
     """`scene_film` (a film's id on /filmer, the button's words) lets the picture play
-    another film than the page's own: the one the picture is taken from."""
+    another film than the page's own (`film`, also an id): the one the picture is taken from."""
     t = dict(TEXT["sv"])
     scene = picture(CONTEXT[folder] | (scene or {}), lazy=False)
     play = f'data-video="default"><span>▶ {watch}</span>'
     if scene_film:
-        film = next(f for f in FILMS if f[0] == scene_film[0])
-        play = (f'data-video="/promo/{film[5]}" data-poster="/promo/filmer/{film[0]}.jpg" '
-                f'data-ratio="{film[4][0]}/{film[4][1]}"><span>▶ {scene_film[1]}</span>')
+        play = f"{film_data(scene_film[0])}><span>▶ {scene_film[1]}</span>"
     return (
         head(t, title=title, desc=desc, path=path, image=image)
         + f"""</head>
-<body data-video="/promo/{video}.mp4" data-poster="/promo/{poster}">
+<body {film_data(film)}>
 {bar(t)}{scenes.SPRITE}<main>
 <section class="hero"><div class="wrap">
   <div class="text">
@@ -508,11 +508,18 @@ def step(img: str, h: str, p: str, *, zoom: float = 1.08, focus: tuple[float, fl
     return f"    <li>{bord(img, aspect=1, zoom=zoom, focus=focus, tip=tip, hand=hand, size=.7 / zoom, ink=ink)}<h3>{h}</h3><p>{p}</p></li>"
 
 
+def film_data(key: str) -> str:
+    """What site.js needs to play one film of /filmer, by its id there. A film on YouTube
+    brings its own picture, so only a file on the site gets a poster."""
+    _, _, _, _, (w, h), file, _, _ = next(f for f in FILMS if f[0] == key)
+    if file.startswith(YOUTUBE):
+        return f'data-video="{file}" data-ratio="{w}/{h}"'
+    return f'data-video="/promo/{file}" data-poster="/promo/filmer/{key}.jpg" data-ratio="{w}/{h}"'
+
+
 def film_button(key: str, words: str) -> str:
     """A button that plays one film of /filmer, by its id there."""
-    film = next(f for f in FILMS if f[0] == key)
-    return (f'<p class="mer-film"><button type="button" class="btn" data-video="/promo/{film[5]}" '
-            f'data-poster="/promo/filmer/{key}.jpg" data-ratio="{film[4][0]}/{film[4][1]}">'
+    return (f'<p class="mer-film"><button type="button" class="btn" {film_data(key)}>'
             f'<span class="play" aria-hidden="true">▶</span> {words}</button></p>')
 
 
@@ -559,7 +566,7 @@ def skola() -> str:
         eyebrow="rmink skola", h1=("Skriv för hand.", "rmink rättar."),
         lede="Arbetsböcker på din reMarkable. Claude skriver dem, eleven svarar för hand, och svaren rättas "
              "direkt på plattan. Inga tangentbord, inga skärmar att klicka i.",
-        folder="skola", video="skola/rmink-skola-real-sv-4x5", poster="skola/poster.jpg", watch="Se filmen (71 s)",
+        folder="skola", film="skolan", watch="Se filmen (71 s)",
         scene_film=("laxan", "Se filmen Läxan (60 s)"),
         steps=steps, steps_h="Ett varv i en arbetsbok", body=body, image="/promo/skola/og.jpg",
     )  # fmt: skip
@@ -625,7 +632,7 @@ def bygg() -> str:
         eyebrow="rmink bygg", h1=("Rita du.", "rmink ritar digitalt."),
         lede="Från handritning till ritning, i revisionsvarv, för småhus, altaner och garage. Du markerar med "
              "pennan på plattan, och nästa revision kommer tillbaka dit.",
-        folder="bygg", video="garage/rmink-garage-sv-4x5", poster="filmer/garaget.jpg", watch="Se filmen (60 s)",
+        folder="bygg", film="garaget", watch="Se filmen (60 s)",
         steps=steps, steps_h="Ett garage, från handritning i varv med frågor och alternativ", body=body,
         image="/promo/bygg/og.jpg",
         # The page is about the garage, so its picture shows the garage: the answer on r01
@@ -635,12 +642,13 @@ def bygg() -> str:
 
 
 # The films of /filmer: id (the address /filmer?film=<id>), title, what it shows,
-# seconds, width:height, the file under public/promo, the source in promo/out
-# (None: the file is already on the site, put there by its own page), and the
-# second its poster is taken from.
+# seconds, width:height, the film's YouTube address or its file under public/promo,
+# the source in promo/out (None: the file is already on the site, put there by its
+# own page), and the second its poster is taken from.
+YOUTUBE = "https://youtu.be/"
 FILMS = [
     ("laxan", "Läxan", "Alva gör läxan vid köksbordet: pappa beställer en arbetsbok, hon svarar för hand, "
-     "och rmink rättar och visar facit.", 60, (9, 16), "laxa/rmink-laxa-sv-9x16.mp4",
+     "och rmink rättar och visar facit.", 60, (9, 16), YOUTUBE + "9c_wc9CO204",
      "rmink-laxa-sv-9x16-tommy.mp4", 20),
     ("kalendern", "Kalendern", "Boka med pennan på fyra sätt, läs av från mobilen och få tillbaka veckan med "
      "Google Kalenders möten bredvid dina egna.", 86, (9, 16), "kalender/rmink-kalender-sv-9x16.mp4",
@@ -653,7 +661,7 @@ FILMS = [
     ("bygg", "Bygg: garaget", "Ett garage från handritning till revision 8: digital ritning, frågor på "
      "SVAR-rader och ett nytt varv för varje svar.", 60, (4, 5), "bygg/rmink-bygg-real-sv-4x5.mp4", None, 12),
     ("garaget", "Garaget och alternativen", "Hur tjock ska plattan vara? rmink visar alternativen A–D med för- "
-     "och nackdelar, och svaret skrivs med pennan.", 60, (4, 5), "garage/rmink-garage-sv-4x5.mp4",
+     "och nackdelar, och svaret skrivs med pennan.", 60, (16, 9), YOUTUBE + "4vBSQtsxjQQ",
      "rmink-garage-sv-4x5-tommy.mp4", 30),
     ("bastun", "Bastun", "Stefan ritar en bastu i stugan, svarar på frågorna och tar ritningen till snickaren, "
      "som ringar in dörren.", 60, (4, 5), "bastu/rmink-bastu-sv-4x5.mp4", "rmink-bastu-sv-4x5-tommy.mp4", 30),
@@ -682,26 +690,27 @@ FILM_CONTEXT = {
 def filmer() -> str:
     t = dict(TEXT["sv"])
     label = lambda key: CONTEXT[FILM_CONTEXT[key]]["short"] if key in FILM_CONTEXT else t["foot_image"]  # noqa: E731
+    alone = lambda file: (f'<a href="{file}">Se på YouTube</a>' if file.startswith(YOUTUBE)  # noqa: E731
+                          else f'<a href="/promo/{file}">Bara videon</a>')
     title = "rmink: filmer"
     desc = "Korta filmer om rmink på reMarkable: läxan, kalendern, skolan, bygg och ritningar. Gjorda för mobilen."
     cards = "\n".join(
         f"""    <article class="film" id="{key}">
-      <button type="button" class="poster" data-video="/promo/{file}" data-poster="/promo/filmer/{key}.jpg"
-        data-ratio="{w}/{h}" data-film="{key}" aria-label="Spela {e(name)}">
+      <button type="button" class="poster" {film_data(key)}
+        data-film="{key}" aria-label="Spela {e(name)}">
         <img src="/promo/filmer/{key}.jpg" alt="" loading="lazy" width="540" height="675"><span>▶ {secs} s</span>
       </button>
       <span class="lage">{label(key)}</span>
       <h3>{e(name)}</h3>
       <p>{e(text)}</p>
-      <p class="links"><a href="/filmer?film={key}">Länk till filmen</a> · <a href="/promo/{file}">Bara videon</a></p>
+      <p class="links"><a href="/filmer?film={key}">Länk till filmen</a> · {alone(file)}</p>
     </article>"""
-        for key, name, text, secs, (w, h), file, _, _ in FILMS
+        for key, name, text, secs, _, file, _, _ in FILMS
     )
-    first = FILMS[0]
     return (
         head(t, title=title, desc=desc, path="/filmer", image="/og.jpg")
         + f"""</head>
-<body data-video="/promo/{first[5]}" data-poster="/promo/filmer/{first[0]}.jpg" data-ratio="{first[4][0]}/{first[4][1]}">
+<body {film_data(FILMS[0][0])}>
 {bar(t)}
 <main>
 <section><div class="wrap">
@@ -722,18 +731,6 @@ def filmer() -> str:
     )
 
 
-def long_film() -> None:
-    """The film behind "Se filmen" on the home page (promo/3d-video), made small enough for the web, and its poster."""
-    import subprocess
-
-    dest = PUBLIC / "promo" / "3d" / "rmink-3d-sv-16x9.mp4"
-    dest.parent.mkdir(parents=True, exist_ok=True)
-    run = lambda *a: subprocess.run(["ffmpeg", "-v", "error", "-y", *map(str, a)], check=True)  # noqa: E731
-    run("-i", OUT / "rmink-3d-sv-16x9-tommy.mp4", "-c:v", "libx264", "-preset", "slow", "-crf", 32, "-pix_fmt", "yuv420p",
-        "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", dest)  # fmt: skip
-    run("-ss", 1.5, "-i", dest, "-frames:v", 1, "-vf", "scale=1280:-2", "-q:v", 4, dest.with_name("poster-sv.jpg"))
-
-
 def films() -> None:
     """Copy the films of /filmer from promo/out and take a poster from each. A film
     that its own page already put on the site is left where it is."""
@@ -742,8 +739,9 @@ def films() -> None:
     posters = PUBLIC / "promo" / "filmer"
     posters.mkdir(parents=True, exist_ok=True)
     for key, _, _, secs, _, file, source, at in FILMS:
-        dest = PUBLIC / "promo" / file
-        if source:
+        # A film on YouTube has only its poster here, taken from the film that was uploaded.
+        dest = OUT / source if file.startswith(YOUTUBE) else PUBLIC / "promo" / file
+        if source and dest.parent != OUT:
             dest.parent.mkdir(parents=True, exist_ok=True)
             # Copied with the index first, so it starts to play before it has all arrived.
             subprocess.run(
@@ -762,7 +760,7 @@ def films() -> None:
              "-vf", "crop=iw:iw*5/4:0:0,scale=540:675", "-q:v", "4", str(posters / f"{key}.jpg")],
             check=True,
         )  # fmt: skip
-        print(key, dest.relative_to(PUBLIC), f"{dest.stat().st_size / 1e6:.1f} MB")
+        print(key, dest.relative_to(ROOT), f"{dest.stat().st_size / 1e6:.1f} MB")
 
 
 def hand_drawing():
@@ -971,7 +969,6 @@ def main() -> None:
         images()
     if "--films" in sys.argv:
         films()
-        long_film()
     pages = {
         "home-sv.html": home(),
         "skola.html": skola(),

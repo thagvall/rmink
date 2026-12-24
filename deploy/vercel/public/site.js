@@ -5,6 +5,10 @@
   const dialog = document.querySelector("#video-dialog");
   if (dialog) {
     const video = dialog.querySelector("video");
+    // A film on YouTube plays in a frame, which is empty until someone asks for the film:
+    // nothing is fetched from YouTube before that.
+    const frame = dialog.querySelector("iframe");
+    const youtube = (src) => (/^https:\/\/youtu\.be\/([\w-]+)$/.exec(src) || [])[1];
     const params = new URLSearchParams(location.search);
     // The dialog takes the film's own format: 4:5 unless the button says otherwise,
     // and the film's real size once it is known.
@@ -16,6 +20,15 @@
       if (video.videoWidth) shape(`${video.videoWidth}/${video.videoHeight}`);
     });
     const open = (src, poster, ratio) => {
+      const id = youtube(src);
+      video.hidden = Boolean(id);
+      frame.hidden = !id;
+      if (id) {
+        shape(ratio);
+        if (!dialog.open) dialog.showModal();
+        frame.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&rel=0&hl=sv`;
+        return;
+      }
       if (video.getAttribute("src") !== src) {
         shape(ratio);
         video.src = src;
@@ -44,6 +57,7 @@
     dialog.addEventListener("click", (e) => { if (e.target === dialog) dialog.close(); });
     dialog.addEventListener("close", () => {
       video.pause();
+      frame.removeAttribute("src");
       if (params.has("demo") || params.has("film")) {
         history.replaceState(null, "", location.pathname + location.hash);
       }

@@ -26,7 +26,7 @@
 <link rel="preload" href="/fonts/inter-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/site.css">
 </head>
-<body data-video="/promo/garage/rmink-garage-sv-4x5.mp4?v=a50fdbcf" data-poster="/promo/filmer/garaget.jpg?v=3f9bc2eb">
+<body data-video="https://youtu.be/4vBSQtsxjQQ" data-ratio="16/9">
 <header class="bar"><div class="wrap">
   <a class="brand" href="/">rmink</a>
   <nav>
@@ -60,7 +60,7 @@
     <li><div class="bord" style="aspect-ratio:1.000;--sleeve:#1F4E8C;--cuff:#16335f;--skin:#e7b48f"><div class="tablet" style="width:108.0%;left:-7.6%;top:-6.0%"><div class="skarm"><img src="/home/bygg-alt.png" alt="" width="800" height="1067" loading="lazy"></div></div></div><h3>Välj alternativ</h3><p>Upp till fyra lösningar med lager, U-värde, vikt och kostnadsnivå.</p></li>
     <li><div class="bord" style="aspect-ratio:1.000;--sleeve:#1F4E8C;--cuff:#16335f;--skin:#e7b48f"><div class="tablet" style="width:108.0%;left:-7.6%;top:-6.0%"><div class="skarm"><img src="/home/bygg-r08.png" alt="" width="800" height="1067" loading="lazy"></div></div></div><h3>Nästa revision</h3><p>Äldre revisioner flyttas till Tidigare. Garaget här är revision 8.</p></li>
   </ol>
-  <p class="mer-film"><button type="button" class="btn" data-video="/promo/garage/rmink-garage-sv-4x5.mp4?v=a50fdbcf" data-poster="/promo/filmer/garaget.jpg?v=3f9bc2eb" data-ratio="4/5"><span class="play" aria-hidden="true">▶</span> Se filmen Garaget (60 s)</button></p>
+  <p class="mer-film"><button type="button" class="btn" data-video="https://youtu.be/4vBSQtsxjQQ" data-ratio="16/9"><span class="play" aria-hidden="true">▶</span> Se filmen Garaget (60 s)</button></p>
 </div></section>
 <section id="bastun"><div class="wrap">
   <div class="head"><span class="eyebrow">Exempel 2 · Bastun</span>
@@ -135,6 +135,8 @@
 <dialog id="video-dialog" aria-label="Film">
   <button type="button" class="close" aria-label="Stäng">×</button>
   <video controls playsinline preload="none"></video>
+  <iframe hidden title="Film" allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
+    referrerpolicy="strict-origin-when-cross-origin"></iframe>
 </dialog>
 <script src="/site.js" defer></script>
 </body>

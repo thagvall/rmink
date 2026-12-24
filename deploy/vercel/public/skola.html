@@ -26,7 +26,7 @@
 <link rel="preload" href="/fonts/inter-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/site.css">
 </head>
-<body data-video="/promo/skola/rmink-skola-real-sv-4x5.mp4?v=c0c04386" data-poster="/promo/skola/poster.jpg?v=e6fd5099">
+<body data-video="/promo/skola/rmink-skola-real-sv-4x5.mp4?v=c0c04386" data-poster="/promo/filmer/skolan.jpg?v=90c87b34" data-ratio="4/5">
 <header class="bar"><div class="wrap">
   <a class="brand" href="/">rmink</a>
   <nav>
@@ -49,7 +49,7 @@
     </div>
     <span class="tag">Med din Claude</span>
   </div>
-  <div class="bild stor"><img class="scen" src="/scenes/skola.svg" alt="Alva gör läxan vid köksbordet, med pappa bredvid." width="1100" height="825"><div class="bord" style="aspect-ratio:1.778;--sleeve:#d8533f;--cuff:#f4ecdd;--skin:#f0c3a0"><div class="tablet" style="width:84.0%;left:-0.8%;top:-17.2%"><div class="skarm"><img src="/home/skola-laxa.png" alt="" width="800" height="1067"></div></div><svg class="hand" style="left:17.1%;top:56.9%;width:78.1%" viewBox="0 0 1160 1270" aria-hidden="true"><use href="#pen-hand"/></svg></div><button type="button" class="spela" data-video="/promo/laxa/rmink-laxa-sv-9x16.mp4?v=dfdbe5b3" data-poster="/promo/filmer/laxan.jpg?v=e12d1f66" data-ratio="9/16"><span>▶ Se filmen Läxan (60 s)</span></button></div>
+  <div class="bild stor"><img class="scen" src="/scenes/skola.svg" alt="Alva gör läxan vid köksbordet, med pappa bredvid." width="1100" height="825"><div class="bord" style="aspect-ratio:1.778;--sleeve:#d8533f;--cuff:#f4ecdd;--skin:#f0c3a0"><div class="tablet" style="width:84.0%;left:-0.8%;top:-17.2%"><div class="skarm"><img src="/home/skola-laxa.png" alt="" width="800" height="1067"></div></div><svg class="hand" style="left:17.1%;top:56.9%;width:78.1%" viewBox="0 0 1160 1270" aria-hidden="true"><use href="#pen-hand"/></svg></div><button type="button" class="spela" data-video="https://youtu.be/9c_wc9CO204" data-ratio="9/16"><span>▶ Se filmen Läxan (60 s)</span></button></div>
 </div></section>
 
 <section><div class="wrap">
@@ -116,6 +116,8 @@
 <dialog id="video-dialog" aria-label="Film">
   <button type="button" class="close" aria-label="Stäng">×</button>
   <video controls playsinline preload="none"></video>
+  <iframe hidden title="Film" allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
+    referrerpolicy="strict-origin-when-cross-origin"></iframe>
 </dialog>
 <script src="/site.js" defer></script>
 </body>

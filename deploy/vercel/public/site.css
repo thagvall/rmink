@@ -280,7 +280,8 @@ footer .by span { font-size: 1.1rem; }
 #video-dialog { --ratio: .8; width: min(94vw, calc((92vh - 52px) * var(--ratio))); padding: 0; border: 0; background: transparent; overflow: visible; }
 #video-dialog::backdrop { background: rgb(8 16 28 / .86); }
 #video-dialog .close { display: block; margin: 0 0 8px auto; background: var(--gul); color: var(--on-gul); border: 0; border-radius: 999px; width: 44px; height: 44px; font-size: 24px; line-height: 1; cursor: pointer; }
-#video-dialog video { display: block; width: 100%; aspect-ratio: var(--ratio); background: var(--night); border-radius: 12px; }
+#video-dialog :is(video, iframe) { display: block; width: 100%; aspect-ratio: var(--ratio); background: var(--night); border: 0; border-radius: 12px; }
+#video-dialog [hidden] { display: none; }
 #video-dialog .close:focus-visible { outline-color: #fff; }
 /* An alternative to the numbered steps, not a step of its own. */
 .steps li.alt { counter-increment: none; border-top: 1px solid var(--line); padding-top: 20px; }
