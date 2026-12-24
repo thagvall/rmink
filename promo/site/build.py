@@ -651,7 +651,7 @@ FILMS = [
      "och rmink rättar och visar facit.", 60, (9, 16), YOUTUBE + "9c_wc9CO204",
      "rmink-laxa-sv-9x16-tommy.mp4", 20),
     ("kalendern", "Kalendern", "Boka med pennan på fyra sätt, läs av från mobilen och få tillbaka veckan med "
-     "Google Kalenders möten bredvid dina egna.", 86, (9, 16), "kalender/rmink-kalender-sv-9x16.mp4",
+     "Google Kalenders möten bredvid dina egna.", 86, (9, 16), YOUTUBE + "qWzNttVxPfk",
      "rmink-kalender-sv-9x16-tommy.mp4", 26.4),
     ("skolan", "Skolan", "Arbetsböcker i matte, svenska och engelska: enval, flerval, skrivna svar och "
      "kartfrågor, rättade direkt på plattan.", 71, (4, 5), "skola/rmink-skola-real-sv-4x5.mp4", None, 16),
@@ -664,7 +664,7 @@ FILMS = [
      "och nackdelar, och svaret skrivs med pennan.", 60, (16, 9), YOUTUBE + "U4q0dRhPl6k",
      "rmink-garage-sv-4x5-tommy.mp4", 30),
     ("bastun", "Bastun", "Stefan ritar en bastu i stugan, svarar på frågorna och tar ritningen till snickaren, "
-     "som ringar in dörren.", 60, (4, 5), "bastu/rmink-bastu-sv-4x5.mp4", "rmink-bastu-sv-4x5-tommy.mp4", 30),
+     "som ringar in dörren.", 60, (16, 9), YOUTUBE + "hxg7mM9RXOw", "rmink-bastu-sv-4x5-tommy.mp4", 30),
     ("ritning", "Från handritning till digital ritning", "Hela tanken i ett svep: rita, få en digital ritning, "
      "markera och få nästa revision. Med varianter, detaljer och export.", 161, (4, 5),
      "sketch/rmink-sketch-sv-4x5.mp4", None, 12),
