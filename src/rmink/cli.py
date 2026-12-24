@@ -782,6 +782,10 @@ def form_reference(
     _form_out(form, output, device, send)
 
 
+def _count(n: int, one: str, many: str) -> str:
+    return f"{n} {one if n == 1 else many}"
+
+
 @form_app.command("read")
 def form_read(
     notebook: Annotated[
@@ -818,7 +822,8 @@ def form_read(
     except (ValueError, workflow.FormError, _transport_error()) as e:
         typer.secho(f"fel: {e}", fg="red", err=True)
         raise typer.Exit(1) from e
-    typer.echo(f"{reading.name or notebook}: {len(reading.values)} värden lästa")
+    count = _count(len(reading.values), "värde läst", "värden lästa")
+    typer.echo(f"{reading.name or notebook}: {count}")
     labels = reading.form.labels()
     for key, value in reading.values.items():
         base = key.removesuffix(":nu").removesuffix(":mal")
@@ -833,17 +838,8 @@ def form_read(
     for note in reading.notes:
         typer.secho(f"  obs: {note}", fg="yellow")
     if reading.added_pages:
-        typer.secho(
-            f"  obs: {reading.added_pages} sidor som lagts till på plattan läses inte", fg="yellow"
-        )
-    if t := reading.taken:
-        typer.echo(
-            f"  från {t.source}: {t.new} nya, {t.changed} ändrade, {t.same} som förut, "
-            f"{t.removed} borttagna, {t.outside} utanför kalenderns dagar"
-            + (f", {t.unseen} gjorda där och ännu inte visade" if t.unseen else "")
-        )
-        for why in t.skipped:
-            typer.secho(f"  inte intagen: {why}", fg="yellow")
+        added = _count(reading.added_pages, "sida", "sidor")
+        typer.secho(f"  obs: {added} som lagts till på plattan läses inte", fg="yellow")
     typer.echo(f"{out / workflow.READING}")
     typer.echo(f"{path}")
     if send:
@@ -1078,10 +1074,6 @@ def _planner_left(left: list[str]) -> None:
             + ", ".join(left),
             fg="yellow",
         )
-
-
-def _count(n: int, one: str, many: str) -> str:
-    return f"{n} {one if n == 1 else many}"
 
 
 @planner_app.command("read")

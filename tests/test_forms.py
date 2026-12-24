@@ -219,6 +219,20 @@ def test_the_next_revision_shows_the_name_on_the_pages_that_follow(tmp_path):
     assert apply(r2).values["radar:cpq:nu"] == 3.0
 
 
+def test_the_command_reads_a_form_to_the_end(tmp_path):
+    from typer.testing import CliRunner
+
+    from rmink import cli
+
+    form, pdf = built(catalog.example())
+    sent = tmp_path / "sent.rmdoc"
+    sent.write_bytes(notebook(pdf, ink_for(form, {"radar:cpq:nu": 2.0}, RM2), RM2))
+    result = CliRunner().invoke(cli.app, ["form", "read", str(sent), "-o", str(tmp_path / "out")])
+    assert result.exit_code == 0, result.exception
+    assert "1 värde läst" in result.output
+    assert "Nordviken r02.rmdoc" in result.output.replace("\n", "")
+
+
 def test_long_cards_go_on_over_pages_and_keep_their_ids():
     rows = [Row(id=f"f{i}", label=f"Fråga {i}", lines=2) for i in range(14)]
     form = Form(name="Lång", sections=[Section(id="s", title="Frågor", blocks=[
