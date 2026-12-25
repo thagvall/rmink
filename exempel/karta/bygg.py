@@ -13,7 +13,7 @@ from pathlib import Path
 from rmink.karta import own
 
 HERE = Path(__file__).resolve().parent
-# Every example has the same ground: all of Kungsholmen, as the map Starta kartan.command makes.
+# Every example has the same ground: all of Kungsholmen.
 CENTRE, RADIUS = "59.333,18.025", "1.9"
 
 START = """#!/bin/bash
