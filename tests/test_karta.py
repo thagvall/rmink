@@ -1830,3 +1830,37 @@ def test_the_start_files_name_nothing_on_one_computer():
         text = file.read_text(encoding="utf-8")
         assert "ClaudeProjects" not in text and "$HOME/rmink" not in text
         assert 'PY="$TREE/.venv/bin/python"' in text
+
+
+# Drawn on the tablet: the last side runs on past the corner, and comes back.
+TAILED = [
+    [(256.9, 322.7), (256.2, 322.1), (255.8, 327.3), (255.4, 331.0), (254.9, 334.2), (254.5, 335.0),
+     (254.8, 332.1), (254.5, 331.7)],
+    [(254.4, 325.0), (254.5, 323.5), (255.3, 322.6), (256.5, 322.3), (259.3, 321.6), (263.0, 321.7),
+     (263.1, 321.9), (262.5, 329.2), (262.5, 332.9), (262.8, 336.0), (262.7, 338.0), (261.9, 336.8),
+     (260.7, 335.7), (257.7, 334.5), (254.9, 334.7), (250.9, 335.2), (251.7, 335.2), (253.2, 336.0),
+     (254.3, 335.6)],
+]  # fmt: skip
+
+
+def test_the_side_of_a_square_may_run_past_its_corner():
+    (mark,) = read.find_marks([np.array(s) for s in TAILED], BOX)
+    assert mark.what == "ruta" and np.abs(mark.points[0] - [258, 329]).max() < 4
+
+
+@pytest.mark.parametrize("h", [7, 12, 20])
+@pytest.mark.parametrize("strokes", [
+    [[(0, 0), (0, 2)], [(1, 0), (1, 2)], [(0, 1), (1, 1)]],  # H
+    [[(0, 0), (0, 2)], [(0, 0), (1, 0), (1, 1), (0, 1)]],  # P
+    [[(0, 0), (0, 2)], [(0, 0), (1, 0), (1, 1), (0, 1), (1, 2)]],  # R
+    [[(0, 0), (0, 2)], [(0, 0), (0.9, 0.5), (0, 1), (1, 1.5), (0, 2)]],  # B
+    [[(0, 2), (0.5, 0), (1, 2)], [(0.2, 1.2), (0.8, 1.2)]],  # A
+    [[(0, 0), (0, 1), (1, 1)], [(0.8, 0), (0.8, 2)]],  # 4
+    [[(0, 0), (0, 2), (1, 2)], [(0, 0), (1, 0)], [(0, 1), (0.8, 1)]],  # E
+    [[(0, 0), (0, 2), (1, 2)], [(1.6, 0), (1.6, 2)]],  # L1
+    [[(0, 0), (1, 0), (0, 2), (1, 2)], [(0.2, 1), (0.8, 1)]],  # Z
+])  # fmt: skip
+def test_writing_is_no_square(strokes, h):
+    ink = [np.concatenate([line(np.array(a) * h / 2 + 200, np.array(b) * h / 2 + 200)
+                           for a, b in zip(s, s[1:], strict=False)]) for s in strokes]  # fmt: skip
+    assert "ruta" not in [m.what for m in read.find_marks(ink, BOX)]

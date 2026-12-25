@@ -132,16 +132,57 @@ def _dense(s: np.ndarray, step: float = 0.5) -> np.ndarray:
 def _square(strokes: list[np.ndarray]) -> bool:
     """Whether strokes make the four sides of a square, or nearly one, a little tilted at
     most: there is ink in its corners, which a ring has not, along its sides, and none
-    inside."""
+    inside. A side drawn on its own may run on past the corner."""
     ink = np.concatenate([_dense(s) for s in strokes])
     best = None
     for turn in np.radians(np.arange(-20, 21, 2.5)):
         c, s = math.cos(turn), math.sin(turn)
-        p = ink @ np.array([[c, -s], [s, c]])
-        low, size = p.min(0), p.max(0) - p.min(0)
+        m = np.array([[c, -s], [s, c]])
+        p = ink @ m
+        size = p.max(0) - p.min(0)
         if best is None or size.prod() < best[0]:
-            best = size.prod(), (p - low) / np.maximum(size, 1e-6), size
-    _, p, (wide, high) = best
+            best = size.prod(), p, m
+    _, p, tilt = best
+    if _four_sides(p, p.min(0), p.max(0)):
+        return True
+    if len(strokes) == 1:  # a hasty ring in one go is a ring
+        return False
+    for m in (tilt, np.eye(2)):  # a long tail tilts the smallest box round the ink
+        if within := _between_sides([_dense(s) @ m for s in strokes]):
+            low, high = within
+            p = ink @ m
+            size = high - low
+            out = np.maximum(low - p, p - high).max(1)
+            tails = out > 0.12 * size.min()
+            if tails.any() and tails.mean() < 0.35 and out.max() < 0.8 * size.min():
+                if _four_sides(p[~tails], low, high):
+                    return True
+    return False
+
+
+def _between_sides(strokes: list[np.ndarray]) -> tuple[np.ndarray, np.ndarray] | None:
+    """The corners of the box whose sides are where the upright and the level ink lies."""
+    low, high = np.zeros(2), np.zeros(2)
+    for axis in (0, 1):
+        at = []
+        for s in strokes:
+            step = np.abs(np.diff(s, axis=0))
+            at.append(s[1:][step[:, 1 - axis] > 2 * step[:, axis], axis])
+        at = np.concatenate(at)
+        if len(at) < 8:
+            return None
+        middle = (at.min() + at.max()) / 2
+        near, far = at[at < middle], at[at >= middle]
+        if len(near) < 4 or len(far) < 4:
+            return None
+        low[axis], high[axis] = np.median(near), np.median(far)
+    return (low, high) if (high - low).min() > 4 else None
+
+
+def _four_sides(p: np.ndarray, low: np.ndarray, top: np.ndarray) -> bool:
+    size = top - low
+    wide, high = size
+    p = ((p - low) / np.maximum(size, 1e-6)).clip(0, 1)
     if not 0.5 < wide / max(high, 1e-6) < 2:
         return False
     corners = sorted(
