@@ -1,7 +1,7 @@
 """Build docs/revisionsvarv.pdf: the sketch-to-drawing video step by step, plus the /rounds page.
 
     .venv/bin/python promo/sketch-video/pdf.py      # needs Pillow, rsvg-convert and Google Chrome
-    .venv/bin/python promo/sketch-video/pdf.py --video deploy/vercel/public/promo/sketch/rmink-sketch-sv-16x9.mp4
+    .venv/bin/python promo/sketch-video/pdf.py --video promo/out/rmink-sketch-sv-16x9-tommy.mp4
                                                     # only the video, frames from the mp4 → docs/skissvideon.pdf
 
 Part 1 is stills from video.html (16:9, Swedish), one page per caption. Part 2

@@ -72,9 +72,11 @@ def test_a_film_that_moved_to_youtube_leaves_no_dead_address():
     redirects = {r["source"]: r["destination"] for r in CONFIG["redirects"]}
     moved = {old: film for old, film in redirects.items() if "youtu.be" in film}
     pages = "".join((PUBLIC / name).read_text(encoding="utf-8") for name in PAGES)
-    assert len(moved) == 5
+    assert len(moved) == 15
     for old, film in moved.items():
         assert not (PUBLIC / old.lstrip("/")).exists() and old not in pages and film in pages
+    # The only film kept as a file is the one the web app and installed versions play.
+    assert [f.name for f in PUBLIC.rglob("*.mp4")] == ["rmink-promo-sv.mp4"]
     # Nothing is fetched from YouTube until someone plays a film.
     assert not re.search(r'src="https://[^"]*youtu', pages)
 

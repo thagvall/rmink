@@ -266,11 +266,11 @@ img { max-width: 100%; }
 .videos { display: grid; gap: 10px; }
 .videos .links { display: flex; flex-wrap: wrap; gap: 8px 22px; }
 .videos a { color: var(--accent); }
-#demo { border: 0; padding: 12px; background: #0E1A2B; color: #E8EEF6; border-radius: 16px; width: min(94vw, calc((92vh - 52px) * .8)); }
+#demo { border: 0; padding: 12px; background: #0E1A2B; color: #E8EEF6; border-radius: 16px; width: min(94vw, 1280px, calc((92vh - 52px) * 16 / 9)); }
 #demo::backdrop { background: rgb(8 16 28 / .86); }
 #demo .vbar2 { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; }
 #demo .close { background: #FFD633; color: #0F2240; border: 0; border-radius: 999px; width: 40px; height: 40px; font-size: 22px; cursor: pointer; }
-#demo video { display: block; width: 100%; aspect-ratio: 4 / 5; background: #0B1F3A; border-radius: 12px; }
+#demo iframe { display: block; border: 0; width: 100%; aspect-ratio: 16 / 9; background: #0B1F3A; border-radius: 12px; }
 </style>
 </head>
 <body>
@@ -585,10 +585,9 @@ img { max-width: 100%; }
 
 
   <section class="videos" id="videor">
-    <h3>Videor</h3>
+    <h3>Videon</h3>
     <div class="links">
-      <a href="/promo/sketch/rmink-sketch-sv-4x5.mp4">Stående, 4:5, för mobil och flöden</a>
-      <a href="/promo/sketch/rmink-sketch-sv-16x9.mp4">Liggande, 16:9, för skärm och möten</a>
+      <a href="https://youtu.be/RcArGzMimpA">Se på YouTube</a>
     </div>
   </section>
 
@@ -1337,24 +1336,25 @@ if (location.hash) startDemo(location.hash.slice(1));
     <span></span>
     <button type="button" class="close" aria-label="Stäng" autofocus>×</button>
   </div>
-  <video controls playsinline preload="none" poster="/promo/sketch/poster-sv.jpg"></video>
+  <iframe title="Se videon" allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
+    referrerpolicy="strict-origin-when-cross-origin"></iframe>
 </dialog>
 <script>
 (() => {
-  // The 4:5 video in a dialog, as on the home page. ?demo opens it on load, so
-  // a link can go straight to the video.
-  const dlg = document.getElementById("demo"), video = dlg.querySelector("video");
+  // The video plays from YouTube in a dialog, as on the home page: nothing is fetched
+  // from there before someone asks for it. ?demo opens it on load, so a link can go
+  // straight to the video.
+  const dlg = document.getElementById("demo"), frame = dlg.querySelector("iframe");
   const params = new URLSearchParams(location.search);
   const open = () => {
     if (!dlg.open) dlg.showModal();
-    if (!video.getAttribute("src")) video.src = "/promo/sketch/rmink-sketch-sv-4x5.mp4";
-    video.play().catch(() => { video.muted = true; video.play().catch(() => {}); });
+    frame.src = "https://www.youtube-nocookie.com/embed/RcArGzMimpA?autoplay=1&playsinline=1&rel=0&hl=sv";
   };
   document.getElementById("watch").addEventListener("click", open);
   dlg.querySelector(".close").addEventListener("click", () => dlg.close());
   dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
   dlg.addEventListener("close", () => {
-    video.pause();
+    frame.removeAttribute("src");
     if (params.has("demo")) history.replaceState(null, "", location.pathname + location.hash);
   });
   if (params.has("demo")) open();

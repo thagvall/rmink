@@ -41,10 +41,10 @@ Pennfärgerna är plattans egna (Paper Pro).
 ## På webbplatsen
 
 `make_site.py` publicerar demon och videorna som en egen ingång på
-rmink.vercel.app, utan att röra appens startsida:
+rmink.hegwaldr.eu, utan att röra appens startsida:
 
 ```bash
-python promo/sketch-video/make_site.py         # sidor, videorna med rösten och stillbilden (en bildruta
+python promo/sketch-video/make_site.py         # sidor och stillbilden till delningsbilden (en bildruta
                                                # ur videon) i deploy/vercel/public
 python promo/sketch-video/make_site.py --shots # delningsbilder (1200 × 627) från de byggda sidorna
 ```
@@ -52,7 +52,7 @@ python promo/sketch-video/make_site.py --shots # delningsbilder (1200 × 627) fr
 | URL | Sida |
 |---|---|
 | `/ritning` (också de äldre `/sketch`, `/sketch/sv`, `/skiss`) | interaktiv demo med "Se videon" |
-| `/ritning?demo` | samma sida med 4:5-videon öppen |
+| `/ritning?demo` | samma sida med videon öppen, från YouTube |
 | `/ritning/video` (också de äldre `/sketch/video`, `/sketch/video/sv`) | delningslänk för LinkedIn: förhandstaggar, sedan sidan med videon öppen |
 
 Webbplatsen finns bara på svenska. Adresserna är omskrivningar i

@@ -25,7 +25,6 @@ import hashlib
 import html
 import http.server
 import io
-import shutil
 import subprocess
 import sys
 import threading
@@ -51,12 +50,13 @@ PAGE = {
     "share_desc": "En video på 2,5 minuter: en handritning på en reMarkable blir en digital ritning, markeras i "
                   "omgångar, delas upp i varianter och detaljer och exporteras. Gratis och öppen källkod.",
     "app": "Bild till bläck", "watch": "Se videon",
-    "videos": "Videor", "tall": "Stående, 4:5, för mobil och flöden", "wide": "Liggande, 16:9, för skärm och möten",
+    "videos": "Videon", "youtube": "Se på YouTube",
     "close": "Stäng",
 }  # fmt: skip
-# The videos on the site are the ones with the voice, under the names already linked.
-VIDEO = "rmink-sketch-sv-{tag}-tommy.mp4"
-POSTER_AT = 6  # seconds into the 4:5 video
+# The video is on YouTube; the poster and the share image come from the same film in promo/out.
+YOUTUBE = "RcArGzMimpA"
+VIDEO = "rmink-sketch-sv-16x9-tommy.mp4"
+POSTER_AT = 6  # seconds into the video
 
 HEAD = """<!doctype html>
 <html lang="sv">
@@ -95,11 +95,11 @@ img { max-width: 100%; }
 .videos { display: grid; gap: 10px; }
 .videos .links { display: flex; flex-wrap: wrap; gap: 8px 22px; }
 .videos a { color: var(--accent); }
-#demo { border: 0; padding: 12px; background: #0E1A2B; color: #E8EEF6; border-radius: 16px; width: min(94vw, calc((92vh - 52px) * .8)); }
+#demo { border: 0; padding: 12px; background: #0E1A2B; color: #E8EEF6; border-radius: 16px; width: min(94vw, 1280px, calc((92vh - 52px) * 16 / 9)); }
 #demo::backdrop { background: rgb(8 16 28 / .86); }
 #demo .vbar2 { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; }
 #demo .close { background: #FFD633; color: #0F2240; border: 0; border-radius: 999px; width: 40px; height: 40px; font-size: 22px; cursor: pointer; }
-#demo video { display: block; width: 100%; aspect-ratio: 4 / 5; background: #0B1F3A; border-radius: 12px; }
+#demo iframe { display: block; border: 0; width: 100%; aspect-ratio: 16 / 9; background: #0B1F3A; border-radius: 12px; }
 </style>
 """
 
@@ -119,8 +119,7 @@ VIDEOS = """
   <section class="videos" id="videor">
     <h3>{videos}</h3>
     <div class="links">
-      <a href="/promo/sketch/rmink-sketch-sv-4x5.mp4">{tall}</a>
-      <a href="/promo/sketch/rmink-sketch-sv-16x9.mp4">{wide}</a>
+      <a href="https://youtu.be/{id}">{youtube}</a>
     </div>
   </section>
 """
@@ -131,24 +130,25 @@ DIALOG = """
     <span></span>
     <button type="button" class="close" aria-label="{close}" autofocus>×</button>
   </div>
-  <video controls playsinline preload="none" poster="/promo/sketch/poster-sv.jpg"></video>
+  <iframe title="{watch}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
+    referrerpolicy="strict-origin-when-cross-origin"></iframe>
 </dialog>
 <script>
 (() => {{
-  // The 4:5 video in a dialog, as on the home page. ?demo opens it on load, so
-  // a link can go straight to the video.
-  const dlg = document.getElementById("demo"), video = dlg.querySelector("video");
+  // The video plays from YouTube in a dialog, as on the home page: nothing is fetched
+  // from there before someone asks for it. ?demo opens it on load, so a link can go
+  // straight to the video.
+  const dlg = document.getElementById("demo"), frame = dlg.querySelector("iframe");
   const params = new URLSearchParams(location.search);
   const open = () => {{
     if (!dlg.open) dlg.showModal();
-    if (!video.getAttribute("src")) video.src = "/promo/sketch/rmink-sketch-sv-4x5.mp4";
-    video.play().catch(() => {{ video.muted = true; video.play().catch(() => {{}}); }});
+    frame.src = "https://www.youtube-nocookie.com/embed/{id}?autoplay=1&playsinline=1&rel=0&hl=sv";
   }};
   document.getElementById("watch").addEventListener("click", open);
   dlg.querySelector(".close").addEventListener("click", () => dlg.close());
   dlg.addEventListener("click", e => {{ if (e.target === dlg) dlg.close(); }});
   dlg.addEventListener("close", () => {{
-    video.pause();
+    frame.removeAttribute("src");
     if (params.has("demo")) history.replaceState(null, "", location.pathname + location.hash);
   }});
   if (params.has("demo")) open();
@@ -222,9 +222,9 @@ def page() -> Path:
     footer = "  <footer>"
     assert footer in body
     body = body.replace(
-        footer, VIDEOS.format(videos=e["videos"], tall=e["tall"], wide=e["wide"]) + "\n" + footer, 1
+        footer, VIDEOS.format(videos=e["videos"], youtube=e["youtube"], id=YOUTUBE) + "\n" + footer, 1
     )
-    out += body + DIALOG.format(watch=e["watch"], close=e["close"]) + "</body>\n</html>\n"
+    out += body + DIALOG.format(watch=e["watch"], close=e["close"], id=YOUTUBE) + "</body>\n</html>\n"
     path = PUBLIC / c["file"]
     path.write_text(out)
     return path
@@ -241,10 +241,8 @@ def share_page() -> Path:
 
 def media() -> None:
     MEDIA.mkdir(parents=True, exist_ok=True)
-    for tag in ("4x5", "16x9"):
-        shutil.copy(OUT / VIDEO.format(tag=tag), MEDIA / f"rmink-sketch-sv-{tag}.mp4")
-    # The picture shown before the video plays: a frame of it.
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(POSTER_AT), "-i", str(OUT / VIDEO.format(tag="4x5")),
+    # The picture in the share image: a frame of the video.
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(POSTER_AT), "-i", str(OUT / VIDEO),
                     "-frames:v", "1", "-q:v", "3", str(MEDIA / "poster-sv.jpg")], check=True)  # fmt: skip
 
 
@@ -262,9 +260,9 @@ def serve_public() -> int:
 # The poster is a frame of the video; showing it avoids seeking, which the
 # local test server cannot serve (no byte ranges).
 PLAY = """
-  const v = document.querySelector('#demo video');
-  v.pause(); v.removeAttribute('controls'); v.removeAttribute('src'); v.load();
-  const img = new Image(); img.src = v.poster; await img.decode();
+  const v = document.querySelector('#demo iframe');
+  const img = new Image(); img.src = '/promo/sketch/poster-sv.jpg'; await img.decode();
+  v.removeAttribute('src'); v.style.background = `url(${img.src}) center / cover`;
   document.activeElement.blur();
   const play = document.createElement('div');
   play.innerHTML = `<svg viewBox="0 0 100 100" width="104" height="104"><circle cx="50" cy="50" r="48" fill="rgba(29,29,27,.82)"/><path d="M40 30 L72 50 L40 70 Z" fill="#fff"/></svg>`;

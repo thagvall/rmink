@@ -654,28 +654,30 @@ FILMS = [
      "Google Kalenders möten bredvid dina egna.", 86, (9, 16), YOUTUBE + "qWzNttVxPfk",
      "rmink-kalender-sv-9x16-tommy.mp4", 26.4),
     ("skolan", "Skolan", "Arbetsböcker i matte, svenska och engelska: enval, flerval, skrivna svar och "
-     "kartfrågor, rättade direkt på plattan.", 71, (4, 5), "skola/rmink-skola-real-sv-4x5.mp4", None, 16),
+     "kartfrågor, rättade direkt på plattan.", 71, (16, 9), YOUTUBE + "s0B-_GLMe44",
+     "rmink-skola-sv-4x5-tommy.mp4", 16),
     ("arbetsboken", "En riktig arbetsbok", "Plus och minus på en riktig platta: elevens egen handstil, den "
-     "rättade revisionen, facit och resultatsidan.", 52, (4, 5), "skola/rmink-arbetsbok-sv-4x5.mp4",
+     "rättade revisionen, facit och resultatsidan.", 52, (16, 9), YOUTUBE + "RvfeLry1KdU",
      "rmink-skola-real-sv-4x5-tommy.mp4", 21),
     ("bygg", "Bygg: garaget", "Ett garage från handritning till revision 8: digital ritning, frågor på "
-     "SVAR-rader och ett nytt varv för varje svar.", 60, (4, 5), "bygg/rmink-bygg-real-sv-4x5.mp4", None, 12),
+     "SVAR-rader och ett nytt varv för varje svar.", 60, (16, 9), YOUTUBE + "LpbBshc2Z40",
+     "rmink-bygg-real-sv-4x5-tommy.mp4", 12),
     ("garaget", "Garaget och alternativen", "Hur tjock ska plattan vara? rmink visar alternativen A–D med för- "
      "och nackdelar, och svaret skrivs med pennan.", 60, (16, 9), YOUTUBE + "U4q0dRhPl6k",
      "rmink-garage-sv-4x5-tommy.mp4", 30),
     ("bastun", "Bastun", "Stefan ritar en bastu i stugan, svarar på frågorna och tar ritningen till snickaren, "
      "som ringar in dörren.", 60, (16, 9), YOUTUBE + "hxg7mM9RXOw", "rmink-bastu-sv-4x5-tommy.mp4", 30),
     ("ritning", "Från handritning till digital ritning", "Hela tanken i ett svep: rita, få en digital ritning, "
-     "markera och få nästa revision. Med varianter, detaljer och export.", 161, (4, 5),
-     "sketch/rmink-sketch-sv-4x5.mp4", None, 12),
+     "markera och få nästa revision. Med varianter, detaljer och export.", 161, (16, 9),
+     YOUTUBE + "RcArGzMimpA", "rmink-sketch-sv-4x5-tommy.mp4", 12),
     ("bastun-ops", "Bastun till Open PDF Studio", "Samma bastu som PDF i skala på A3, öppnad i Open PDF Studio "
-     "med lager att släcka och mått att ta.", 60, (9, 16), "bastu-ops/rmink-bastu-ops-sv-9x16.mp4",
+     "med lager att släcka och mått att ta.", 60, (16, 9), YOUTUBE + "Obf-tI7Kk6k",
      "rmink-bastu-ops-sv-9x16-tommy.mp4", 30),
     ("ops", "Ritningen på bygget", "Ett A3-ark läggs på plattan, pennan skriver på det, och bläcket kommer "
-     "tillbaka in i PDF:en som ett eget lager.", 60, (9, 16), "ops/rmink-ops-sv-9x16.mp4",
+     "tillbaka in i PDF:en som ett eget lager.", 60, (16, 9), YOUTUBE + "x0Z5Rr8jJjo",
      "rmink-ops-sv-9x16-tommy.mp4", 30),
-    ("rmink", "rmink i korthet", "Ett foto av en lapp blir riktiga pennstreck som går att sudda, flytta och "
-     "färga om. Porträtt, logotyper och skuggning.", 84, (9, 16), "rmink-promo-sv-9x16.mp4",
+    ("rmink", "rmink i korthet", "Ett foto av en lapp blir riktiga pennstreck som går att sudda och flytta. "
+     "Porträtt, logotyper och skuggning.", 84, (16, 9), YOUTUBE + "hIBOr5-KYi0",
      "rmink-promo-sv-9x16-tommy.mp4", 33.5),
 ]  # fmt: skip
 
@@ -693,7 +695,7 @@ def filmer() -> str:
     alone = lambda file: (f'<a href="{file}">Se på YouTube</a>' if file.startswith(YOUTUBE)  # noqa: E731
                           else f'<a href="/promo/{file}">Bara videon</a>')
     title = "rmink: filmer"
-    desc = "Korta filmer om rmink på reMarkable: läxan, kalendern, skolan, bygg och ritningar. Gjorda för mobilen."
+    desc = "Korta filmer om rmink på reMarkable: läxan, kalendern, skolan, bygg och ritningar."
     cards = "\n".join(
         f"""    <article class="film" id="{key}">
       <button type="button" class="poster" {film_data(key)}
@@ -717,8 +719,8 @@ def filmer() -> str:
   <div class="head">
     <span class="eyebrow">{t["films"]}</span>
     <h1 class="plain">Se rmink i arbete</h1>
-    <p class="lede">Korta filmer med berättarröst, gjorda för mobilen. Tryck på en bild för att spela, eller
-    skicka länken under den.</p>
+    <p class="lede">Korta filmer med berättarröst. Tryck på en bild för att spela, eller skicka länken
+    under den.</p>
   </div>
   <div class="films">
 {cards}

@@ -45,12 +45,14 @@ sidan med `python promo/make_share.py` (se `promo/README.md`).
 hållet (handritning till digital ritning), bredvid appen. Appens startsida
 påverkas inte.
 - `/ritning` (och de äldre adresserna `/sketch`, `/sketch/sv` och `/skiss`) visar den
-  interaktiva demon, där "Se filmen" öppnar 4:5-filmen i en dialogruta.
+  interaktiva demon, där "Se videon" spelar filmen från YouTube i en dialogruta.
 - `/ritning?demo` öppnar sidan med filmen igång.
 - `/ritning/video` (och de äldre `/sketch/video` och `/sketch/video/sv`) är delningslänkar med
   taggar för länkförhandsvisning på LinkedIn och andra sajter. De skickar
   besökaren vidare till sidan med filmen öppen.
-- Filmerna ligger på `/promo/sketch/rmink-sketch-sv-{4x5,16x9}.mp4`.
+- Sajtens filmer ligger på YouTube, på kanalen Hegwaldr. De gamla filadresserna leds dit
+  (`redirects` i `vercel.json`). Bara `/promo/rmink-promo-sv.mp4` ligger kvar som fil, för
+  webbappen och installerade versioner spelar den direkt.
 
 Sajten finns bara på svenska. De engelska sidorna och filerna är borttagna, och
 deras gamla adresser leds om till de svenska (`redirects` i `vercel.json`).

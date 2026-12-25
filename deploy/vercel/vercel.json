@@ -24,8 +24,8 @@
     { "source": "/sketch-video.html", "destination": "/sketch/video", "permanent": true },
     { "source": "/promo/rmink-promo-en.mp4", "destination": "/promo/rmink-promo-sv.mp4", "permanent": true },
     { "source": "/promo/poster-en.jpg", "destination": "/promo/poster-sv.jpg", "permanent": true },
-    { "source": "/promo/sketch/rmink-sketch-en-4x5.mp4", "destination": "/promo/sketch/rmink-sketch-sv-4x5.mp4", "permanent": true },
-    { "source": "/promo/sketch/rmink-sketch-en-16x9.mp4", "destination": "/promo/sketch/rmink-sketch-sv-16x9.mp4", "permanent": true },
+    { "source": "/promo/sketch/rmink-sketch-en-4x5.mp4", "destination": "https://youtu.be/RcArGzMimpA", "permanent": false },
+    { "source": "/promo/sketch/rmink-sketch-en-16x9.mp4", "destination": "https://youtu.be/RcArGzMimpA", "permanent": false },
     { "source": "/promo/sketch/poster-en.jpg", "destination": "/promo/sketch/poster-sv.jpg", "permanent": true },
     { "source": "/promo/og-en-7446af05.jpg", "destination": "/promo/og-sv-c6ef40f1.jpg", "permanent": false },
     { "source": "/promo/og-sv-92100a5e.jpg", "destination": "/promo/og-sv-c6ef40f1.jpg", "permanent": false },
@@ -35,7 +35,15 @@
     { "source": "/promo/laxa/rmink-laxa-sv-9x16.mp4", "destination": "https://youtu.be/9c_wc9CO204", "permanent": false },
     { "source": "/promo/garage/rmink-garage-sv-4x5.mp4", "destination": "https://youtu.be/U4q0dRhPl6k", "permanent": false },
     { "source": "/promo/bastu/rmink-bastu-sv-4x5.mp4", "destination": "https://youtu.be/hxg7mM9RXOw", "permanent": false },
-    { "source": "/promo/kalender/rmink-kalender-sv-9x16.mp4", "destination": "https://youtu.be/qWzNttVxPfk", "permanent": false }
+    { "source": "/promo/kalender/rmink-kalender-sv-9x16.mp4", "destination": "https://youtu.be/qWzNttVxPfk", "permanent": false },
+    { "source": "/promo/skola/rmink-skola-real-sv-4x5.mp4", "destination": "https://youtu.be/s0B-_GLMe44", "permanent": false },
+    { "source": "/promo/skola/rmink-arbetsbok-sv-4x5.mp4", "destination": "https://youtu.be/RvfeLry1KdU", "permanent": false },
+    { "source": "/promo/bygg/rmink-bygg-real-sv-4x5.mp4", "destination": "https://youtu.be/LpbBshc2Z40", "permanent": false },
+    { "source": "/promo/sketch/rmink-sketch-sv-4x5.mp4", "destination": "https://youtu.be/RcArGzMimpA", "permanent": false },
+    { "source": "/promo/sketch/rmink-sketch-sv-16x9.mp4", "destination": "https://youtu.be/RcArGzMimpA", "permanent": false },
+    { "source": "/promo/bastu-ops/rmink-bastu-ops-sv-9x16.mp4", "destination": "https://youtu.be/Obf-tI7Kk6k", "permanent": false },
+    { "source": "/promo/ops/rmink-ops-sv-9x16.mp4", "destination": "https://youtu.be/x0Z5Rr8jJjo", "permanent": false },
+    { "source": "/promo/rmink-promo-sv-9x16.mp4", "destination": "https://youtu.be/hIBOr5-KYi0", "permanent": false }
   ],
   "functions": {
     "app.py": {
