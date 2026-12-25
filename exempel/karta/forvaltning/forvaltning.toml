@@ -1,0 +1,20 @@
+# Property management: what is wrong where, and what is to be done about it.
+namn = "Förvaltning"
+grader = ["När det passar", "Den här veckan", "I dag"]
+egna = ["A1", "A2"]
+
+[symboler.kryss]
+namn = "Fel"
+text = "här är något trasigt"
+[symboler.ruta]
+namn = "Åtgärd"
+text = "här ska något göras"
+[symboler.pil]
+namn = "Flytta"
+text = "härifrån och dit"
+
+[koder]  # printed in the legend, two on a row
+B1 = "Belysning"
+L1 = "Lekplats"
+S1 = "Snö och halka"
+K1 = "Klotter"

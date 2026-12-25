@@ -217,3 +217,14 @@ def test_usb_is_built_in_and_opens_without_touching_the_tablet(tmp_path, monkeyp
     assert repr(transport.open("usb")) == "usb:10.11.99.1"
     transport.use("usb")  # saving the choice needs no tablet
     assert isinstance(transport.default(), UsbTransport)
+
+
+def test_when_a_notebook_changed_is_known_without_fetching_it(tablet, tmp_path):
+    folder = tablet.add("Karta")
+    doc = tablet.add("Sverige", folder, b"x")
+    t = transport.open(f"usb:{tablet.host}")
+    before = t.stamp("/Karta/Sverige")
+    assert before and t.stamp("/Karta/Sverige") == before
+    tablet.items[doc]["modified"] = "2026-12-19T10:00:00Z"
+    assert t.stamp("/Karta/Sverige") != before
+    assert t.stamp("/Karta/Finns inte") is None and t.stamp("/Borta/Sverige") is None

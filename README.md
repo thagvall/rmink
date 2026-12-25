@@ -189,6 +189,18 @@ rmink --via usb planner read -o las/ --texts texter.json --send  # nästa revisi
 
 Bokningar på samma tid står sida vid sida som ramar på dagen: hel ram när den är bekräftad, streckad när den är preliminär, blek när den är avböjd. Provat på en rm2 över kabeln, utom de ramarna, ett streck genom en bokning och veckans streck. Synk med andra kalendrar är inte byggd. Se [docs/planner.md](docs/planner.md).
 
+## En karta att fråga (rmink karta)
+
+En karta att rita på: dra ett streck mellan två punkter och få fågelvägen och två vägar längs gatorna tillbaka på plattan. Frågan, med ditt eget bläck, och svaret blir ett eget dokument, och kartan är en master som aldrig ändras. Ringa in den väg du väljer. En ritad väg får sin längd, och kryss, rutor och pilar blir poster med plats. Avstånden räknas på datorn från en kartfil med OpenStreetMap-data.
+
+```bash
+rmink --via usb karta ny Kungsholmen --kartdata kungsholmen.pmtiles --send
+rmink --via usb karta sverige --send     # hela landet; en ring hämtar en detaljkarta
+rmink --via usb karta svara --vakta      # rita, så kommer svaren
+```
+
+Inte släppt än: kör från en klon. Se [docs/karta.md](docs/karta.md).
+
 ## En arkitekturmodell som pärm (rmink sigurd)
 
 En modell ur [Sigurd](https://app.eaops.se/), sparad som JSON, blir en länkad pärm: Start, vyerna som bilder, typerna och relationstyperna, en sida per nod, A–Ö, taggar och status. En nod i en vy leder till nodens sida; där står vad den hänger ihop med och en rad per relation som leder till noden i andra änden. En vy som är större än sidan får en översikt och en sida per del. Gråtoner och mönster står för Sigurds färger.

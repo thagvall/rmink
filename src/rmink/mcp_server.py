@@ -1074,6 +1074,92 @@ def _planner_notebook(notebook: str, via: str | None) -> bytes:
 
 
 @server.tool()
+def read_karta(name: str | None = None, via: str | None = None) -> list:
+    """Läs allt som är ritat på en karta (`rmink karta ny`).
+
+    Returnerar JSON med `sidor` (sidans nyckel, namn och symbolerna: f1, f2 är
+    frågor om avstånd, s1, s2 är kryss, rutor och pilar) och `val` (det förslag som
+    ringats in i det senaste ärendet), sedan en bild per sida i samma ordning, där varje
+    symbol har sitt namn i rött. Läs handstilen i bilderna: vad koderna i legenden
+    betyder, och vad som står vid varje symbol och vid strecks ändar. Ge det till
+    `answer_karta`; utelämna det du inte kan läsa säkert.
+
+    Args:
+        name: Kartans namn; utan det används den som gjordes sist.
+        via: usb, cloud eller folder:PATH; annars den väg som används.
+    """
+    from rmink.drawing.workflow import safe_name
+    from rmink.karta import workflow as karta
+    from rmink.karta.read import picture
+
+    state, way = karta.State.load(name), karta.way(via)
+    choice = karta.take_choice(state, way)
+    reading = karta.fetch(way, safe_name(state.name), get_device(state.device))
+    todo = karta.marks_on(reading)
+    pages = [
+        {"sida": p.key, "namn": p.title, "symboler": karta.describe(p, ids).splitlines()}
+        for p, ids in todo
+    ]
+    summary = {"karta": state.name, "sidor": pages, "val": choice, "koder": reading.theme.koder}
+    if reading.theme.privat:  # where someone lives is not for a conversation
+        summary["obs"] = ("Kartans tema är privat: inga bilder lämnas ut. Kör answer_karta "
+                          "utan texter; svaret läggs på plattan.")  # fmt: skip
+        return [json.dumps(summary, ensure_ascii=False)]
+    images = [Image(data=picture(reading, p, ids), format="png") for p, ids in todo]
+    return [json.dumps(summary, ensure_ascii=False), *images]
+
+
+@server.tool()
+def answer_karta(
+    texts: dict[str, dict] | None = None, name: str | None = None, via: str | None = None
+) -> dict:
+    """Räkna ut svaren på det som ritats på en karta och lägg dem på plattan.
+
+    Ett rakt streck ger fågelvägen och två vägar längs gatorna, en ritad väg sin längd, och
+    kryss, rutor och pilar sin plats. Det ritade och svaret
+    blir ett eget ärende; kartan rörs aldrig, och allt som står på den räknas varje gång.
+
+    Args:
+        texts: Handstilen per sidas nyckel från `read_karta`: {"del/6/d": {"koder":
+            {"A1": "Hem"}, "fråga": "Hur långt är det?", "märken": {"f1": {"från": "A2",
+            "till": "A1"}, "s1": {"text": "A1 !!"}}}}. En liten ring som är en bokstav
+            i en text: {"bokstav": "ja"}.
+        name: Kartans namn; utan det används den som gjordes sist.
+        via: usb, cloud eller folder:PATH; annars den väg som används.
+    """
+    from rmink.karta import workflow as karta
+
+    r = karta.look(karta.State.load(name), karta.way(via), texts=texts or {})
+    # what is in someone's own sheets is for the tablet, and does not leave the computer here
+    records = [
+        m | {"närmast": [f for f in m.get("närmast", ()) if not f.get("egen")]} for m in r.records
+    ]
+    if r.private:  # the places stay on the tablet
+        records = [{"nr": m["nr"], "typ": m["typ"]} for m in r.records]
+    return {
+        "sent_as": r.sent,
+        "svar": [
+            {
+                "från": a["namn"][0],
+                "till": a["namn"][1],
+                "fågelvägen_m": round(a["rakt"]) if a["typ"] == "linje" else None,
+                "vägar": [{"m": round(w["meter"]), "gator": w["gator"]} for w in a["vägar"]],
+            }
+            for a in r.answers
+        ],
+        "utmärkt": records,
+        "rutt": r.route
+        and {
+            "ordning": [r.route["sträckor"][0]["från"], *(s["till"] for s in r.route["sträckor"])],
+            "meter": round(r.route["meter"]),
+        },
+        "val": r.choice,
+        "oklart": r.unclear,
+        "obs": r.notes,
+    }
+
+
+@server.tool()
 def create_planner(
     output_path: str,
     first: str,

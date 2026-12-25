@@ -1,0 +1,16 @@
+# Where a home lies: what is near it, on foot.
+namn = "Läget"
+grader = ["Bra att veta", "Viktigt", "Avgörande"]
+egna = ["A1", "A2", "B1", "B2"]
+# what a cross gets the way and the distance to
+lager = ["skola", "forskola", "station", "mat", "apotek", "bibliotek"]
+
+[symboler.kryss]
+namn = "Objekt"
+text = "här ligger bostaden"
+[symboler.ruta]
+namn = "Jämför"
+text = "en annan att jämföra med"
+[symboler.pil]
+namn = "Flytta"
+text = "härifrån och dit"

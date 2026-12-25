@@ -1140,6 +1140,255 @@ def konst_bok(
     _konst(made, output, modeller, modell, device, send, via, pdf, poser, person, personer)
 
 
+karta_app = typer.Typer(
+    help="Karta: rita på den med pennan, fråga hur långt det är och få svaret som en ny karta.",
+    no_args_is_help=True,
+)
+app.add_typer(karta_app, name="karta")
+
+KartaNamn = Annotated[
+    str | None, typer.Argument(help="Kartans namn; utan det används den som gjordes sist")
+]
+
+
+@karta_app.command("ny")
+def karta_ny(
+    name: Annotated[str, typer.Argument(help="Kartans namn på plattan")],
+    kartdata: Annotated[
+        Path, typer.Option("--kartdata", help="Kartfil med OpenStreetMap-data, .pmtiles")
+    ],
+    mitt: Annotated[
+        str | None, typer.Option("--mitt", help="Kartans mitt som LAT,LON; annars kartfilens mitt")
+    ] = None,
+    radie: Annotated[
+        float | None, typer.Option("--radie", help="Km från mitten till kanten; annars hela filen")
+    ] = None,
+    tema: Annotated[
+        str | None,
+        typer.Option("--tema", help="Symbolernas betydelse: allman, trygghet eller en .toml-fil"),
+    ] = None,
+    output: Annotated[Path | None, typer.Option("--output", "-o", help="Utfil, .rmdoc")] = None,
+    device: Device = "rm2",
+    send: Annotated[
+        bool, typer.Option("--send", help="Lägg den i rmink/Karta/ på plattan")
+    ] = False,
+    via: Via = None,
+) -> None:
+    """En karta att rita på: hela området, nio delar och fyra närbilder av varje."""
+    from rmink.drawing.workflow import safe_name
+    from rmink.karta import workflow as karta
+
+    try:
+        centre = None
+        if mitt:
+            try:
+                lat, lon = (float(v) for v in mitt.split(","))
+            except ValueError as e:
+                raise karta.KartaError("Ange mitten som LAT,LON, till exempel 59.33,18.02.") from e
+            centre = lon, lat
+        way = karta.way(via) if send else None
+        title = safe_name(name)
+        path = karta.new(
+            name, kartdata, output or Path(f"{title}.rmdoc"), device, centre, radie, tema,
+            lambda said: typer.echo(said, err=True),
+        )  # fmt: skip
+        typer.echo(str(path))
+        if way:
+            typer.echo(f"Skickad: {karta.send(path, title, way)}")
+    except (karta.KartaError, ValueError, _transport_error()) as e:
+        typer.secho(f"fel: {e}", fg="red", err=True)
+        raise typer.Exit(1) from e
+
+
+@karta_app.command("sverige")
+def karta_sverige(
+    name: Annotated[str, typer.Argument(help="Kartans namn på plattan")] = "Sverige",
+    tema: Annotated[
+        str | None, typer.Option("--tema", help="Temat för de detaljkartor som hämtas")
+    ] = None,
+    kartdata: Annotated[
+        Path | None, typer.Option("--kartdata", help="Egen kartfil; annars hämtas den", exists=True)
+    ] = None,
+    output: Annotated[Path | None, typer.Option("--output", "-o", help="Utfil, .rmdoc")] = None,
+    device: Device = "rm2",
+    send: Annotated[bool, typer.Option("--send", help="Lägg den i rmink/Karta på plattan")] = False,
+    via: Via = None,
+) -> None:
+    """Sverige att bläddra ned i, till sidor som är cirka 60 km breda.
+
+    En ring på kartan hämtar en detaljkarta över platsen när `rmink karta svara` körs.
+    Kartdatan kommer från Protomaps dagliga världskarta, av OpenStreetMap, och hämtas en
+    gång.
+    """
+    from rmink.drawing.workflow import safe_name
+    from rmink.karta import workflow as karta
+
+    try:
+        way = karta.way(via) if send else None
+        title = safe_name(name)
+        path = karta.new_sverige(
+            output or Path(f"{title}.rmdoc"), name, device, tema, kartdata, typer.echo
+        )
+        typer.echo(f"{path} ({path.stat().st_size / 1e6:.0f} MB)")
+        if way:
+            typer.echo(f"Skickad: {karta.send(path, title, way)}")
+    except (karta.KartaError, ValueError, _transport_error()) as e:
+        typer.secho(f"fel: {e}", fg="red", err=True)
+        raise typer.Exit(1) from e
+
+
+def _print_karta(r) -> None:
+    from rmink.karta.build import minutes, say
+    from rmink.karta.places import layer
+
+    if c := r.choice:
+        typer.secho(f"Vald: väg {c['väg']}, {say(c['meter'])} via {', '.join(c['gator'])}",
+                    fg="green")  # fmt: skip
+    for a in r.answers:
+        ends = " till ".join(a["namn"])
+        typer.echo(f"{ends} ({a['where']})")
+        if a["typ"] == "linje":
+            typer.echo(f"  fågelvägen: {say(a['rakt'])}")
+        for n, w in enumerate(a["vägar"], 1):
+            streets = f", {', '.join(w['gator'])}" if w["gator"] else ""
+            typer.echo(f"  väg {n}: {say(w['meter'])}, {minutes(w['meter'])}{streets}")
+    for m in r.maps:
+        typer.secho(f'Ny karta: "{m.name}". Rita på den, så får du svar där.', fg="green")
+    for m in r.records:
+        said = " ".join(v for v in (m["typ"], m["text"], m["betyder"], m["grad"]) if v)
+        typer.echo(f"{m['nr']}. {said}: nära {m['nära']}")
+        for f in m.get("närmast", ()):
+            what = f"{f['platser']} platser" if f["platser"] else f["namn"]
+            told = ", ".join(v for v in (say(f["meter"]), what, f["nära"]) if v)
+            typer.echo(f"   {layer(f['lager']).name.lower()}: {told}")
+    if r.route:
+        legs = r.route["sträckor"]
+        order = " - ".join(str(n) for n in [legs[0]["från"], *(leg["till"] for leg in legs)])
+        typer.echo(f"Rutt: {order}, {say(r.route['meter'])}, {minutes(r.route['meter'])}")
+    for note in [*r.unclear, *r.notes]:
+        typer.secho(f"  obs: {note}", fg="yellow")
+    if r.sent:
+        typer.echo(f"Ärendet ligger på plattan: {r.sent}. Nu kan du sudda på kartan.")
+
+
+@karta_app.command("svara")
+def karta_svara(
+    name: KartaNamn = None,
+    vakta: Annotated[
+        bool,
+        typer.Option("--vakta", help="Fortsätt titta, och svara på allt; utan namn på alla kartor"),
+    ] = False,
+    kartdata: Annotated[
+        Path | None, typer.Option("--kartdata", help="Kartfilen, om den har flyttats", exists=True)
+    ] = None,
+    texts: Annotated[
+        Path | None,
+        typer.Option(exists=True, help="JSON med redan läst handstil: {sida: {koder, märken}}"),
+    ] = None,
+    utan_claude: Annotated[
+        bool, typer.Option("--utan-claude", help="Läs inte handstilen; inget lämnar datorn")
+    ] = False,
+    via: Via = None,
+) -> None:
+    """Läs allt som är ritat på kartan, och lägg det med svaret som ett eget ärende på plattan.
+
+    Kartan är en master och ändras aldrig. Det du har ritat ligger kvar tills du suddar, och
+    räknas med varje gång.
+
+    Ett rakt streck ger fågelvägen och två vägar, en ritad väg sin längd, och kryss,
+    rutor och pilar sin plats. En ring runt ett förslag på svaret är ett val. Plattan
+    får flera försök när den inte svarar.
+
+    Formerna läses här. Handstilen läses av Claude när ANTHROPIC_API_KEY är satt: då
+    skickas en bild av sidan dit. Utan nyckel heter punkterna A och B.
+    """
+    from rmink.karta import workflow as karta
+
+    try:
+        state = karta.State.load(name)
+        if kartdata:
+            state.tiles = str(kartdata.resolve())
+            state.save()
+        way = karta.way(via)
+        kw = {"use_claude": not utan_claude, "tell": typer.echo}
+        if not vakta:
+            given = json.loads(texts.read_text("utf-8")) if texts else None
+            r = karta.look(state, way, texts=given, **kw)
+            _print_karta(r)
+            if r.empty and not r.notes:
+                typer.echo("Inget är ritat på kartan.")
+            return
+        states, gone = ([state], []) if name else karta.present(way)
+        if gone:
+            typer.echo(f"Borttagna på plattan, vaktas inte längre: {', '.join(gone)}.")
+        karta.start_lists(states, typer.echo)
+        which = ", ".join(s.name for s in states)
+        typer.echo(f"Vaktar {which}. Rita på kartan; avsluta med ctrl-C.")
+        for r in karta.watch(states, way, **kw):
+            if isinstance(r, str):
+                typer.echo(r)
+                continue
+            if len(states) > 1:
+                typer.secho(r.name, bold=True)
+            _print_karta(r)
+    except KeyboardInterrupt:
+        typer.echo("\nSlutar vakta.")
+    except (karta.KartaError, ValueError, _transport_error()) as e:
+        typer.secho(f"fel: {e}", fg="red", err=True)
+        raise typer.Exit(1) from e
+
+
+@karta_app.command("platser")
+def karta_platser(
+    mall: Annotated[
+        bool, typer.Option("--mall", help="Lägg en Excel-mall i mappen, om den inte finns")
+    ] = False,
+) -> None:
+    """Egna platser ur Excel: visa var arken ska ligga, vad som lästes och vad som är fel.
+
+    Alla .xlsx och .csv i mappen läses varje gång en karta görs eller får ett svar.
+    Innehållet stannar på datorn. RMINK_EGNA_PLATSER pekar ut en annan mapp.
+    """
+    from importlib.resources import files
+
+    from rmink.karta import own
+
+    where = own.folder()
+    if mall:
+        where.mkdir(parents=True, exist_ok=True)
+        path = where / own.TEMPLATE
+        if path.exists():
+            typer.echo(f"{path} finns redan och ändrades inte.")
+        else:
+            data = files("rmink.karta").joinpath("data", "egna-platser.xlsx").read_bytes()
+            path.write_bytes(data)
+            typer.echo(f"Mallen ligger i {path}")
+    sheets = own.load()
+    typer.echo(f"Mapp: {where}")
+    typer.echo(f"Filer: {', '.join(sheets.files) or 'inga'}")
+    for said in own.describe(sheets):
+        typer.echo(f"  {said}")
+    for line in sheets.lines:
+        km = f"{line.metres / 1000:.1f}".replace(".", ",")
+        typer.echo(f"  Sträcka: {line.name}, {km} km")
+    for said in sheets.wrong:
+        typer.secho(f"  obs: {said}", fg="yellow")
+
+
+@karta_app.command("lista")
+def karta_lista(name: KartaNamn = None) -> None:
+    """Kartorna som vaktas, och hur många ärenden var och en har haft."""
+    from rmink.karta import workflow as karta
+
+    try:
+        states = [karta.State.load(name)] if name else karta.State.every()
+    except karta.KartaError as e:
+        typer.secho(f"fel: {e}", fg="red", err=True)
+        raise typer.Exit(1) from e
+    data = [{"karta": s.name, "ärenden": s.number, "tema": s.theme or "allman"} for s in states]
+    typer.echo(json.dumps(data, ensure_ascii=False, indent=2))
+
+
 sigurd_app = typer.Typer(
     help="Sigurd: en arkitekturmodell som länkad pärm, där noder, vyer och typer leder till "
     "varandra.",
