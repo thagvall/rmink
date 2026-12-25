@@ -843,7 +843,7 @@ def images() -> None:
     photo.save(dest / "note-photo-sv.jpg", quality=82, optimize=True)
     for src, name in {
         "bygg/r01-p02.png": "bygg-alt.png",
-        "bygg/r08-p01.png": "bygg-r08.png",
+        "bygg/r08-p01-s-u.png": "bygg-r08.png",  # with UTKAST (promo/youtube/ord.py)
         "real/r01-p01.png": "skola-cover.png",
         "real/r01-p02.png": "skola-answers.png",
         "real/r02-p02.png": "skola-marked.png",
