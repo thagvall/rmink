@@ -200,6 +200,17 @@ rmink --via usb sigurd ny modell.json --send   # till rmink/Sigurd/<modell>/ på
 
 Pärmen går över kabeln eller till en mapp, och till reMarkables moln bara med `--moln`. Den är till för att läsa: att markera med pennan och få ändringarna tillbaka till Sigurd är inte byggt. Inte provat på en platta. Se [docs/sigurd.md](docs/sigurd.md).
 
+## Teckna från många vinklar (rmink konst)
+
+En 3D-modell blir en bok att teckna i: huvudet, kroppen, ställningar, djur, växter och fåglar, ritade från många håll. Varje vy är pennstreck som går att sudda, flytta och rita om, med konturer, skuggor och hjälplinjer på egna lager.
+
+```bash
+rmink konst bok --pdf                                                 # huvudet, och en PDF att titta på
+rmink konst bok --bok rorelser --poser exempel/konst/faglar.toml      # femton fåglar
+```
+
+Modellerna ligger i källkoden och följer inte med i paketet på PyPI, så kör från en klon. Se [docs/konst.md](docs/konst.md).
+
 ## Utan reMarkable Cloud, och plugins
 
 Varven ovan (ritningar, arbetsböcker, ark) behöver någonstans att lämna en anteckningsbok
