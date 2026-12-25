@@ -199,7 +199,7 @@ rmink --via usb karta sverige --send     # hela landet; en ring hämtar en detal
 rmink --via usb karta svara --vakta      # rita, så kommer svaren
 ```
 
-Inte släppt än: kör från en klon. Se [docs/karta.md](docs/karta.md).
+Se [docs/karta.md](docs/karta.md).
 
 ## En arkitekturmodell som pärm (rmink sigurd)
 
@@ -221,7 +221,7 @@ rmink konst bok --pdf                          # huvudet, och en PDF att titta p
 rmink konst bok --bok rorelser --poser faglar  # femton fåglar
 ```
 
-Inte släppt än: kör från en klon. Se [docs/konst.md](docs/konst.md).
+Se [docs/konst.md](docs/konst.md).
 
 ## Utan reMarkable Cloud, och plugins
 

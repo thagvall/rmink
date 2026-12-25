@@ -1,7 +1,7 @@
 # Sigurd: en arkitekturmodell som länkad pärm
 
 Status: första delen är byggd (modulen `rmink.sigurd`, CLI `rmink sigurd ny` och MCP-verktyget
-`create_sigurd_binder`): modellen blir en pärm att läsa och bläddra i. Inte släppt än. Inget är
+`create_sigurd_binder`): modellen blir en pärm att läsa och bläddra i. Släppt i 2.32.0. Inget är
 provat på en platta. Att markera i pärmen med pennan och få ändringarna tillbaka till Sigurd är
 inte byggt; se "Inte byggt" längst ner.
 

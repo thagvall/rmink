@@ -146,7 +146,7 @@ def diagram() -> Diagram:
     d = Diagram(
         "rmink-karta",
         "rmink karta: rita på kartan, få svaret på plattan",
-        "En karta på reMarkable vet vilken mark varje sida visar. Ett streck blir ett avstånd, en ritad väg en längd och ett kryss en plats. Byggt, inte släppt.",
+        "En karta på reMarkable vet vilken mark varje sida visar. Ett streck blir ett avstånd, en ritad väg en längd och ett kryss en plats.",
         title_size=28,
     )
     W, G = 352, 30  # card width and gap: five across

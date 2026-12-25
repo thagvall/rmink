@@ -1,7 +1,7 @@
 # Konst: en 3D-modell ritad från många vinklar
 
 Status: byggd (modulen `rmink.konst`, CLI `rmink konst prov` och `rmink konst bok`) och finns i
-källkoden, men är inte släppt än. Böckerna har skickats till en reMarkable 2 och går att öppna där.
+paketet från 2.33.0. Böckerna har skickats till en reMarkable 2 och går att öppna där.
 Att rita i dem med pennan är inte provat.
 
 ![Tre sidor: huvudet i ett rutnät av vinklar, huvudet i stor storlek och en tulpan](images/konst/sidor.png)
@@ -19,12 +19,9 @@ bort från betraktaren, och det som ligger bakom något annat ritas inte.
 ## Kom igång
 
 Modellerna och ställningarna följer med i paketet. I källkoden ligger de i `exempel/konst/`.
-Tills nästa utgåva körs konst från en klon:
 
 ```bash
-git clone https://github.com/thagvall/rmink.git
-cd rmink
-pip install -e .
+pip install rmink
 rmink konst bok --pdf                     # Huvudet r01.rmdoc, och en PDF att titta på
 rmink konst bok --send --via cloud        # till rmink/Konst på plattan
 ```

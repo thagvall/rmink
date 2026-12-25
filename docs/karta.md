@@ -1,7 +1,7 @@
 # Karta: rita, fråga och få svaret på kartan
 
 Status: byggd (modulen `rmink.karta`, CLI `rmink karta` och MCP-verktygen `read_karta` och
-`answer_karta`). Inte släppt än. Provat på en rm2 över kabeln med `--vakta`: streck, egen väg,
+`answer_karta`), släppt i 2.33.0. Provat på en rm2 över kabeln med `--vakta`: streck, egen väg,
 koder i handstil, val med ring, kryss, ruta och grader. Ärenden är inte provade på plattan än. Sverigekartan och en hämtad
 detaljkarta är också provade. Pilar och utlagda platser är det inte, och inte heller rutten, de nya
 lagren (skola, förskola, station, bibliotek) eller exemplen i `exempel/karta/`.
