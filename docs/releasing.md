@@ -42,11 +42,17 @@ TestPyPI tar aldrig emot samma version två gånger, så höj suffixet `.devN` i
 ## Släppa en version
 
 1. Sätt `version` i `pyproject.toml` (t.ex. `2.0.0`) och uppdatera `CHANGELOG.md`.
-2. Checka in, tagga sedan och pusha:
+2. Checka in och pusha till `main`. Då testar GitHub på Linux. Testa Windows för hand; det görs
+   bara före en release:
    ```bash
-   git tag v2.0.0 && git push origin main v2.0.0
+   gh workflow run ci.yml --ref main
    ```
-3. Godkänn driftsättningen `pypi` i Actions-körningen.
+   macOS testas inte på GitHub: kör hela testsviten på en Mac.
+3. Tagga när båda är gröna:
+   ```bash
+   git tag v2.0.0 && git push origin v2.0.0
+   ```
+4. Godkänn driftsättningen `pypi` i Actions-körningen.
 
 Arbetsflödet kontrollerar att taggen stämmer med versionen, bygger paketet,
 kör röktestet, publicerar till PyPI och skapar en GitHub-utgåva med

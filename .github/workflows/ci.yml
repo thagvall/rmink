@@ -4,10 +4,12 @@ on:
     # Branches only: a release tag points at a commit CI already tested on main.
     branches: ["**"]
   pull_request:
+  # Windows, by hand before a release: gh workflow run ci.yml --ref main
+  workflow_dispatch:
 # A new push makes the run before it on the same branch pointless: cancel it, so it
 # does not hold a place in the queue.
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   test:
@@ -15,7 +17,8 @@ jobs:
       matrix:
         # No macOS: the suite runs on a Mac during development, and GitHub's few Mac
         # machines can keep a run waiting until it fails without having started.
-        os: [ubuntu-latest, windows-latest]
+        # Windows is slow, so it runs only when the workflow is started by hand.
+        os: ["${{ github.event_name == 'workflow_dispatch' && 'windows-latest' || 'ubuntu-latest' }}"]
         python: ["3.11", "3.13"]
     runs-on: ${{ matrix.os }}
     steps:
