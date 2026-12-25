@@ -26,3 +26,11 @@ jobs:
       - run: pip install -e ".[dev]"
       - run: ruff check src tests
       - run: pytest -q
+      - name: The wheel holds the models of rmink konst
+        if: matrix.os == 'ubuntu-latest' && matrix.python == '3.13'
+        run: |
+          pip wheel --no-deps -w /tmp/wheel .
+          python -m venv --system-site-packages /tmp/konst
+          /tmp/konst/bin/pip install --no-deps --force-reinstall /tmp/wheel/*.whl
+          ls -l /tmp/wheel
+          cd /tmp && /tmp/konst/bin/rmink konst prov -o /tmp/konst.rmdoc

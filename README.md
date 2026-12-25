@@ -205,11 +205,11 @@ Pärmen går över kabeln eller till en mapp, och till reMarkables moln bara med
 En 3D-modell blir en bok att teckna i: huvudet, kroppen, ställningar, djur, växter och fåglar, ritade från många håll. Varje vy är pennstreck som går att sudda, flytta och rita om, med konturer, skuggor och hjälplinjer på egna lager.
 
 ```bash
-rmink konst bok --pdf                                                 # huvudet, och en PDF att titta på
-rmink konst bok --bok rorelser --poser exempel/konst/faglar.toml      # femton fåglar
+rmink konst bok --pdf                          # huvudet, och en PDF att titta på
+rmink konst bok --bok rorelser --poser faglar  # femton fåglar
 ```
 
-Modellerna ligger i källkoden och följer inte med i paketet på PyPI, så kör från en klon. Se [docs/konst.md](docs/konst.md).
+Inte släppt än: kör från en klon. Se [docs/konst.md](docs/konst.md).
 
 ## Utan reMarkable Cloud, och plugins
 

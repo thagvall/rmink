@@ -18,8 +18,8 @@ bort från betraktaren, och det som ligger bakom något annat ritas inte.
 
 ## Kom igång
 
-Modellerna och ställningarna ligger i `exempel/konst/` i källkoden och följer inte med i
-paketet på PyPI. Kör därför från en klon:
+Modellerna och ställningarna följer med i paketet. I källkoden ligger de i `exempel/konst/`.
+Tills nästa utgåva körs konst från en klon:
 
 ```bash
 git clone https://github.com/thagvall/rmink.git
@@ -42,14 +42,26 @@ på plattan först.
 | Huvudet | `rmink konst bok` | Huvudet, planhuvudet, ögat, näsan, munnen, örat | 95 |
 | Kroppen | `rmink konst bok --bok kroppen` | En kvinnas kropp, bålen, huvudet, armen, handen, benet, foten | 113 |
 | Rörelser | `rmink konst bok --bok rorelser` | Balett, wushu, tai chi, yoga | 161 |
-| Rörelser 2 | `--bok rorelser --poser exempel/konst/poser_vardag.toml` | Sitta, huka, gå och springa, hoppa, stretch | 397 |
-| Pardans | `--bok rorelser --poser exempel/konst/poser_dans.toml` | En kvinna och en man i vals, tango, rumba, bugg | 122 |
-| Djur | `--bok rorelser --poser exempel/konst/djur.toml` | Tolv djur i 30 ställningar | 395 |
-| Blommor och växter | `--bok rorelser --poser exempel/konst/vaxter.toml` | Blommor, bladväxter, träd och en svamp | 148 |
-| Fåglar | `--bok rorelser --poser exempel/konst/faglar.toml` | Femton fåglar, sittande, simmande och flygande | 200 |
+| Rörelser 2 | `--bok rorelser --poser poser_vardag` | Sitta, huka, gå och springa, hoppa, stretch | 397 |
+| Pardans | `--bok rorelser --poser poser_dans` | En kvinna och en man i vals, tango, rumba, bugg | 122 |
+| Djur | `--bok rorelser --poser djur` | Tolv djur i 30 ställningar | 395 |
+| Blommor och växter | `--bok rorelser --poser vaxter` | Blommor, bladväxter, träd och en svamp | 148 |
+| Fåglar | `--bok rorelser --poser faglar` | Femton fåglar, sittande, simmande och flygande | 200 |
 
 `rmink konst prov` gör ett provark på 18 sidor: samma huvud i olika stilar och pennor, för att
 välja hur en bok ska se ut.
+
+## En egen modell
+
+`--modell` byter huvudet mot en egen 3D-modell i formatet OBJ, i Huvudet och i provarket:
+
+```bash
+rmink konst bok --modell hast.obj --pdf
+```
+
+Boken får då modellen i ett rutnät av vinklar, och planhuvudet. En `.toml` med samma namn bredvid
+filen kan säga var ögat, näsan, munnen och örat sitter, som `exempel/konst/modeller/huvud.toml`.
+De delar som inte står där lämnas ute, och kommandot säger vilka.
 
 ## Lagren
 
@@ -120,9 +132,7 @@ rmink konst bok --bok rorelser --poser exempel/konst/manniskan.toml   # ansikten
   hår, och fåglarna saknar fjäderdräkt.
 - I Pardans möts händerna inte alltid.
 - Vyerna är ritade utan perspektiv: det som är längre bort blir inte mindre.
-- `--modell` byter huvudet mot en egen `.obj`-fil. Filen behöver en `.toml` bredvid sig som säger
-  var ögat, näsan, munnen och örat sitter, som `exempel/konst/modeller/huvud.toml`. Utan den
-  avbryts kommandot med ett fel.
+- En bok med en egen modell heter ändå Huvudet.
 - Håret följer huvudet stelt och hänger inte när en person lutar sig.
 
 ## Modellerna

@@ -361,6 +361,31 @@ def prov() -> Bok:
     return Bok("Konst prov", "Konst: provark", intro, sidor, tabs)
 
 
+def without_missing(bok: Bok, modeller: dict[str, Modell]) -> list[str]:
+    """Take out the pages of parts that a model does not describe, such as the
+    eye of a model of one's own, with their overviews and tabs. Returns the
+    titles of what was taken out."""
+    missing = [
+        s for s in bok.sidor if s.modell and s.del_ and s.del_ not in modeller[s.modell].delar
+    ]
+    if not missing:
+        return []
+    gone = {s.key for s in missing}
+    full = {s.upp for s in bok.sidor if s.upp and s.key not in gone}
+    empty = [s for s in bok.sidor if s.key in {m.upp for m in missing if m.upp} - full]
+    gone |= {s.key for s in empty}
+    bok.sidor = [s for s in bok.sidor if s.key not in gone]
+    first: dict[str, str] = {}  # each tab's first page that is left
+    for s in bok.sidor:
+        first.setdefault(s.tab, s.key)
+    bok.tabs = [
+        replace(t, key=first[t.name]) if t.key in gone else t for t in bok.tabs if t.name in first
+    ]
+    names = [s.title for s in empty] or [s.title for s in missing]
+    bok.intro += " Modellen beskriver inte alla delar, så de sidorna är inte med."
+    return names
+
+
 def _things(sidor: list[Sida], tabs: list[Tab], things) -> None:
     """For each thing an overview of small views, then a page per view."""
     for tab, title, label, modell, part, turns, tilts in things:
@@ -461,7 +486,7 @@ def figurer(
     from .mesh import load_obj
     from .pose import Skelett, join, place, pose
 
-    data = tomllib.loads(Path(poser).read_text())
+    data = tomllib.loads(Path(poser).read_text(encoding="utf-8"))
     if personer:
         data["personmapp"] = str(Path(personer).resolve())
     if person:
@@ -469,7 +494,7 @@ def figurer(
         folder = Path(poser).parent / data.get("personmapp", "modeller/personer")
         if not (folder / f"{person}.obj").exists():
             raise ValueError(f"Hittar inte personen {person} i {folder}.")
-        described = tomllib.loads((folder / f"{person}.toml").read_text())
+        described = tomllib.loads((folder / f"{person}.toml").read_text(encoding="utf-8"))
         data["titel"] = f"{data.get('titel', 'Rörelser')} {described.get('namn', person)}"
     files = {"kvinna": "figur", "man": "man"}
     loaded: dict[str, tuple] = {}
@@ -477,7 +502,8 @@ def figurer(
     def figure(who: str) -> tuple:
         if who not in loaded:
             mesh = load_obj(Path(modeller) / f"{files[who]}.obj")
-            described = tomllib.loads((Path(modeller) / f"{files[who]}.toml").read_text())
+            beside = (Path(modeller) / f"{files[who]}.toml").read_text(encoding="utf-8")
+            described = tomllib.loads(beside)
             skelett = Skelett.from_toml(described["skelett"])
             loaded[who] = (mesh, skelett, skelett.weights(mesh))
         return loaded[who]
@@ -493,6 +519,8 @@ def figurer(
                 who = stallning.get("person", data.get("person"))
                 if who not in people:
                     folder = Path(poser).parent / data.get("personmapp", "modeller/personer")
+                    if not (folder / f"{who}.obj").exists():
+                        raise ValueError(f"Hittar inte personen {who} i {folder}.")
                     made = load_model(folder / f"{who}.obj")
                     people[who] = (made, follow(made) if made.skelett else None)
                 made, follows = people[who]

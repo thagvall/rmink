@@ -979,18 +979,25 @@ def _konst(
 
     from rmink import cloud, transport
     from rmink.devices import get_device
-    from rmink.konst import bok
+    from rmink.konst import bok, examples, poses
     from rmink.konst.modell import load_model
 
     try:
-        root = modeller or Path(__file__).resolve().parents[2] / "exempel" / "konst" / "modeller"
+        root = modeller or examples() / "modeller"
         if callable(book):  # the book of poses is made from the figures
-            loaded, poses = bok.figurer(root, poser or root.parent / "poser.toml", person, personer)
-            book = book(poses)
+            loaded, data = bok.figurer(root, poses(poser or "poser"), person, personer)
+            book = book(data)
         else:
             files = {"huvud": modell or root / "huvud.obj", "plan": root / "planhuvud.obj"}
             needed = {s.modell for s in book.sidor if s.modell}
             loaded = {key: load_model(files.get(key, root / f"{key}.obj")) for key in needed}
+            if missing := bok.without_missing(book, loaded):
+                typer.secho(
+                    f"obs: utan {', '.join(missing)}: ingen .toml bredvid modellen säger var de "
+                    "delarna sitter. Se docs/konst.md.",
+                    fg="yellow",
+                    err=True,
+                )
         way = None
         if send:
             way = transport.open(via) if via else transport.default()
@@ -1075,7 +1082,10 @@ def konst_bok(
     modell: _KonstModell = None,
     poser: Annotated[
         Path | None,
-        typer.Option(help="Fil med ställningar för --bok rorelser (annars poser.toml)"),
+        typer.Option(
+            help="Ställningar för --bok rorelser: poser_vardag, poser_dans, djur, vaxter, "
+            "faglar eller en egen fil"
+        ),
     ] = None,
     person: Annotated[
         str | None,
@@ -1095,11 +1105,9 @@ def konst_bok(
     har en sida små vyer i ett rutnät av vinklar, och varje ruta öppnas i stor storlek.
 
     Rörelser visar kroppen i ställningar ur balett, wushu, tai chi och yoga, från alla
-    håll. Ställningarna står i exempel/konst/poser.toml och kan ändras och utökas där.
-    Med --poser exempel/konst/poser_vardag.toml blir det Rörelser 2: sitta, huka, gå
-    och springa, hoppa och stretch.
-    Samma mapp har poser_dans.toml (pardans), djur.toml (djur), vaxter.toml
-    (blommor och växter) och faglar.toml (fåglar).
+    håll. Med --poser poser_vardag blir det Rörelser 2: sitta, huka, gå och springa,
+    hoppa och stretch. poser_dans är pardans, djur är djur, vaxter är blommor och
+    växter och faglar är fåglar. Egna ställningar skrivs i en egen fil.
 
     Med --person och --personer tas ställningarna av en person gjord med MakeHuman
     (exempel/konst/personer.toml), med hår, i stället för av figuren; boken får

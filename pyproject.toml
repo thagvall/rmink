@@ -48,6 +48,10 @@ rmink = "rmink.cli:app"
 [tool.hatch.build.targets.wheel]
 packages = ["src/rmink"]
 
+[tool.hatch.build.targets.wheel.force-include]
+# The models and poses of `rmink konst`: found by rmink.konst.examples().
+"exempel/konst" = "rmink/konst/exempel"
+
 [tool.hatch.build.targets.sdist]
 # The site's films: PyPI takes no file over 100 MB, and nobody builds rmink from them.
 exclude = ["/deploy/vercel/public/promo"]

@@ -35,6 +35,7 @@ jobs:
           /tmp/smoke/bin/rmink devices
           /tmp/smoke/bin/rmink convert examples/handwriting.jpg -o /tmp/smoke.rmdoc
           /tmp/smoke/bin/rmink inspect /tmp/smoke.rmdoc > /dev/null
+          (cd /tmp && /tmp/smoke/bin/rmink konst prov -o /tmp/konst.rmdoc)
       - uses: actions/upload-artifact@v4
         with:
           name: dist

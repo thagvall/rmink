@@ -74,7 +74,7 @@ def load_model(path: str | Path) -> Modell:
     path = Path(path)
     mesh = load_obj(path)
     side = path.with_suffix(".toml")
-    data = tomllib.loads(side.read_text()) if side.exists() else {}
+    data = tomllib.loads(side.read_text(encoding="utf-8")) if side.exists() else {}
     snitt = None
     if "hals" in data:
         # the cut passes y = hals at z = halsz and rises towards the back

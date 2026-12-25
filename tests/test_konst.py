@@ -445,3 +445,57 @@ def test_the_poses_of_a_book_may_be_taken_by_a_person(tmp_path):
     assert models["a/bojd"].namn == "Böjd"
     with pytest.raises(ValueError, match="Hittar inte personen"):
         konst_bok.figurer(tmp_path, poser, "bo", folder)
+
+
+def test_the_models_and_poses_come_with_the_package():
+    """The wheel puts exempel/konst where the installed code looks for it."""
+    import tomllib
+    from pathlib import Path
+
+    import rmink.konst as konst
+
+    root = Path(__file__).parents[1]
+    build = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))["tool"]["hatch"]
+    into = build["build"]["targets"]["wheel"]["force-include"]["exempel/konst"]
+    assert into == "rmink/konst/exempel"
+    assert (konst.examples() / "modeller" / "huvud.obj").exists()
+    for name in ("poser", "poser_vardag", "poser_dans", "djur", "vaxter", "faglar"):
+        assert konst.poses(name) == konst.examples() / f"{name}.toml"
+    with pytest.raises(ValueError, match="Hittar inte"):
+        konst.poses("finns_inte")
+
+
+def test_a_file_of_ones_own_goes_before_the_ready_poses(tmp_path, monkeypatch):
+    from rmink.konst import poses
+
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "djur").mkdir()  # a folder of that name is not a file of poses
+    assert poses("djur").name == "djur.toml"
+    (tmp_path / "mina.toml").write_text('titel = "Mina"', encoding="utf-8")
+    assert poses("mina.toml").read_text(encoding="utf-8") == 'titel = "Mina"'
+
+
+@pytest.mark.parametrize("make", [konst_bok.huvudet, konst_bok.prov])
+def test_a_model_of_ones_own_without_parts_leaves_their_pages_out(make):
+    own, plan = model(ball()), model(ball())
+    book = make()
+    names = konst_bok.without_missing(book, {"huvud": own, "plan": plan})
+    assert len(names) == 4 and all(not s.del_ for s in book.sidor)
+    keys = {s.key for s in book.sidor}
+    assert {t.key for t in book.tabs} <= keys and {s.upp for s in book.sidor if s.upp} <= keys
+    assert not any(s.kind == "karta" and not any(o.upp == s.key for o in book.sidor)
+                   for s in book.sidor)  # fmt: skip
+
+
+def test_a_model_with_some_of_the_parts_keeps_those():
+    own = model(ball(), delar={"mun": Del("Munnen", (0.0, 0.0, 1.0), 0.3)})
+    book = konst_bok.prov()
+    konst_bok.without_missing(book, {"huvud": own, "plan": own})
+    assert [s.del_ for s in book.sidor if s.del_] == ["mun"]
+    assert next(t.key for t in book.tabs if t.name == "del") == "del/mun"
+    whole = konst_bok.huvudet()
+    every = {k: Del(k, (0.0, 0.0, 1.0), 0.3) for k in ("oga", "nasa", "mun", "ora")}
+    count = len(whole.sidor)
+    full = model(ball(), delar=every)
+    assert konst_bok.without_missing(whole, {"huvud": full, "plan": own}) == []
+    assert len(whole.sidor) == count

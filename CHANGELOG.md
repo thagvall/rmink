@@ -2,7 +2,7 @@
 
 ## Inte släppt
 
-- Konst: `rmink konst bok` ritar en 3D-modell från många vinklar som pennstreck att sudda, flytta och rita om. Varje motiv har en sida med små vyer, och varje ruta leder till vyn i stor storlek. Konturer, skuggor och hjälplinjer ligger på egna lager. Åtta böcker: Huvudet, Kroppen, Rörelser, Rörelser 2, Pardans, Djur, Blommor och växter och Fåglar. `rmink konst prov` gör ett provark med stilar och pennor. Egna ställningar skrivs i en TOML-fil, och personer gjorda med MakeHuman kan ta dem (prov). Modellerna är fria under CC0 och ligger i `exempel/konst/` i källkoden, inte i paketet på PyPI. Se `docs/konst.md`.
+- Konst: `rmink konst bok` ritar en 3D-modell från många vinklar som pennstreck att sudda, flytta och rita om. Varje motiv har en sida med små vyer, och varje ruta leder till vyn i stor storlek. Konturer, skuggor och hjälplinjer ligger på egna lager. Åtta böcker: Huvudet, Kroppen, Rörelser, Rörelser 2, Pardans, Djur, Blommor och växter och Fåglar. `rmink konst prov` gör ett provark med stilar och pennor. Egna ställningar skrivs i en TOML-fil, och personer gjorda med MakeHuman kan ta dem (prov). `--modell` tar en egen 3D-modell (OBJ). Modellerna är fria under CC0 och följer med i paketet, som blir cirka 10 MB större att hämta. Se `docs/konst.md`.
 
 ## 2.32.1 — 2026-12-25
 
