@@ -4,6 +4,11 @@ on:
     # Branches only: a release tag points at a commit CI already tested on main.
     branches: ["**"]
   pull_request:
+# A new push makes the run before it on the same branch pointless: cancel it, so it
+# does not hold a place in the queue for GitHub's few Mac machines.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   test:
     strategy:
