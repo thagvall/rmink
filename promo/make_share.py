@@ -1,21 +1,20 @@
 """The shareable video link on the hosted site: /video (and the older /video/sv).
 
 The page carries the link-preview tags and sends visitors on to the home page
-with the demo video open (/?demo=sv).
+with the long film open (/?demo=sv).
 
 Usage:
   python promo/make_share.py           # copy the MP4 + poster, write the page (deploy/vercel/public)
-  python promo/make_share.py --shots   # share images (1200 × 627) of the built pages with the
-                                       # video open, served locally (promo/site/og.py)
+  python promo/make_share.py --shots   # the share image (1200 × 627): the film's thumbnail on
+                                       # YouTube with a play button
 """
 
 import hashlib
 import html
-import io
 import shutil
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageDraw
 
 HERE = Path(__file__).parent
 OUT = HERE / "out"
@@ -25,11 +24,12 @@ SITE = "https://rmink.hegwaldr.eu"
 PAGE = {
     "path": "/video", "file": "video-sv.html",
     "title": "rmink: foton och handstil som riktigt reMarkable-bläck",
-    "desc": "En demo på en och en halv minut: släpp in ett foto, ladda ner anteckningsboken, lägg över den till "
-            "din reMarkable och sudda, flytta och rita som med din egen penna. Gratis och öppen källkod.",
+    "desc": "En film på knappt sex minuter: foton, konst, skola, bygg och kalender blir riktiga pennstreck på din "
+            "reMarkable, och det du skriver för hand lever vidare. Gratis och öppen källkod.",
     "h1": "Dina handskrivna anteckningar, som riktigt reMarkable-bläck",
 }  # fmt: skip
-# The video on the home page: the main promo, 4:5, with the voice. The poster is a frame of it.
+# The video the web app and installed versions play: the main promo, 4:5, with the voice.
+# The poster is a frame of it.
 VIDEO = OUT / "rmink-promo-sv-4x5-tommy.mp4"
 POSTER_AT = 33.5
 TARGET = "/?demo=sv"
@@ -91,42 +91,23 @@ def poster() -> Path:
     return dest
 
 
-# Frame of the video shown in the share image (the note recoloured on the tablet).
-SHOT_AT = 40
-# Where the play button sits, as fractions of the video frame.
-PLAY_AT = (0.5, 0.56)
-PLAY_SIZE = 96
-PLAY_OVERLAY = """
-  const v = document.querySelector('#video-dialog video');
-  v.pause(); v.muted = true; v.removeAttribute('controls'); v.preload = 'auto';
-  await new Promise(r => { if (v.readyState >= 1) r(); else v.addEventListener('loadedmetadata', r, {once: true}); });
-  v.currentTime = %s;
-  await new Promise(r => v.addEventListener('seeked', r, {once: true}));
-  v.pause();
-  document.activeElement.blur();
-  const play = document.createElement('div');
-  const [fx, fy, size] = %s;
-  play.innerHTML = `<svg viewBox="0 0 100 100" width="${size}" height="${size}"><circle cx="50" cy="50" r="48" fill="rgba(29,29,27,.82)"/><path d="M40 30 L72 50 L40 70 Z" fill="#fff"/></svg>`;
-  const r = v.getBoundingClientRect();
-  Object.assign(play.style, { position: 'fixed', left: (r.left + r.width * fx - size / 2) + 'px', top: (r.top + r.height * fy - size / 2) + 'px', zIndex: 99 });
-  v.closest('dialog').appendChild(play);
-"""
+# The film /video opens, by its thumbnail (promo/youtube/bygg.py), and where the play
+# button sits on it, as fractions of the image: clear of the words and the face.
+THUMB = HERE.parent / "output" / "youtube" / "1 En penna. Nio världar" / "miniatyr.jpg"
+PLAY_AT = (0.915, 0.8)
+PLAY_SIZE = 112
 
 
-def site_shot(dest: Path, base: str = SITE) -> Path:
-    """The site with the video dialog open, as a 1200 × 627 share image."""
-    from playwright.sync_api import sync_playwright
-
-    with sync_playwright() as p:
-        browser = p.chromium.launch(channel="chrome", headless=True)
-        page = browser.new_page(viewport={"width": 1600, "height": 836}, device_scale_factor=0.75)
-        page.goto(f"{base}{TARGET}")
-        page.wait_for_selector("#video-dialog[open]")
-        page.evaluate("async () => {" + PLAY_OVERLAY % (SHOT_AT, [*PLAY_AT, PLAY_SIZE]) + "}")
-        page.wait_for_timeout(800)
-        png = page.screenshot()
-        browser.close()
-    Image.open(io.BytesIO(png)).convert("RGB").save(dest, quality=90)
+def share_shot(dest: Path) -> Path:
+    im = Image.open(THUMB).convert("RGB")
+    im = im.resize((2400, round(im.height * 2400 / im.width)), Image.LANCZOS)
+    top = (im.height - 1254) // 2
+    im = im.crop((0, top, 2400, top + 1254))
+    d = ImageDraw.Draw(im)
+    x, y, r = PLAY_AT[0] * 2400, PLAY_AT[1] * 1254, PLAY_SIZE
+    d.ellipse((x - r, y - r, x + r, y + r), fill="#FFD633")
+    d.polygon([(x - r * 0.3, y - r * 0.46), (x + r * 0.5, y), (x - r * 0.3, y + r * 0.46)], fill="#0F2240")
+    im.resize((1200, 627), Image.LANCZOS).save(dest, quality=90, optimize=True)
     return dest
 
 
@@ -138,16 +119,9 @@ if __name__ == "__main__":
         shutil.copy(VIDEO, DEST / "rmink-promo-sv.mp4")
         print(poster(), page())
     else:
-        # Share images: the built home page with the video open. public/og.jpg
-        # overrides the app's own /og.jpg.
-        sys.path.insert(0, str(HERE / "site"))
-        from og import serve
-
-        base = serve()
-        print(site_shot(PUBLIC / "og.jpg", base))
         for old in DEST.glob("og-sv*.jpg"):
             old.unlink()
-        tmp = site_shot(DEST / "og-sv.jpg", base)
+        tmp = share_shot(DEST / "og-sv.jpg")
         named = DEST / f"og-sv-{hashlib.sha1(tmp.read_bytes()).hexdigest()[:8]}.jpg"
         tmp.rename(named)
         print(named, page())

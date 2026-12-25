@@ -36,8 +36,8 @@ som de är; omvandlat bläck är användarens eget innehåll och bär ingen logo
 
 `promo/site/build.py` skapar startsidan, `/skola`, `/bygg` och `/filmer` i
 `deploy/vercel/public/`; lägg till `--images` för att hämta sidbilderna från `out/`
-och ur exemplens PDF:er. `promo/site/og.py <adress>` tar delningsbilderna från en
-körande kopia av webbplatsen.
+och ur exemplens PDF:er. `promo/site/og.py` tar delningsbilderna: sidornas
+övre del så som den ser ut. Bilden till `/video` görs av `make_share.py --shots`.
 
 Bilderna är ritade, inte fotade, och kommer ur `promo/site/scenes.py`, som bär
 filmernas former. Det finns två sorter:
