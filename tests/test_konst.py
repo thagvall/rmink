@@ -128,7 +128,10 @@ def test_the_shadow_is_on_the_side_away_from_the_light():
 
 def test_an_obj_file_is_read_with_its_groups(tmp_path):
     path = tmp_path / "m.obj"
-    path.write_text("o hud\nv 0 0 0\nv 1 0 0\nv 1 1 0\nv 0 1 0\nf 1 2 3 4\no oga\nf 1/1 2/2 3/3\n")
+    path.write_text(
+        "o hud\nv 0 0 0\nv 1 0 0\nv 1 1 0\nv 0 1 0\nf 1 2 3 4\no oga\nf 1/1 2/2 3/3\n",
+        encoding="utf-8",
+    )
     mesh = load_obj(path)
     assert len(mesh.faces) == 3 and mesh.names == ["hud", "oga"]
     assert mesh.part("oga").sum() == 1
@@ -263,11 +266,12 @@ def test_a_pose_may_be_a_model_file_of_its_own(tmp_path):
     (tmp_path / "djur").mkdir()
     lines = ["o hud", "v 0 0 0", "v 1 0 0", "v 0 1 0", "v 0 0 1"]
     lines += ["f 1 3 2", "f 1 2 4", "f 2 3 4", "f 1 4 3"]
-    (tmp_path / "djur" / "pyramid.obj").write_text("\n".join(lines) + "\n")
+    (tmp_path / "djur" / "pyramid.obj").write_text("\n".join(lines) + "\n", encoding="utf-8")
     poser = tmp_path / "djur.toml"
     poser.write_text(
         'titel = "Djur"\nvridning = 60\n[a]\nnamn = "A"\n'
-        '[a.stallning.p]\nnamn = "Pyramid"\nfil = "djur/pyramid.obj"\n'
+        '[a.stallning.p]\nnamn = "Pyramid"\nfil = "djur/pyramid.obj"\n',
+        encoding="utf-8",
     )
     models, data = konst_bok.figurer(tmp_path, poser)
     assert len(models["a/p"].mesh.points) == 4
@@ -377,9 +381,10 @@ def test_a_person_is_read_with_hair_and_shown_as_a_part_in_views_of_its_theme(tm
     mesh = ball(0.1)
     lines = ["o hud"] + [f"v {x} {y} {z}" for x, y, z in mesh.points]
     lines += [f"f {a + 1} {b + 1} {c + 1}" for a, b, c in mesh.faces]
-    (folder / "anna.obj").write_text("\n".join(lines))
+    (folder / "anna.obj").write_text("\n".join(lines), encoding="utf-8")
     (folder / "anna.toml").write_text(
-        'namn = "Anna"\n[delar.huvud]\nnamn = "Huvudet"\nmitt = [0, 0.05, 0]\nradie = 0.08\n'
+        'namn = "Anna"\n[delar.huvud]\nnamn = "Huvudet"\nmitt = [0, 0.05, 0]\nradie = 0.08\n',
+        encoding="utf-8",
     )
     har = cap_of_hair()
     np.savez(folder / "anna.npz", punkter=har.punkter, slag=har.slag, namn=np.array(har.namn))
@@ -387,7 +392,8 @@ def test_a_person_is_read_with_hair_and_shown_as_a_part_in_views_of_its_theme(tm
     poser = tmp_path / "bok.toml"
     poser.write_text(
         'titel = "Folk"\npersonmapp = "personer"\n[ansikten]\nnamn = "Ansikten"\n'
-        'del = "huvud"\nvinklar = [[0, 5], [90, 5]]\n[ansikten.stallning.a]\nperson = "anna"\n'
+        'del = "huvud"\nvinklar = [[0, 5], [90, 5]]\n[ansikten.stallning.a]\nperson = "anna"\n',
+        encoding="utf-8",
     )
     models, data = konst_bok.figurer(tmp_path, poser)
     book = konst_bok.rorelser(data)
@@ -423,7 +429,7 @@ def test_the_poses_of_a_book_may_be_taken_by_a_person(tmp_path):
     mesh, skelett = rod()
     lines = ["o hud"] + [f"v {x} {y} {z}" for x, y, z in mesh.points]
     lines += [f"f {a + 1} {b + 1} {c + 1}" for a, b, c in mesh.faces]
-    (folder / "anna.obj").write_text("\n".join(lines))
+    (folder / "anna.obj").write_text("\n".join(lines), encoding="utf-8")
     bones = ""
     for i, name in enumerate(skelett.names):
         parent = f'foralder = "{skelett.names[skelett.parents[i]]}"\n' if i else ""
@@ -432,12 +438,16 @@ def test_the_poses_of_a_book_may_be_taken_by_a_person(tmp_path):
             f"[skelett.ben.{'huvud' if i else name}]\n{parent}start = {start}\n"
             f"slut = {end}\ntjocklek = {float(skelett.thick[i])}\n"
         )
-    (folder / "anna.toml").write_text(f'namn = "Anna"\n[skelett]\nmitt = 0.0\n{bones}')
+    (folder / "anna.toml").write_text(
+        f'namn = "Anna"\n[skelett]\nmitt = 0.0\n{bones}',
+        encoding="utf-8",
+    )
     poser = tmp_path / "bok.toml"
     poser.write_text(
         'titel = "Rörelser"\n[a]\nnamn = "A"\n[a.stallning.rak]\nnamn = "Rak"\n'
         '[a.stallning.rak.ben]\n[a.stallning.bojd]\nnamn = "Böjd"\n'
-        "[a.stallning.bojd.ben]\nhuvud = [1, 0, 0]\n"
+        "[a.stallning.bojd.ben]\nhuvud = [1, 0, 0]\n",
+        encoding="utf-8",
     )
     models, data = konst_bok.figurer(tmp_path, poser, "anna", folder)
     assert data["titel"] == "Rörelser Anna"

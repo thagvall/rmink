@@ -80,7 +80,7 @@ def load_obj(path: str | Path) -> Mesh:
     group: list[int] = []
     names: list[str] = []
     current = -1
-    for line in Path(path).read_text().splitlines():
+    for line in Path(path).read_text(encoding="utf-8", errors="replace").splitlines():
         if line.startswith("v "):
             x, y, z = line.split()[1:4]
             points.append((float(x), float(y), float(z)))
