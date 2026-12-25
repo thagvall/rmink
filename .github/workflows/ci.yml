@@ -5,7 +5,7 @@ on:
     branches: ["**"]
   pull_request:
 # A new push makes the run before it on the same branch pointless: cancel it, so it
-# does not hold a place in the queue for GitHub's few Mac machines.
+# does not hold a place in the queue.
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
@@ -13,7 +13,9 @@ jobs:
   test:
     strategy:
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        # No macOS: the suite runs on a Mac during development, and GitHub's few Mac
+        # machines can keep a run waiting until it fails without having started.
+        os: [ubuntu-latest, windows-latest]
         python: ["3.11", "3.13"]
     runs-on: ${{ matrix.os }}
     steps:

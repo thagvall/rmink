@@ -922,7 +922,7 @@ def d07_release() -> Diagram:
             [
                 "git push origin rmink:main",
                 "CI: ruff + pytest",
-                "ubuntu, macos, windows × 3.11, 3.13",
+                "ubuntu, windows × 3.11, 3.13",
             ],
             "core",
         ),
