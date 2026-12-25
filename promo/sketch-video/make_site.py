@@ -39,7 +39,7 @@ DEMO = PROMO / "sketch-demo"
 OUT = PROMO / "out"
 PUBLIC = PROMO.parent / "deploy" / "vercel" / "public"
 MEDIA = PUBLIC / "promo" / "sketch"
-SITE = "https://rmink.vercel.app"
+SITE = "https://rmink.hegwaldr.eu"
 
 PAGE = {
     "file": "sketch-sv.html", "path": "/ritning", "template": "template.html",

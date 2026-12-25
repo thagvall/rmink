@@ -408,7 +408,7 @@ footer { color: var(--muted); font-size: 0.86rem; border-top: 1px solid var(--ru
             <div class="ptoast" data-role="toast"></div>
           </div>
         </div>
-        <div class="duo-label">Mobilen · rmink.vercel.app</div>
+        <div class="duo-label">Mobilen · rmink.hegwaldr.eu</div>
       </div>
       <div>
         <div class="tablet">
@@ -982,14 +982,14 @@ const STEPS4 = [
   },
   {
     title: "Fota i webbappen", chip: "Fota", actors: ["phone"],
-    doc: [["rmink.vercel.app", "Ta ett foto"], ["Plattan", "ingen anteckningsbok än"]],
+    doc: [["rmink.hegwaldr.eu", "Ta ett foto"], ["Plattan", "ingen anteckningsbok än"]],
     text: "I rmink på mobilen trycker du på “Ta ett foto”. Bilden hamnar i fillistan med datum och tid som namn, precis som i dag.",
     run() { phone(this, "Photo 2026-10-27 14.12.jpg"); },
     detail: () => row("finns", "<b>Kameraknappen</b> <span>· i webbappen sedan 2.1.1</span>", "plain"),
   },
   {
     title: "Bläck ur fotot", chip: "Bläck", actors: ["rmink"],
-    doc: [["rmink.vercel.app", "Förhandsvisning"], ["Förhandsvisning", "bläck ur fotot"]],
+    doc: [["rmink.hegwaldr.eu", "Förhandsvisning"], ["Förhandsvisning", "bläck ur fotot"]],
     text: "rminks fotokonvertering hittar blyertsstrecken och gör om dem till pennstreck. Bordet, skuggan och papperskanten blir inte bläck. Det här är rminks riktiga utdata för fotot till vänster.",
     run(a) { phone(this, "Konverterar…", { dim: true }); this.set(this.L.ink, 1, a ? "draw" : "show", 2600); },
     detail: () => stats([[DATA4.ink.length, "streck"], [DATA4.inkPoints, "punkter"], ["0", "streck från bordet"]])
@@ -997,7 +997,7 @@ const STEPS4 = [
   },
   {
     title: "Gruppera och tolka", chip: "Tolka", actors: ["rmink", "claude"], hold: 6800,
-    doc: [["rmink.vercel.app", "Förhandsvisning"], ["Förhandsvisning", "rmink: grupper"]],
+    doc: [["rmink.hegwaldr.eu", "Förhandsvisning"], ["Förhandsvisning", "rmink: grupper"]],
     text: "Strecken grupperas som för en handritning från plattan. Ett foto ger lite stökigare grupper: hörn som hänger ihop och små bitar där blyertsen korsar sig. Claude sorterar ut vad som är vägg, öppning, mått och text, och hoppar över småbitarna.",
     run(a) {
       phone(this, "Rita digitalt · fas 2", { dim: true });
@@ -1016,7 +1016,7 @@ const STEPS4 = [
   },
   {
     title: "Digital ritning", actors: ["rmink"],
-    doc: [["rmink.vercel.app", "Förhandsvisning"], ["Förråd r1 · sida 1", "Ritning r1 · Kommentarer"]],
+    doc: [["rmink.hegwaldr.eu", "Förhandsvisning"], ["Förråd r1 · sida 1", "Ritning r1 · Kommentarer"]],
     text: "Fotot var taget lite snett, men linjerna rätas upp och hörnen sätts ihop. Dörren får sin slagbåge, fönstret sin dubbellinje, och taklutningen följer med som text. Måtten kontrolleras mot varandra som vanligt.",
     run(a) {
       phone(this, "Skicka till reMarkable", { dim: true });
@@ -1028,7 +1028,7 @@ const STEPS4 = [
   },
   {
     title: "På plattan", chip: "Plattan", actors: ["tablet"],
-    doc: [["rmink.vercel.app", "Skickad"], ["Förråd r1 · sida 1", "Ritning r1 · Kommentarer"]],
+    doc: [["rmink.hegwaldr.eu", "Skickad"], ["Förråd r1 · sida 1", "Ritning r1 · Kommentarer"]],
     text: "Ritningen landar på plattan. Därifrån går det som handritningarna från plattan: markera, få nästa revision, prova varianter eller gör ett nedslag.",
     run() { phone(this, "Skickad till reMarkable ✓"); this.set(this.L.clean.cur, 1, "show"); },
     detail: () => row("finns", "<b>Skicka till reMarkable</b> <span>· i webbappen sedan 2.2.0</span>", "plain")

@@ -61,7 +61,7 @@ def test_page_links_resolve(name):
 def test_page_is_ready_to_share(name):
     text = (PUBLIC / name).read_text(encoding="utf-8")
     assert 'rel="canonical"' in text and 'property="og:title"' in text
-    image = re.search(r'og:image" content="https://rmink\.vercel\.app(/[^"]+)"', text)
+    image = re.search(r'og:image" content="https://rmink\.hegwaldr\.eu(/[^"]+)"', text)
     assert image and (PUBLIC / image[1].lstrip("/")).is_file()
     # A video to open with ?demo, and the source link AGPL-3.0 section 13 asks for.
     assert re.search(r'<body data-video="(/promo/|https://youtu\.be/)', text)

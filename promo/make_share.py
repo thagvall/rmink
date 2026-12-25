@@ -21,7 +21,7 @@ HERE = Path(__file__).parent
 OUT = HERE / "out"
 PUBLIC = HERE.parent / "deploy" / "vercel" / "public"
 DEST = PUBLIC / "promo"
-SITE = "https://rmink.vercel.app"
+SITE = "https://rmink.hegwaldr.eu"
 PAGE = {
     "path": "/video", "file": "video-sv.html",
     "title": "rmink: foton och handstil som riktigt reMarkable-bläck",

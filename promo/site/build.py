@@ -28,7 +28,7 @@ from scenes import bord, thing  # noqa: E402
 ROOT = Path(__file__).resolve().parents[2]
 PUBLIC = ROOT / "deploy" / "vercel" / "public"
 OUT = ROOT / "promo" / "out"
-SITE = "https://rmink.vercel.app"
+SITE = "https://rmink.hegwaldr.eu"
 GITHUB = "https://github.com/thagvall/rmink"
 SUPPORT = "https://buy.stripe.com/7sY4gy4b1aQo0iI0SB1sQ00"
 RMAPI = "https://github.com/ddvk/rmapi"

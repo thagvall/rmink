@@ -3,7 +3,7 @@ open, 1200 × 627. Without an address it serves deploy/vercel/public itself,
 with the rewrites in vercel.json; or pass the address of a running site:
 
     python promo/site/og.py
-    python promo/site/og.py https://rmink.vercel.app
+    python promo/site/og.py https://rmink.hegwaldr.eu
 
 /video and /ritning keep their own hashed images (promo/make_share.py), so the
 cards on posts already out do not change.

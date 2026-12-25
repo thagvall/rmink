@@ -5,21 +5,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>rmink: från handritning till digital ritning</title>
 <meta name="description" content="Rita en 2D-ritning på din reMarkable, få tillbaka en digital ritning och markera den i omgångar. En interaktiv demo och en video på 2,5 minuter. Gratis och öppen källkod.">
-<link rel="canonical" href="https://rmink.vercel.app/ritning">
+<link rel="canonical" href="https://rmink.hegwaldr.eu/ritning">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="sv_SE">
 <meta property="og:site_name" content="rmink">
 <meta property="og:title" content="rmink: från handritning till digital ritning">
 <meta property="og:description" content="Rita en 2D-ritning på din reMarkable, få tillbaka en digital ritning och markera den i omgångar. En interaktiv demo och en video på 2,5 minuter. Gratis och öppen källkod.">
-<meta property="og:url" content="https://rmink.vercel.app/ritning">
-<meta property="og:image" content="https://rmink.vercel.app/promo/sketch/og-sv-ef1be9e1.jpg">
-<meta property="og:image:secure_url" content="https://rmink.vercel.app/promo/sketch/og-sv-ef1be9e1.jpg">
+<meta property="og:url" content="https://rmink.hegwaldr.eu/ritning">
+<meta property="og:image" content="https://rmink.hegwaldr.eu/promo/sketch/og-sv-ef1be9e1.jpg">
+<meta property="og:image:secure_url" content="https://rmink.hegwaldr.eu/promo/sketch/og-sv-ef1be9e1.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="627">
 <meta property="og:image:alt" content="rmink: från handritning till digital ritning">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://rmink.vercel.app/promo/sketch/og-sv-ef1be9e1.jpg">
+<meta name="twitter:image" content="https://rmink.hegwaldr.eu/promo/sketch/og-sv-ef1be9e1.jpg">
 <meta name="theme-color" content="#0B1F3A">
 <style>
 @font-face { font-family: "Barlow Semi Condensed"; src: url("/fonts/barlow-semi-condensed-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-display: swap; }
@@ -458,7 +458,7 @@ img { max-width: 100%; }
             <div class="ptoast" data-role="toast"></div>
           </div>
         </div>
-        <div class="duo-label">Mobilen · rmink.vercel.app</div>
+        <div class="duo-label">Mobilen · rmink.hegwaldr.eu</div>
       </div>
       <div>
         <div class="tablet">
@@ -1041,14 +1041,14 @@ const STEPS4 = [
   },
   {
     title: "Fota i webbappen", chip: "Fota", actors: ["phone"],
-    doc: [["rmink.vercel.app", "Ta ett foto"], ["Plattan", "ingen anteckningsbok än"]],
+    doc: [["rmink.hegwaldr.eu", "Ta ett foto"], ["Plattan", "ingen anteckningsbok än"]],
     text: "I rmink på mobilen trycker du på “Ta ett foto”. Bilden hamnar i fillistan med datum och tid som namn, precis som i dag.",
     run() { phone(this, "Photo 2026-10-27 14.12.jpg"); },
     detail: () => row("finns", "<b>Kameraknappen</b> <span>· i webbappen sedan 2.1.1</span>", "plain"),
   },
   {
     title: "Bläck ur fotot", chip: "Bläck", actors: ["rmink"],
-    doc: [["rmink.vercel.app", "Förhandsvisning"], ["Förhandsvisning", "bläck ur fotot"]],
+    doc: [["rmink.hegwaldr.eu", "Förhandsvisning"], ["Förhandsvisning", "bläck ur fotot"]],
     text: "rminks fotokonvertering hittar blyertsstrecken och gör om dem till pennstreck. Bordet, skuggan och papperskanten blir inte bläck. Det här är rminks riktiga utdata för fotot till vänster.",
     run(a) { phone(this, "Konverterar…", { dim: true }); this.set(this.L.ink, 1, a ? "draw" : "show", 2600); },
     detail: () => stats([[DATA4.ink.length, "streck"], [DATA4.inkPoints, "punkter"], ["0", "streck från bordet"]])
@@ -1056,7 +1056,7 @@ const STEPS4 = [
   },
   {
     title: "Gruppera och tolka", chip: "Tolka", actors: ["rmink", "claude"], hold: 6800,
-    doc: [["rmink.vercel.app", "Förhandsvisning"], ["Förhandsvisning", "rmink: grupper"]],
+    doc: [["rmink.hegwaldr.eu", "Förhandsvisning"], ["Förhandsvisning", "rmink: grupper"]],
     text: "Strecken grupperas som för en handritning från plattan. Ett foto ger lite stökigare grupper: hörn som hänger ihop och små bitar där blyertsen korsar sig. Claude sorterar ut vad som är vägg, öppning, mått och text, och hoppar över småbitarna.",
     run(a) {
       phone(this, "Rita digitalt · fas 2", { dim: true });
@@ -1075,7 +1075,7 @@ const STEPS4 = [
   },
   {
     title: "Digital ritning", actors: ["rmink"],
-    doc: [["rmink.vercel.app", "Förhandsvisning"], ["Förråd r1 · sida 1", "Ritning r1 · Kommentarer"]],
+    doc: [["rmink.hegwaldr.eu", "Förhandsvisning"], ["Förråd r1 · sida 1", "Ritning r1 · Kommentarer"]],
     text: "Fotot var taget lite snett, men linjerna rätas upp och hörnen sätts ihop. Dörren får sin slagbåge, fönstret sin dubbellinje, och taklutningen följer med som text. Måtten kontrolleras mot varandra som vanligt.",
     run(a) {
       phone(this, "Skicka till reMarkable", { dim: true });
@@ -1087,7 +1087,7 @@ const STEPS4 = [
   },
   {
     title: "På plattan", chip: "Plattan", actors: ["tablet"],
-    doc: [["rmink.vercel.app", "Skickad"], ["Förråd r1 · sida 1", "Ritning r1 · Kommentarer"]],
+    doc: [["rmink.hegwaldr.eu", "Skickad"], ["Förråd r1 · sida 1", "Ritning r1 · Kommentarer"]],
     text: "Ritningen landar på plattan. Därifrån går det som handritningarna från plattan: markera, få nästa revision, prova varianter eller gör ett nedslag.",
     run() { phone(this, "Skickad till reMarkable ✓"); this.set(this.L.clean.cur, 1, "show"); },
     detail: () => row("finns", "<b>Skicka till reMarkable</b> <span>· i webbappen sedan 2.2.0</span>", "plain")
