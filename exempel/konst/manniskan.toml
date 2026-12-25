@@ -1,0 +1,91 @@
+# Prov: personer gjorda med MakeHuman (exempel/konst/personer.toml, byggda med
+# tools/konst_manniska.py till mappen personmapp). del är den del av personen
+# som temat visar, vinklar temats vyer.
+titel = "Prov Människan"
+personmapp = "../../output/personer"
+vridning = 35
+inledning = "Ett prov med mer verklighetstrogna människor: kroppar av olika slag, ansikten, frisyrer och ansiktsuttryck. Personerna är gjorda med MakeHuman, och håret ritas som en form med hårstrån på. Varje vy är pennstreck du kan sudda, flytta och rita om; håret ligger på ett eget lager, Hår, som kan släckas. Det här är ett prov för att se om riktningen är rätt."
+
+[kroppar]
+namn = "Kroppar"
+flik = "Kropp"
+vridning = 20
+vinklar = [[20, 5], [90, 5], [160, 8], [270, 5]]
+
+[kroppar.stallning.ung_kvinna]
+person = "ung_kvinna"
+text = "Ung vuxen kvinna, medelbyggd."
+[kroppar.stallning.stark_man]
+person = "stark_man"
+text = "Vältränad man: bredare axlar, tydligare muskler."
+[kroppar.stallning.aldre_kvinna]
+person = "aldre_kvinna"
+text = "Äldre kvinna, något tyngre: mjukare former, lägre hållning."
+[kroppar.stallning.kraftig_man]
+person = "kraftig_man"
+text = "Kraftig äldre man."
+
+[personer]
+namn = "Personer"
+flik = "Person"
+del = "huvud"
+vinklar = [[0, 5], [35, 5], [90, 5], [150, 10]]
+
+[personer.stallning.ung_kvinna]
+person = "ung_kvinna"
+[personer.stallning.stark_man]
+person = "stark_man"
+[personer.stallning.aldre_kvinna]
+person = "aldre_kvinna"
+[personer.stallning.kraftig_man]
+person = "kraftig_man"
+
+[frisyrer]
+namn = "Frisyrer"
+flik = "Frisyr"
+del = "huvud"
+vinklar = [[35, 5], [90, 5], [180, 5]]
+
+[frisyrer.stallning.rakt]
+person = "ung_kvinna"
+namn = "Rakt till axlarna"
+text = "Hår som kurvor: formen räknas ut ur hårstråna, och en del av dem ritas."
+[frisyrer.stallning.vagigt]
+person = "har_vagigt"
+text = "Hår som kurvor."
+[frisyrer.stallning.kort]
+person = "har_kort"
+text = "Hår som kurvor."
+[frisyrer.stallning.bob]
+person = "har_bob"
+text = "Färdig frisyr: ett skal av ytor, där ytornas kanter blir hårets linjer."
+[frisyrer.stallning.page]
+person = "har_page"
+text = "Färdig frisyr."
+[frisyrer.stallning.langt]
+person = "har_langt"
+text = "Färdig frisyr."
+[frisyrer.stallning.svans]
+person = "har_svans"
+text = "Färdig frisyr."
+[frisyrer.stallning.bakat]
+person = "har_bakat"
+text = "Färdig frisyr."
+
+[uttryck]
+namn = "Uttryck"
+flik = "Uttryck"
+del = "ansikte"
+vinklar = [[0, 5], [35, 5]]
+vridning = 0
+
+[uttryck.stallning.neutral]
+person = "neutral"
+[uttryck.stallning.leende]
+person = "leende"
+[uttryck.stallning.arg]
+person = "arg"
+[uttryck.stallning.forvanad]
+person = "forvanad"
+[uttryck.stallning.ledsen]
+person = "ledsen"

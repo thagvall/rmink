@@ -1,0 +1,204 @@
+# Ställningar för figuren, per tema. Varje ben får en riktning [x, y, z]:
+# x åt figurens vänstra sida, y uppåt, z framåt. Ett ben som inte nämns följer
+# sin förälder. Ett namn utan v_ (vänster) eller h_ (höger) gäller båda sidor,
+# speglat. Benen: backen (pekar nedåt i vila), rygg, brost, hals, huvud,
+# nyckel, overarm, underarm, hand, lar, vad, fot.
+
+[balett]
+namn = "Balett"
+
+[balett.stallning.arabesque]
+namn = "Arabesque"
+text = "Vikten på ett ben, det andra sträckt rakt bakåt."
+[balett.stallning.arabesque.ben]
+backen = [0, -1, -0.3]
+rygg = [0, 1, 0.3]
+brost = [0, 1, 0.12]
+hals = [0, 1, 0.05]
+huvud = [0, 1, 0.0]
+v_lar = [0, -1, 0]
+v_vad = [0, -1, 0]
+v_fot = [0.25, -0.2, 1]
+h_lar = [-0.08, -0.12, -1]
+h_vad = [-0.08, -0.08, -1]
+h_fot = [0, -0.25, -1]
+v_overarm = [0.2, 0.1, 1]
+v_underarm = [0.1, 0.22, 1]
+v_hand = [0.05, 0.15, 1]
+h_overarm = [-1, -0.15, -0.25]
+h_underarm = [-1, -0.2, -0.1]
+h_hand = [-1, -0.3, 0]
+
+[balett.stallning.plie]
+namn = "Plié"
+text = "Benen isär och utåtvridna, knäna böjda över tårna, armarna åt sidorna."
+[balett.stallning.plie.ben]
+lar = [1, -0.55, 0.2]
+vad = [-0.12, -1, -0.05]
+fot = [1, -0.2, 0.25]
+overarm = [1, -0.3, 0.15]
+underarm = [1, -0.35, 0.4]
+hand = [0.8, -0.3, 0.6]
+
+[balett.stallning.passe]
+namn = "Passé"
+text = "Ena foten vid det andra knät, armarna rundade över huvudet."
+[balett.stallning.passe.ben]
+v_lar = [0, -1, 0]
+v_vad = [0, -1, 0]
+v_fot = [0.2, -0.25, 1]
+h_lar = [-1, -0.3, 0.3]
+h_vad = [0.9, -0.55, -0.25]
+h_fot = [0.35, -1, 0]
+overarm = [0.5, 1, 0.15]
+underarm = [-0.55, 1, 0.1]
+hand = [-1, 0.25, 0.05]
+
+[wushu]
+namn = "Wushu"
+
+[wushu.stallning.gongbu]
+namn = "Bågsteg med slag"
+text = "Gong bu: främre knät böjt, bakre benet sträckt, ett rakt slag framåt."
+[wushu.stallning.gongbu.ben]
+v_lar = [0.2, -0.45, 1]
+v_vad = [0, -1, 0.05]
+v_fot = [0.1, -0.25, 1]
+h_lar = [-0.25, -0.8, -1]
+h_vad = [-0.1, -0.8, -1]
+h_fot = [-0.6, -0.25, 0.8]
+h_overarm = [-0.05, 0.02, 1]
+h_underarm = [0.05, 0.02, 1]
+h_hand = [0.05, 0, 1]
+v_overarm = [0.3, -0.8, -0.55]
+v_underarm = [0.1, 0.1, 1]
+v_hand = [0, 0.1, 1]
+
+[wushu.stallning.mabu]
+namn = "Ryttarställning"
+text = "Ma bu: brett och lågt, låren nästan vågräta, handflatorna trycker framåt."
+[wushu.stallning.mabu.ben]
+lar = [1, -0.3, 0.3]
+vad = [0.05, -1, -0.1]
+fot = [0.15, -0.25, 1]
+overarm = [0.2, -0.15, 1]
+underarm = [-0.05, 0.1, 1]
+hand = [-0.1, 1, 0.3]
+
+[wushu.stallning.sidospark]
+namn = "Sidospark"
+text = "Kroppen lutar bort från sparken, hälen leder."
+[wushu.stallning.sidospark.ben]
+backen = [-0.45, -1, 0]
+rygg = [0.5, 1, 0]
+brost = [0.45, 1, 0]
+hals = [0.2, 1, 0]
+huvud = [0, 1, 0]
+v_lar = [0.05, -1, 0]
+v_vad = [-0.05, -1, 0]
+v_fot = [0.6, -0.25, 0.8]
+h_lar = [-1, 0.3, 0]
+h_vad = [-1, 0.35, 0]
+h_fot = [-0.3, 1, 0.3]
+v_overarm = [0.5, -0.6, 0.6]
+v_underarm = [-0.3, 0.8, 0.5]
+v_hand = [-0.2, 1, 0.2]
+h_overarm = [-1, 0.1, 0.15]
+h_underarm = [-1, 0.25, 0.1]
+h_hand = [-1, 0.3, 0]
+
+[taichi]
+namn = "Tai chi"
+
+[taichi.stallning.enkelpiska]
+namn = "Enkel piska"
+text = "Dan bian: brett steg åt sidan, en öppen hand fram och en krokhand bak."
+[taichi.stallning.enkelpiska.ben]
+v_lar = [1, -0.55, 0.3]
+v_vad = [0.05, -1, -0.15]
+v_fot = [1, -0.25, 0.4]
+h_lar = [-0.8, -0.85, -0.05]
+h_vad = [-0.4, -1, 0]
+h_fot = [-0.2, -0.25, 1]
+v_overarm = [1, -0.15, 0.4]
+v_underarm = [0.9, 0.25, 0.4]
+v_hand = [0.3, 1, 0.2]
+h_overarm = [-1, -0.1, -0.15]
+h_underarm = [-1, 0.05, 0]
+h_hand = [-0.2, -1, 0]
+
+[taichi.stallning.tradet]
+namn = "Omfamna trädet"
+text = "Zhan zhuang: mjuka knän, armarna rundade framför bröstet."
+[taichi.stallning.tradet.ben]
+lar = [0.22, -1, 0.3]
+vad = [0, -1, -0.25]
+fot = [0.2, -0.25, 1]
+overarm = [0.75, -0.4, 0.75]
+underarm = [-0.45, 0.15, 0.7]
+hand = [-1, 0, 0.3]
+
+[taichi.stallning.tranan]
+namn = "Vita tranan"
+text = "Vikten på det bakre benet, främre tån i golvet, en hand upp och en ner."
+[taichi.stallning.tranan.ben]
+h_lar = [-0.2, -1, 0.35]
+h_vad = [0, -1, -0.3]
+h_fot = [-0.5, -0.25, 0.9]
+v_lar = [0.1, -0.85, 0.6]
+v_vad = [0, -1, 0.1]
+v_fot = [0, -0.9, 0.5]
+h_overarm = [-0.7, 0.5, 0.5]
+h_underarm = [0.25, 1, 0.3]
+h_hand = [0.2, 1, 0]
+v_overarm = [0.35, -0.9, 0.2]
+v_underarm = [0.1, -0.7, 0.7]
+v_hand = [0, 0, 1]
+
+[yoga]
+namn = "Yoga"
+
+[yoga.stallning.krigaren]
+namn = "Krigaren II"
+text = "Virabhadrasana II: brett steg, ena knät böjt, armarna vågrätt."
+[yoga.stallning.krigaren.ben]
+v_lar = [1, -0.2, 0.1]
+v_vad = [0, -1, 0]
+v_fot = [1, -0.25, 0.15]
+h_lar = [-1, -0.95, 0]
+h_vad = [-1, -0.95, 0]
+h_fot = [-0.25, -0.25, 1]
+overarm = [1, 0, 0]
+underarm = [1, 0, 0]
+hand = [1, 0, 0]
+
+[yoga.stallning.tradet]
+namn = "Trädet"
+text = "Vrksasana: ena foten mot det andra lårets insida, händerna ihop över huvudet."
+[yoga.stallning.tradet.ben]
+v_lar = [0, -1, 0]
+v_vad = [0, -1, 0]
+v_fot = [0.2, -0.25, 1]
+h_lar = [-1, -0.5, 0.2]
+h_vad = [1, -0.4, -0.1]
+h_fot = [0.25, -1, 0]
+overarm = [0.45, 1, 0]
+underarm = [-0.5, 1, 0]
+hand = [-0.05, 1, 0]
+
+[yoga.stallning.hunden]
+namn = "Nedåtgående hund"
+text = "Adho mukha svanasana: höften högst, händer och fötter i golvet."
+[yoga.stallning.hunden.ben]
+backen = [0, 0.6, -0.8]
+rygg = [0, -0.6, 0.8]
+brost = [0, -0.6, 0.8]
+hals = [0, -0.6, 0.8]
+huvud = [0, -0.7, 0.7]
+nyckel = [0.5, -0.5, 0.7]
+overarm = [0.1, -0.6, 0.8]
+underarm = [0.02, -0.6, 0.8]
+hand = [0, -0.1, 1]
+lar = [0.08, -1, -0.6]
+vad = [0.0, -1, -0.6]
+fot = [0.1, -0.2, 1]

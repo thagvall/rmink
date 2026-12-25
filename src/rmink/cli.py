@@ -965,6 +965,173 @@ def beredskap_katalog(
     typer.echo(f"{out} ({len(katalog.layout.pages)} sidor, {len(katalog.artiklar)} artiklar)")
 
 
+konst_app = typer.Typer(
+    help="Konst: en 3D-modell ritad från många vinklar, som pennstreck att ändra i.",
+    no_args_is_help=True,
+)
+app.add_typer(konst_app, name="konst")
+
+
+def _konst(
+    book, output, modeller, modell, device, send, via, pdf, poser=None, person=None, personer=None
+):
+    import pymupdf
+
+    from rmink import cloud, transport
+    from rmink.devices import get_device
+    from rmink.konst import bok
+    from rmink.konst.modell import load_model
+
+    try:
+        root = modeller or Path(__file__).resolve().parents[2] / "exempel" / "konst" / "modeller"
+        if callable(book):  # the book of poses is made from the figures
+            loaded, poses = bok.figurer(root, poser or root.parent / "poser.toml", person, personer)
+            book = book(poses)
+        else:
+            files = {"huvud": modell or root / "huvud.obj", "plan": root / "planhuvud.obj"}
+            needed = {s.modell for s in book.sidor if s.modell}
+            loaded = {key: load_model(files.get(key, root / f"{key}.obj")) for key in needed}
+        way = None
+        if send:
+            way = transport.open(via) if via else transport.default()
+            if way is None:
+                raise ValueError("Ingen väg till plattan är vald. Ange --via.")
+            book.revision = bok.next_revision(way, book.name)
+        out = output or Path(f"{bok.revision_title(book)}.rmdoc")
+        path, pages = bok.write(book, loaded, out, get_device(device))
+        views = sum(1 for p in pages if p.strokes)
+        typer.echo(f"{path} ({len(pages)} sidor, {views} vyer som pennstreck)")
+        if pdf:
+            fixed, ink, _ = bok.build(book, loaded, get_device(device))
+            doc = pymupdf.open(stream=fixed)
+            scale = 72 / get_device(device).dpi
+            for page, strokes in zip(doc, ink, strict=True):
+                for s in strokes:
+                    if s.layer == "Hjälplinjer":
+                        continue
+                    grey = 0.0
+                    if s.pressures is not None:  # a pencil's tone
+                        grey = 0.85 - 0.6 * float(s.pressures.mean()) / 255
+                    page.draw_polyline(
+                        [(x * scale, y * scale) for x, y in s.points],
+                        color=(grey,) * 3,
+                        width=s.width * scale,
+                    )
+            doc.save(path.with_suffix(".pdf"), garbage=3, deflate=True)
+            typer.echo(f"{path.with_suffix('.pdf')} (för att titta på datorn)")
+        if way:
+            sent, left = bok.send(book, path, way)
+            typer.echo(f"Skickad: {sent}")
+            for old in left:
+                typer.secho(f"obs: {old} ligger kvar på plattan.", fg="yellow", err=True)
+    except (ValueError, OSError, cloud.CloudError, transport.TransportError) as e:
+        typer.secho(f"fel: {e}", fg="red", err=True)
+        raise typer.Exit(1) from e
+
+
+_KonstOut = Annotated[Path | None, typer.Option("--output", "-o", help="Utfil (.rmdoc)")]
+_KonstModeller = Annotated[
+    Path | None, typer.Option("--modeller", help="Mappen med huvud.obj och planhuvud.obj")
+]
+_KonstModell = Annotated[
+    Path | None,
+    typer.Option("--modell", help="En egen 3D-modell (.obj) i stället för huvudet", exists=True),
+]
+_KonstSend = Annotated[bool, typer.Option("--send", help="Lägg boken i rmink/Konst på plattan")]
+_KonstPdf = Annotated[
+    bool, typer.Option("--pdf", help="Skriv också en PDF med strecken, att titta på")
+]
+
+
+@konst_app.command("prov")
+def konst_prov(
+    output: _KonstOut = None,
+    modeller: _KonstModeller = None,
+    modell: _KonstModell = None,
+    device: Device = "rm2",
+    send: _KonstSend = False,
+    via: Via = None,
+    pdf: _KonstPdf = False,
+) -> None:
+    """Ett provark: samma huvud i olika stilar och pennor, planhuvudet och närbilder,
+    en vy per sida, för att välja hur arbetsboken ska se ut."""
+    from rmink.konst import bok
+
+    _konst(bok.prov(), output, modeller, modell, device, send, via, pdf)
+
+
+@konst_app.command("bok")
+def konst_bok(
+    output: _KonstOut = None,
+    stil: Annotated[
+        str, typer.Option(help="kontur | skraffering | blyerts | formlinjer")
+    ] = "blyerts",
+    skugga: Annotated[
+        float, typer.Option(help="Hur tät skuggan är: 0 ingen, 0.6 en aning, 1.5 mycket")
+    ] = 0.6,
+    penna: Annotated[str, typer.Option(help="fineliner | pencil")] = "fineliner",
+    vilken: Annotated[str, typer.Option("--bok", help="huvudet | kroppen | rorelser")] = "huvudet",
+    modeller: _KonstModeller = None,
+    modell: _KonstModell = None,
+    poser: Annotated[
+        Path | None,
+        typer.Option(help="Fil med ställningar för --bok rorelser (annars poser.toml)"),
+    ] = None,
+    person: Annotated[
+        str | None,
+        typer.Option(help="En person ur --personer som tar ställningarna i --bok rorelser"),
+    ] = None,
+    personer: Annotated[
+        Path | None,
+        typer.Option(help="Mappen med personer gjorda med tools/konst_manniska.py"),
+    ] = None,
+    device: Device = "rm2",
+    send: _KonstSend = False,
+    via: Via = None,
+    pdf: _KonstPdf = False,
+) -> None:
+    """En arbetsbok: Huvudet (huvudet, planhuvudet, ögat, näsan, munnen, örat) eller
+    Kroppen (en kvinnas kropp, bålen, huvudet, armen, handen, benet, foten). Varje del
+    har en sida små vyer i ett rutnät av vinklar, och varje ruta öppnas i stor storlek.
+
+    Rörelser visar kroppen i ställningar ur balett, wushu, tai chi och yoga, från alla
+    håll. Ställningarna står i exempel/konst/poser.toml och kan ändras och utökas där.
+    Med --poser exempel/konst/poser_vardag.toml blir det Rörelser 2: sitta, huka, gå
+    och springa, hoppa och stretch.
+    Samma mapp har poser_dans.toml (pardans), djur.toml (djur), vaxter.toml
+    (blommor och växter) och faglar.toml (fåglar).
+
+    Med --person och --personer tas ställningarna av en person gjord med MakeHuman
+    (exempel/konst/personer.toml), med hår, i stället för av figuren; boken får
+    personens namn efter sitt eget.
+
+    Varje vy är pennstreck på lagren Konturer och Skuggor; Hjälplinjer är släckt tills
+    du tänder det. Innehåll, vinkelkartor och flikar är fasta och leder mellan sidorna.
+    """
+    from rmscene.scene_items import Pen
+
+    from rmink.konst import bok
+    from rmink.konst.vy import Stil
+
+    try:
+        chosen = Stil(stil)
+        pen = {"fineliner": Pen.FINELINER_2, "pencil": Pen.PENCIL_2}[penna]
+    except (ValueError, KeyError) as e:
+        typer.secho(f"fel: okänd stil eller penna: {e}", fg="red", err=True)
+        raise typer.Exit(1) from e
+    if vilken not in ("huvudet", "kroppen", "rorelser"):
+        typer.secho(f"fel: okänd bok: {vilken}", fg="red", err=True)
+        raise typer.Exit(1)
+    if vilken == "rorelser":
+
+        def made(poses):
+            return bok.rorelser(poses, chosen, skugga, pen)
+
+    else:
+        made = getattr(bok, vilken)(chosen, skugga, pen)
+    _konst(made, output, modeller, modell, device, send, via, pdf, poser, person, personer)
+
+
 sigurd_app = typer.Typer(
     help="Sigurd: en arkitekturmodell som länkad pärm, där noder, vyer och typer leder till "
     "varandra.",

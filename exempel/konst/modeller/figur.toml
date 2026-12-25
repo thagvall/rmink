@@ -1,0 +1,80 @@
+# Kroppen som ställs i olika ställningar: samma modell som kropp.obj, lättare.
+# Mått i meter: x åt modellens vänstra sida, y uppåt, z mot betraktaren.
+namn = "Figuren"
+
+# Skelettet. Varje ben: förälder, var det börjar och slutar, och hur tjockt
+# kroppen är runt det (styr vilka punkter som följer benet). Sidans ben anges
+# för modellens vänstra sida (v_) och speglas till den högra (h_).
+[skelett]
+mitt = -1.34
+
+[skelett.ben.backen]
+start = [0, 0.95, 0.03]
+slut = [0, 0.84, 0.03]
+tjocklek = 0.15
+
+[skelett.ben.rygg]
+foralder = "backen"
+start = [0, 0.97, 0.03]
+slut = [0, 1.18, 0.03]
+tjocklek = 0.15
+
+[skelett.ben.brost]
+foralder = "rygg"
+start = [0, 1.18, 0.03]
+slut = [0, 1.41, 0.01]
+tjocklek = 0.16
+
+[skelett.ben.hals]
+foralder = "brost"
+start = [0, 1.41, 0.01]
+slut = [0, 1.47, 0.02]
+tjocklek = 0.05
+
+[skelett.ben.huvud]
+foralder = "hals"
+start = [0, 1.47, 0.02]
+slut = [0, 1.62, 0.05]
+tjocklek = 0.16
+
+[skelett.sida.nyckel]
+foralder = "brost"
+start = [0.03, 1.37, 0.0]
+slut = [0.165, 1.335, -0.02]
+tjocklek = 0.06
+
+[skelett.sida.overarm]
+foralder = "nyckel"
+start = [0.165, 1.335, -0.02]
+slut = [0.235, 1.07, -0.025]
+tjocklek = 0.055
+
+[skelett.sida.underarm]
+foralder = "overarm"
+start = [0.235, 1.07, -0.025]
+slut = [0.335, 0.875, 0.025]
+tjocklek = 0.045
+
+[skelett.sida.hand]
+foralder = "underarm"
+start = [0.335, 0.875, 0.025]
+slut = [0.41, 0.70, 0.065]
+tjocklek = 0.05
+
+[skelett.sida.lar]
+foralder = "backen"
+start = [0.09, 0.90, 0.0]
+slut = [0.105, 0.49, -0.005]
+tjocklek = 0.09
+
+[skelett.sida.vad]
+foralder = "lar"
+start = [0.105, 0.49, -0.005]
+slut = [0.125, 0.08, -0.03]
+tjocklek = 0.06
+
+[skelett.sida.fot]
+foralder = "vad"
+start = [0.125, 0.08, -0.03]
+slut = [0.15, 0.02, 0.13]
+tjocklek = 0.05

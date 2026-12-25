@@ -1,0 +1,172 @@
+# Djur: färdiga modeller, en fil per djur och ställning (fil), tagna ur
+# djurens egna rörelser med tools/konst_djur.py. vridning är hur den lilla
+# bilden av en ställning är vänd.
+titel = "Djur"
+vridning = 60
+inledning = "Tolv djur i olika ställningar: stående, gående, springande, hoppande, flygande och simmande. Varje grupp har en sida med sina djur; tryck på ett så visas det runt om och uppifrån i små vyer, och varje liten vy öppnas i stor storlek, som pennstreck du kan sudda, flytta och rita om. Djuren är förenklade former utan ögon, päls och mönster, tänkta som grund att rita vidare på."
+
+[hast]
+namn = "Häst och zebra"
+flik = "Häst"
+
+[hast.stallning.hast_star]
+namn = "Häst: står"
+text = "Alla fyra hovarna i marken."
+fil = "djur/hast_star.obj"
+
+[hast.stallning.hast_gar]
+namn = "Häst: skrittar"
+text = "Mitt i ett steg, benen korsar varandra."
+fil = "djur/hast_gar.obj"
+
+[hast.stallning.hast_galopp]
+namn = "Häst: galopperar"
+text = "Benen samlade under kroppen."
+fil = "djur/hast_galopp.obj"
+
+[hast.stallning.hast_hoppar]
+namn = "Häst: hoppar"
+text = "Frambenen uppdragna, bakbenen sträckta bakåt."
+fil = "djur/hast_hoppar.obj"
+
+[hast.stallning.zebra_star]
+namn = "Zebra: står"
+text = "Som hästen men med stående man. Ränderna är inte ritade."
+fil = "djur/zebra_star.obj"
+
+[hast.stallning.zebra_gar]
+namn = "Zebra: går"
+text = "Mitt i ett steg."
+fil = "djur/zebra_gar.obj"
+
+[hast.stallning.zebra_galopp]
+namn = "Zebra: galopperar"
+text = "I språnget."
+fil = "djur/zebra_galopp.obj"
+
+[gard]
+namn = "På gården"
+flik = "Gård"
+
+[gard.stallning.ko_star]
+namn = "Ko: står"
+text = "Tung, rak kropp på korta ben."
+fil = "djur/ko_star.obj"
+
+[gard.stallning.ko_gar]
+namn = "Ko: går"
+text = "Mitt i ett steg."
+fil = "djur/ko_gar.obj"
+
+[gard.stallning.ko_springer]
+namn = "Ko: springer"
+text = "Svansen upp, benen samlade."
+fil = "djur/ko_springer.obj"
+
+[gard.stallning.gris_star]
+namn = "Gris: står"
+text = "Rund kropp, kort tryne, knorr på svansen."
+fil = "djur/gris_star.obj"
+
+[gard.stallning.gris_springer]
+namn = "Gris: springer"
+text = "Huvudet lågt, benen under kroppen."
+fil = "djur/gris_springer.obj"
+
+[gard.stallning.far_star]
+namn = "Får: står"
+text = "Ullen gör kroppen rund och benen smala."
+fil = "djur/far_star.obj"
+
+[gard.stallning.far_hoppar]
+namn = "Får: hoppar"
+text = "Sträckt i luften."
+fil = "djur/far_hoppar.obj"
+
+[gard.stallning.lama_star]
+namn = "Lama: står"
+text = "Lång, rak hals."
+fil = "djur/lama_star.obj"
+
+[gard.stallning.lama_gar]
+namn = "Lama: går"
+text = "Mitt i ett steg."
+fil = "djur/lama_gar.obj"
+
+[hund]
+namn = "Hund, katt och varg"
+flik = "Hund"
+
+[hund.stallning.hund_star]
+namn = "Hund: står"
+text = "Huvudet högt, svansen upp."
+fil = "djur/hund_star.obj"
+
+[hund.stallning.hund_gar]
+namn = "Hund: går"
+text = "Mitt i ett steg."
+fil = "djur/hund_gar.obj"
+
+[hund.stallning.mops_star]
+namn = "Mops: står"
+text = "Kort nos, bred bröstkorg, ringlad svans."
+fil = "djur/mops_star.obj"
+
+[hund.stallning.mops_springer]
+namn = "Mops: springer"
+text = "Benen samlade under kroppen."
+fil = "djur/mops_springer.obj"
+
+[hund.stallning.mops_hoppar]
+namn = "Mops: hoppar"
+text = "Sträckt i luften."
+fil = "djur/mops_hoppar.obj"
+
+[hund.stallning.katt_star]
+namn = "Katt: står"
+text = "Svansen rakt upp."
+fil = "djur/katt_star.obj"
+
+[hund.stallning.katt_gar]
+namn = "Katt: går"
+text = "Mitt i ett steg."
+fil = "djur/katt_gar.obj"
+
+[hund.stallning.varg_star]
+namn = "Varg: står"
+text = "Huvudet lågt, svansen rakt bak."
+fil = "djur/varg_star.obj"
+
+[hund.stallning.varg_gar]
+namn = "Varg: går"
+text = "Mitt i ett steg."
+fil = "djur/varg_gar.obj"
+
+[fagel]
+namn = "Fågel och fisk"
+flik = "Fågel"
+
+[fagel.stallning.orn_sankta]
+namn = "Örn: vingarna sänkta"
+text = "Vingarna hänger ner längs kroppen."
+fil = "djur/orn_sankta.obj"
+
+[fagel.stallning.orn_vingarupp]
+namn = "Örn: vingarna upp"
+text = "I flykten, vingslagets topp."
+fil = "djur/orn_vingarupp.obj"
+
+[fagel.stallning.orn_vingarner]
+namn = "Örn: vingarna ner"
+text = "I flykten, vingslagets botten."
+fil = "djur/orn_vingarner.obj"
+
+[fagel.stallning.piraya_simmar]
+namn = "Piraya: simmar"
+text = "Hög, platt kropp och kraftig underkäke."
+fil = "djur/piraya_simmar.obj"
+
+[fagel.stallning.piraya_biter]
+namn = "Piraya: biter"
+text = "Munnen öppen."
+fil = "djur/piraya_biter.obj"

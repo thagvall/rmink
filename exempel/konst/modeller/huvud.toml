@@ -1,0 +1,34 @@
+# Mått i modellens egna enheter (meter): x åt modellens vänstra sida sedd
+# framifrån, y uppåt, z mot betraktaren.
+namn = "Huvudet"
+hals = 0.622            # modellen kapas här (höjd y vid z = halsz); bysten ritas inte
+halsz = 0.08
+halslutning = 0.3       # snittet stiger bakåt
+
+[hjalplinjer]           # snitt som ritas på lagret Hjälplinjer
+mitt = 1.7859           # x
+bryn = 0.784            # y
+ogon = 0.766
+nasa = 0.722
+mun = 0.697
+haka = 0.668
+
+[delar.oga]
+namn = "Ögat"
+mitt = [1.756, 0.764, 0.118]
+radie = 0.034
+
+[delar.nasa]
+namn = "Näsan"
+mitt = [1.786, 0.733, 0.157]
+radie = 0.04
+
+[delar.mun]
+namn = "Munnen"
+mitt = [1.786, 0.697, 0.135]
+radie = 0.05
+
+[delar.ora]
+namn = "Örat"
+mitt = [1.705, 0.752, 0.02]
+radie = 0.052
