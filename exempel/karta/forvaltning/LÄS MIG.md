@@ -25,3 +25,12 @@ skickas aldrig någonstans.
 
 Ytor räknas inte, och vägar gäller till fots. Kartan visar hela Kungsholmen; föreningens hus syns
 först på delarna och närbilderna.
+
+## Kartan och första starten
+
+Startfilen är för Mac och Linux och körs ur en klon av rmink. Första gången frågar den innan den
+installerar rmink i klonen, i `.venv`. Mappen `rmink/Karta` måste finnas på plattan.
+
+Kartan hämtas från Protomaps, gjord av OpenStreetMap-data, en gång. Deras server ser vilket område det
+gäller, men inget av det du ritar. En egen kartfil (`.pmtiles`) i `exempel/karta/` används i stället,
+och då hämtas inget. En annan plats väljer du med raderna `NAME`, `MITT` och `RADIE` överst i startfilen.

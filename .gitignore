@@ -18,3 +18,6 @@ dist/
 
 # Built by app/rm/build_demo.py for the published page.
 app/rm/demo.json
+
+# Map files of one's own, for the examples of rmink karta
+/exempel/karta/*.pmtiles

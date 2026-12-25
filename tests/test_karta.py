@@ -7,6 +7,7 @@ import math
 import struct
 import urllib.error
 import zipfile
+from pathlib import Path
 
 import numpy as np
 import pymupdf
@@ -1797,3 +1798,35 @@ def test_a_stretch_of_ones_own_is_drawn_on_every_page_it_crosses(home, mapfile, 
     assert all(b"[7 3] 0 d" in doc[n].read_contents() for n in with_it)
     assert not any(b"[7 3] 0 d" in p.read_contents() for n, p in enumerate(doc) if n not in with_it)
     assert read.read(workflow._get(home, "Lopp"), DEVICE).own  # the map is veiled for Claude
+
+
+def test_a_map_needs_no_file_of_ones_own(planet, home, tmp_path, monkeypatch):
+    """With only a middle the ground round it is fetched, once."""
+    from typer.testing import CliRunner
+
+    from rmink import cli
+
+    def ny(*more):
+        out = str(tmp_path / "Hemma.rmdoc")
+        return CliRunner().invoke(cli.app, ["karta", "ny", "Hemma", "-o", out, *more])
+
+    monkeypatch.setenv(fetch.ENV, planet)
+    here = f"{LAT},{LON}"
+    made = ny("--mitt", here, "--radie", "1")
+    assert made.exit_code == 0, made.output
+    state = workflow.State.load("Hemma")
+    assert Path(state.tiles).is_file() and Path(state.tiles).name.endswith("_1.pmtiles")
+    monkeypatch.setenv(fetch.ENV, "http://127.0.0.1:9/borta.pmtiles")
+    assert ny("--mitt", here, "--radie", "1").exit_code == 0  # it is here already
+    without = ny()
+    assert without.exit_code == 1 and "--mitt" in without.output
+    assert "högst 5 km" in ny("--mitt", here, "--radie", "9").output
+
+
+def test_the_start_files_name_nothing_on_one_computer():
+    files = sorted((Path(__file__).parents[1] / "exempel" / "karta").glob("*/*.command"))
+    assert len(files) == 5
+    for file in files:
+        text = file.read_text(encoding="utf-8")
+        assert "ClaudeProjects" not in text and "$HOME/rmink" not in text
+        assert 'PY="$TREE/.venv/bin/python"' in text

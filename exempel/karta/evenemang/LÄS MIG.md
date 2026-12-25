@@ -30,3 +30,12 @@ eller en GeoJSON-fil. Alla `.gpx` och `.geojson` i mappen ritas.
 
 Banan räknas som en gångväg: 80 meter i minuten, inga höjdmeter. Avstängningar för trafiken och ytor
 räknas inte.
+
+## Kartan och första starten
+
+Startfilen är för Mac och Linux och körs ur en klon av rmink. Första gången frågar den innan den
+installerar rmink i klonen, i `.venv`. Mappen `rmink/Karta` måste finnas på plattan.
+
+Kartan hämtas från Protomaps, gjord av OpenStreetMap-data, en gång. Deras server ser vilket område det
+gäller, men inget av det du ritar. En egen kartfil (`.pmtiles`) i `exempel/karta/` används i stället,
+och då hämtas inget. En annan plats väljer du med raderna `NAME`, `MITT` och `RADIE` överst i startfilen.

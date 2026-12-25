@@ -12,6 +12,7 @@
 - Karta: märket för en egen plats får ha två bokstäver, till exempel SM för start och mål. Kolumnen `Tecken` i arket styr.
 - Karta: egna platser ur Excel- och CSV-filer i en mapp, med koordinater (grader eller SWEREF 99 TM) eller adress. `rmink karta platser --mall` ger en mall, och en hämtad karta får en lista att börja från. Innehållet stannar på datorn.
 - Karta: första sidan i svaret visar det närmaste skyddsrummet och vägen dit.
+- Karta: `rmink karta ny` behöver ingen kartfil. Med `--mitt LAT,LON` hämtas kartan runt platsen. Startfilerna i `exempel/karta/` fungerar i en klon på vilken Mac eller Linux-dator som helst.
 
 ## 2.32.1 — 2026-12-25
 

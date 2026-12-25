@@ -42,3 +42,12 @@ till Claude, och arket läses bara på datorn. Skicka inte kartan eller ärenden
 Kartan vet inget om befälsordning, tider eller skeden: vem som ansvarar skrivs bredvid märket. Den
 räknar inte förbrukning eller lager, och håller inte reda på vad som är åtgärdat. Vägar räknas till
 fots, 80 meter i minuten, inte för fordon. Terräng utanför gator och stigar fungerar sämre.
+
+## Kartan och första starten
+
+Startfilen är för Mac och Linux och körs ur en klon av rmink. Första gången frågar den innan den
+installerar rmink i klonen, i `.venv`. Mappen `rmink/Karta` måste finnas på plattan.
+
+Kartan hämtas från Protomaps, gjord av OpenStreetMap-data, en gång. Deras server ser vilket område det
+gäller, men inget av det du ritar. En egen kartfil (`.pmtiles`) i `exempel/karta/` används i stället,
+och då hämtas inget. En annan plats väljer du med raderna `NAME`, `MITT` och `RADIE` överst i startfilen.

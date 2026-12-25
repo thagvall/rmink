@@ -16,3 +16,12 @@ Ett exempel på en tillämpning av `rmink karta`, med temat `laget` som finns i 
 Platserna kommer ur OpenStreetMap och har luckor: en skola som saknas där saknas här. Avstånden gäller
 till fots, 80 meter i minuten. Kollektivtrafikens linjer och restider finns inte. Kontrollera uppgifterna
 innan de används i ett prospekt.
+
+## Kartan och första starten
+
+Startfilen är för Mac och Linux och körs ur en klon av rmink. Första gången frågar den innan den
+installerar rmink i klonen, i `.venv`. Mappen `rmink/Karta` måste finnas på plattan.
+
+Kartan hämtas från Protomaps, gjord av OpenStreetMap-data, en gång. Deras server ser vilket område det
+gäller, men inget av det du ritar. En egen kartfil (`.pmtiles`) i `exempel/karta/` används i stället,
+och då hämtas inget. En annan plats väljer du med raderna `NAME`, `MITT` och `RADIE` överst i startfilen.

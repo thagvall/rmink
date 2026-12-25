@@ -23,3 +23,12 @@ reMarkables moln. Ärendena ligger kvar på plattan tills du tar bort dem.
 Rutten slutar vid sista besöket och går inte tillbaka. Tider för besöken, tidspassade besök och cykel
 eller bil räknas inte: gångtiden är 80 meter i minuten. Utan ruta börjar rutten vid det besök som ger
 kortast väg. Med fler än åtta platser är ordningen bra men inte säkert den kortaste.
+
+## Kartan och första starten
+
+Startfilen är för Mac och Linux och körs ur en klon av rmink. Första gången frågar den innan den
+installerar rmink i klonen, i `.venv`. Mappen `rmink/Karta` måste finnas på plattan.
+
+Kartan hämtas från Protomaps, gjord av OpenStreetMap-data, en gång. Deras server ser vilket område det
+gäller, men inget av det du ritar. En egen kartfil (`.pmtiles`) i `exempel/karta/` används i stället,
+och då hämtas inget. En annan plats väljer du med raderna `NAME`, `MITT` och `RADIE` överst i startfilen.

@@ -1155,13 +1155,18 @@ KartaNamn = Annotated[
 def karta_ny(
     name: Annotated[str, typer.Argument(help="Kartans namn på plattan")],
     kartdata: Annotated[
-        Path, typer.Option("--kartdata", help="Kartfil med OpenStreetMap-data, .pmtiles")
-    ],
+        Path | None,
+        typer.Option(
+            "--kartdata",
+            help="Kartfil med OpenStreetMap-data, .pmtiles; utan den hämtas kartan runt --mitt",
+        ),
+    ] = None,
     mitt: Annotated[
         str | None, typer.Option("--mitt", help="Kartans mitt som LAT,LON; annars kartfilens mitt")
     ] = None,
     radie: Annotated[
-        float | None, typer.Option("--radie", help="Km från mitten till kanten; annars hela filen")
+        float | None,
+        typer.Option("--radie", help="Km från mitten till kanten; annars hela filen, eller 2 km"),
     ] = None,
     tema: Annotated[
         str | None,
@@ -1174,7 +1179,11 @@ def karta_ny(
     ] = False,
     via: Via = None,
 ) -> None:
-    """En karta att rita på: hela området, nio delar och fyra närbilder av varje."""
+    """En karta att rita på: hela området, nio delar och fyra närbilder av varje.
+
+    Utan --kartdata hämtas kartan runt --mitt en gång, från Protomaps dagliga världskarta
+    av OpenStreetMap. Deras server ser då vilket område det gäller.
+    """
     from rmink.drawing.workflow import safe_name
     from rmink.karta import workflow as karta
 
@@ -1186,8 +1195,13 @@ def karta_ny(
             except ValueError as e:
                 raise karta.KartaError("Ange mitten som LAT,LON, till exempel 59.33,18.02.") from e
             centre = lon, lat
+        if not (kartdata or centre):
+            raise karta.KartaError("Ange --mitt som LAT,LON, eller en egen kartfil med --kartdata.")
         way = karta.way(via) if send else None
         title = safe_name(name)
+        if not kartdata:
+            radie = radie or karta.RADIUS
+            kartdata = karta.fetch_tiles(*centre, radie, lambda said: typer.echo(said, err=True))
         path = karta.new(
             name, kartdata, output or Path(f"{title}.rmdoc"), device, centre, radie, tema,
             lambda said: typer.echo(said, err=True),

@@ -286,7 +286,24 @@ def new_sverige(
 
 
 RADIUS = 2.0  # km from the middle of a fetched map to its edge
+WIDEST = 5.0  # km: tiles are not fetched for a larger map, that is what a map file is for
 ASIDE = 0.8  # km: a ring this near the middle of a map there is asks for the same one
+
+
+def fetch_tiles(
+    lon: float, lat: float, radius: float = RADIUS, tell: Callable[[str], None] = lambda _: None
+) -> Path:
+    """The map file for the ground round a place, fetched the first time it is asked for."""
+    if not 0 < radius <= WIDEST:
+        raise KartaError(f"Utan kartfil kan radien vara högst {WIDEST:g} km.")
+    area = around(lon, lat, radius + MORE)  # streets a little outside it too
+    (west, north), (east, south) = lonlat(*area[:2]), lonlat(*area[2:])
+    size = "" if radius == RADIUS else f"_{radius:g}"
+    part = _data() / f"{lat:.4f}_{lon:.4f}{size}.pmtiles"
+    if not part.is_file():
+        wanted = [t for zoom in (14, 15) for t in covering(area, zoom)]
+        extract(world_map(), wanted, (west, south, east, north), part, tell)
+    return part
 
 
 def fetch_map(
@@ -294,12 +311,7 @@ def fetch_map(
     overview: Tiles | None = None, tell: Callable[[str], None] = lambda _: None,
 ) -> tuple[State, Path]:  # fmt: skip
     """A map in detail of the ground round a place, with tiles fetched for it."""
-    area = around(lon, lat, RADIUS + MORE)  # streets a little outside it too
-    (west, north), (east, south) = lonlat(*area[:2]), lonlat(*area[2:])
-    part = _data() / f"{lat:.4f}_{lon:.4f}.pmtiles"
-    if not part.is_file():
-        wanted = [t for zoom in (14, 15) for t in covering(area, zoom)]
-        extract(world_map(), wanted, (west, south, east, north), part, tell)
+    part = fetch_tiles(lon, lat, RADIUS, tell)
     tiles = Tiles(part)
     Streets(tiles, around(lon, lat, 1.0))  # says so when there are none
     name = _free_name(sverige.name_of(tiles, overview, lon, lat))

@@ -26,6 +26,7 @@ kartfilen.
 
 ```bash
 rmink --via usb karta ny Kungsholmen --kartdata kungsholmen.pmtiles --send
+rmink --via usb karta ny Hemma --mitt 59.333,18.025 --send   # utan kartfil: kartan hämtas
 rmink --via usb karta svara               # allt som är ritat på kartan, som ett ärende
 rmink --via usb karta svara --vakta       # fortsätt titta på alla kartor, och svara på allt
 rmink karta lista                         # kartorna och hur många ärenden de har, som JSON
@@ -169,7 +170,9 @@ Ett tema kan också ha:
 ## Tillämpningar
 
 Fem exempel ligger i `exempel/karta/`, vart och ett med en startfil att dubbelklicka på och en
-`LÄS MIG.md`. Allt i dem är påhittat och ligger på Kungsholmen.
+`LÄS MIG.md`. Allt i dem är påhittat och ligger på Kungsholmen. Startfilerna är för Mac och Linux och
+körs ur en klon av rmink: de installerar rmink i klonen första gången, efter en fråga, och hämtar kartan.
+En annan plats väljs med tre rader överst i startfilen.
 
 | Mapp | Tema | Det man ritar | Svaret |
 |---|---|---|---|
@@ -198,7 +201,9 @@ hinner rita klart.
 ## Kartfilen
 
 En PMTiles-fil (version 3, gzip) med Protomaps grundkarta, gjord av OpenStreetMap-data. Den ligger
-på datorn. `karta ny` ritar av en fil du har; bara `karta sverige`, ringarna på den och skyddsrummen hämtas. Kartans mitt och storlek är kartfilens, om inte `--mitt` och
+på datorn. Med `--kartdata` ritar `karta ny` av en fil du har. Utan den hämtas kartan runt `--mitt` en
+gång från Protomaps, högst 5 km från mitten till kanten. `karta sverige`, ringarna på den och
+skyddsrummen hämtas också. Kartans mitt och storlek är kartfilens, om inte `--mitt` och
 `--radie` säger annat. Var filen ligger och hur många ärenden kartan har haft sparas i
 `~/.config/rmink/karta/<namn>.json`.
 

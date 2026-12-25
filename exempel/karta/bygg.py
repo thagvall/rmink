@@ -18,25 +18,51 @@ CENTRE, RADIUS = "59.333,18.025", "1.9"
 
 START = """#!/bin/bash
 # Dubbelklicka: {what}
-# Koden är grenen "karta" i ~/rmink-karta, Python-miljön den i ~/rmink. Inget ändras i ~/rmink.
+# Fungerar i en klon av rmink på en Mac. På Linux: bash "Starta {file}.command".
+
+# Vill du ha kartan över en annan plats? Byt namnet, mitten (LAT,LON) och radien i km (högst 5).
+NAME="{name}"
+MITT="{centre}"
+RADIE="{radius}"
+
 set -e
 export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 TREE="$(cd "$HERE/../../.." && pwd)"
-PY="$HOME/rmink/.venv/bin/python"
-DATA="$HOME/ClaudeProjects/trygghetspunkt/mobile/assets/kungsholmen.pmtiles"
+PY="$TREE/.venv/bin/python"
 trap 'echo; echo "Något gick fel, se raderna ovan. Du kan stänga fönstret."; read -r -p ""' ERR
-rmink() {{ PYTHONPATH="$TREE/src" "$PY" -c "from rmink.cli import app; app(prog_name='rmink')" "$@"; }}
 cd "$TREE"
 
+# Python-miljön ligger i klonen, i .venv. Första gången skapas den.
+if ! "$PY" -c "import pymupdf, rmscene, numpy, typer, pydantic" 2>/dev/null; then
+  if [ ! -x "$PY" ]; then
+    NEW=""
+    for p in python3.13 python3.12 python3.14 python3.11 python3; do
+      if "$p" -c "import sys; sys.exit(sys.version_info < (3, 11))" 2>/dev/null; then NEW="$p"; break; fi
+    done
+    if [ -z "$NEW" ]; then
+      echo "rmink behöver Python 3.11 eller nyare. Hämta det på python.org och starta igen."
+      read -r -p "Tryck på retur för att stänga. "
+      exit 1
+    fi
+  fi
+  echo "rmink behöver installeras i $TREE/.venv. Några hundra MB hämtas från PyPI, en gång."
+  read -r -p "Tryck på retur för att fortsätta, eller stäng fönstret. "
+  [ -x "$PY" ] || "$NEW" -m venv "$TREE/.venv"
+  "$PY" -m pip install --quiet -e "$TREE"
+fi
+rmink() {{ PYTHONPATH="$TREE/src" "$PY" -c "from rmink.cli import app; app(prog_name='rmink')" "$@"; }}
+
 {sheets}
-NAME="{name}"
 SENT="$HOME/.config/rmink/karta/$NAME.skickad"
 if [ ! -f "$SENT" ]; then
+  # En egen kartfil i exempel/karta används om den finns. Annars hämtas kartan från nätet, en gång.
+  DATA=()
+  for f in "$HERE"/../*.pmtiles; do [ -f "$f" ] && DATA=(--kartdata "$f"); done
   echo "Lägger kartan $NAME i rmink/Karta på plattan ..."
   mkdir -p output "$(dirname "$SENT")"
-  until rmink karta ny "$NAME" --tema "{tema}" --kartdata "$DATA" \\
-      --mitt {centre} --radie {radius} -o "output/$NAME.rmdoc" --send --via usb; do
+  until rmink karta ny "$NAME" --tema "{tema}" ${{DATA[@]+"${{DATA[@]}}"}} \\
+      --mitt "$MITT" --radie "$RADIE" -o "output/$NAME.rmdoc" --send --via usb; do
     read -r -p "Rätta det som står ovan (eller väck plattan och sätt i kabeln igen). Tryck sedan på retur. "
   done
   touch "$SENT"
@@ -44,6 +70,17 @@ fi
 trap - ERR
 rmink karta svara --vakta --via usb{flags} || true
 read -r -p "Klart. Tryck på retur för att stänga. "
+"""
+
+MAP_NOTE = """
+## Kartan och första starten
+
+Startfilen är för Mac och Linux och körs ur en klon av rmink. Första gången frågar den innan den
+installerar rmink i klonen, i `.venv`. Mappen `rmink/Karta` måste finnas på plattan.
+
+Kartan hämtas från Protomaps, gjord av OpenStreetMap-data, en gång. Deras server ser vilket område det
+gäller, men inget av det du ritar. En egen kartfil (`.pmtiles`) i `exempel/karta/` används i stället,
+och då hämtas inget. En annan plats väljer du med raderna `NAME`, `MITT` och `RADIE` överst i startfilen.
 """
 
 SHEETS = """# Platserna ur Excel-arket i den här mappen. Arket läses här och skickas aldrig någonstans.
@@ -367,13 +404,13 @@ NAMES = {
 COURSE = [(59.3287, 18.0245), (59.3262, 18.0200), (59.3305, 18.0010), (59.3385, 18.0045),
           (59.3415, 18.0150), (59.3395, 18.0300), (59.3378, 18.0380), (59.3335, 18.0510),
           (59.3275, 18.0545), (59.3270, 18.0400), (59.3287, 18.0245)]  # fmt: skip
-MAP = Path("~/ClaudeProjects/trygghetspunkt/mobile/assets/kungsholmen.pmtiles").expanduser()
+MAP = next(iter(sorted(HERE.glob("*.pmtiles"))), None)  # a map file of one's own, if there is one
 
 
 def course(path: Path) -> None:
     """Write the course as a GPX file: the shortest way on foot through ``COURSE``, on the
-    streets of the map file. Left as it is when the map file is not on this computer."""
-    if not MAP.is_file():
+    streets of the map file. Left as it is when there is no map file in this folder."""
+    if not MAP:
         return
     import numpy as np
 
@@ -407,12 +444,12 @@ def main() -> None:
                                                      "Byt raderna mot dina egna."])  # fmt: skip
         start = out / f"Starta {NAMES.get(key, key)}.command"
         start.write_text(START.format(
-            tema=tema, sheets=SHEETS if "rows" in e else NO_SHEETS, flags=e.get("flags", ""),
+            tema=tema, file=NAMES.get(key, key), sheets=SHEETS if "rows" in e else NO_SHEETS, flags=e.get("flags", ""),
             **{k: e[k] for k in ("name", "what", "centre", "radius")}), "utf-8")  # fmt: skip
         start.chmod(0o755)
         if key == "evenemang":
             course(out / "Banan.gpx")
-        (out / "LÄS MIG.md").write_text(e["readme"], "utf-8")
+        (out / "LÄS MIG.md").write_text(e["readme"] + MAP_NOTE, "utf-8")
         print(out)
 
 
