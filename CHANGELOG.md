@@ -1,6 +1,6 @@
 # Ändringslogg
 
-## Inte släppt
+## 2.33.1 — 2026-12-25
 
 - Karta: en ruta ritad i flera streck känns igen även när en sida går förbi hörnet.
 
