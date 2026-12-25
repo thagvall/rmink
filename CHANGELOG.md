@@ -1,5 +1,9 @@
 # Ändringslogg
 
+## 2.32.1 — 2026-12-25
+
+- Sajten har adressen rmink.hegwaldr.eu, och knappen "Mer som rmink kan" i webbappen leder dit. rmink.vercel.app fungerar som förut.
+
 ## 2.32.0 — 2026-12-24
 
 - `rmink form read` fungerar igen. Sedan 2.29.0 kraschade det för alla formulär: läsningen och nästa revision skrevs, men sökvägen visades aldrig och `--send` skickade inget.
