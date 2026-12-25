@@ -98,13 +98,13 @@ PLAY_AT = (0.915, 0.8)
 PLAY_SIZE = 112
 
 
-def share_shot(dest: Path) -> Path:
-    im = Image.open(THUMB).convert("RGB")
+def share_shot(dest: Path, thumb: Path = THUMB, play_at: tuple[float, float] = PLAY_AT) -> Path:
+    im = Image.open(thumb).convert("RGB")
     im = im.resize((2400, round(im.height * 2400 / im.width)), Image.LANCZOS)
     top = (im.height - 1254) // 2
     im = im.crop((0, top, 2400, top + 1254))
     d = ImageDraw.Draw(im)
-    x, y, r = PLAY_AT[0] * 2400, PLAY_AT[1] * 1254, PLAY_SIZE
+    x, y, r = play_at[0] * 2400, play_at[1] * 1254, PLAY_SIZE
     d.ellipse((x - r, y - r, x + r, y + r), fill="#FFD633")
     d.polygon([(x - r * 0.3, y - r * 0.46), (x + r * 0.5, y), (x - r * 0.3, y + r * 0.46)], fill="#0F2240")
     im.resize((1200, 627), Image.LANCZOS).save(dest, quality=90, optimize=True)

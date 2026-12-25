@@ -811,6 +811,17 @@ def stamped(page: str) -> str:
     return re.sub(r'(data-video|data-poster)="(/promo/[^"?]+)"', mark, page)
 
 
+def garage_r01():
+    """The answered r01 of the garage, with UTKAST and "handritningen" on the sheet
+    (promo/garage-video/utkast.py wrote the page without the pen): the real pen strokes
+    are laid on that page."""
+    from PIL import Image, ImageChops
+
+    answered, blank, page = (Image.open(OUT / "bygg" / f"r01-p01{n}.png").convert("RGB") for n in ("", "-blank", "-blank-u"))
+    pen = ImageChops.difference(answered, blank).convert("L").point(lambda v: 255 if v > 8 else 0)
+    return Image.composite(answered, page, pen)
+
+
 def images() -> None:
     """Scale the real output in promo/out for the web. Pages are cropped to the
     tablet's shape so the cards and frames line up."""
@@ -831,7 +842,6 @@ def images() -> None:
     photo.thumbnail((480, 600))
     photo.save(dest / "note-photo-sv.jpg", quality=82, optimize=True)
     for src, name in {
-        "bygg/r01-p01.png": "bygg-r01.png",
         "bygg/r01-p02.png": "bygg-alt.png",
         "bygg/r08-p01.png": "bygg-r08.png",
         "real/r01-p01.png": "skola-cover.png",
@@ -845,6 +855,7 @@ def images() -> None:
     }.items():
         page(OUT / src, name)
     page(hand_drawing(), "bygg-r00.png")
+    page(garage_r01(), "bygg-r01.png")
     face(dest)
     # Alva's answered page, as the film Läxan shows it: a frame of the film, cut to the page.
     import io

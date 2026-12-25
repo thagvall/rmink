@@ -44,9 +44,8 @@ Pennfärgerna är plattans egna (Paper Pro).
 rmink.hegwaldr.eu, utan att röra appens startsida:
 
 ```bash
-python promo/sketch-video/make_site.py         # sidor och stillbilden till delningsbilden (en bildruta
-                                               # ur videon) i deploy/vercel/public
-python promo/sketch-video/make_site.py --shots # delningsbilder (1200 × 627) från de byggda sidorna
+python promo/sketch-video/make_site.py         # sidor och en stillbild ur videon i deploy/vercel/public
+python promo/sketch-video/make_site.py --shots # delningsbilden (1200 × 627): filmens miniatyr på YouTube
 ```
 
 | URL | Sida |

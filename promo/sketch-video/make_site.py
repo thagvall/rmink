@@ -2,7 +2,7 @@
 
 Pages (static files in deploy/vercel/public, routed in vercel.json):
   /ritning                            the interactive demo, with "Se videon"
-  /ritning?demo                       the same with the 4:5 video open in a dialog
+  /ritning?demo                       the same with the video open in a dialog
   /ritning/video                      share link: link-preview tags for LinkedIn
 The older addresses /sketch, /sketch/sv, /skiss, /sketch/video and
 /sketch/video/sv serve the same pages (vercel.json).
@@ -15,22 +15,16 @@ The app's own start page is not touched.
 
 Usage (from the repo root, after building promo/sketch-demo and rendering the
 videos with render.py):
-  python promo/sketch-video/make_site.py           # pages, videos, posters
-  python promo/sketch-video/make_site.py --shots   # share images from the built
-                                                   # pages, then the pages again
+  python promo/sketch-video/make_site.py           # pages, poster
+  python promo/sketch-video/make_site.py --shots   # the share image, then the pages
+                                                   # again
 """
 
-import functools
 import hashlib
 import html
-import http.server
-import io
 import subprocess
 import sys
-import threading
 from pathlib import Path
-
-from PIL import Image
 
 HERE = Path(__file__).resolve().parent
 PROMO = HERE.parent
@@ -53,9 +47,12 @@ PAGE = {
     "videos": "Videon", "youtube": "Se på YouTube",
     "close": "Stäng",
 }  # fmt: skip
-# The video is on YouTube; the poster and the share image come from the same film in promo/out.
+# The video is on YouTube; the poster comes from the same film in promo/out, the share
+# image from its thumbnail there (promo/youtube/bygg.py), with a play button.
 YOUTUBE = "RcArGzMimpA"
 VIDEO = "rmink-sketch-sv-16x9-tommy.mp4"
+THUMB = PROMO.parent / "output" / "youtube" / "9 Från handritning till digital ritning" / "miniatyr.jpg"
+PLAY_AT = (0.735, 0.86)
 POSTER_AT = 6  # seconds into the video
 
 HEAD = """<!doctype html>
@@ -241,59 +238,23 @@ def share_page() -> Path:
 
 def media() -> None:
     MEDIA.mkdir(parents=True, exist_ok=True)
-    # The picture in the share image: a frame of the video.
+    # A frame of the video.
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(POSTER_AT), "-i", str(OUT / VIDEO),
                     "-frames:v", "1", "-q:v", "3", str(MEDIA / "poster-sv.jpg")], check=True)  # fmt: skip
 
 
-def serve_public() -> int:
-    class Quiet(http.server.SimpleHTTPRequestHandler):
-        def log_message(self, *args):
-            pass
-
-    handler = functools.partial(Quiet, directory=str(PUBLIC))
-    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
-    threading.Thread(target=server.serve_forever, daemon=True).start()
-    return server.server_address[1]
-
-
-# The poster is a frame of the video; showing it avoids seeking, which the
-# local test server cannot serve (no byte ranges).
-PLAY = """
-  const v = document.querySelector('#demo iframe');
-  const img = new Image(); img.src = '/promo/sketch/poster-sv.jpg'; await img.decode();
-  v.removeAttribute('src'); v.style.background = `url(${img.src}) center / cover`;
-  document.activeElement.blur();
-  const play = document.createElement('div');
-  play.innerHTML = `<svg viewBox="0 0 100 100" width="104" height="104"><circle cx="50" cy="50" r="48" fill="rgba(29,29,27,.82)"/><path d="M40 30 L72 50 L40 70 Z" fill="#fff"/></svg>`;
-  const r = v.getBoundingClientRect();
-  Object.assign(play.style, { position: 'fixed', left: (r.left + r.width / 2 - 52) + 'px', top: (r.top + r.height * 0.62 - 52) + 'px', zIndex: 99 });
-  v.closest('dialog').appendChild(play);
-"""
-
-
 def shots() -> None:
-    """Share images (1200 × 627): the built page with the video open, as on the
-    live site. Served locally, so this works before deploying."""
-    from playwright.sync_api import sync_playwright
+    """The share image (1200 × 627): the film's thumbnail on YouTube with a play button,
+    made as the one for /video (promo/make_share.py)."""
+    sys.path.insert(0, str(PROMO))
+    from make_share import share_shot
 
-    port = serve_public()
-    with sync_playwright() as p:
-        browser = p.chromium.launch(channel="chrome", headless=True)
-        pg = browser.new_page(viewport={"width": 1600, "height": 836}, device_scale_factor=0.75)
-        pg.goto(f"http://127.0.0.1:{port}/{PAGE['file']}?demo")
-        pg.wait_for_selector("#demo[open]")
-        pg.evaluate("async () => {" + PLAY + "}")
-        pg.wait_for_timeout(600)
-        img = Image.open(io.BytesIO(pg.screenshot())).convert("RGB")
-        for old in MEDIA.glob("og-sv-*.jpg"):
-            old.unlink()
-        buf = io.BytesIO()
-        img.save(buf, "JPEG", quality=88)
-        name = f"og-sv-{hashlib.sha1(buf.getvalue()).hexdigest()[:8]}.jpg"
-        (MEDIA / name).write_bytes(buf.getvalue())
-        print(MEDIA / name)
-        browser.close()
+    for old in MEDIA.glob("og-sv*.jpg"):
+        old.unlink()
+    tmp = share_shot(MEDIA / "og-sv.jpg", THUMB, PLAY_AT)
+    named = MEDIA / f"og-sv-{hashlib.sha1(tmp.read_bytes()).hexdigest()[:8]}.jpg"
+    tmp.rename(named)
+    print(named)
 
 
 if __name__ == "__main__":
