@@ -34,7 +34,7 @@ Inte knutet till eller godkänt av reMarkable AS. "reMarkable" är ett varumärk
 FILMER = {
     "lang": {
         "mapp": "1 En penna. Nio världar",
-        "uppe": "https://youtu.be/4HHN2csEKuc",
+        "uppe": "https://youtu.be/9qLqASC9jts",
         "voice": "3d-video",
         "filmer": [("rmink-3d-sv-16x9-tommy2.mp4", "Film")],
         "titel": "En penna. Nio världar. | rmink för reMarkable",
@@ -271,7 +271,7 @@ Prova gratis: https://rmink.hegwaldr.eu
     },
     "hegwaldr": {
         "mapp": "13 Hegwaldr",
-        "uppe": "https://youtu.be/Ed_0A6c9zjM",
+        "uppe": "https://youtu.be/1tNn1d5D48Y",
         "voice": "hegwaldr-video",
         "filmer": [("hegwaldr-film-sv-16x9-tommy2.mp4", "Film")],
         "titel": "Hegwaldr: stenhuggaren och vikingen",

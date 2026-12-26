@@ -119,7 +119,7 @@ TEXT = {
         "films": "Filmer", "more_films": "Fler filmer",
         "devices": "Testat på reMarkable 2. Paper Pro, Paper Pure och Move är i beta.",
         "legal": "rmink är fri programvara (AGPL-3.0). Fristående från reMarkable AS.",
-        "video": "https://youtu.be/4HHN2csEKuc", "ratio": "16/9",
+        "video": "https://youtu.be/9qLqASC9jts", "ratio": "16/9",
     },
 }
 
@@ -682,7 +682,7 @@ FILMS = [
      "Porträtt, logotyper och skuggning.", 84, (16, 9), YOUTUBE + "K7IzX8DRH5I",
      "rmink-promo-sv-9x16-tommy2.mp4", 33.5),
     ("hegwaldr", "Hegwaldr", "Stenhuggaren ristar en runsten och hugger en dopfunt, vikingen övar med yxa och "
-     "sköld. En fri berättelse om namnet bakom rmink.", 75, (16, 9), YOUTUBE + "Ed_0A6c9zjM",
+     "sköld. En fri berättelse om namnet bakom rmink.", 75, (16, 9), YOUTUBE + "1tNn1d5D48Y",
      "hegwaldr-film-sv-16x9-tommy2.mp4", 14),
 ]  # fmt: skip
 
