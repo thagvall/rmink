@@ -650,36 +650,36 @@ def bygg() -> str:
 YOUTUBE = "https://youtu.be/"
 FILMS = [
     ("laxan", "Läxan", "Alva gör läxan vid köksbordet: pappa beställer en arbetsbok, hon svarar för hand, "
-     "och rmink rättar och visar facit.", 60, (9, 16), YOUTUBE + "P37SPR23ZE4",
+     "och rmink rättar och visar facit.", 60, (9, 16), YOUTUBE + "t8GDcHAnK0Q",
      "rmink-laxa-sv-9x16-tommy2.mp4", 20),
     ("kalendern", "Kalendern", "Boka med pennan på fyra sätt, läs av från mobilen och få tillbaka veckan med "
-     "Google Kalenders möten bredvid dina egna.", 86, (9, 16), YOUTUBE + "xjfrLVQIn-A",
+     "Google Kalenders möten bredvid dina egna.", 86, (9, 16), YOUTUBE + "aQcn3H8IByo",
      "rmink-kalender-sv-9x16-tommy2.mp4", 26.4),
     ("skolan", "Skolan", "Arbetsböcker i matte, svenska och engelska: enval, flerval, skrivna svar och "
-     "kartfrågor, rättade direkt på plattan.", 71, (16, 9), YOUTUBE + "ueAEPuHdw5Y",
+     "kartfrågor, rättade direkt på plattan.", 71, (16, 9), YOUTUBE + "YrJFrJv09ig",
      "rmink-skola-sv-4x5-tommy2.mp4", 16),
     ("arbetsboken", "En riktig arbetsbok", "Plus och minus på en riktig platta: elevens egen handstil, den "
-     "rättade revisionen, facit och resultatsidan.", 52, (16, 9), YOUTUBE + "-gIfNLyW4wY",
+     "rättade revisionen, facit och resultatsidan.", 52, (16, 9), YOUTUBE + "YBIZBGoliX8",
      "rmink-skola-real-sv-4x5-tommy2.mp4", 21),
     ("bygg", "Bygg: garaget", "Ett garage från handritning till revision 8: digital ritning, frågor på "
-     "SVAR-rader och ett nytt varv för varje svar.", 60, (16, 9), YOUTUBE + "0Kzoqs4bAew",
+     "SVAR-rader och ett nytt varv för varje svar.", 60, (16, 9), YOUTUBE + "i5UUutU1agE",
      "rmink-bygg-real-sv-4x5-tommy2.mp4", 12),
     ("garaget", "Garaget och alternativen", "Hur tjock ska plattan vara? rmink visar alternativen A–D med för- "
-     "och nackdelar, och svaret skrivs med pennan.", 60, (16, 9), YOUTUBE + "PvjmEeNN_mY",
+     "och nackdelar, och svaret skrivs med pennan.", 60, (16, 9), YOUTUBE + "lOrwvJ_RAd8",
      "rmink-garage-sv-4x5-tommy2.mp4", 30),
     ("bastun", "Bastun", "Stefan ritar en bastu i stugan, svarar på frågorna och tar ritningen till snickaren, "
-     "som ringar in dörren.", 60, (16, 9), YOUTUBE + "IeKkofjdH-c", "rmink-bastu-sv-4x5-tommy2.mp4", 30),
+     "som ringar in dörren.", 60, (16, 9), YOUTUBE + "RxGS5fWgRUU", "rmink-bastu-sv-4x5-tommy2.mp4", 30),
     ("ritning", "Från handritning till digital ritning", "Hela tanken i ett svep: rita, få en digital ritning, "
      "markera och få nästa revision. Med varianter, detaljer och export.", 161, (16, 9),
-     YOUTUBE + "TIeIpSEKE-A", "rmink-sketch-sv-4x5-tommy2.mp4", 12),
+     YOUTUBE + "a-8qitBEvRA", "rmink-sketch-sv-4x5-tommy2.mp4", 12),
     ("bastun-ops", "Bastun till Open PDF Studio", "Samma bastu som PDF i skala på A3, öppnad i Open PDF Studio "
-     "med lager att släcka och mått att ta.", 60, (16, 9), YOUTUBE + "gJNmx6FYUaI",
+     "med lager att släcka och mått att ta.", 60, (16, 9), YOUTUBE + "lXK1QyMEfyQ",
      "rmink-bastu-ops-sv-9x16-tommy2.mp4", 30),
     ("ops", "Ritningen på bygget", "Ett A3-ark läggs på plattan, pennan skriver på det, och bläcket kommer "
-     "tillbaka in i PDF:en som ett eget lager.", 60, (16, 9), YOUTUBE + "Lyn5OwduoyY",
+     "tillbaka in i PDF:en som ett eget lager.", 60, (16, 9), YOUTUBE + "3v-x3Ck5h70",
      "rmink-ops-sv-9x16-tommy2.mp4", 30),
     ("rmink", "rmink i korthet", "Ett foto av en lapp blir riktiga pennstreck som går att sudda och flytta. "
-     "Porträtt, logotyper och skuggning.", 84, (16, 9), YOUTUBE + "qBwUxVWZueQ",
+     "Porträtt, logotyper och skuggning.", 84, (16, 9), YOUTUBE + "K7IzX8DRH5I",
      "rmink-promo-sv-9x16-tommy2.mp4", 33.5),
     ("hegwaldr", "Hegwaldr", "Stenhuggaren ristar en runsten och hugger en dopfunt, vikingen övar med yxa och "
      "sköld. En fri berättelse om namnet bakom rmink.", 75, (16, 9), YOUTUBE + "Ed_0A6c9zjM",

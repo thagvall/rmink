@@ -58,7 +58,7 @@ KAPITEL
         "lista": "rmink: börja här",
     },
     "laxan": {
-        "uppe": "https://youtu.be/WL0xDvAAScI och https://youtube.com/shorts/P37SPR23ZE4",
+        "uppe": "https://youtu.be/4oiTZ0pmM7E och https://youtube.com/shorts/t8GDcHAnK0Q",
         "mapp": "2 Läxan",
         "voice": "laxa-video",
         "filmer": [("rmink-laxa-sv-16x9-tommy2.mp4", "Film"), ("rmink-laxa-sv-9x16-tommy2.mp4", "Short")],
@@ -78,7 +78,7 @@ Prova rmink: https://rmink.hegwaldr.eu
         "lista": "rmink för skola",
     },
     "garaget": {
-        "uppe": "https://youtu.be/PvjmEeNN_mY",
+        "uppe": "https://youtu.be/lOrwvJ_RAd8",
         "mapp": "3 Garaget",
         "voice": "garage-video",
         "filmer": [("rmink-garage-sv-16x9-tommy2.mp4", "Film")],
@@ -97,7 +97,7 @@ Prova rmink: https://rmink.hegwaldr.eu
         "lista": "rmink för bygg",
     },
     "bastun": {
-        "uppe": "https://youtu.be/IeKkofjdH-c",
+        "uppe": "https://youtu.be/RxGS5fWgRUU",
         "mapp": "4 Bastun",
         "voice": "bastu-video",
         "filmer": [("rmink-bastu-sv-16x9-tommy2.mp4", "Film")],
@@ -116,7 +116,7 @@ Prova rmink: https://rmink.hegwaldr.eu
         "lista": "rmink för bygg",
     },
     "kalendern": {
-        "uppe": "https://youtu.be/2NuA3L4ia4Y och https://youtube.com/shorts/xjfrLVQIn-A",
+        "uppe": "https://youtu.be/1woZWR9oLNY och https://youtube.com/shorts/aQcn3H8IByo",
         "mapp": "5 Kalendern",
         "voice": "kalender-video",
         "filmer": [("rmink-kalender-sv-16x9-tommy2.mp4", "Film"), ("rmink-kalender-sv-9x16-tommy2.mp4", "Short")],
@@ -135,7 +135,7 @@ Prova rmink: https://rmink.hegwaldr.eu
         "lista": "rmink för kalender",
     },
     "skolan": {
-        "uppe": "https://youtu.be/ueAEPuHdw5Y",
+        "uppe": "https://youtu.be/YrJFrJv09ig",
         "mapp": "6 Skolan",
         "voice": "school-video",
         "filmer": [("rmink-skola-sv-16x9-tommy2.mp4", "Film")],
@@ -154,7 +154,7 @@ Prova rmink: https://rmink.hegwaldr.eu
         "lista": "rmink för skola",
     },
     "arbetsboken": {
-        "uppe": "https://youtu.be/-gIfNLyW4wY",
+        "uppe": "https://youtu.be/YBIZBGoliX8",
         "mapp": "7 En riktig arbetsbok",
         "voice": "real-video",
         "filmer": [("rmink-skola-real-sv-16x9-tommy2.mp4", "Film")],
@@ -173,7 +173,7 @@ Prova rmink: https://rmink.hegwaldr.eu
         "lista": "rmink för skola",
     },
     "bygg": {
-        "uppe": "https://youtu.be/0Kzoqs4bAew",
+        "uppe": "https://youtu.be/i5UUutU1agE",
         "mapp": "8 Garaget varv för varv",
         "voice": "bygg-video",
         "filmer": [("rmink-bygg-real-sv-16x9-tommy2.mp4", "Film")],
@@ -192,7 +192,7 @@ Prova rmink: https://rmink.hegwaldr.eu
         "lista": "rmink för bygg",
     },
     "ritning": {
-        "uppe": "https://youtu.be/TIeIpSEKE-A",
+        "uppe": "https://youtu.be/a-8qitBEvRA",
         "mapp": "9 Från handritning till digital ritning",
         "voice": "sketch-video",
         "filmer": [("rmink-sketch-sv-16x9-tommy2.mp4", "Film")],
@@ -211,7 +211,7 @@ Så gör du: https://rmink.hegwaldr.eu/bygg
         "lista": "rmink för bygg",
     },
     "bastun-ops": {
-        "uppe": "https://youtu.be/gJNmx6FYUaI och https://youtube.com/shorts/Jlvxs6qyhww",
+        "uppe": "https://youtu.be/lXK1QyMEfyQ och https://youtube.com/shorts/AYQUWa71yYA",
         "mapp": "10 Bastun till Open PDF Studio",
         "voice": "bastu-ops-video",
         "filmer": [("rmink-bastu-ops-sv-16x9-tommy2.mp4", "Film"), ("rmink-bastu-ops-sv-9x16-tommy2.mp4", "Short")],
@@ -231,7 +231,7 @@ Prova rmink: https://rmink.hegwaldr.eu
         "lista": "rmink för bygg",
     },
     "ops": {
-        "uppe": "https://youtu.be/Lyn5OwduoyY och https://youtube.com/shorts/J3TkFwx76b4",
+        "uppe": "https://youtu.be/3v-x3Ck5h70 och https://youtube.com/shorts/RFvfyP6DCXs",
         "mapp": "11 Ritningen på bygget",
         "voice": "ops-video",
         "filmer": [("rmink-ops-sv-16x9-tommy2.mp4", "Film"), ("rmink-ops-sv-9x16-tommy2.mp4", "Short")],
@@ -251,7 +251,7 @@ Prova rmink: https://rmink.hegwaldr.eu
         "lista": "rmink för bygg",
     },
     "rmink": {
-        "uppe": "https://youtu.be/qBwUxVWZueQ och https://youtube.com/shorts/TTb81JaN-tk",
+        "uppe": "https://youtu.be/K7IzX8DRH5I och https://youtube.com/shorts/OaV1gQinPWI",
         "mapp": "12 rmink i korthet",
         "voice": "promo-video",
         "filmer": [("rmink-promo-sv-16x9-tommy2.mp4", "Film"), ("rmink-promo-sv-9x16-tommy2.mp4", "Short")],
