@@ -511,8 +511,8 @@ def diagram() -> Diagram:
             [
                 "Skyddsrum: registret hos Myndigheten för",
                 "civilt försvar, hämtas när kartan görs.",
-                "Licensen är inte bekräftad: ta reda på den",
-                "innan kartor publiceras eller säljs.",
+                "Öppna data utan villkor: kartorna får",
+                "publiceras och säljas.",
                 "Resten: OpenStreetMap, med luckor.",
             ],
         ),
