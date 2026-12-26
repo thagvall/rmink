@@ -42,7 +42,7 @@ FILMER = {
 
 Filmen går igenom nio områden, med samma penna i alla: bild till bläck, konst, skola, bygg, kalender, beredskap, karta, konsult och Sigurd.
 
-Fem av dem finns nu. Konst, beredskap, karta och Sigurd är på väg. 3D-bilderna är illustrationer. Sidorna på plattan är rminks egna.
+Sju av dem finns nu. Beredskap och Sigurd är på väg. 3D-bilderna är illustrationer. Sidorna på plattan är rminks egna.
 
 Vad vill du se mer av? Skriv gärna en kommentar.
 

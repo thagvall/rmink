@@ -140,7 +140,7 @@ def test_a_context_on_its_way_promises_nothing(build):
             assert "Finns nu" in stone and f'href="{c["href"]}"' in stone
         else:
             assert "På väg" in stone and "<a " not in stone and "<button" not in stone
-    assert sum("href" in c for c in build.CONTEXTS) == 4
+    assert sum("href" in c for c in build.CONTEXTS) == 6
 
 
 def test_the_map_names_where_its_data_comes_from():
