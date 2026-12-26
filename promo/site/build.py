@@ -678,6 +678,9 @@ FILMS = [
     ("ops", "Ritningen på bygget", "Ett A3-ark läggs på plattan, pennan skriver på det, och bläcket kommer "
      "tillbaka in i PDF:en som ett eget lager.", 60, (16, 9), YOUTUBE + "3v-x3Ck5h70",
      "rmink-ops-sv-9x16-tommy2.mp4", 30),
+    ("kartan", "Kartan", "Vattnet är slut i trappuppgången. Maria märker ut behovet på kartan, och rmink "
+     "svarar med närmaste mat, vatten och skyddsrum.", 60, (9, 16), YOUTUBE + "oam0q0uTl94",
+     "rmink-karta-sv-9x16-tommy2.mp4", 23.3),
     ("rmink", "rmink i korthet", "Ett foto av en lapp blir riktiga pennstreck som går att sudda och flytta. "
      "Porträtt, logotyper och skuggning.", 84, (16, 9), YOUTUBE + "K7IzX8DRH5I",
      "rmink-promo-sv-9x16-tommy2.mp4", 33.5),
@@ -692,6 +695,7 @@ FILMS = [
 FILM_CONTEXT = {
     "laxan": "skola", "skolan": "skola", "arbetsboken": "skola", "kalendern": "kalender", "bygg": "bygg",
     "garaget": "bygg", "bastun": "bygg", "ritning": "bygg", "bastun-ops": "bygg", "ops": "bygg",
+    "kartan": "karta",
 }  # fmt: skip
 
 
@@ -702,7 +706,7 @@ def filmer() -> str:
     alone = lambda file: (f'<a href="{file}">Se på YouTube</a>' if file.startswith(YOUTUBE)  # noqa: E731
                           else f'<a href="/promo/{file}">Bara videon</a>')
     title = "rmink: filmer"
-    desc = "Korta filmer om rmink på reMarkable: läxan, kalendern, skolan, bygg och ritningar."
+    desc = "Korta filmer om rmink på reMarkable: läxan, kalendern, skolan, bygg, ritningar och kartan."
     cards = "\n".join(
         f"""    <article class="film" id="{key}">
       <button type="button" class="poster" {film_data(key)}

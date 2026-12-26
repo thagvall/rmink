@@ -17,7 +17,7 @@ rmink är gratis och har öppen källkod.""",
 }
 
 LISTOR = [
-    ("rmink: börja här", "Vad rmink är och vad du kan göra med det. Börja med den långa filmen.", ["lang", "rmink"]),
+    ("rmink: börja här", "Vad rmink är och vad du kan göra med det. Börja med den långa filmen.", ["lang", "rmink", "kartan"]),
     ("rmink för skola", "Läxor och arbetsböcker som besvaras med pennan och kommer tillbaka rättade, med facit.", ["laxan", "skolan", "arbetsboken"]),
     ("rmink för bygg", "Från handritning till digital ritning med mått, frågor och alternativ, varv för varv.", ["garaget", "bastun", "bygg", "ritning", "bastun-ops", "ops"]),
     ("rmink för kalender", "Kalendern på plattan: boka och bocka av med pennan, tillsammans med Google Kalender.", ["kalendern"]),
@@ -287,6 +287,31 @@ Mer om det vi gör: https://rmink.hegwaldr.eu
         "kategori": "Vetenskap och teknik",
         "lista": "Hegwaldr",
         "fot": "Hegwaldr. Ristat för att hålla.",
+    },
+    "kartan": {
+        "mapp": "14 Kartan",
+        "uppe": "https://youtube.com/shorts/oam0q0uTl94",
+        "voice": "karta-video",
+        "filmer": [("rmink-karta-sv-9x16-tommy2.mp4", "Short")],
+        "titel": "Vattnet är slut: märk ut behovet på kartan och få svar | rmink karta",
+        "short": "Vattnet är slut: märk ut behovet på kartan och få svar | rmink karta",
+        "text": """Vattnet är slut i hela trappuppgången. Maria tar fram kartan över Kungsholmen på plattan, ritar en ruta på Kungsholmsgatan och skriver V1 och tre utropstecken bredvid. rmink läser vad som är ritat och var, och svaret kommer som ett ärende: behovet med adress, närmaste mat och vatten och vägen till två skyddsrum.
+
+Kartan själv ändras aldrig. Varje fråga blir ett eget ärende.
+
+Så gör du en egen karta: https://github.com/thagvall/rmink/blob/main/docs/karta.md
+Mer om rmink: https://rmink.hegwaldr.eu
+
+""",
+        "efter": """Maria och huset är påhittade. Kartan, adresserna och avstånden är rminks egna svar. Skyddsrum är låsta i fredstid, och registret kan avvika från verkligheten. Vid en verklig kris: följ myndigheternas information på krisinformation.se.
+
+Kartdata © OpenStreetMap-bidragsgivare, https://www.openstreetmap.org/copyright
+Skyddsrum: Myndigheten för civilt försvar.
+
+""",
+        "taggar": "rmink, reMarkable, reMarkable 2, karta, beredskap, skyddsrum, Kungsholmen, OpenStreetMap, digitalt bläck, Hegwaldr",
+        "kategori": "Vetenskap och teknik",
+        "lista": "rmink: börja här",
     },
 }
 
