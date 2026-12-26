@@ -648,37 +648,37 @@ def bygg() -> str:
 YOUTUBE = "https://youtu.be/"
 FILMS = [
     ("laxan", "Läxan", "Alva gör läxan vid köksbordet: pappa beställer en arbetsbok, hon svarar för hand, "
-     "och rmink rättar och visar facit.", 60, (9, 16), YOUTUBE + "9c_wc9CO204",
-     "rmink-laxa-sv-9x16-tommy.mp4", 20),
+     "och rmink rättar och visar facit.", 60, (9, 16), YOUTUBE + "P37SPR23ZE4",
+     "rmink-laxa-sv-9x16-tommy2.mp4", 20),
     ("kalendern", "Kalendern", "Boka med pennan på fyra sätt, läs av från mobilen och få tillbaka veckan med "
-     "Google Kalenders möten bredvid dina egna.", 86, (9, 16), YOUTUBE + "qWzNttVxPfk",
-     "rmink-kalender-sv-9x16-tommy.mp4", 26.4),
+     "Google Kalenders möten bredvid dina egna.", 86, (9, 16), YOUTUBE + "xjfrLVQIn-A",
+     "rmink-kalender-sv-9x16-tommy2.mp4", 26.4),
     ("skolan", "Skolan", "Arbetsböcker i matte, svenska och engelska: enval, flerval, skrivna svar och "
-     "kartfrågor, rättade direkt på plattan.", 71, (16, 9), YOUTUBE + "s0B-_GLMe44",
-     "rmink-skola-sv-4x5-tommy.mp4", 16),
+     "kartfrågor, rättade direkt på plattan.", 71, (16, 9), YOUTUBE + "ueAEPuHdw5Y",
+     "rmink-skola-sv-4x5-tommy2.mp4", 16),
     ("arbetsboken", "En riktig arbetsbok", "Plus och minus på en riktig platta: elevens egen handstil, den "
-     "rättade revisionen, facit och resultatsidan.", 52, (16, 9), YOUTUBE + "RvfeLry1KdU",
-     "rmink-skola-real-sv-4x5-tommy.mp4", 21),
+     "rättade revisionen, facit och resultatsidan.", 52, (16, 9), YOUTUBE + "-gIfNLyW4wY",
+     "rmink-skola-real-sv-4x5-tommy2.mp4", 21),
     ("bygg", "Bygg: garaget", "Ett garage från handritning till revision 8: digital ritning, frågor på "
-     "SVAR-rader och ett nytt varv för varje svar.", 60, (16, 9), YOUTUBE + "LpbBshc2Z40",
-     "rmink-bygg-real-sv-4x5-tommy.mp4", 12),
+     "SVAR-rader och ett nytt varv för varje svar.", 60, (16, 9), YOUTUBE + "0Kzoqs4bAew",
+     "rmink-bygg-real-sv-4x5-tommy2.mp4", 12),
     ("garaget", "Garaget och alternativen", "Hur tjock ska plattan vara? rmink visar alternativen A–D med för- "
-     "och nackdelar, och svaret skrivs med pennan.", 60, (16, 9), YOUTUBE + "U4q0dRhPl6k",
-     "rmink-garage-sv-4x5-tommy.mp4", 30),
+     "och nackdelar, och svaret skrivs med pennan.", 60, (16, 9), YOUTUBE + "PvjmEeNN_mY",
+     "rmink-garage-sv-4x5-tommy2.mp4", 30),
     ("bastun", "Bastun", "Stefan ritar en bastu i stugan, svarar på frågorna och tar ritningen till snickaren, "
-     "som ringar in dörren.", 60, (16, 9), YOUTUBE + "hxg7mM9RXOw", "rmink-bastu-sv-4x5-tommy.mp4", 30),
+     "som ringar in dörren.", 60, (16, 9), YOUTUBE + "IeKkofjdH-c", "rmink-bastu-sv-4x5-tommy2.mp4", 30),
     ("ritning", "Från handritning till digital ritning", "Hela tanken i ett svep: rita, få en digital ritning, "
      "markera och få nästa revision. Med varianter, detaljer och export.", 161, (16, 9),
-     YOUTUBE + "RcArGzMimpA", "rmink-sketch-sv-4x5-tommy.mp4", 12),
+     YOUTUBE + "TIeIpSEKE-A", "rmink-sketch-sv-4x5-tommy2.mp4", 12),
     ("bastun-ops", "Bastun till Open PDF Studio", "Samma bastu som PDF i skala på A3, öppnad i Open PDF Studio "
-     "med lager att släcka och mått att ta.", 60, (16, 9), YOUTUBE + "Obf-tI7Kk6k",
-     "rmink-bastu-ops-sv-9x16-tommy.mp4", 30),
+     "med lager att släcka och mått att ta.", 60, (16, 9), YOUTUBE + "gJNmx6FYUaI",
+     "rmink-bastu-ops-sv-9x16-tommy2.mp4", 30),
     ("ops", "Ritningen på bygget", "Ett A3-ark läggs på plattan, pennan skriver på det, och bläcket kommer "
-     "tillbaka in i PDF:en som ett eget lager.", 60, (16, 9), YOUTUBE + "x0Z5Rr8jJjo",
-     "rmink-ops-sv-9x16-tommy.mp4", 30),
+     "tillbaka in i PDF:en som ett eget lager.", 60, (16, 9), YOUTUBE + "Lyn5OwduoyY",
+     "rmink-ops-sv-9x16-tommy2.mp4", 30),
     ("rmink", "rmink i korthet", "Ett foto av en lapp blir riktiga pennstreck som går att sudda och flytta. "
-     "Porträtt, logotyper och skuggning.", 84, (16, 9), YOUTUBE + "hIBOr5-KYi0",
-     "rmink-promo-sv-9x16-tommy.mp4", 33.5),
+     "Porträtt, logotyper och skuggning.", 84, (16, 9), YOUTUBE + "qBwUxVWZueQ",
+     "rmink-promo-sv-9x16-tommy2.mp4", 33.5),
 ]  # fmt: skip
 
 
@@ -756,10 +756,12 @@ def films() -> None:
         ).stdout)  # fmt: skip
         if round(length) != secs:
             raise SystemExit(f"{key}: the film is {length:.0f} s, the page says {secs} s")
-        # The top of the frame, 4:5: the caption and the tablet, also from a 9:16 film.
+        # The top of the frame, 4:5: the caption and the tablet, also from a 9:16 film. The film
+        # Hegwaldr has only 16:9: the stonemason, between the black bars.
+        crop = "crop=746:932:587:74" if key == "hegwaldr" else "crop=iw:iw*5/4:0:0"
         subprocess.run(
             ["ffmpeg", "-v", "error", "-y", "-ss", str(at), "-i", str(dest), "-frames:v", "1",
-             "-vf", "crop=iw:iw*5/4:0:0,scale=540:675", "-q:v", "4", str(posters / f"{key}.jpg")],
+             "-vf", f"{crop},scale=540:675", "-q:v", "4", str(posters / f"{key}.jpg")],
             check=True,
         )  # fmt: skip
         print(key, dest.relative_to(ROOT), f"{dest.stat().st_size / 1e6:.1f} MB")
