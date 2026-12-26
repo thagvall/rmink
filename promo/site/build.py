@@ -119,7 +119,7 @@ TEXT = {
         "films": "Filmer", "more_films": "Fler filmer",
         "devices": "Testat på reMarkable 2. Paper Pro, Paper Pure och Move är i beta.",
         "legal": "rmink är fri programvara (AGPL-3.0). Fristående från reMarkable AS.",
-        "video": "https://youtu.be/v-A3qU9u_2Q", "ratio": "16/9",
+        "video": "https://youtu.be/4HHN2csEKuc", "ratio": "16/9",
     },
 }
 
@@ -679,10 +679,14 @@ FILMS = [
     ("rmink", "rmink i korthet", "Ett foto av en lapp blir riktiga pennstreck som går att sudda och flytta. "
      "Porträtt, logotyper och skuggning.", 84, (16, 9), YOUTUBE + "qBwUxVWZueQ",
      "rmink-promo-sv-9x16-tommy2.mp4", 33.5),
+    ("hegwaldr", "Hegwaldr", "Stenhuggaren ristar en runsten och hugger en dopfunt, vikingen övar med yxa och "
+     "sköld. En fri berättelse om namnet bakom rmink.", 75, (16, 9), YOUTUBE + "Ed_0A6c9zjM",
+     "hegwaldr-film-sv-16x9-tommy2.mp4", 14),
 ]  # fmt: skip
 
 
-# The context each film of /filmer belongs to; the one about the tool itself has none.
+# The context each film of /filmer belongs to; the one about the tool itself has none, nor
+# has the one about the name Hegwaldr.
 FILM_CONTEXT = {
     "laxan": "skola", "skolan": "skola", "arbetsboken": "skola", "kalendern": "kalender", "bygg": "bygg",
     "garaget": "bygg", "bastun": "bygg", "ritning": "bygg", "bastun-ops": "bygg", "ops": "bygg",
@@ -691,7 +695,8 @@ FILM_CONTEXT = {
 
 def filmer() -> str:
     t = dict(TEXT["sv"])
-    label = lambda key: CONTEXT[FILM_CONTEXT[key]]["short"] if key in FILM_CONTEXT else t["foot_image"]  # noqa: E731
+    own = {"rmink": t["foot_image"], "hegwaldr": "Hegwaldr"}
+    label = lambda key: CONTEXT[FILM_CONTEXT[key]]["short"] if key in FILM_CONTEXT else own[key]  # noqa: E731
     alone = lambda file: (f'<a href="{file}">Se på YouTube</a>' if file.startswith(YOUTUBE)  # noqa: E731
                           else f'<a href="/promo/{file}">Bara videon</a>')
     title = "rmink: filmer"
