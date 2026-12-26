@@ -6,6 +6,7 @@ After render.py and voice_klon.py --wav. 80 beats a minute; the blows of film.js
 """
 import os
 import subprocess
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -152,7 +153,7 @@ for f in (video, voice):
     s = float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(f)]))
     if abs(s - LEN) > .2: raise SystemExit(f"{f.name} is {s:.2f} s, not {LEN:.0f}")
 if voice.stat().st_mtime < (HERE / "voice.json").stat().st_mtime: raise SystemExit("voice.json is newer than the voice: run voice_klon.py again")
-graph = ("[1:a]aresample=48000,aformat=channel_layouts=stereo,apad,atrim=0:75,loudnorm=I=-16:TP=-2:LRA=8,aresample=48000,asplit=3[v][k1][k2];[2:a]loudnorm=I=-20:TP=-3:LRA=16,aresample=48000[m];[m][k1]sidechaincompress=threshold=0.03:ratio=4:attack=60:release=450[md];"
-         "[3:a]volume=1.0[f];[f][k2]sidechaincompress=threshold=0.05:ratio=2.2:attack=30:release=300[fd];[v][md][fd]amix=inputs=3:normalize=0,volume=1.5dB,alimiter=limit=0.8:level=false,atrim=0:75[a]")
-subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(video), "-i", str(voice), "-i", str(TMP / "music.wav"), "-i", str(TMP / "fx.wav"), "-filter_complex", graph, "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "224k", "-ar", "48000", "-t", "75", "-movflags", "+faststart", str(final)], check=True)
-print(final)
+sys.path.insert(0, str(OUT.parent))
+from ljud import mix  # noqa: E402  (the voice on top, as in all films)
+
+mix(video, voice, final, (TMP / "music.wav", TMP / "fx.wav"))

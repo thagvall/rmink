@@ -34,6 +34,7 @@ import wave
 from pathlib import Path
 
 import numpy as np
+from ljud import mix  # the levels of all films
 
 PROMO = Path(__file__).resolve().parent
 OUT = PROMO / "out"
@@ -76,16 +77,6 @@ def faster(path: Path, out: Path, factor: float) -> None:
 def seconds(path: Path) -> float:
     cmd = ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(path)]
     return float(subprocess.check_output(cmd))
-
-
-def mux(video: Path, wav: Path, out: Path) -> None:
-    cmd = [
-        "ffmpeg", "-y", "-loglevel", "error", "-i", str(video), "-i", str(wav),
-        "-map", "0:v", "-map", "1:a", "-c:v", "copy",
-        "-af", "loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000",
-        "-c:a", "aac", "-b:a", "128k", "-ac", "2", "-shortest", "-movflags", "+faststart", str(out),
-    ]  # fmt: skip
-    subprocess.run(cmd, check=True)
 
 
 def settings(name: str) -> dict:
@@ -212,8 +203,7 @@ def main() -> None:
     if not a.wav:
         for v in videos:
             out = v.with_name(f"{v.stem}-{a.name}.mp4")
-            mux(v, wav, out)
-            print(out)
+            mix(v, wav, out)
 
 
 if __name__ == "__main__":

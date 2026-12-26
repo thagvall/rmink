@@ -83,4 +83,7 @@ needs them, its own settings in `<name>.json`.
 - `inspelning.md` is the text to read when recording, twelve paragraphs in about five minutes.
 - `klipp.py` cuts that recording into one clip per paragraph.
 
+`ljud.py` sets the levels for every film: the voice at about -11 LUFS, music and effects well under it.
+`.venv/bin/python promo/ljud.py tommy2` mixes all films again without reading or rendering anything.
+
 `VOICE=<name>` chooses the voice when `3d-video/sound.py` and `hegwaldr-video/sound.py` mix a film.

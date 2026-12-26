@@ -10,6 +10,7 @@ effects are the scenes' own clocks, as in film.js; timeline.json places them in 
 import json
 import os
 import subprocess
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -390,11 +391,7 @@ video, voice, final = OUT / f"rmink-{NAME}-sv-16x9.mp4", OUT / f"{FILM or '3d-vi
 seconds = [float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(f)])) for f in (video, voice)]
 if max(abs(q - LEN) for q in seconds) > 0.5 or voice.stat().st_mtime < (HERE / "voice.json").stat().st_mtime:
     raise SystemExit(f"film {seconds[0]:.1f} s, voice {seconds[1]:.1f} s, timeline {LEN:.1f} s: render first, then speak, then mix")
-graph = ("[1:a]aresample=48000,aformat=channel_layouts=stereo,apad,atrim=0:LENGTH,loudnorm=I=-16:TP=-2:LRA=8,aresample=48000,asplit=3[v][k1][k2];"
-         "[2:a]loudnorm=I=-24:TP=-4:LRA=14,aresample=48000[m];[m][k1]sidechaincompress=threshold=0.03:ratio=5:attack=60:release=500[md];"
-         "[3:a]volume=0.9[f];[f][k2]sidechaincompress=threshold=0.05:ratio=2.5:attack=30:release=350[fd];"
-         "[v][md][fd]amix=inputs=3:normalize=0,volume=2.4dB,alimiter=limit=0.8:level=false,atrim=0:LENGTH[a]").replace("LENGTH", f"{LEN:.3f}")  # fmt: skip
-subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(video), "-i", str(voice), "-i", str(OUT / f"{NAME}-music.wav"), "-i", str(OUT / f"{NAME}-fx.wav"),
-                "-filter_complex", graph, "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "224k", "-ar", "48000",
-                "-t", f"{LEN:.3f}", "-movflags", "+faststart", str(final)], check=True)  # fmt: skip
-print(final)
+sys.path.insert(0, str(OUT.parent))
+from ljud import mix  # noqa: E402  (the voice on top, as in all films)
+
+mix(video, voice, final, (OUT / f"{NAME}-music.wav", OUT / f"{NAME}-fx.wav"))
