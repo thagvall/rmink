@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="sv"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Lyssningsprov: Tommys röst</title>
+<style>
+body{font:17px/1.5 system-ui;max-width:760px;margin:2rem auto;padding:0 1rem;color:#222;background:#faf9f6}
+section{background:#fff;border:1px solid #ddd;border-radius:10px;padding:1rem 1.2rem;margin:1rem 0}
+h2{margin:0 0 .5rem;font-size:1.15rem}
+button{font:inherit;padding:.35rem .8rem;margin:.15rem;border:1px solid #888;border-radius:7px;background:#fff;cursor:pointer}
+button.on{background:#234;color:#fff}
+.row{margin-top:.5rem}.row span{display:inline-block;width:6.5rem}
+ol{color:#555;font-size:.95rem}.key{font-weight:600;color:#a04000}
+textarea{width:100%;height:12rem;font:14px monospace}
+</style>
+<h1>Lyssningsprov</h1>
+<p>Lyssna gärna i hörlurar. Börja med din riktiga röst. Ge sedan varje röst två betyg, 1 är sämst och 5 bäst.
+<b>Svenska:</b> låter det som en svensk, utan brytning? <b>Likhet:</b> låter det som du?</p>
+<section><h2>Din riktiga röst</h2><button id="own">▶ Spela</button></section>
+<details><summary>Replikerna</summary><ol id="lines"></ol></details>
+<div id="cards"></div>
+<section><h2>Klar?</h2><button id="done">Visa facit och resultat</button>
+<p id="hint"></p><textarea id="out" readonly hidden></textarea></section>
+<script>
+const D=/*DATA*/null, $=q=>document.querySelector(q), KEY='rostprov-'+D.key.slice(-24);
+const save=JSON.parse(localStorage.getItem(KEY)||'{}'), au=new Audio(); let queue=[], lit=null;
+function play(list,b){au.pause();if(lit)lit.classList.remove('on');if(lit===b){lit=null;queue=[];return}
+  lit=b;b.classList.add('on');queue=[...list];next()}
+function next(){if(!queue.length){if(lit)lit.classList.remove('on');lit=null;return}au.src=queue.shift();au.play()}
+au.onended=()=>setTimeout(next,350);
+D.lines.forEach(t=>{const li=document.createElement('li');li.textContent=t;$('#lines').append(li)});
+$('#own').onclick=e=>play([D.original],e.target);
+D.cards.forEach((c,i)=>{const s=document.createElement('section');
+  s.innerHTML=`<h2>Röst ${i+1} <span class="key"></span></h2>`;
+  const all=document.createElement('button');all.textContent='▶ Alla';all.onclick=()=>play(c,all);s.append(all);
+  c.forEach((u,j)=>{const b=document.createElement('button');b.textContent=j+1;b.onclick=()=>play([u],b);s.append(b)});
+  for(const k of ['Svenska','Likhet']){const r=document.createElement('div');r.className='row';r.innerHTML=`<span>${k}</span>`;
+    for(let n=1;n<=5;n++){const b=document.createElement('button');b.textContent=n;const id=i+k;if(save[id]===n)b.className='on';
+      b.onclick=()=>{save[id]=n;localStorage.setItem(KEY,JSON.stringify(save));r.querySelectorAll('button').forEach(x=>x.className='');b.className='on'};r.append(b)}
+    s.append(r)}
+  $('#cards').append(s)});
+$('#done').onclick=()=>{const key=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(D.key),c=>c.charCodeAt(0))));
+  document.querySelectorAll('.key').forEach((e,i)=>e.textContent=key[i]);
+  const rows=key.map((k,i)=>[save[i+'Svenska']||0,save[i+'Likhet']||0,i+1,k]).sort((a,b)=>b[0]+b[1]-a[0]-a[1]);
+  const o=$('#out');o.hidden=false;o.value='Svenska Likhet Röst\n'+rows.map(r=>`${r[0]||'-'}       ${r[1]||'-'}      ${r[2]}  ${r[3]}`).join('\n');
+  $('#hint').textContent='Kopiera rutan och klistra in den till Claude.';o.select()};
+</script></html>

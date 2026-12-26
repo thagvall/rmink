@@ -70,3 +70,17 @@ Samma körning skriver det som verktyget `/app` behöver för att se ut som rest
 typsnitten, bilden i den tomma förhandsvisningen (`hand.svg`) och Hegwaldrs
 logotyp, alla i `src/rmink/web/static/`. Verktyget ligger i paketet, så dess
 utseende går ut först med en ny version.
+
+## The voice
+
+`voice_klon.py` reads a film's `voice.json` in a cloned voice, on this computer; how to run it is
+at the top of the file. A voice is a short recording, `out/assets/voices/<name>.wav`, and, if it
+needs them, its own settings in `<name>.json`.
+
+`rost/` is for making the voice better:
+
+- `prov.py` reads the same five lines in several ways and builds a blind listening test.
+- `inspelning.md` is the text to read when recording, twelve paragraphs in about five minutes.
+- `klipp.py` cuts that recording into one clip per paragraph.
+
+`VOICE=<name>` chooses the voice when `3d-video/sound.py` and `hegwaldr-video/sound.py` mix a film.

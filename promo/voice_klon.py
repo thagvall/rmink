@@ -16,10 +16,15 @@ Each line is read a few times; the take that a speech recogniser hears closest t
 the text, and that fits its room in the video, is kept. Takes are saved in
 promo/out/<video>-<name>/ and reused, so a changed line is the only one read again.
 voice.json may hold "say_klon": spellings for this voice (else "say" is used).
+
+promo/out/assets/voices/<name>.json may hold other settings for a voice: "model" ("v2" or
+"v3"; v3 needs the environment venv-klon3, see promo/rost/prov.py), "cfg_weight",
+"temperature" and "exaggeration". Which settings suit a voice is tried in promo/rost/.
 """
 
 import argparse
 import difflib
+import gc
 import hashlib
 import json
 import re
@@ -34,6 +39,7 @@ PROMO = Path(__file__).resolve().parent
 OUT = PROMO / "out"
 VOICES = OUT / "assets" / "voices"
 TAKES = int(__import__("os").environ.get("TAKES", "3"))  # more tries for a line that will not sit
+DEFAULTS = {"model": "v2", "cfg_weight": 0.5, "temperature": 0.7, "exaggeration": 0.5}
 FASTEST = 1.18  # a line that does not fit is sped up, at most this much
 
 
@@ -82,6 +88,27 @@ def mux(video: Path, wav: Path, out: Path) -> None:
     subprocess.run(cmd, check=True)
 
 
+def settings(name: str) -> dict:
+    path = VOICES / f"{name}.json"
+    own = json.loads(path.read_text()) if path.exists() else {}
+    if unknown := set(own) - set(DEFAULTS):
+        sys.exit(f"unknown settings in {path}: {', '.join(sorted(unknown))}")
+    return DEFAULTS | own
+
+
+def take_key(spoken: str, ref: bytes, setup: dict, name: str) -> str:
+    # The voice "tommy" keeps its first key, which saw only the file header of the recording,
+    # so that the films made with it need not be read again.
+    voice = ref.hex()[:64] if name == "tommy" and setup == DEFAULTS else hashlib.sha1(ref + json.dumps(setup, sort_keys=True).encode()).hexdigest()
+    return hashlib.sha1((spoken + voice).encode()).hexdigest()[:10]
+
+
+def is_voiced(stem: str) -> bool:
+    """A film that already has a voice: its name ends with the name of a voice."""
+    names = {"alma", "plain"} | {p.stem for p in VOICES.glob("*.wav")}
+    return any(stem.endswith(f"-{n}") for n in names)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("spec", type=Path, help="voice.json beside the video")
@@ -92,10 +119,11 @@ def main() -> None:
     ref = VOICES / f"{a.name}.wav"
     if not ref.exists():
         sys.exit(f"no recording at {ref}")
-    videos = sorted(v for v in OUT.glob(spec["videos"]) if not re.search(r"-(alma|plain|" + a.name + ")$", v.stem))
+    videos = sorted(v for v in OUT.glob(spec["videos"]) if not is_voiced(v.stem))
     if not videos:
         sys.exit(f"no videos match {spec['videos']} in {OUT}")
     length = seconds(videos[0])
+    setup, voice = settings(a.name), ref.read_bytes()
     say = {**spec.get("say", {}), **spec.get("say_klon", {})}
     lines = spec["lines"]
     takes = OUT / f"{a.spec.parent.name}-{a.name}"
@@ -109,7 +137,7 @@ def main() -> None:
         for k, v in say.items():
             spoken = spoken.replace(k, v)
         room = (lines[i + 1][0] if i + 1 < len(lines) else length) - start - 0.15
-        key = hashlib.sha1((spoken + ref.read_bytes().hex()[:64]).encode()).hexdigest()[:10]
+        key = take_key(spoken, voice, setup, a.name)
         best = takes / f"{i:02d}-{key}.wav"
         note = takes / f"{i:02d}-{key}.json"
         if not best.exists():
@@ -120,14 +148,20 @@ def main() -> None:
                 from faster_whisper import WhisperModel
 
                 device = "mps" if torch.backends.mps.is_available() else "cpu"
-                model = ChatterboxMultilingualTTS.from_pretrained(device=device)
+                model = ChatterboxMultilingualTTS.from_pretrained(device=device, **({} if setup["model"] == "v2" else {"t3_model": setup["model"]}))
                 rate = model.sr
                 ears = WhisperModel("small", device="cpu", compute_type="int8")
             tried = []
             for n in range(TAKES + 6):
                 torch.manual_seed(1000 * i + n)
                 wav = model.generate(spoken, language_id="sv", audio_prompt_path=str(ref),
-                                     exaggeration=0.5, cfg_weight=0.5, temperature=0.7)  # fmt: skip
+                                     exaggeration=setup["exaggeration"], cfg_weight=setup["cfg_weight"],
+                                     temperature=setup["temperature"])  # fmt: skip
+                if device == "mps":
+                    # Else the graphics memory grows for every take. Some still leaks: after about
+                    # fifty lines it may run out. Start again then; the lines already read are kept.
+                    gc.collect()
+                    torch.mps.empty_cache()
                 audio = trim(wav.squeeze().cpu().numpy().astype(np.float32), rate)
                 path = takes / f"{i:02d}-{key}-take{n}.wav"
                 write_wav(path, audio, rate)
@@ -136,7 +170,8 @@ def main() -> None:
                 secs = len(audio) / rate
                 like = likeness(spoken, heard)
                 # A take that runs far past its room has usually wandered off the text.
-                score = like - max(0.0, secs / room - FASTEST) - (0.3 if secs < len(words(spoken)) * 0.18 else 0)
+                # One that is a little too long can be sped up, but a take that fits goes before it.
+                score = like - max(0.0, secs / room - FASTEST) - 0.3 * max(0.0, secs / room - 1) - (0.3 if secs < len(words(spoken)) * 0.18 else 0)
                 # "skiss" read with a sje sound or a long i is heard as "schysst" or "skisar".
                 # The recogniser cannot tell a good "skissa" from "kissar", so only the sje sound counts against a take.
                 hard_k = "skiss" not in text.lower() or not re.search(r"sch|sj|ch|sh", heard.lower())
