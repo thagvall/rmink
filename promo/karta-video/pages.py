@@ -1,11 +1,10 @@
 """The real pages of the film Beredskap Kungsholmen: the map Trygghet Kungsholmen, a square
 drawn on Kungsholmsgatan with "V1 !!!" beside it, and the case rmink answers with.
 
-The map module lives on the branch `karta` (worktree ~/rmink-karta) and is only run, never
-changed. Nothing is sent to a tablet and nothing is asked of the web: the shelters are the
+The map module is only run, never changed. Nothing is sent to a tablet and nothing is asked of the web: the shelters are the
 ones fetched before, and this computer's own sheets of places are left out.
 
-    PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=~/rmink-karta/src .venv/bin/python promo/karta-video/pages.py
+    .venv/bin/python promo/karta-video/pages.py
 
 Writes promo/out/karta/: master-*.png, case-*.png and karta.json.
 """
@@ -37,15 +36,13 @@ SCALE = 3  # pixels a point in the pictures
 
 def main(theme: str = "trygghet", out_dir: Path = OUT) -> None:
     """The map and its answer in ``theme`` (a name, or a .toml file), written to ``out_dir``."""
-    from rmink.karta import own, places, read, workflow
-
     from rmink.devices import get_device
+    from rmink.karta import own, places, read, workflow
     from rmink.model import Page, Stroke
     from rmink.package.rmdoc import UuidFactory
     from rmink.transport import FolderTransport
     from rmink.writer.rm_v6 import write_page
 
-    assert "rmink-karta" in workflow.__file__, "run with PYTHONPATH=~/rmink-karta/src"
     device = get_device("rm2")
     work = out_dir / "work"
     shutil.rmtree(work, ignore_errors=True)

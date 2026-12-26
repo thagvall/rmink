@@ -1,5 +1,9 @@
 # Ändringslogg
 
+## Inte släppt
+
+- Karta: avstånden till två skyddsrum som ligger tätt ritas inte längre på varandra på svarets sidor.
+
 ## 2.33.1 — 2026-12-25
 
 - Karta: en ruta ritad i flera streck känns igen även när en sida går förbi hörnet.

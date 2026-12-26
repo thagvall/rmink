@@ -840,6 +840,34 @@ def test_a_cross_gets_the_ways_to_the_nearest_shelters(safe):
     assert first.count("70 m") == 2 and "Gå Norra gatan" in doc[1].get_text()
 
 
+def test_shelters_wall_to_wall_have_labels_apart(safe):
+    """Two shelters in one house: how far it is to each can be read on both pages."""
+    kept = workflow.State.load("Trygg").shelters
+    data = json.loads(kept.read_text("utf-8"))
+    first = next(v for v in data["skyddsrum"] if v["platser"] == 60)
+    twin = {**first, "platser": 61, "lat": first["lat"] - 0.00004}
+    data["skyddsrum"] = [first, twin]
+    kept.write_text(json.dumps(data), "utf-8")
+    draw(safe, "Trygg", "karta", cross(on_page(info_of(safe, "Trygg", "karta"), spot(1050, 1000))))
+    r = workflow.look(workflow.State.load("Trygg"), safe)
+    assert [f["platser"] for f in r.records[0]["närmast"]] == [60, 61]
+    page = pymupdf.open("pdf", pdf_of(safe, "Trygg 01"))[2]
+    black = [v["rect"] for v in page.get_drawings() if v["fill"] == (0, 0, 0)]
+    flags = [r for r in black if r.height > 12 and r.width > 24]
+    assert len(flags) == 2 and not flags[0].intersects(flags[1])
+
+
+@pytest.mark.parametrize("at", [(100, 100), (3, 3), (197, 3), (197, 197), (3, 197)])
+def test_a_label_moves_aside_for_what_is_there(at):
+    from rmink.karta.build import _beside, _flag_box
+
+    box, taken = (0, 0, 200, 200), []
+    for _ in range(4):
+        r = pymupdf.Rect(_flag_box(box, *_beside(box, *at, 16, "100 m", 10, taken), "100 m"))
+        assert r in pymupdf.Rect(box) and not any(r.intersects(t) for t in taken)
+        taken.append(r)
+
+
 def metre():
     from rmink.karta.tiles import EARTH
 

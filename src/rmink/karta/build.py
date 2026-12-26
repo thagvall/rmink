@@ -358,12 +358,31 @@ def _trace(d: Pages, pts, dashes=None, width=3.0) -> None:
     d.page.draw_polyline(pts, width=width, dashes=dashes)
 
 
-def _flag(d: Pages, box, x, y, text, size=10.0, dark=False) -> tuple[float, float, float, float]:
-    """A label on the map, kept inside it."""
+def _flag_box(box, x, y, text, size=10.0) -> tuple[float, float, float, float]:
+    """Where a label at a point lies when it is kept inside the map."""
     half = W(text, size, True) / 2 + 4
     x = min(max(x, box[0] + half + 3), box[2] - half - 3)
     y = min(max(y, box[1] + 10), box[3] - 10)
-    r = (x - half, y - 7, x + half, y + 7)
+    return (x - half, y - 7, x + half, y + 7)
+
+
+def _beside(box, x, y, far, text, size, taken) -> tuple[float, float]:
+    """A spot for the label of a sign at ``x, y`` that covers nothing in ``taken``: ``far`` from
+    it (down when positive), or on its other side, beside it, or further out."""
+    wide = W(text, size, True) / 2 + 14
+    ways = [(0, far), (0, -far), (wide, 0), (-wide, 0)]
+    ways += [(dx, k * far) for k in (2, -2, 3, -3, 4, -4) for dx in (0, wide, -wide)]
+    for dx, dy in ways:
+        lies = pymupdf.Rect(_flag_box(box, x + dx, y + dy, text, size)) + (-1, -1, 1, 1)
+        if not any(lies.intersects(t) for t in taken):
+            return x + dx, y + dy
+    return x, y + far
+
+
+def _flag(d: Pages, box, x, y, text, size=10.0, dark=False) -> tuple[float, float, float, float]:
+    """A label on the map, kept inside it."""
+    r = _flag_box(box, x, y, text, size)
+    x, y = (r[0] + r[2]) / 2, (r[1] + r[3]) / 2
     d.page.draw_rect(r, fill=BLACK if dark else WHITE, width=1.0)
     d.text(x, y + size * 0.34, text, size, bold=True, align="center",
            color=WHITE if dark else BLACK)  # fmt: skip
@@ -608,6 +627,8 @@ def _overview(d: Pages, tiles: Tiles, records: list[dict]) -> float:
         return box[0] + (p[0] - area[0]) * k, box[1] + (p[1] - area[1]) * k
 
     taken: list[tuple[float, float]] = []
+    flags = [pymupdf.Rect(x - 7, y - 7, x + 7, y + 7)
+             for x, y in {at(world(f["lon"], f["lat"])) for _, f in shelters}]  # fmt: skip
     for r, f in shelters:
         if f.get("punkter"):
             _walk(d, at, at(world(r["lon"], r["lat"])), f, width=2.4)
@@ -618,8 +639,9 @@ def _overview(d: Pages, tiles: Tiles, records: list[dict]) -> float:
         taken.append((x, y))
         sign(d.page, Place(f["lager"], 0, 0), x, y, 5.5)
         if f.get("punkter"):
-            down = y > at(world(r["lon"], r["lat"]))[1]
-            flag = _flag(d, box, x, y + (15 if down else -15), say(f["meter"]), 9, dark=True)
+            text, far = say(f["meter"]), 15 if y > at(world(r["lon"], r["lat"]))[1] else -15
+            flag = _flag(d, box, *_beside(box, x, y, far, text, 9, flags), text, 9, dark=True)
+            flags.append(pymupdf.Rect(flag))
             taken.append(((flag[0] + flag[2]) / 2, (flag[1] + flag[3]) / 2))
     for r in records:
         x, y = at(world(r["lon"], r["lat"]))
@@ -712,10 +734,14 @@ def _near(d: Pages, tiles: Tiles, r: dict) -> None:
     d.bar(d.ref.title, f"Nära {r['nära']}" if r.get("nära") else "Vägen dit, till fots")
     for f, dash in reversed(list(zip(ways, DASHES, strict=False))):
         _walk(d, at, at(here), f, dash)
-    for f in ways:
-        x, y = at(world(f["lon"], f["lat"]))
+    spots = [at(world(f["lon"], f["lat"])) for f in ways]
+    taken = [pymupdf.Rect(x - 7, y - 7, x + 7, y + 7) for x, y in (*spots, at(here))]
+    for f, (x, y) in zip(ways, spots, strict=True):
         sign(d.page, Place(f["lager"], 0, 0), x, y, 6.0)
-        _flag(d, box, x, y + (16 if y > at(here)[1] else -16), say(f["meter"]), dark=True)
+    for f, (x, y) in zip(ways, spots, strict=True):  # shelters may lie wall to wall
+        text, far = say(f["meter"]), 16 if y > at(here)[1] else -16
+        flag = _flag(d, box, *_beside(box, x, y, far, text, 10.0, taken), text, dark=True)
+        taken.append(pymupdf.Rect(flag))
     _number(d, *at(here), r)
     _scale(d, box, _width(area))
     y = box[3] + 36
