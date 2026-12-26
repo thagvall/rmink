@@ -64,9 +64,10 @@ område varje gång en karta görs. MCF:s server ser alltså vilket område det 
 som hämtades förut. `RMINK_SKYDDSRUM_SOURCE` pekar ut en annan tjänst eller en GeoJSON-fil. Resten
 ligger redan i kartfilen, är inlagt av frivilliga i OpenStreetMap och har luckor.
 
-Skyddsrummen är låsta i fredstid, och registret kan avvika från verkligheten. MCF kallar uppgifterna
-öppna data, men vilken licens som gäller är inte bekräftat. Ta reda på det innan kartor med dem
-publiceras eller säljs.
+Skyddsrummen är låsta i fredstid, och registret kan avvika från verkligheten. Uppgifterna är öppna
+data utan villkor för användningen, enligt MCF:s
+[beskrivning på geodata.se](https://www.geodata.se/geodataportalen/inspire/swe/csw?request=GetRecordById&service=CSW&version=2.0.2&elementSetName=full&id=6341813c-bfa3-45df-8234-13cf583bf533&outputSchema=csw:IsoRecord)
+(läst 2026-12-26). Kartor med dem får alltså publiceras och säljas. Kartan anger ändå MCF och datum.
 
 Ett eget tema väljer med `lager`, till exempel `lager = ["skyddsrum", "apotek"]`.
 
