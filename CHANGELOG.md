@@ -1,6 +1,6 @@
 # Ändringslogg
 
-## Inte släppt
+## 2.33.2 — 2026-12-26
 
 - Karta: avstånden till två skyddsrum som ligger tätt ritas inte längre på varandra på svarets sidor.
 
