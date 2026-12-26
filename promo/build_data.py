@@ -81,7 +81,7 @@ def handwriting(text: str, path: Path) -> None:
 
 
 QR_CODES = {
-    "qr-app": "https://rmink.vercel.app",
+    "qr-app": "https://rmink.hegwaldr.eu",
     "qr-support": "https://buy.stripe.com/7sY4gy4b1aQo0iI0SB1sQ00",
 }
 

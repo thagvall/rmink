@@ -67,7 +67,7 @@ svg text { font-family: -apple-system, "SF Pro Text", "Helvetica Neue", sans-ser
 <div id="cap"></div>
 <div id="tag"><span class="name"></span><span class="score"></span></div>
 <div id="rail"></div>
-<div id="end"><div class="big">Rita för hand.<span>Öppna i Open PDF Studio.</span></div><div class="url">rmink.vercel.app/bygg</div><div class="small">rmink är gratis och öppen källkod.<br>Open PDF Studio är fri programvara från OpenAEC.</div><div class="by">rmink – av</div><img src="../brand/hegwaldr-lockup-color.svg" alt="Hegwaldr"></div>
+<div id="end"><div class="big">Rita för hand.<span>Öppna i Open PDF Studio.</span></div><div class="url">rmink.hegwaldr.eu/bygg</div><div class="small">rmink är gratis och öppen källkod.<br>Open PDF Studio är fri programvara från OpenAEC.</div><div class="by">rmink – av</div><img src="../brand/hegwaldr-lockup-color.svg" alt="Hegwaldr"></div>
 <script src="../shapes.js"></script>
 <script>
 const Q = new URLSearchParams(location.search);
@@ -246,7 +246,7 @@ const K = 600 / 1404;
 // The user's own notebooks: r01 as it came back, the answers page of r05 (ink
 // drawn again on top), r06 with the answers drawn in, and r10.
 const REAL = "../out/bastu-real/";
-const PAGES = [["r01-p01", 2620], ["r05-p02-blank", 1872], ["r06-p01-blank", 1872], ["r10-p01", 1872]].map(([n, h]) => el("image", { href: `${REAL}${n}.png`, width: 600, height: h * K, style: "mix-blend-mode:multiply", opacity: 0 }, pageG));
+const PAGES = [["r01-p01-u", 2620], ["r05-p02-blank", 1872], ["r06-p01-blank-u", 1872], ["r10-p01-u", 1872]].map(([n, h]) => el("image", { href: `${REAL}${n}.png`, width: 600, height: h * K, style: "mix-blend-mode:multiply", opacity: 0 }, pageG));
 const ink = group(pageG, { transform: `scale(${K})`, fill: "none", stroke: INK, "stroke-linecap": "round", "stroke-linejoin": "round" });
 // A pen stroke revealed along its length
 const stroke = (parent, d, w = 6, dash = "") => {
@@ -276,13 +276,19 @@ const inkSet = (parent, paths, w) => {
   const ps = paths.map((q) => el("path", { d: q.d, "stroke-width": w }, parent));
   const lens = ps.map((q) => q.getTotalLength() + 14);  // a little air for lifting the pen
   ps.forEach((q, i) => set(q, { "stroke-dasharray": `${lens[i]} ${lens[i]}` }));
-  return { ps, lens, total: lens.reduce((a, b) => a + b, 0) };
+  // The hand needs time to get from one stroke to the next, in proportion to the way there
+  const ends = ps.map((q, i) => [q.getPointAtLength(0), q.getPointAtLength(lens[i] - 14)]);
+  const gaps = ends.map(([p], i) => i ? .8 * Math.hypot(p.x - ends[i - 1][1].x, p.y - ends[i - 1][1].y) : 0);
+  return { ps, lens, ends, gaps, total: [...lens, ...gaps].reduce((a, b) => a + b, 0) };
 };
 const inkRun = (o, f) => {
   if (!o) return null;
   let done = f * o.total, tip = null;
   o.ps.forEach((q, i) => {
-    const l = o.lens[i], on = clamp(done / l);
+    const l = o.lens[i], g = o.gaps[i];
+    if (done > 0 && done < g) { const [a, b] = [o.ends[i - 1][1], o.ends[i][0]], u = eIO(done / g); tip = { x: mix(a.x, b.x, u) * K, y: mix(a.y, b.y, u) * K }; }
+    done -= g;
+    const on = clamp(done / l);
     q.setAttribute("stroke-dashoffset", l * (1 - on));
     q.setAttribute("opacity", on > 0 ? 1 : 0);
     if (on > 0 && on < 1) { const pt = q.getPointAtLength(Math.min(done, l - 14)); tip = { x: pt.x * K, y: pt.y * K }; }
@@ -399,8 +405,6 @@ el("rect", { x: -900, y: 770, width: 3800, height: 40, fill: "#a87a4f" }, kin);
 el("rect", { x: -900, y: 810, width: 3800, height: 1000, fill: "#6b4a30" }, kin);
 el("rect", { x: 842, y: 756, width: 236, height: 16, rx: 4, fill: "#d6d4ce" }, kin);
 el("rect", { x: 842, y: 768, width: 236, height: 4, fill: "#55575b" }, kin);
-el("path", { d: "M556 762 h46 v-34 h-46 Z", fill: "#f1eee6" }, kin);
-el("path", { d: "M602 736 q22 0 22 12 q0 12 -22 10", fill: "none", stroke: "#f1eee6", "stroke-width": 6 }, kin);
 
 // ------------------------------------------------------------- the finished sauna
 const ext = group();
@@ -437,13 +441,13 @@ const SCX = SX + SW / 2, SCY = SY + SH / 2;
 const image = (href, w, h, parent) => el("image", { href, width: w, height: h, preserveAspectRatio: "none" }, parent);
 const sheetG = group();
 el("rect", { width: 2480, height: 1754, fill: "#fff", filter: "url(#drop)" }, sheetG);
-image(A + "sheet.png", 2480, 1754, sheetG);
+image(A + "sheet-u.png", 2480, 1754, sheetG);
 const opsG = group();
 const opsClipR = el("rect", { rx: 16 }, el("clipPath", { id: "opsclip" }, defs));
 const opsFrame = el("rect", { rx: 16, fill: "#2b2b2b", filter: "url(#drop)" }, opsG);
 const opsCam = group(group(opsG, { "clip-path": "url(#opsclip)" }));
 // All layers on, then Matt, Text and Symboler off one by one, and the measured wall
-const OPSIM = ["ops-all", "ops-1", "ops-2", "ops-3", "ops-measure"].map((n) => image(A + n + ".png", 2940, 1650, opsCam));
+const OPSIM = ["ops-all", "ops-1", "ops-2", "ops-3", "ops-measure"].map((n) => image(A + n + "-u.png", 2940, 1650, opsCam));
 const opsMarks = group(opsCam, { fill: "none", stroke: "#FFCC00", "stroke-width": 7 });
 const ringRow = el("rect", { x: 78, width: 312, height: 62, rx: 16 }, opsMarks);
 const ringMeas = el("ellipse", { cx: 1926, cy: 560, rx: 66, ry: 140 }, opsMarks);
@@ -547,10 +551,11 @@ function seek(t) {
   word.draw(0);
 
   // Stefan's hand
-  const rest = { x: 400, y: 640 };
+  // While nothing is drawn it waits where the first stroke begins, or stays where the last one ended
+  const wait = (o, end) => { const i = end ? o.ps.length - 1 : 0, q = o.ps[i].getPointAtLength(end ? o.lens[i] - 14 : 0); return { x: q.x * K, y: q.y * K }; };
   const kIn = Math.max(Math.min(P(t, T.sketch, T.sketch + .5), 1 - P(t, skEnd + .1, skEnd + .6)), Math.min(P(t, T.ans + .7, T.ans + 1.3), 1 - P(t, T.r02 - .6, T.r02)));
   const kTip = sTip || aTip;
-  const kp = kTip || (t < T.ans ? rest : { x: 120, y: 660 });
+  const kp = kTip || (t < T.ans ? wait(SK, t > T.sketch + 2) : wait(ANS, t > T.ans + 3));
   set(kimHand, { transform: `translate(${kp.x + (1 - eOut(kIn)) * 420} ${kp.y + (1 - eOut(kIn)) * 340 + (kTip ? 0 : -6)}) scale(${t < T.ans ? .82 : .62})`, display: kIn > 0 ? "inline" : "none" });
   // The carpenter's hand
 

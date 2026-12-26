@@ -240,6 +240,7 @@ const stroke = (parent, d, w = 6, dash = "") => {
   set(p, { "stroke-dasharray": len, "stroke-dashoffset": len });
   return { draw(f) {
     p.setAttribute("stroke-dashoffset", len * (1 - f));
+    p.setAttribute("visibility", f > 0 ? "inherit" : "hidden");   // an undrawn stroke can leave a dot (round ends)
     const q = p.getPointAtLength(len * f); return { x: q.x * K, y: q.y * K };
   } };
 };
@@ -419,6 +420,15 @@ function poseTablet(t) {
   return hold(t, [[T.sketch - 1.2, hide], [T.sketch - .2, B], [T.ask + .1, B], [T.ask + .9, small], [T.r01 - .6, small], [T.r01 + .4, B], [T.ans, B], [T.ans + .8, R], [T.r02 - .3, R], [T.r02 + .5, O], [T.mark - .8, O], [T.mark + .6, D], [T.r03, D], [T.r03 + .7, small], [T.r03 + 2.1, small], [T.r03 + 2.7, O], [T.end, O]]);
 }
 const inkAt = (t, list) => { let tip = null; for (const [o, a, b] of list) { const f = P(t, a, b); const q = o.draw(f); if (t >= a && t <= b) tip = q; } return tip; };
+// Where the hand is while nothing is drawn: on its way from the last stroke to the next,
+// and to and from its rest before the first and after the last.
+const travel = (t, list, rest) => {
+  const go = (a, b, p, q) => { const f = eIO(P(t, a, b)); return { x: mix(p.x, q.x, f), y: mix(p.y, q.y, f) }; };
+  const n = list.findIndex(([, a]) => t < a), end = (i, f) => list[i][0].draw(f);
+  if (n === 0) return go(list[0][1] - .4, list[0][1], rest, end(0, 0));
+  if (n < 0) return go(list.at(-1)[2], list.at(-1)[2] + .4, end(list.length - 1, 1), rest);
+  return go(list[n - 1][2], list[n][1], end(n - 1, 1), end(n, 0));
+};
 
 function seek(t) {
   // Cottage
@@ -483,27 +493,30 @@ function seek(t) {
 
   // Sketching: strokes one after another
   let at = T.sketch + .5;
-  const sk = SKETCH.map(({ s, dur }) => { const a = at; at += dur * .92 + .14; return [s, a, a + dur * .92]; });
+  const sk = SKETCH.map(({ s, dur }) => { const a = at; at += dur * .78 + .14; return [s, a, a + dur * .78]; });
   const sTip = page < 0 ? inkAt(t, sk) : null;
   if (page >= 0) sk.forEach(([s]) => s.draw(1));
   const skEnd = at;
-  const aTip = inkAt(t, [[ans1, T.ans + 1.4, T.ans + 2.4], [ans2, T.ans + 3.4, T.ans + 4.6]]);
+  const answers = [[ans1, T.ans + 1.4, T.ans + 2.4], [ans2, T.ans + 3.4, T.ans + 4.6]];
+  const aTip = inkAt(t, answers);
   const ansOn = t >= T.ans && t < T.r02;
-  const mTip = inkAt(t, [[ring, T.mark + 3, T.mark + 4.2], [word, T.mark + 4.4, T.mark + 5.4]]);
+  const marks = [[ring, T.mark + 3, T.mark + 4.2], [word, T.mark + 4.4, T.mark + 5.4]];
+  const mTip = inkAt(t, marks);
+  const kWay = sTip || aTip || (t < T.ans ? travel(t, sk, { x: 400, y: 640 }) : travel(t, answers, { x: 120, y: 660 }));
+  const sWay = mTip || travel(t, marks, t < T.mark + 4 ? { x: 300, y: 175 } : { x: 460, y: 285 });
   const mOn = t >= T.mark && t < r3;
   [ans1, ans2].forEach((o) => o.draw(ansOn ? (o === ans1 ? P(t, T.ans + 1.4, T.ans + 2.4) : P(t, T.ans + 3.4, T.ans + 4.6)) : 0));
   ring.draw(mOn ? P(t, T.mark + 3, T.mark + 4.2) : 0);
   word.draw(mOn ? P(t, T.mark + 4.4, T.mark + 5.4) : 0);
 
   // Stefan's hand
-  const rest = { x: 400, y: 640 };
   const kIn = Math.max(Math.min(P(t, T.sketch, T.sketch + .5), 1 - P(t, skEnd + .1, skEnd + .6)), Math.min(P(t, T.ans + .6, T.ans + 1.2), 1 - P(t, T.ans + 4.8, T.ans + 5.4)));
   const kTip = sTip || aTip;
-  const kp = kTip || (t < T.ans ? rest : { x: 120, y: 660 });
+  const kp = kWay;
   set(kimHand, { transform: `translate(${kp.x + (1 - eOut(kIn)) * 420} ${kp.y + (1 - eOut(kIn)) * 340 + (kTip ? 0 : -6)}) scale(${t < T.ans ? .82 : .62})`, display: kIn > 0 ? "inline" : "none" });
   // The carpenter's hand
   const sIn = Math.min(P(t, T.mark + 2.2, T.mark + 2.9), 1 - P(t, T.mark + 5.6, T.mark + 6.2));
-  const sp = mTip || (t < T.mark + 4 ? { x: 300, y: 175 } : { x: 460, y: 285 });
+  const sp = sWay;
   set(snickHand, { transform: `translate(${sp.x + (1 - eOut(sIn)) * 360} ${sp.y + (1 - eOut(sIn)) * 320 + (mTip ? 0 : -6)}) scale(.58)`, display: sIn > 0 ? "inline" : "none" });
   set(say, { transform: `translate(440 92) scale(${.66 * eBack(P(t, T.mark + .9, T.mark + 1.25))})`, opacity: fade(t, T.mark + .9, T.mark + 4, .2) });
 

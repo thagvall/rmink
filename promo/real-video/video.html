@@ -354,7 +354,7 @@ function build() {
   // End card.
   t = scene(t, 4, -2, s => {
     s.cap.remove(); s.stage.remove();
-    const e = h(`<div class="end"><div class="big">${T.end_t.split("\n").map((l, i) => i ? `<span>${l}</span>` : l).join("<br>")}</div><div class="url">rmink.vercel.app/skola</div><div class="small">${T.end_s}</div><div class="by">rmink – av</div><img src="../brand/hegwaldr-lockup-color.svg" alt="Hegwaldr"></div>`);
+    const e = h(`<div class="end"><div class="big">${T.end_t.split("\n").map((l, i) => i ? `<span>${l}</span>` : l).join("<br>")}</div><div class="url">rmink.hegwaldr.eu/skola</div><div class="small">${T.end_s}</div><div class="by">rmink – av</div><img src="../brand/hegwaldr-lockup-color.svg" alt="Hegwaldr"></div>`);
     s.root.appendChild(e);
     const parts = [...e.children];
     return lt => parts.forEach((p, i) => { const q = out3(prog(lt, 0.15 + i * 0.25, 0.9 + i * 0.25)); p.style.opacity = q; p.style.transform = `translateY(${(1 - q) * 30}px)`; });

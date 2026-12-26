@@ -168,10 +168,10 @@ const TX = {
     c5c_t: "Digital ritning på plattan", c5c_b: "Fotot tolkas som en ritning från plattan och skickas till din reMarkable.",
     c6a_t: "Dela utan platta", c6a_b: "Alla format ritas ur samma modell, så nästa revision följer med överallt.",
     svg: "SVG · dela direkt", pdf: "PDF · 1:25 på A4", dxf: "DXF · lager i mm",
-    built: "finns", next: "nästa steg",
-    st_t: "Var står vi?", st_built: "Finns i fas 1", st_next: "Nästa steg",
-    b1: "Läsa sidor från plattan och molnet", b2: "Gruppering och digital ritning", b3: "Granskningsrundor och revisioner", b4: "Färg och gråskala", b5: "SVG-export och mobilfoto",
-    n1: "Testa på en riktig rm2", n2: "Riktiga ritningar från dig", n3: "Rita digitalt i webbappen", n4: "Varianter, nedslag, PDF och DXF",
+    built: "finns", next: "via Open PDF Studio",
+    st_t: "Var står vi?", st_built: "Finns i dag", st_next: "Nästa steg",
+    b1: "Läsa sidor från plattan och molnet", b2: "Gruppering och digital ritning", b3: "Granskningsrundor och revisioner", b4: "Färg och gråskala", b5: "SVG, PDF och mobilfoto", b6: "Provat på en riktig rm2",
+    n1: "Fler riktiga ritningar från dig", n2: "Detaljsidor i egen skala",
     end_t: "Rita du.\nVi ritar digitalt.", end_s: "rmink är gratis och öppen källkod",
     concept: "koncept", by: "av", slogan: "Ristat för att hålla.",
   },
@@ -568,7 +568,7 @@ function build() {
     beat(s, 5, capHTML(`${chap(4)}`, T.c5b_t, T.c5b_b));
     beat(s, 10.5, capHTML(`${chap(4)}`, T.c5c_t, T.c5c_b));
     const [wp, wt] = sizes([PHONE, TAB]);
-    const ph = h(`<div class="dev"><div class="phone"><div class="pscreen"><div class="pbar">rmink.vercel.app</div><img><div class="toast"></div></div></div><div class="lbl">${"mobilen"}</div></div>`);
+    const ph = h(`<div class="dev"><div class="phone"><div class="pscreen"><div class="pbar">rmink.hegwaldr.eu</div><img><div class="toast"></div></div></div><div class="lbl">${"mobilen"}</div></div>`);
     ph.querySelector(".phone").style.width = wp + "px";
     ph.querySelector("img").src = D4.photo;
     s.stage.appendChild(ph);
@@ -593,10 +593,10 @@ function build() {
   t = scene(t, 14, 5, s => {
     beat(s, 0, capHTML(chap(5), T.c6a_t, T.c6a_b, `<div class="chips">
       <div class="chip done"><code style="color:var(--ok)">${T.built}</code>${T.svg}</div>
-      <div class="chip done"><code style="color:var(--muted)">${T.next}</code>${T.pdf}</div>
+      <div class="chip done"><code style="color:var(--ok)">${T.built}</code>${T.pdf}</div>
       <div class="chip done"><code style="color:var(--muted)">${T.next}</code>${T.dxf}</div></div>`));
     const ws = sizes([VIEW, VIEW, VIEW]);
-    const views = [["altan-r5.svg", T.built, "built"], ["Altan r5.pdf", T.next, "next"], ["altan-r5.dxf", T.next, "next"]].map(([name, badge, cls], i) => {
+    const views = [["altan-r5.svg", T.built, "built"], ["Altan r5.pdf", T.built, "built"], ["altan-r5.dxf", T.next, "next"]].map(([name, badge, cls], i) => {
       const d = h(`<div class="dev"><div class="viewer"><div class="vbar"><span>${name}</span></div></div><div class="lbl"><span class="badge ${cls}">${badge}</span></div></div>`);
       d.querySelector(".viewer").style.width = ws[i] + "px";
       s.stage.appendChild(d);
@@ -621,8 +621,8 @@ function build() {
   t = scene(t, 12, 6, s => {
     s.stage.remove();
     beat(s, 0, capHTML("", T.st_t, ""));
-    const lists = h(`<div class="lists"><div class="list built"><h3>${T.st_built}</h3><ul>${[T.b1, T.b2, T.b3, T.b4, T.b5].map(x => `<li><b>✓</b>${x}</li>`).join("")}</ul></div>
-      <div class="list next"><h3>${T.st_next}</h3><ul>${[T.n1, T.n2, T.n3, T.n4].map(x => `<li><b>→</b>${x}</li>`).join("")}</ul></div></div>`);
+    const lists = h(`<div class="lists"><div class="list built"><h3>${T.st_built}</h3><ul>${[T.b1, T.b2, T.b3, T.b4, T.b5, T.b6].map(x => `<li><b>✓</b>${x}</li>`).join("")}</ul></div>
+      <div class="list next"><h3>${T.st_next}</h3><ul>${[T.n1, T.n2].map(x => `<li><b>→</b>${x}</li>`).join("")}</ul></div></div>`);
     if (LAND) place(lists, [760, 250, 1060, 700]); else place(lists, [70, 330, 940, 900]);
     if (LAND) lists.style.gridTemplateColumns = "1fr 1fr";
     s.root.appendChild(lists);
@@ -633,7 +633,7 @@ function build() {
   // End card.
   t = scene(t, 7, -1, s => {
     s.stage.remove(); s.cap.remove();
-    const e = h(`<div class="end"><div class="big">${T.end_t.split("\n")[0]}<br><span>${T.end_t.split("\n")[1]}</span></div><div class="url">rmink.vercel.app</div><div class="url" style="color:var(--muted)">github.com/thagvall/rmink</div><div class="small">${T.end_s}</div><div class="by">rmink – ${T.by}</div><img src="../brand/hegwaldr-lockup-color.svg" alt="Hegwaldr"></div>`);
+    const e = h(`<div class="end"><div class="big">${T.end_t.split("\n")[0]}<br><span>${T.end_t.split("\n")[1]}</span></div><div class="url">rmink.hegwaldr.eu</div><div class="url" style="color:var(--muted)">github.com/thagvall/rmink</div><div class="small">${T.end_s}</div><div class="by">rmink – ${T.by}</div><img src="../brand/hegwaldr-lockup-color.svg" alt="Hegwaldr"></div>`);
     s.root.appendChild(e);
     return () => {};
   });

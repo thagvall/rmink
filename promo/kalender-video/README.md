@@ -1,6 +1,6 @@
 # rmink: kalendern
 
-En textad animation på 86 s på svenska för telefonen (9:16): kalendern på
+En textad animation på 86 s på svenska, stående (9:16) och liggande (16:9): kalendern på
 plattan, bokningar och en uppgift skrivna med pennan (bara text, ett streck för
 längden, skrivna klockslag och ett frågetecken), läsningen från telefonens sida
 `/kalender`, nästa revision med bläcket som bokningar bredvid Google Kalenders,
@@ -19,6 +19,7 @@ kopia av appen. Personerna, bokningarna och händelserna är påhittade.
 python promo/kalender-video/pages.py                               # kalendersidorna
 python promo/kalender-video/render.py sv phone --stills 3,16,38,50 # granskningsark
 python promo/kalender-video/render.py sv phone                     # → promo/out/rmink-kalender-sv-9x16.mp4
+python promo/kalender-video/render.py sv wide                      # → promo/out/rmink-kalender-sv-16x9.mp4
 ```
 
 Den följer docs/planner.md: telefonsidan läser genom reMarkable Cloud och tar in

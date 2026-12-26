@@ -201,7 +201,7 @@ const TX = {
     wp_q: "Klass 4B ska baka bullar till skolavslutningen. Ett recept ger 16 bullar. De är 23 elever och 2 lärare, och alla ska få 2 bullar. Hur många satser behöver de baka?",
     wp_a: ["23 + 2 = 25", "25 · 2 = 50 bullar", "3 satser = 48, för lite", "Svar: 4 satser"],
     wp_next: "Mira har 120 kr. Hon köper 3 biobiljetter för 35 kr styck. Hur mycket har hon kvar?",
-    create_t: "Välj ämne\noch moment", create_b: "På rmink.vercel.app/rounds, i mobilen eller datorn. Claude skriver provet och rmink skickar det till plattan.",
+    create_t: "Välj ämne\noch moment", create_b: "I mobilen eller datorn. Claude skriver provet och rmink skickar det till plattan.",
     write_t: "Eleven skriver\nför hand", write_b: "Kryssa i flervalsrutor och skriv i svarsrutorna. Inga tangentbord, inga skärmar att klicka i.",
     send_t: "Skicka in\nmed ett tryck", send_b: "Plattan synkar. Tryck Kör nästa varv så hämtar rmink sidorna.",
     s1: "Hämtar sidorna från reMarkable", s2: "Läser kryss och handstil", s3: "Rättar mot facit", s4: "Skickar r02 till plattan",
@@ -761,7 +761,7 @@ function build() {
   t = scene(t, 4, -2, s => {
     s.cap.remove(); s.stage.remove();
     const e = h(`<div class="end"><div class="subjects">${T.math} · ${T.sv} · ${T.en}</div>
-      <div class="big">${T.end_t.split("\n")[0]}<br><span>${T.end_t.split("\n")[1]}</span></div><div class="url">rmink.vercel.app/rounds</div><div class="small">${T.end_s}</div>
+      <div class="big">${T.end_t.split("\n")[0]}<br><span>${T.end_t.split("\n")[1]}</span></div><div class="url">rmink.hegwaldr.eu/skola</div><div class="small">${T.end_s}</div>
       <div class="by">rmink – ${T.by}</div><img class="logo" src="../brand/hegwaldr-lockup-color.svg" alt="Hegwaldr"></div>`);
     s.root.appendChild(e);
     const parts = [...e.children];

@@ -16,10 +16,12 @@ Plattan är reMarkable 2 från `promo/laxa-video/`; ikonerna i verktygsfältet �
 ritade efter en beskrivning.
 
 Sidbilderna kommer från `promo/bygg-video/` (se dess README) till
-`promo/out/bygg/`.
+`promo/out/bygg/`. `utkast.py` ritar om två rader på r01 och r02 med rminks egna
+bokstäver, så att det står UTKAST och handritningen.
 
 ```bash
 # från repots rot, med projektets venv
+python promo/garage-video/utkast.py promo/out/bygg
 python promo/garage-video/render.py sv wide --stills 9,27,38,44,51   # granskningsark
 python promo/garage-video/render.py sv wide    # promo/out/rmink-garage-sv-16x9.mp4
 python promo/garage-video/render.py sv tall    # promo/out/rmink-garage-sv-4x5.mp4

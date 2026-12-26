@@ -1,6 +1,6 @@
 """Build the Bastu drawing r01-r03 with rmink's own renderer and save the pages
 as the tablet shows them. The drawing is a made-up example, written the way
-Claude writes one from a sketch; nothing is sent or saved to the drawings folder.
+Claude writes one from a hand drawing; nothing is sent or saved to the drawings folder.
 
 Usage: python promo/bastu-video/pages.py OUT_DIR
 Writes OUT_DIR/r0N-p0P.png and pages.json (what each round says).
@@ -57,7 +57,7 @@ def r01() -> Drawing:
         Annotation(id="a1", kind="circle", targets=["kamin"], text="KAMINEN: VED ELLER EL?"),
         Annotation(id="a2", kind="note", targets=["v1"], text="HUR LÅNGT ÄR DET TILL TOMTGRÄNSEN? (MINST 4,5 m, PBL 9 KAP.)"),
     ]
-    d.log = ["R1: BASTU 3600 × 2400 mm RITAD FRÅN SKISSEN."]
+    d.log = ["R1: BASTU 3600 × 2400 mm RITAD FRÅN HANDRITNINGEN."]
     return d
 
 
@@ -68,7 +68,7 @@ def r02() -> Drawing:
         Annotation(id="a2", kind="note", targets=["v1"], status="accepted", text="12 m"),
     ]
     d.log = [
-        "R1: BASTU 3600 × 2400 mm RITAD FRÅN SKISSEN.",
+        "R1: BASTU 3600 × 2400 mm RITAD FRÅN HANDRITNINGEN.",
         "R2: VEDKAMIN VALD. NY ELDSTAD KRÄVER ANMÄLAN (PBF 6 KAP. 1 §).",
         "R2: 12 m TILL TOMTGRÄNSEN (MINST 4,5 m UPPFYLLT).",
     ]

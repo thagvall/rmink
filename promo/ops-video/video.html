@@ -53,7 +53,7 @@ svg text { font-family: -apple-system, "SF Pro Text", "Helvetica Neue", sans-ser
 <div id="rail"></div>
 <img id="corner" src="../brand/hegwaldr-lockup-color-dark.svg" alt="Hegwaldr">
 <div id="intro"><img src="../brand/hegwaldr-lockup-color-dark.svg" alt="Hegwaldr"><div class="by"><b>rmink</b> – av Hegwaldr</div><div class="slogan">Ristat för att hålla.</div></div>
-<div id="end"><div class="big">Rita på plattan.<span>Mät i Open PDF Studio.</span></div><div class="url">rmink.vercel.app/bygg</div><div class="small">rmink är gratis och öppen källkod.<br>Open PDF Studio är fri programvara från OpenAEC.</div><div class="by">rmink – av</div><img src="../brand/hegwaldr-lockup-color.svg" alt="Hegwaldr"></div>
+<div id="end"><div class="big">Rita på plattan.<span>Mät i Open PDF Studio.</span></div><div class="url">rmink.hegwaldr.eu/bygg</div><div class="small">rmink är gratis och öppen källkod.<br>Open PDF Studio är fri programvara från OpenAEC.</div><div class="by">rmink – av</div><img src="../brand/hegwaldr-lockup-color.svg" alt="Hegwaldr"></div>
 <script>
 const Q = new URLSearchParams(location.search);
 const W = +(Q.get("w") || 1920), H = +(Q.get("h") || 1080), LAND = W > H, PHONE = H / W > 1.5;
@@ -136,10 +136,10 @@ el("ellipse", { cx: SCX, cy: SCY, rx: SW * .75, ry: SH * .7, fill: "url(#pool)" 
 const sheetG = el("g");
 const SHW = 2480, SHH = 1754;  // sheet.png at 150 dpi
 el("rect", { width: SHW, height: SHH, fill: "#fff", filter: "url(#drop)" }, sheetG);
-image(A + "sheet.png", SHW, SHH, sheetG);
+image(A + "sheet-u.png", SHW, SHH, sheetG);
 const backG = el("g");
 el("rect", { width: SHW, height: SHH, fill: "#fff", filter: "url(#drop)" }, backG);
-image(A + "sheet-ink.png", SHW, SHH, backG);
+image(A + "sheet-ink-u.png", SHW, SHH, backG);
 
 // 2. The tablet, reMarkable 2 turned to landscape: the metal spine on top.
 const TW = 1872, TH = 1404, FR = 70;
@@ -149,8 +149,8 @@ el("rect", { x: -FR, y: -FR - 26, width: TW + 2 * FR, height: 74, rx: 30, fill: 
 el("rect", { x: -FR, y: -FR + 20, width: TW + 2 * FR, height: 28, fill: "#e7e5df" }, tab);
 el("rect", { x: -6, y: -6, width: TW + 12, height: TH + 12, rx: 8, fill: "#cfccc4" }, tab);
 const scr = el("g", {}, tab);
-const tp1 = image(A + "tab-p01.png", TW, TH, scr);
-const tp3 = image(A + "tab-p03.png", TW, TH, scr);
+const tp1 = image(A + "tab-p01-u.png", TW, TH, scr);
+const tp3 = image(A + "tab-p03-u.png", TW, TH, scr);
 el("rect", { width: TW, height: TH, fill: "#e9e7e1", opacity: .32, style: "mix-blend-mode: multiply" }, scr);
 const inkG = el("g", { fill: "none", stroke: "#1b1b1b", "stroke-linecap": "round", "stroke-linejoin": "round" }, scr);
 const tapRing = el("circle", { r: 60, fill: "none", stroke: "#111", "stroke-width": 9, opacity: 0 }, tab);
@@ -163,9 +163,9 @@ let strokes = [], lens = [], total = 0;
 // 3. Open PDF Studio, real screenshots. Image px are 2x the window.
 const opsG = el("g");
 const OPS = {
-  on: { href: A + "ops-layers.png", w: 2337, h: 1664 },
-  off: { href: A + "ops-layers-off.png", w: 2337, h: 1664 },
-  meas: { href: A + "ops-measure.png", w: 2940, h: 1664 },
+  on: { href: A + "ops-layers-u.png", w: 2337, h: 1664 },
+  off: { href: A + "ops-layers-off-u.png", w: 2337, h: 1664 },
+  meas: { href: A + "ops-measure-u.png", w: 2940, h: 1664 },
 };
 const opsClip = el("clipPath", { id: "opsclip" }, defs);
 const opsClipR = el("rect", { rx: 18 }, opsClip);

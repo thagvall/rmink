@@ -31,7 +31,10 @@ def serve() -> int:
             pass
 
     handler = functools.partial(Quiet, directory=str(PROMO))
-    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    class Server(http.server.ThreadingHTTPServer):
+        request_queue_size = 64  # the page asks for all its files at once
+
+    server = Server(("127.0.0.1", 0), handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     return server.server_address[1]
 

@@ -4,8 +4,9 @@ Usage (from the repo root, with the project venv):
   python promo/kalender-video/render.py sv phone               # out/rmink-kalender-sv-9x16.mp4
   python promo/kalender-video/render.py sv phone --stills 5,30,60
   python promo/kalender-video/render.py sv phone --cover 50
+  python promo/kalender-video/render.py sv wide                # out/rmink-kalender-sv-16x9.mp4
 
-Made for the phone format. The page needs promo/out/assets/Caveat.ttf (the handwriting
+Made for the phone, and lying down for YouTube. The page needs promo/out/assets/Caveat.ttf (the handwriting
 font) and the planner pages from pages.py in promo/out/kalender/.
 """
 
@@ -23,7 +24,7 @@ from playwright.sync_api import sync_playwright
 PROMO = Path(__file__).resolve().parent.parent
 OUT = PROMO / "out"
 FPS = 30
-FORMATS = {"wide": (1920, 1080, "16x9"), "tall": (1080, 1350, "4x5"), "phone": (1080, 1920, "9x16")}
+FORMATS = {"wide": (1920, 1080, "16x9"), "phone": (1080, 1920, "9x16")}
 
 
 def serve() -> int:
@@ -32,7 +33,11 @@ def serve() -> int:
             pass
 
     handler = functools.partial(Quiet, directory=str(PROMO))
-    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+
+    class Server(http.server.ThreadingHTTPServer):
+        request_queue_size = 64  # the page asks for all its files at once
+
+    server = Server(("127.0.0.1", 0), handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     return server.server_address[1]
 

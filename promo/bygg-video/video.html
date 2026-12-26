@@ -198,7 +198,6 @@ function ringAt(r, x, y, w, hh, o) { Object.assign(r.style, { left: x + "px", to
 let INK = {}, SIGNED = {};
 // The copy of a page with the Hegwaldr mark where rmink 2.30 prints it (sign.py), if there is one.
 const page = src => (SIGNED[src] || { src }).src;
-const grown = src => (SIGNED[src] || { grown: 1 }).grown;
 // Write the user's strokes again over a page, in the order they were made.
 function writer(tb, ink) {
   const svg = document.createElementNS(NS, "svg");
@@ -235,7 +234,7 @@ function build() {
     const r = ring(tb);
     return lt => ringAt(r, 215, 1085, 780, 150, win(lt, 1.6, 4.6, 0.3));
   })(t);
-  t = pageScene(5.5, 1, T.r01_t, T.r01_b, "Garage r00 handritning", ["r00-p01.png", "r01-p01-blank.png"], tb => {
+  t = pageScene(5.5, 1, T.r01_t, T.r01_b, "Garage r00 handritning", ["r00-p01.png", "r01-p01-blank-u.png"], tb => {
     const r = ring(tb);
     return lt => {
       const x = ramp(lt, 0.8, 1.8); tb.imgs[1].style.opacity = x;
@@ -245,31 +244,32 @@ function build() {
   })(t);
   // The alternatives page: A to D in turn, then B chosen.
   t = pageScene(8, 2, T.alt_t, T.alt_b, "Garage r01 · sida 2", ["r01-p02.png"], (tb, s) => {
-    // The signed page is a little taller, and is shown at the same height.
-    const g = grown("r01-p02.png");
-    const box = [[40, 175, 1300, 500], [40, 690, 1300, 520], [40, 1235, 1300, 525], [40, 1770, 1300, 100]].map(([x, y, w, hh]) => [x, y / g, w, hh / g]);
-    const rs = box.map(() => ring(tb));
+    // Top and bottom of A to D, in pixels of the page image. The page is taller than the
+    // screen and is shown squeezed to its height, so the boxes are squeezed as much.
+    const at4 = [[173, 689], [685, 1231], [1230, 1775], [1774, 2343]];
+    const boxAt = i => { const k = PH / tb.imgs[0].naturalHeight, [y0, y1] = at4[i]; return [40, y0 * k, 1320, (y1 - y0) * k]; };
+    const rs = at4.map(() => ring(tb));
     const ok = ring(tb, "ok");
     const pick = h(`<div class="real" style="opacity:0;color:var(--on-accent);background:var(--accent);border-color:var(--accent)">✓ ${T.alt_pick}</div>`);
     s.cap.firstElementChild.appendChild(pick);
     return lt => {
-      [0.9, 1.9, 2.9, 3.9].forEach((a, i) => ringAt(rs[i], ...box[i], win(lt, a, a + 1.0, 0.25)));
-      ringAt(ok, ...box[1], ramp(lt, 5.0, 5.4));
+      [0.9, 1.9, 2.9, 3.9].forEach((a, i) => ringAt(rs[i], ...boxAt(i), win(lt, a, a + 1.0, 0.25)));
+      ringAt(ok, ...boxAt(1), ramp(lt, 5.0, 5.4));
       pick.style.opacity = ramp(lt, 5.2, 5.7);
     };
   })(t);
   // The user's own answer, written again.
-  t = pageScene(7, 3, T.ans_t, T.ans_b, "Garage r01 · 2 frågor", ["r01-p01-blank.png"], tb => {
-    const w = writer(tb, INK.r01), r = ring(tb, "ok");
-    return lt => { w(lt, 0.8, 4.6); ringAt(r, 250, 1540, 880, 260, win(lt, 4.9, 7.0, 0.3)); };
+  t = pageScene(7, 3, T.ans_t, T.ans_b, "Garage r01 · 2 frågor", ["r01-p01-blank-u.png"], tb => {
+    const w = writer(tb, INK.r01), a = ring(tb, "ok"), b = ring(tb, "ok");
+    return lt => { w(lt, 0.8, 4.6); const o = win(lt, 4.9, 7.0, 0.3); ringAt(a, 250, 1541, 884, 91, o); ringAt(b, 270, 1730, 286, 82, o); };
   })(t);
   // r02: B on the drawing.
-  t = pageScene(7, 4, T.r02_t, T.r02_b, "Garage r02 · 2 frågor", ["r02-p01.png"], tb => {
+  t = pageScene(7, 4, T.r02_t, T.r02_b, "Garage r02 · 2 frågor", ["r02-p01-u.png"], tb => {
     const a = ring(tb, "ok"), b = ring(tb), c = ring(tb);
     return lt => {
       ringAt(a, 300, 745, 680, 210, win(lt, 0.9, 3.2, 0.3));
       ringAt(b, 515, 585, 440, 70, win(lt, 3.2, 4.8, 0.3));
-      ringAt(c, 40, 1670, 1330, 150, win(lt, 4.8, 7.0, 0.3));
+      ringAt(c, 40, 1659, 1330, 172, win(lt, 4.8, 7.0, 0.3));
     };
   })(t);
   // Every revision in a row, r01 to r08.
@@ -292,21 +292,21 @@ function build() {
   });
   // New answers on r07's second page.
   t = pageScene(6.5, 6, T.new_t, T.new_b, "Garage r07 · sida 2", ["r07-p02-blank.png"], tb => {
-    const w = writer(tb, INK.r07), r = ring(tb, "ok");
-    return lt => { w(lt, 0.8, 4.8); ringAt(r, 220, 230, 750, 350, win(lt, 5.0, 6.5, 0.3)); };
+    const w = writer(tb, INK.r07), a = ring(tb, "ok"), b = ring(tb, "ok");
+    return lt => { w(lt, 0.8, 4.8); const o = win(lt, 5.0, 6.5, 0.3); ringAt(a, 222, 238, 744, 214, o); ringAt(b, 219, 509, 437, 73, o); };
   })(t);
   // r08: the answers drawn in, and the log.
-  t = pageScene(6.5, 7, T.r08_t, T.r08_b, "Garage r08 · 1 fråga", ["r08-p01.png"], tb => {
+  t = pageScene(6.5, 7, T.r08_t, T.r08_b, "Garage r08 · 1 fråga", ["r08-p01-s-u.png"], tb => {
     const a = ring(tb, "ok"), b = ring(tb);
     return lt => {
       ringAt(a, 345, 555, 600, 72, win(lt, 0.9, 3.4, 0.3));
-      ringAt(b, 20, 1515, 1370, 130, win(lt, 3.4, 6.5, 0.3));
+      ringAt(b, 20, 1523, 1360, 120, win(lt, 3.4, 6.5, 0.3));
     };
   })(t);
   t = scene(t, 4, -2, s => {
     s.cap.remove(); s.stage.remove();
     const [e1, e2] = T.end_t.split("\n");
-    const e = h(`<div class="end"><div class="big">${e1}<br><span>${e2}</span></div><div class="url">rmink.vercel.app/bygg</div><div class="small">${T.end_s}</div><div class="by">rmink – av</div><img src="../brand/hegwaldr-lockup-color.svg" alt="Hegwaldr"></div>`);
+    const e = h(`<div class="end"><div class="big">${e1}<br><span>${e2}</span></div><div class="url">rmink.hegwaldr.eu/bygg</div><div class="small">${T.end_s}</div><div class="by">rmink – av</div><img src="../brand/hegwaldr-lockup-color.svg" alt="Hegwaldr"></div>`);
     s.root.appendChild(e);
     const parts = [...e.children];
     return lt => parts.forEach((p, i) => { const q = out3(prog(lt, 0.15 + i * 0.25, 0.9 + i * 0.25)); p.style.opacity = q; p.style.transform = `translateY(${(1 - q) * 30}px)`; });

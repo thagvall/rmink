@@ -59,7 +59,7 @@ svg text { font-family: -apple-system, "SF Pro Text", "Helvetica Neue", sans-ser
 <div id="end"><div class="big">Skriv för hand.<span>rmink bokar.</span></div><div class="url">rmink.vercel.app</div><div class="small">Gratis och öppen källkod. Med din egen Claude.</div><div class="by">rmink – av</div><img src="../brand/hegwaldr-lockup-color.svg" alt="Hegwaldr"></div>
 <script src="../shapes.js"></script>
 <script>
-// The calendar video. Made for the phone (1080×1920); the pages on the tablet are
+// The calendar video, for the phone (1080×1920) and lying down (1920×1080); the pages on the tablet are
 // rmink's own, rendered by pages.py into ../out/kalender/.
 const Q = new URLSearchParams(location.search);
 const W = +(Q.get("w") || 1080), H = +(Q.get("h") || 1920);
@@ -68,8 +68,14 @@ const SVGNS = "http://www.w3.org/2000/svg";
 const s = document.getElementById("s");
 s.setAttribute("viewBox", `0 0 ${W} ${H}`); s.setAttribute("width", W); s.setAttribute("height", H);
 
-const L = { cap: [70, 940], capY: 196, stage: [540, 1090], ts: 1.3, zs: 1.75, capBack: 590,
-  fs: { chapter: 30, title: 86, body: 36, rail: 19, tag: 22 }, tag: [70, 1668], railY: H - 150 };
+// zoom: where the page's point (300, y) sits when the tablet is close; dev: the phone's top and scale; lap: the laptop's
+const LAND = W > H;
+const L = LAND
+  ? { cap: [90, 676], capY: 300, stage: [1330, 520], ts: 1.13, zoom: [1330, 520, 1.5, 470], capBack: 0, dev: [84, 1.02], lap: [170, .92], logo: [84, 64, 104],
+      fs: { chapter: 27, title: 68, body: 32, rail: 20, tag: 22 }, tag: [90, 690], railY: 1012 }
+  : { cap: [70, 940], capY: 196, stage: [540, 1090], ts: 1.3, zoom: [540, 1110, 1.75, 430], capBack: 590, dev: [590, 1.28], lap: [700, .98], logo: [62, 44, 116],
+      fs: { chapter: 30, title: 86, body: 36, rail: 19, tag: 22 }, tag: [70, 1668], railY: H - 150 };
+const CX = L.stage[0];
 const rs = document.documentElement.style;
 for (const [k, v] of Object.entries(L.fs)) rs.setProperty(`--fs-${k}`, v + "px");
 const cap = document.getElementById("cap");
@@ -77,10 +83,10 @@ Object.assign(cap.style, { left: L.cap[0] + "px", top: L.capY + "px", width: L.c
 document.getElementById("rail").style.top = L.railY + "px";
 document.getElementById("capBack").style.height = L.capBack + "px";
 const tag = document.getElementById("tag"), tagName = tag.children[0], tagScore = tag.children[1];
-Object.assign(tag.style, { right: L.tag[0] + "px", top: L.tag[1] + "px" });
+Object.assign(tag.style, { [LAND ? "left" : "right"]: L.tag[0] + "px", top: L.tag[1] + "px" });
 const corner = document.getElementById("corner"), intro = document.getElementById("intro");
-Object.assign(corner.style, { left: "62px", top: "44px", height: "116px" });
-intro.style.top = "800px";
+Object.assign(corner.style, { left: L.logo[0] + "px", top: L.logo[1] + "px", height: L.logo[2] + "px" });
+Object.assign(intro.style, LAND ? { left: "740px", top: "350px" } : { top: "800px" });
 
 // Helpers. Everything is a pure function of t, so any frame can be rendered.
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -101,6 +107,8 @@ const el = (tag, attrs = {}, parent = s) => {
 const group = (parent = s, attrs = {}) => el("g", attrs, parent);
 const set = (e, attrs) => { for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); };
 let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+// A stroke that is not begun can leave a dot (round ends)
+const seen = (p, f) => p.setAttribute("visibility", f > 0 ? "inherit" : "hidden");
 // A point that travels between waypoints [time, x, y]
 const along = (t, pts) => {
   let [, x, y] = pts[0];
@@ -215,7 +223,7 @@ function inkLayer(parent) {
     const p = el("path", { d, fill: "none", stroke: INK, "stroke-width": width, "stroke-linecap": "round", "stroke-linejoin": "round" }, g);
     const len = p.getTotalLength();
     set(p, { "stroke-dasharray": len, "stroke-dashoffset": len });
-    return (f) => { p.setAttribute("stroke-dashoffset", len * (1 - f)); const pt = p.getPointAtLength(len * f); return { x: pt.x, y: pt.y }; };
+    return (f) => { p.setAttribute("stroke-dashoffset", len * (1 - f)); seen(p, f); const pt = p.getPointAtLength(len * f); return { x: pt.x, y: pt.y }; };
   };
   return {
     g,
@@ -238,6 +246,7 @@ const crossOf = (cx, cy, r) => {
   return (f) => {
     a[0].setAttribute("stroke-dashoffset", a[1] * (1 - P(f, 0, .45)));
     b[0].setAttribute("stroke-dashoffset", b[1] * (1 - P(f, .55, 1)));
+    seen(a[0], f); seen(b[0], P(f, .55, 1));
     const seg = f < .5 ? a : b, ff = f < .5 ? P(f, 0, .45) : P(f, .55, 1);
     const pt = seg[0].getPointAtLength(seg[1] * ff);
     return { x: pt.x, y: pt.y };
@@ -359,7 +368,7 @@ const sendStatus = text(found, 208, 786, "Skickar nästa varv …", 13.5, { fill
 const doneG = group(ph.scr);
 card(doneG, 232, 196);
 text(doneG, 30, 266, "Kalender r02 är skickad", 17, { "font-weight": 700 });
-["7 bokningar och 1 uppgifter.", "Från google: 4 nya, 0 ändrade, 0 borttagna.", "3 bokningar från plattan finns inte i någon", "annan kalender än."]
+["7 bokningar och 1 uppgift.", "Från google: 4 nya, 0 ändrade, 0 borttagna.", "3 bokningar från plattan finns inte i någon", "annan kalender än."]
   .forEach((t, i) => text(doneG, i === 3 ? 50 : 36, 298 + i * 28, (i === 3 ? "" : "•  ") + t, 14.5));
 const phFinger = fingerHand(ph.g, SLEEVE, SKIN);
 
@@ -433,7 +442,7 @@ const PX = (cx, cy, sc, px, py) => ({ x: cx - (px - 300) * sc, y: cy - (py - 400
 function poseTablet(t) {
   const [cx, cy] = L.stage, B = { x: cx, y: cy, s: L.ts };
   const hide = { x: cx, y: cy + 1500, s: L.ts * .92 };
-  const Z = PX(540, 1110, L.zs, 300, 430);       // close on the hours and the tasks
+  const Z = PX(...L.zoom.slice(0, 3), 300, L.zoom[3]);       // close on the hours and the tasks
   const keys = [[2.5, hide], [3.7, B], [12.3, B], [13.7, Z], [T.read + .1, Z], [T.read + 1.1, hide], [T.back - .9, hide], [T.back + .1, B], [T.back + 1.3, B], [T.back + 2.4, Z], [T.google + .1, Z], [T.google + 1, hide]];
   let p = keys[0][1];
   for (let i = 0; i < keys.length - 1; i++) {
@@ -504,7 +513,7 @@ function seek(t) {
 
   // The phone: read the tablet, correct, send
   const phIn = eOut(P(t, PH.in, PH.in + .8)) * (1 - eIO(P(t, PH.out, PH.out + .7)));
-  set(ph.g, { transform: `translate(${540 - 200 * 1.28} ${590 + (1 - phIn) * 1500}) scale(1.28)`, display: phIn > .001 ? "inline" : "none" });
+  set(ph.g, { transform: `translate(${CX - 200 * L.dev[1]} ${L.dev[0] + (1 - phIn) * 1500}) scale(${L.dev[1]})`, display: phIn > .001 ? "inline" : "none" });
   const reading = t >= PH.read && t < PH.found, sending = t >= PH.send && t < PH.done;
   readStatus.setAttribute("opacity", reading ? 1 : 0);
   readBtn.setAttribute("opacity", reading || sending ? .5 : 1);
@@ -523,8 +532,8 @@ function seek(t) {
 
   // The laptop: ask Claude to put the new bookings in Google Calendar
   const lapOn = eOut(P(t, GO.lap, GO.lap + .8)) * (1 - eIO(P(t, GO.cal - .5, GO.cal + .2)));
-  const ls = .98;
-  set(lap, { transform: `translate(${540 - 450 * ls} ${700 + (1 - lapOn) * 1500}) scale(${ls})`, display: lapOn > .001 ? "inline" : "none" });
+  const ls = L.lap[1];
+  set(lap, { transform: `translate(${CX - 450 * ls} ${L.lap[0] + (1 - lapOn) * 1500}) scale(${ls})`, display: lapOn > .001 ? "inline" : "none" });
   let y = 96;
   [[0, GO.ask, GO.sent - .3], [1, GO.answer, GO.answer + .1]].forEach(([i, a, b]) => {
     const m = bub[i], on = P(t, a, a + .3);
@@ -540,7 +549,7 @@ function seek(t) {
 
   // Google Calendar: the bookings from the tablet are there
   const gcIn = eOut(P(t, GO.cal, GO.cal + .8)) * (1 - P(t, T.end + .3, T.end + .6));
-  set(gc.g, { transform: `translate(${540 - 200 * 1.28} ${590 + (1 - gcIn) * 1500}) scale(1.28)`, display: gcIn > .001 ? "inline" : "none" });
+  set(gc.g, { transform: `translate(${CX - 200 * L.dev[1]} ${L.dev[0] + (1 - gcIn) * 1500}) scale(${L.dev[1]})`, display: gcIn > .001 ? "inline" : "none" });
   [[gcLunch, GO.lunch], [gcClock, GO.clock], [gcKund, GO.kund]].forEach(([e, a], i) => {
     const f = P(t, a, a + .45), sc = f > 0 ? eBack(f) : 0;
     set(e.inner, { transform: `translate(${e.cx} ${e.cy}) scale(${sc}) translate(${-e.cx} ${-e.cy})`, opacity: f > 0 ? 1 : 0 });

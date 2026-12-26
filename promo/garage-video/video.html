@@ -281,7 +281,7 @@ const pclip = el("clipPath", { id: "screen" }, defs);
 el("rect", { width: 600, height: 800 }, pclip);
 const shown = group(pageG, { "clip-path": "url(#screen)" });
 el("rect", { width: 600, height: 800, fill: PAPER }, shown);
-const PAGES = [["bygg/r01-p01-blank", 1872], ["bygg/r01-p02", 2429], ["bygg/r02-p01", 1872]].map(([f, h]) => el("image", { href: `../out/${f}.png`, width: 600, height: h * K, style: "mix-blend-mode:multiply", opacity: 0 }, shown));
+const PAGES = [["bygg/r01-p01-blank-u", 1872], ["bygg/r01-p02", 2429], ["bygg/r02-p01-u", 1872]].map(([f, h]) => el("image", { href: `../out/${f}.png`, width: 600, height: h * K, style: "mix-blend-mode:multiply", opacity: 0 }, shown));
 // rmink 2.30 signs what it draws: the title block of a drawing closes with "RMINK AV",
 // the shield and HEGWALDR, and a page that follows the drawing has the small shield in
 // its bottom left corner (rmink.drawing.render: _SIGN 56 px, _MINI 52 px, 60 px under
@@ -314,6 +314,7 @@ const stroke = (parent, d, w = 6, dash = "") => {
   set(p, { "stroke-dasharray": len, "stroke-dashoffset": len });
   return { path: p, draw(f) {
     p.setAttribute("stroke-dashoffset", len * (1 - f));
+    p.setAttribute("visibility", f > 0 ? "inherit" : "hidden");   // an undrawn stroke leaves a dot (round ends)
     const q = p.getPointAtLength(len * f); return { x: q.x * K, y: q.y * K };
   } };
 };
@@ -433,6 +434,26 @@ function poseTablet(t) {
   return hold(t, [[T.sketch - 1.2, hide], [T.sketch - .2, B], [T.ask + .1, B], [T.ask + .9, small], [T.r01 - .6, small], [T.r01 + .4, B], [T.alt - .4, B], [T.alt + .2, C], [T.pick - .4, C], [T.pick + .5, R], [T.r02, R], [T.r02 + .7, small], [T.r02 + 2.1, small], [T.r02 + 2.7, O], [T.end, O]]);
 }
 const inkAt = (t, list) => { let tip = null; for (const [o, a, b] of list) { const f = P(t, a, b); const q = o.draw(f); if (t >= a && t <= b) tip = q; } return tip; };
+// Where the hand is while nothing is drawn: on its way from the last stroke to the next,
+// and to and from its rest before the first and after the last.
+const travel = (t, list, rest) => {
+  const go = (a, b, p, q) => { const f = eIO(P(t, a, b)); return { x: mix(p.x, q.x, f), y: mix(p.y, q.y, f) }; };
+  const n = list.findIndex(([, a]) => t < a), end = (i, f) => list[i][0].draw(f);
+  if (n === 0) return go(list[0][1] - .4, list[0][1], rest, end(0, 0));
+  if (n < 0) return go(list.at(-1)[2], list.at(-1)[2] + .4, end(list.length - 1, 1), rest);
+  return go(list[n - 1][2], list[n][1], end(n - 1, 1), end(n, 0));
+};
+
+// The answers: where each stroke begins and ends, and time for the hand to get to the next one
+let answers = null;
+const answersFrom = (a0) => {
+  if (answers) return answers;
+  const ends = realInk.map((s) => [s.draw(0), s.draw(1)]);
+  const gaps = ends.map(([p], i) => i ? clamp(Math.hypot(p.x - ends[i - 1][1].x, p.y - ends[i - 1][1].y) / 900, .03, .3) : 0);
+  const total = realInk.reduce((n, s) => n + s.len, 0), rate = (4.4 + .03 * realInk.length - gaps.reduce((n, g) => n + g, 0)) / (total || 1);
+  let u = a0;
+  return answers = realInk.map((s, i) => { const a = u + gaps[i]; u = a + s.len * rate; return [s, a, u]; });
+};
 
 function seek(t) {
   // Laptop: once to ask, once with the answers
@@ -490,20 +511,14 @@ function seek(t) {
   const sk = SKETCH.map(({ s, dur }) => { const a = at; at += dur * .92 + .14; return [s, a, a + dur * .92]; });
   const sTip = page < 0 ? inkAt(t, sk) : null;
   const skEnd = at;
-  const a0 = T.pick + 1.1, total = realInk.reduce((n, s) => n + s.len, 0), rate = 4.4 / (total || 1);
-  let u = a0; let aTip = null;
-  realInk.forEach((s) => {
-    const a = u, b = u + s.len * rate + .03; u = b;
-    const on = t >= T.pick && t < r2;
-    const q = s.draw(on ? P(t, a, b) : 0);
-    if (t >= a && t <= b && on) aTip = q;
-  });
-  const lastInk = u;
+  const ans = answersFrom(T.pick + 1.1), lastInk = ans.at(-1)[2], on = t >= T.pick && t < r2;
+  const aTip = on ? inkAt(t, ans) : null;
+  if (!on) ans.forEach(([s]) => s.draw(0));
 
   // The hand
   const kIn = Math.max(Math.min(P(t, T.sketch, T.sketch + .5), 1 - P(t, skEnd + .1, skEnd + .6)), Math.min(P(t, T.pick + .4, T.pick + 1), 1 - P(t, lastInk + .1, lastInk + .6)));
   const kTip = sTip || aTip;
-  const kp = kTip || (t < T.pick ? { x: 400, y: 640 } : { x: 420, y: 700 });
+  const kp = kTip || (t < T.pick ? travel(t, sk, { x: 400, y: 640 }) : on ? travel(t, ans, { x: 420, y: 700 }) : { x: 420, y: 700 });
   set(myHand, { transform: `translate(${kp.x + (1 - eOut(kIn)) * 420} ${kp.y + (1 - eOut(kIn)) * 340 + (kTip ? 0 : -6)}) scale(${t < T.pick ? .8 : .56})`, display: kIn > 0 ? "inline" : "none" });
   // A finger swipes up to the next alternative
   let sw = 0, swy = 0;

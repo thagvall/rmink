@@ -63,7 +63,7 @@ svg text { font-family: -apple-system, "SF Pro Text", "Helvetica Neue", sans-ser
 <div id="rail"></div>
 <img id="corner" src="../brand/hegwaldr-lockup-color-dark.svg" alt="Hegwaldr">
 <div id="intro"><img src="../brand/hegwaldr-lockup-color-dark.svg" alt="Hegwaldr"><div class="by"><b>rmink</b> – av Hegwaldr</div><div class="slogan">Ristat för att hålla.</div></div>
-<div id="end"><div class="big">Skriv på papper.<span>rmink gör bläck av det.</span></div><div class="url">rmink.vercel.app</div><img class="qr" src="../out/qr-app.svg" alt=""><div class="small">Gratis och öppen källkod. Gillar du det? Stöd med 100 kr.<br>rmink är ett fristående projekt utan koppling till reMarkable AS.</div><div class="by">rmink – av</div><img class="lock" src="../brand/hegwaldr-lockup-color.svg" alt="Hegwaldr"></div>
+<div id="end"><div class="big">Skriv på papper.<span>rmink gör bläck av det.</span></div><div class="url">rmink.hegwaldr.eu</div><img class="qr" src="../out/qr-app.svg" alt=""><div class="small">Gratis och öppen källkod. Gillar du det? Stöd med 100 kr.<br>rmink är ett fristående projekt utan koppling till reMarkable AS.</div><div class="by">rmink – av</div><img class="lock" src="../brand/hegwaldr-lockup-color.svg" alt="Hegwaldr"></div>
 <script src="../shapes.js"></script>
 <script>
 const Q = new URLSearchParams(location.search);
@@ -138,7 +138,7 @@ const BEATS = [
   [T.device + .2, T.usb, "2 · Platta", "Välj din platta.", "Ladda ner anteckningsboken, eller skicka den direkt till plattan via reMarkable Cloud."],
   [T.usb + .2, T.erase, "3 · Överför", "Till plattan.", "Ladda upp via USB, eller dra in filen i reMarkable-appen."],
   [T.erase + .2, T.color, "4 · Redigera", "Sudda\noch flytta.", "Strecken är dina. Ta bort en rad och flytta teckningen."],
-  [T.color + .2, T.face, "5 · Färg", "Färga om\npå Paper Pro.", "Precis som med dina egna pennstreck."],
+  [T.color + .2, T.face, "5 · Färg", "Färgerna\nföljer med.", "Rött, blått och svart från fotot,\npå Paper Pro."],
   [T.face + .2, T.edit, "6 · Ansikten", "Ansikten\nfungerar också.", "Ett porträttfoto blir 1 676 pennstreck."],
   [T.edit + .2, T.shade, "6 · Ansikten", "Ändra storlek,\nsudda, rita vidare.", "Fotot har blivit en teckning som går att ändra."],
   [T.shade + .2, T.claude, "7 · Skuggor", "Behåll\nskuggorna.", "Välj stil, penna och tjocklek innan du laddar ner."],
@@ -328,7 +328,10 @@ icon(670, ["M0 -10 L10 -5 L0 0 L-10 -5 Z", "M-10 0 L0 5 L10 0", "M-10 5 L0 10 L1
     const [cx, cy] = L.stage, B = { x: cx, y: cy, s: L.ts };
     const hide = { x: cx + (LAND ? 300 : 0), y: cy + H, s: L.ts * .92 };
     const z = L.zoom * L.ts, Z = { x: cx + (LAND ? 130 : 30), y: LAND ? cy - 150 + 170 * z : (PHONE ? 610 : 450) + 424 * z, s: z };
+    // The colours, close up: the blue house, where it was moved to
+    const cz = L.ts * (LAND ? 1.45 : 1.05), C = { x: LAND ? cx + 60 : cx, y: LAND ? cy - (pg(0, 1560)[1] - 400) * cz : cy, s: cz };
     const keys = [[T.hook + 1.5, hide], [T.hook + 2.5, B], [T.what + .3, B], [T.what + 1.3, Z], [T.photo - 1.1, Z], [T.photo - .2, hide], [T.usb + .3, hide], [T.usb + 1.2, B],
+      [T.color + .2, B], [T.color + 1.5, C], [T.face - 1.2, C], [T.face - .2, B],
       [T.claude - 1, B], [T.claude - .2, hide], [T.all - .7, hide], [T.all + .1, B], [T.end + .5, B]];
     let p = keys[0][1];
     for (let i = 0; i < keys.length - 1; i++) {
@@ -398,7 +401,7 @@ icon(670, ["M0 -10 L10 -5 L0 0 L-10 -5 Z", "M-10 0 L0 5 L10 0", "M-10 5 L0 10 L1
     const NAME = { note: "Helgens plan", blank: "", face: "Porträtt", shade: "Porträtt", logo: "Logotyp", word: "rmink" }[page];
     docName.textContent = NAME ? NAME + " · sida 1 av 1" : "";
 
-    // The note: ink appears, is erased, moved and recoloured
+    // The note: ink appears, is erased and moved
     const later = t >= T.usb;
     const drawn = later ? note.length : P(t, T.hook + 2.6, T.hook + 4.2) * note.length;
     let tip = null, handOn = 0;
@@ -409,19 +412,14 @@ icon(670, ["M0 -10 L10 -5 L0 0 L-10 -5 Z", "M-10 0 L0 5 L10 0", "M-10 5 L0 10 L1
       if (gone && (n.tag === "item2" || n.tag === "box2") && n.cx < ex) o = 0;
       n.p.setAttribute("opacity", o);
     });
-    if (t > eA - .6 && t < eB + .5) { tip = pg(ex, 1128 + Math.sin(t * 16) * 26); handOn = Math.min(P(t, eA - .6, eA - .1), 1 - P(t, eB, eB + .5)); }
+    if (t > eA - .6 && t < eB + .2) { tip = pg(ex, 1128 + Math.sin(t * 16) * 26); handOn = Math.min(P(t, eA - .6, eA - .1), 1 - P(t, eB, eB + .2)); }
     const mA = T.erase + 3.3, mB = T.erase + 4.9, mv = t >= T.all ? 0 : eIO(P(t, mA, mB));
     noteMove.setAttribute("transform", `translate(${MOVE[0] * mv} ${MOVE[1] * mv})`);
-    const selOn = (t >= mA - .5 && t < T.color + 2.6) || (t >= T.color + 3.1 && t < T.face - .5);
-    const onTitle = t >= T.color + 3.1;
-    set(selNote, onTitle ? { x: 200, y: 296, width: 716, height: 250 } : { x: sk.x0 - 24 + MOVE[0] * mv, y: sk.y0 - 24 + MOVE[1] * mv, width: sk.x1 - sk.x0 + 48, height: sk.y1 - sk.y0 + 48 });
+    const selOn = t >= mA - .5 && t < T.color - .2;
+    set(selNote, { x: sk.x0 - 24 + MOVE[0] * mv, y: sk.y0 - 24 + MOVE[1] * mv, width: sk.x1 - sk.x0 + 48, height: sk.y1 - sk.y0 + 48 });
     selNote.setAttribute("opacity", selOn ? 1 : 0);
     if (t > mA - .6 && t < mB + .5) { tip = pg(sk.x1 - 200 + MOVE[0] * mv, sk.y1 - 250 + MOVE[1] * mv); handOn = Math.min(P(t, mA - .6, mA - .1), 1 - P(t, mB, mB + .5)); }
-    const recol = t >= T.color + 1.3 && t < T.all, retitle = t >= T.color + 3.7 && t < T.all;
-    note.forEach((n) => {
-      const base = n.c === "#000000" ? "#1d1d1b" : n.c;
-      n.p.setAttribute("stroke", n.tag === "sketch" && recol && n.c !== "#000000" ? "#c82828" : n.tag === "title" && retitle ? "#2850c8" : base);
-    });
+    note.forEach((n) => n.p.setAttribute("stroke", n.c === "#000000" ? "#1d1d1b" : n.c));
     nodes.setAttribute("opacity", fade(t, T.what + 1.6, T.photo - 1, .3));
 
     // The face: smaller, the shirt erased, glasses and a greeting drawn on
@@ -437,7 +435,7 @@ icon(670, ["M0 -10 L10 -5 L0 0 L-10 -5 Z", "M-10 0 L0 5 L10 0", "M-10 5 L0 10 L1
       if (f > 0 && f < 1) { const q = g.getPointAtLength(g.len * f); tip = fpt(q.x, q.y); handOn = 1; } });
     const hf = t >= T.all ? 0 : P(t, gB + .1, gB + .8) * hello.length;
     hello.forEach((h, i) => h.p.setAttribute("opacity", i < hf ? 1 : 0));
-    if (t >= gB && t < gB + 1.1) { tip = pg(900 + P(t, gB, gB + .8) * 560, 1560); handOn = 1 - P(t, gB + .8, gB + 1.1); }
+    if (t >= gB && t < gB + 1.1) { const g = glasses[2], q = g.getPointAtLength(g.len), [x0, y0] = fpt(q.x, q.y), [x1, y1] = pg(900 + P(t, gB, gB + .8) * 560, 1560), u = eIO(P(t, gB, gB + .2)); tip = [mix(x0, x1, u), mix(y0, y1, u)]; handOn = 1 - P(t, gB + .8, gB + 1.1); }
 
     // Shading styles, one after the other
     const si = Math.min(STYLES.length - 1, Math.max(0, Math.floor((t - T.shade) / 1.05)));
