@@ -1,0 +1,22 @@
+# The map of the 3D film: the theme trygghet without the shelters (whose licence is not
+# settled), so the film may be shown.
+namn = "Trygghet"
+grader = ["Vid behov", "Viktigt", "Akut"]
+egna = ["A1", "A2"]
+lager = ["sjukvard", "apotek", "mat", "vatten"]
+
+[symboler.kryss]
+namn = "Otryggt"
+text = "här känns det fel"
+[symboler.ruta]
+namn = "Behov"
+text = "här behövs något"
+[symboler.pil]
+namn = "Flytta"
+text = "härifrån och dit"
+
+[koder]
+V1 = "Vatten"
+M1 = "Mat"
+S1 = "Sjukvård"
+E1 = "El"

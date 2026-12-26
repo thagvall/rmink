@@ -1,0 +1,16 @@
+{
+  "voice": "tommy",
+  "videos": "rmink-karta-sv-*.mp4",
+  "say": {"rmink": "är-em-ink", "Coop": "Kop", "V1": "V ett"},
+  "lines": [
+    [0.6, "Vattnet är slut i hela trappuppgången."],
+    [7.3, "Maria tar fram plattan. Kartan över Kungsholmen ligger redan där."],
+    [13.3, "Hon ritar en ruta på Kungsholmsgatan. En ruta betyder behov."],
+    [20.8, "Bredvid skriver hon V1 och tre utropstecken. Vatten, och akut."],
+    [27.3, "Plattan synkar, och rmink läser vad hon har ritat och var."],
+    [33.3, "Svaret kommer som ett ärende. Behovet står överst, med adressen."],
+    [41.3, "Närmaste matbutik är Coop Rådhuset, en minut bort. Dricksvatten finns en kvart bort."],
+    [49.3, "Och vid en kris: två skyddsrum, hundra meter bort."],
+    [56.4, "Märk ut behovet. rmink svarar."]
+  ]
+}

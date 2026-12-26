@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<title>rmink: en penna, nio världar</title>
+<style>
+@font-face { font-family: "Caveat"; src: url("../out/assets/Caveat.ttf"); font-weight: 400 700; }
+@font-face { font-family: "Barlow Semi Condensed"; src: url("../brand/barlow-semi-condensed-latin-700-normal.woff2"); font-weight: 700; }
+@font-face { font-family: "Barlow Semi Condensed"; src: url("../brand/barlow-semi-condensed-latin-800-normal.woff2"); font-weight: 800; }
+@font-face { font-family: "Inter"; src: url("../brand/inter-latin-500-normal.woff2"); font-weight: 500; }
+@font-face { font-family: "Inter"; src: url("../brand/inter-latin-600-normal.woff2"); font-weight: 600; }
+@font-face { font-family: "Inter"; src: url("../brand/inter-latin-700-normal.woff2"); font-weight: 700; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; background: #060b14; }
+body { position: relative; font: 500 30px/1.35 Inter, sans-serif; color: #E8EEF6; -webkit-font-smoothing: antialiased; }
+canvas { position: absolute; inset: 0; display: block; }
+.disp { font-family: "Barlow Semi Condensed", sans-serif; font-weight: 800; text-transform: uppercase; }
+#scrim { position: absolute; inset: 0; background: linear-gradient(90deg, rgb(6 12 24 / .9) 0, rgb(6 12 24 / .78) 26%, rgb(6 12 24 / 0) 52%), linear-gradient(0deg, rgb(6 12 24 / .86) 0, rgb(6 12 24 / .6) 10%, rgb(6 12 24 / 0) 21%), radial-gradient(ellipse 620px 260px at 100% 0, rgb(6 12 24 / .85) 30%, rgb(6 12 24 / 0) 100%); opacity: 0; }
+.beat { position: absolute; left: 110px; bottom: 190px; width: 800px; opacity: 0; text-shadow: 0 2px 24px rgb(4 8 16 / .75); }
+.beat .chapter { font-size: 27px; line-height: 1; letter-spacing: .09em; color: #FFD633; display: flex; gap: 18px; align-items: center; margin-bottom: 20px; }
+.beat .chip { font-size: 18px; letter-spacing: .06em; padding: 6px 11px 5px; border-radius: 3px; background: #7FA8DE; color: #0F2240; }
+.beat .chip.soon { background: none; box-shadow: inset 0 0 0 2px #7FA8DE; color: #B9D0EE; }
+.beat .line { overflow: hidden; padding-top: .1em; }
+.beat .line span { display: block; font-size: 88px; line-height: 1; letter-spacing: .01em; }
+.beat .body { font-size: 30px; color: #C3D0E2; margin-top: 18px; }
+#rail { position: absolute; left: 110px; right: 110px; bottom: 70px; display: flex; gap: 14px; opacity: 0; }
+#rail div { flex: 1; font-size: 20px; letter-spacing: .07em; color: rgb(232 238 246 / .5); text-shadow: 0 1px 10px #000; }
+#rail i { display: block; height: 3px; background: rgb(232 238 246 / .2); margin-bottom: 11px; }
+#rail i b { display: block; height: 100%; width: 0; background: #FFD633; }
+#rail .on { color: #fff; }
+#corner { position: absolute; right: 100px; top: 58px; height: 84px; opacity: 0; }
+#credit { position: absolute; right: 110px; bottom: 128px; font-size: 20px; color: #E8EEF6; opacity: 0; background: rgb(6 12 24 / .72); padding: 5px 12px; border-radius: 4px; }
+#intro, #end { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; text-align: center; background: #F5F7FA; color: #0F2240; opacity: 0; }
+#intro { opacity: 1; }
+.big { font: 800 118px/1 "Barlow Semi Condensed", sans-serif; letter-spacing: .01em; text-transform: uppercase; }
+.big b { display: block; color: #1F4E8C; font-weight: 800; }
+.url { font-size: 38px; font-weight: 700; color: #1F4E8C; margin-top: 34px; }
+.url span { color: #9DAEC4; margin: 0 14px; font-weight: 500; }
+.small { font-size: 28px; color: #4A5A72; margin-top: 16px; }
+.by { font: 800 40px/1 "Barlow Semi Condensed", sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #4A5A72; margin-top: 58px; }
+#intro img, #end img { width: 700px; margin-top: 4px; }
+.fine { font-size: 20px; color: #5A6A82; margin-top: 26px; }
+#over { position: absolute; inset: 0; background: rgb(8 15 28 / .95); opacity: 0; }
+#over h2 { position: absolute; left: 0; right: 0; top: 56px; text-align: center; font-size: 92px; line-height: 1; font-weight: 800; }
+#over p { position: absolute; left: 0; right: 0; top: 158px; text-align: center; font-size: 31px; color: #B9C7DB; }
+#over p.osm { top: auto; bottom: 22px; font-size: 20px; }
+.sten { position: absolute; left: 0; top: 0; width: 250px; height: 329px; transform-origin: 0 0; display: none; }
+.sten img { width: 100%; height: 100%; display: block; }
+.sten i { position: absolute; inset: 0; border: 4px solid #FFD633; border-radius: 48px 48px 0 0; opacity: 0; }
+.sten span { position: absolute; left: 0; right: 0; top: 100%; margin-top: 9px; text-align: center; font-size: 28px; line-height: 1; white-space: nowrap; }
+#change { position: absolute; inset: 0; overflow: hidden; display: none; }
+#change div { position: absolute; top: 0; bottom: 0; left: -260px; right: -260px; background: linear-gradient(115deg, #16396b, #1F4E8C 48%, #0F2240); border: solid #FFD633; border-width: 0 18px; }
+#change p, #change h2 { position: absolute; left: 1020px; opacity: 0; }
+#change p { top: 378px; font-size: 62px; line-height: 1; letter-spacing: .06em; color: #FFD633; }
+#change h2 { top: 452px; font-size: 150px; line-height: 1; font-weight: 800; white-space: nowrap; }
+#change b { position: absolute; left: 1024px; top: 626px; width: 420px; height: 8px; background: #FFD633; transform-origin: 0 0; }
+#change small { position: absolute; right: 110px; bottom: 70px; font-size: 20px; opacity: 0; }
+#ask { position: absolute; inset: 0; overflow: hidden; display: none; }
+#ask .sheet { position: absolute; top: 0; bottom: 0; left: -260px; right: -260px; background: linear-gradient(115deg, #16396b, #1F4E8C 48%, #0F2240); border: solid #FFD633; border-width: 0 18px; }
+#ask h2 { position: absolute; left: 0; right: 0; top: 132px; text-align: center; font-size: 168px; line-height: 1; font-weight: 800; white-space: nowrap; }
+#ask h2 b { color: #FFD633; font-weight: 800; display: inline-block; margin-left: .22em; }
+#ask p { position: absolute; left: 0; right: 0; top: 334px; text-align: center; font-size: 46px; line-height: 1.2; font-weight: 600; }
+#ask small { position: absolute; left: 0; right: 0; bottom: 74px; text-align: center; font-size: 26px; color: #B9D0EE; }
+.ide { position: absolute; top: 500px; width: 196px; height: 258px; border-radius: 40px 40px 0 0; background: #F4F1EA; box-shadow: 0 18px 40px rgb(6 12 24 / .45); }
+.ide i { position: absolute; inset: -9px; border: 7px solid #FFD633; border-radius: 48px 48px 0 0; opacity: 0; }
+.ide svg { position: absolute; left: 23px; top: 48px; width: 150px; height: 150px; fill: none; stroke: #16243d; stroke-width: 4.4; stroke-linecap: round; stroke-linejoin: round; }
+.ide.own { background: #FFD633; } .ide.own svg { stroke-width: 9; }
+.ide span { position: absolute; left: -30px; right: -30px; top: 100%; margin-top: 20px; text-align: center; font-size: 34px; line-height: 1; white-space: nowrap; }
+</style>
+<script type="importmap">{ "imports": { "three": "../out/assets/three/node_modules/three/build/three.module.js", "three/addons/": "../out/assets/three/node_modules/three/examples/jsm/" } }</script>
+</head>
+<body>
+<canvas id="c" width="1920" height="1080"></canvas>
+<div id="scrim"></div>
+<div id="beats"></div>
+<div id="credit">Kartdata © OpenStreetMap-bidragsgivare</div>
+<div id="rail" class="disp"></div>
+<img id="corner" src="../brand/hegwaldr-lockup-color-dark.svg" alt="Hegwaldr">
+<div id="over"><div id="overtext"><h2 class="disp">Samma penna, olika jobb</h2><p>Fem finns nu. Fyra är på väg.</p><p class="osm">Kartdata © OpenStreetMap-bidragsgivare</p></div></div>
+<div id="change"><div></div><p class="disp">rmink för</p><h2 class="disp"></h2><b></b><small>Kartdata © OpenStreetMap-bidragsgivare</small></div>
+<div id="stones"></div>
+<div id="intro"><div class="big">Penna och papper<b>möter det digitala.</b></div><div class="url">rmink.vercel.app<span>·</span>rmink.vercel.app/skola<span>·</span>rmink.vercel.app/bygg</div><div class="small">Gratis och öppen källkod. Med din egen Claude.</div><div class="by">rmink – av</div><img src="../brand/hegwaldr-lockup-color.svg" alt="Hegwaldr"></div>
+<div id="ask"><div class="sheet"></div><h2 class="disp">rmink för<b></b></h2><p>Vad vill du se mer av?</p><small>Idéer, inte färdiga delar. Berätta vad du saknar.</small></div>
+<div id="end"><div class="big">Skriv för hand.<b>rmink gör resten.</b></div><div class="url">rmink.vercel.app<span>·</span>rmink.vercel.app/skola<span>·</span>rmink.vercel.app/bygg</div><div class="small">Gratis och öppen källkod. Med din egen Claude.</div><div class="by">rmink – av</div><img src="../brand/hegwaldr-lockup-color.svg" alt="Hegwaldr">
+  <div class="fine">Karta, konst, beredskap och Sigurd är på väg. 3D-bilderna är illustrationer; sidorna på plattan är rminks egna.</div></div>
+<script type="module" src="film.js"></script>
+</body>
+</html>

@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<title>rmink: Beredskap Kungsholmen</title>
+<style>
+@font-face { font-family: "Caveat"; src: url("../out/assets/Caveat.ttf"); font-weight: 400 700; }
+@font-face { font-family: "Barlow Semi Condensed"; src: url("../brand/barlow-semi-condensed-latin-700-normal.woff2"); font-weight: 700; }
+@font-face { font-family: "Barlow Semi Condensed"; src: url("../brand/barlow-semi-condensed-latin-800-normal.woff2"); font-weight: 800; }
+@font-face { font-family: "Inter"; src: url("../brand/inter-latin-500-normal.woff2"); font-weight: 500; }
+@font-face { font-family: "Inter"; src: url("../brand/inter-latin-600-normal.woff2"); font-weight: 600; }
+@font-face { font-family: "Inter"; src: url("../brand/inter-latin-700-normal.woff2"); font-weight: 700; }
+/* Hegwaldr's colours (brand/tokens.json in the hegwaldr repository) */
+:root { --yta: #0E1A2B; --raised: #16253A; --marin: #0B1F3A; --text: #E8EEF6; --muted: #9DAEC4; --havsbla: #1F4E8C; --gul: #FFD633; --on-gul: #0F2240;
+  --display: "Barlow Semi Condensed", "Arial Narrow", sans-serif; --sans: Inter, -apple-system, sans-serif; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { overflow: hidden; background: #0E1A2B; }
+body { position: relative; font-family: var(--sans); font-weight: 500; -webkit-font-smoothing: antialiased; }
+svg { position: absolute; inset: 0; }
+svg text { font-family: Inter, -apple-system, sans-serif; font-weight: 500; }
+.script { font-family: "Caveat", cursive !important; font-weight: 700; }
+.disp { font-family: "Barlow Semi Condensed", sans-serif !important; font-weight: 800; }
+#cap { position: absolute; color: #fff; }
+.beat { position: absolute; left: 0; width: 100%; opacity: 0; will-change: transform; }
+.chapter { font: 800 var(--fs-chapter)/1 var(--display); color: var(--gul); letter-spacing: .08em; text-transform: uppercase; margin-bottom: .5em; }
+.title { font: 800 var(--fs-title)/1 var(--display); letter-spacing: .01em; text-transform: uppercase; color: var(--text); white-space: pre-line; }
+.body { font-size: var(--fs-body); line-height: 1.3; color: var(--muted); margin-top: .55em; white-space: pre-line; }
+#capBack { position: absolute; left: 0; right: 0; top: 0; opacity: 0; background: linear-gradient(#0E1A2B 90%, rgb(14 26 43 / 0)); }
+#corner { position: absolute; opacity: 0; }
+#intro { position: absolute; left: 0; right: 0; text-align: center; opacity: 0; }
+#intro img { width: 860px; display: block; margin: 0 auto 34px; }
+#intro .by { font: 800 54px/1 var(--display); letter-spacing: .06em; text-transform: uppercase; color: var(--text); }
+#intro .by b { color: var(--gul); font-weight: 800; }
+#intro .slogan { font-size: 34px; color: var(--muted); margin-top: 22px; }
+#rail { position: absolute; display: flex; gap: 4px; justify-content: center; left: 50%; transform: translateX(-50%); padding: 6px 10px; border-radius: 999px; background: rgb(11 31 58 / .92); border: 1px solid #2A3A52; }
+#rail div { font: 700 var(--fs-rail) var(--display); letter-spacing: .06em; text-transform: uppercase; color: rgb(232 238 246 / .45); padding: .32em .62em; border-radius: 999px; border: 2px solid transparent; white-space: nowrap; }
+#rail .done { color: rgb(255 255 255 / .82); }
+#rail .on { color: var(--on-gul); background: var(--gul); }
+#tag { position: absolute; display: flex; gap: .7em; align-items: baseline; padding: .5em .8em; border-radius: 6px; background: rgb(22 37 58 / .95); border: 1px solid #2A3A52; color: #fff; opacity: 0; white-space: nowrap; }
+#tag .name { font: 800 var(--fs-tag) var(--display); letter-spacing: .08em; text-transform: uppercase; color: var(--text); }
+#tag .score { font-size: calc(var(--fs-tag) * 1.2); font-weight: 700; color: var(--gul); transform-origin: left center; display: inline-block; }
+#credit { position: absolute; left: 50%; transform: translateX(-50%); white-space: nowrap; padding: .3em .9em; border-radius: 999px; background: rgb(11 31 58 / .92); font-size: var(--fs-credit); color: var(--muted); opacity: 0; }
+#end { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; text-align: center; gap: 30px; background: #F5F7FA; color: #0F2240; opacity: 0; }
+#end .big { font: 800 calc(var(--fs-title) * 1.4)/1 var(--display); letter-spacing: .01em; text-transform: uppercase; }
+#end .big span { color: #1F4E8C; display: block; }
+#end .url { font: 700 var(--fs-body) var(--sans); color: #1F4E8C; }
+#end .small { font-size: calc(var(--fs-body) * .82); color: #4A5A72; }
+#end .by { font: 800 40px/1 var(--display); letter-spacing: .08em; text-transform: uppercase; color: #4A5A72; margin-top: 70px; }
+#end img { width: 700px; margin-top: -8px; }
+</style>
+</head>
+<body>
+<svg id="s" xmlns="http://www.w3.org/2000/svg"></svg>
+<div id="capBack"></div>
+<div id="cap"></div>
+<div id="tag"><span class="name"></span><span class="score"></span></div>
+<div id="credit">Kartdata © OpenStreetMap-bidragsgivare · Skyddsrum: MCF</div>
+<div id="rail"></div>
+<img id="corner" src="../brand/hegwaldr-lockup-color-dark.svg" alt="Hegwaldr">
+<div id="intro"><img src="../brand/hegwaldr-lockup-color-dark.svg" alt="Hegwaldr"><div class="by"><b>rmink</b> – av Hegwaldr</div><div class="slogan">Ristat för att hålla.</div></div>
+<div id="end"><div class="big">Märk ut behovet.<span>rmink svarar.</span></div><div class="url">rmink.vercel.app</div><div class="small">rmink karta är på väg. Gratis och öppen källkod.</div><div class="by">rmink – av</div><img src="../brand/hegwaldr-lockup-color.svg" alt="Hegwaldr"></div>
+<script src="../shapes.js"></script>
+<script>
+// Beredskap Kungsholmen: the water is gone in a stairwell, a neighbour marks the need on
+// the map and gets the nearest places back. For 9:16 (1080×1920) and 4:5 (1080×1350).
+// The pages on the tablet are rmink's own: pages.py runs the map module on the square
+// drawn here and writes them, with what the answer says, into ../out/karta/.
+const Q = new URLSearchParams(location.search);
+const W = +(Q.get("w") || 1080), H = +(Q.get("h") || 1920), TALL = H < 1600;
+Object.assign(document.body.style, { width: W + "px", height: H + "px" });
+const SVGNS = "http://www.w3.org/2000/svg";
+const s = document.getElementById("s");
+s.setAttribute("viewBox", `0 0 ${W} ${H}`); s.setAttribute("width", W); s.setAttribute("height", H);
+
+const L = TALL
+  ? { capY: 158, stage: [540, 862], ts: .93, capBack: 420, win: [424, 1262], ws: 1.0, zd: 2.15, zl: 1.4, zn: 1.45, zk: 1.2, small: [540, 1062, .42], panelY: 452,
+      fs: { chapter: 24, title: 66, body: 29, rail: 15.5, tag: 19, credit: 17 }, tagY: 62, railY: 1290, creditY: 1254, logo: [58, 26, 112], introY: 480, introW: 820 }
+  : { capY: 196, stage: [540, 1120], ts: 1.3, capBack: 600, win: [600, 1700], ws: 1.2, zd: 2.6, zl: 1.75, zn: 1.8, zk: 1.5, small: [540, 1400, .62], panelY: 640,
+      fs: { chapter: 30, title: 86, body: 36, rail: 19, tag: 22, credit: 20 }, tagY: 1668, railY: H - 150, creditY: H - 204, logo: [62, 44, 116], introY: 800, introW: 860 };
+const rs = document.documentElement.style;
+for (const [k, v] of Object.entries(L.fs)) rs.setProperty(`--fs-${k}`, v + "px");
+const cap = document.getElementById("cap");
+Object.assign(cap.style, { left: "70px", top: L.capY + "px", width: "940px" });
+document.getElementById("rail").style.top = L.railY + "px";
+document.getElementById("capBack").style.height = L.capBack + "px";
+const credit = document.getElementById("credit");
+credit.style.top = L.creditY + "px";
+const tag = document.getElementById("tag"), tagName = tag.children[0], tagScore = tag.children[1];
+Object.assign(tag.style, { right: "70px", top: L.tagY + "px" });
+const corner = document.getElementById("corner"), intro = document.getElementById("intro");
+Object.assign(corner.style, { left: L.logo[0] + "px", top: L.logo[1] + "px", height: L.logo[2] + "px" });
+intro.style.top = L.introY + "px";
+intro.querySelector("img").style.width = L.introW + "px";
+
+// Helpers. Everything is a pure function of t, so any frame can be rendered.
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const P = (t, a, b) => clamp((t - a) / (b - a));
+const eOut = (x) => 1 - Math.pow(1 - x, 3);
+const eIO = (x) => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const eBack = (x) => { const c = 1.9; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const mix = (a, b, x) => a + (b - a) * x;
+const fade = (t, a, b, f = .4) => Math.min(P(t, a, a + f), 1 - P(t, b - f, b));
+const el = (tag, attrs = {}, parent = s) => {
+  const e = document.createElementNS(SVGNS, tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "text") e.textContent = v; else e.setAttribute(k, v);
+  }
+  parent.appendChild(e);
+  return e;
+};
+const group = (parent = s, attrs = {}) => el("g", attrs, parent);
+const set = (e, attrs) => { for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); };
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const along = (t, pts) => {
+  let [, x, y] = pts[0];
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [a, x1, y1] = pts[i], [b, x2, y2] = pts[i + 1];
+    if (t >= a) { const f = eIO(P(t, a, b)); x = mix(x1, x2, f); y = mix(y1, y2, f); }
+  }
+  return [x, y];
+};
+
+// ------------------------------------------------------------- timeline
+const T = { karta: 7, ruta: 13, kod: 20.5, skicka: 27, svar: 33, nara: 41, skydd: 49, end: 56 };
+window.DURATION = 60;
+const STEPS = [["Läget", 2.6], ["Kartan", T.karta], ["Rutan", T.ruta], ["Koden", T.kod], ["Skicka", T.skicka], ["Svaret", T.svar], ["Nära", T.nara], ["Skyddsrum", T.skydd]];
+const rail = document.getElementById("rail");
+const railEls = STEPS.map(([n]) => { const d = document.createElement("div"); d.textContent = n; rail.appendChild(d); return d; });
+const UP = 9.4;                               // the tablet comes up from the kitchen table
+const DRAW = [14.3, 17.7], WRITE = [21.4, 23.6];
+const LEG = [24.7, 26.9];                     // the legend, close
+const READ = [28.3, 29.1, 29.9, 30.7];        // what rmink reads, row by row
+const CASE = 32.8, MARKED = 36.8, NEAR = 41.2; // the pages of the case
+
+const BEATS = [
+  [2.6, T.karta, "Brf Lyktan · Kungsholmsgatan", "Vattnet\när slut.", "En hel trappuppgång står utan vatten."],
+  [T.karta + .2, T.ruta, "1 · Kartan", "Maria tar\nfram kartan.", "Trygghet Kungsholmen ligger redan på plattan."],
+  [T.ruta + .2, T.kod, "2 · Rutan", "En ruta\nbetyder behov.", "Hon ritar den på Kungsholmsgatan, där huset ligger."],
+  [T.kod + .2, T.skicka, "3 · Koden", "V1 är vatten.\n!!! är akut.", "Två tecken säger vad som behövs och hur bråttom det är."],
+  [T.skicka + .2, T.svar, "4 · Skicka", "rmink läser\nkartan.", "Rutan, koden och var den står."],
+  [T.svar + .2, MARKED, "5 · Svaret", "Svaret kommer\nsom ett ärende.", "Först kartan som hon ritade den. Kartan själv är orörd."],
+  [MARKED, T.nara, "5 · Svaret", "Behovet överst,\nmed adressen.", "Vatten, akut, nära Kungsholmsgatan 30."],
+  [T.nara + .2, T.skydd, "6 · Nära", "Närmast\ntill fots.", "Coop Rådhuset en minut bort. Dricksvatten en kvart bort."],
+  [T.skydd + .2, T.end, "7 · Skyddsrum", "Vid en kris:\ntvå skyddsrum.", "95 och 100 meter bort. Skyddsrum är låsta i fredstid."],
+];
+const beatEls = BEATS.map(([, , c, t, b]) => {
+  const d = document.createElement("div"); d.className = "beat";
+  d.innerHTML = `<div class="chapter"></div><div class="title"></div><div class="body"></div>`;
+  d.children[0].textContent = c; d.children[1].textContent = t; d.children[2].textContent = b;
+  cap.appendChild(d); return d;
+});
+
+// ------------------------------------------------------------- background
+const defs = el("defs");
+const grad = (id, stops, attrs = {}, tag = "radialGradient") => {
+  const g = el(tag, { id, ...attrs }, defs);
+  stops.forEach(([o, c, a = 1]) => el("stop", { offset: o, "stop-color": c, "stop-opacity": a }, g));
+};
+grad("pool", [[0, "#7FA8DE", .34], [.5, "#3A6DB5", .12], [1, "#0E1A2B", 0]]);
+grad("wood", [[0, "#0E1A2B"], [.5, "#0B1F3A"], [1, "#0E1A2B"]], { x1: 0, y1: 0, x2: 1, y2: 0 }, "linearGradient");
+grad("dusk", [[0, "#26314f"], [.6, "#5a4a6a"], [1, "#c98a5a"]], { x1: 0, y1: 0, x2: 0, y2: 1 }, "linearGradient");
+grad("cone", [[0, "#ffe9a8", .34], [1, "#ffe9a8", 0]], { x1: 0, y1: 0, x2: 0, y2: 1 }, "linearGradient");
+const shadow = el("filter", { id: "drop", x: "-20%", y: "-20%", width: "140%", height: "150%" }, defs);
+el("feDropShadow", { dx: 0, dy: 24, stdDeviation: 26, "flood-color": "#000", "flood-opacity": .55 }, shadow);
+
+const table = group();
+el("rect", { width: W, height: H, fill: "url(#wood)" }, table);
+for (let i = 0; i < 30; i++) {
+  const y = i * H / 30 + rnd() * 18;
+  el("path", { d: `M0 ${y} C${W * .3} ${y + rnd() * 26 - 13} ${W * .6} ${y + rnd() * 26 - 13} ${W} ${y + rnd() * 16 - 8}`, fill: "none", stroke: "#16253A", "stroke-width": 1 + rnd() * 2, opacity: .5 }, table);
+}
+el("ellipse", { cx: L.stage[0], cy: L.stage[1], rx: W * .62, ry: H * .68, fill: "url(#pool)" }, table);
+
+// The shapes are the website's (promo/shapes.js, written from promo/site/scenes.py).
+const shapes = RminkShapes(group);
+const MARIA = { shirt: "#2f7f86", skin: "#e7b48f", hair: "#5a3b26", style: "long" };
+const SLEEVE = MARIA.shirt, CUFF = "#46a0a8", SKIN = MARIA.skin;
+
+// ------------------------------------------------------------- two rooms, seen from the front
+// Each is drawn 1080 wide with its floor line at y = 770, and shown in a window under the caption.
+el("rect", { x: 0, y: L.win[0], width: W, height: L.win[1] - L.win[0] }, el("clipPath", { id: "win" }, defs));
+const room = () => {
+  const outer = group(s, { "clip-path": "url(#win)" });
+  return [outer, group(outer, { transform: `translate(540 ${L.win[1]}) scale(${L.ws}) translate(-540 -900)` })];
+};
+// An empty water can, held in front of the body
+const can = (parent, x, y) => {
+  const g = group(parent, { transform: `translate(${x} ${y})` });
+  el("path", { d: "M-52 -92 H22 L52 -62 V70 a10 10 0 0 1 -10 10 H-42 a10 10 0 0 1 -10 -10 Z", fill: "#cfe3f2", "fill-opacity": .5, stroke: "#e8f2fa", "stroke-width": 5, "stroke-linejoin": "round" }, g);
+  el("path", { d: "M-34 -92 V-116 H6 V-92", fill: "none", stroke: "#e8f2fa", "stroke-width": 9, "stroke-linejoin": "round" }, g);
+  el("rect", { x: 20, y: -112, width: 26, height: 22, rx: 4, fill: "#3A6DB5" }, g);
+  el("path", { d: "M-34 -40 V52", stroke: "#fff", "stroke-width": 5, "stroke-linecap": "round", opacity: .5 }, g);
+  return g;
+};
+
+// The stairwell of Brf Lyktan
+const [stair, st] = room();
+el("rect", { x: -400, y: -400, width: 1880, height: 1400, fill: "#243650" }, st);
+el("rect", { x: -400, y: 560, width: 1880, height: 240, fill: "#1b2a40" }, st);
+el("rect", { x: -400, y: 552, width: 1880, height: 10, fill: "#34496a" }, st);
+el("path", { d: "M470 80 H610 L680 420 H400 Z", fill: "url(#cone)" }, st);
+el("rect", { x: 536, y: -400, width: 8, height: 440, fill: "#111b2b" }, st);
+el("path", { d: "M470 80 a70 44 0 0 1 140 0 Z", fill: "#e9b949" }, st);
+for (const x of [60, 780]) {
+  el("rect", { x: x - 14, y: 136, width: 268, height: 640, fill: "#16253A" }, st);
+  el("rect", { x, y: 150, width: 240, height: 626, fill: "#3b4f6b" }, st);
+  el("rect", { x: x + 22, y: 176, width: 196, height: 250, rx: 4, fill: "none", stroke: "#2c3d57", "stroke-width": 6 }, st);
+  el("rect", { x: x + 22, y: 452, width: 196, height: 290, rx: 4, fill: "none", stroke: "#2c3d57", "stroke-width": 6 }, st);
+  el("rect", { x: x + 70, y: 300, width: 100, height: 30, rx: 3, fill: "#d9c690" }, st);
+  el("rect", { x: x + 60, y: 470, width: 120, height: 16, rx: 3, fill: "#16253A" }, st);
+  el("circle", { cx: x + (x < 500 ? 214 : 26), cy: 470, r: 11, fill: "#d9c690" }, st);
+}
+// The notice board, with the note everyone has read
+el("rect", { x: 392, y: 196, width: 296, height: 296, rx: 6, fill: "#6f4c30" }, st);
+el("rect", { x: 404, y: 208, width: 272, height: 272, fill: "#b08a5c" }, st);
+const lapp = group(st, { transform: "rotate(-2 540 340)" });
+el("rect", { x: 426, y: 232, width: 228, height: 216, fill: "#f6f3ea" }, lapp);
+el("circle", { cx: 540, cy: 244, r: 7, fill: "#d8533f" }, lapp);
+el("text", { x: 540, y: 300, "text-anchor": "middle", "font-size": 34, class: "disp", fill: "#0F2240", text: "VATTNET" }, lapp);
+el("text", { x: 540, y: 338, "text-anchor": "middle", "font-size": 34, class: "disp", fill: "#b3261e", text: "AVSTÄNGT" }, lapp);
+el("text", { x: 540, y: 376, "text-anchor": "middle", "font-size": 17, fill: "#4A5A72", text: "Hela trappuppgången" }, lapp);
+// A tap that gives nothing
+el("path", { d: "M506 428 h34 v-16 h-12 v-8 h36 v8 h-12 v16 h22 a14 14 0 0 1 14 14 v6 h-20 v-6 h-62 z", fill: "#4A5A72" }, lapp);
+el("path", { d: "M498 396 L590 452", stroke: "#b3261e", "stroke-width": 7, "stroke-linecap": "round" }, lapp);
+const granne = shapes.person(st, 250, { shirt: "#8a5a3a", skin: "#d9a57f", hair: "#b9b6ae", glasses: true, look: -8 });
+const mariaSt = shapes.person(st, 830, { ...MARIA, look: 8 });
+can(st, 250, 690); can(st, 830, 690);
+// The railing of the stairs, nearest us
+el("rect", { x: -400, y: 770, width: 1880, height: 300, fill: "#111b2b" }, st);
+for (let x = -380; x < 1480; x += 62) el("rect", { x, y: 790, width: 14, height: 260, fill: "#34496a" }, st);
+el("rect", { x: -400, y: 762, width: 1880, height: 30, rx: 6, fill: "#7a5536" }, st);
+
+// Maria's kitchen
+const [kitchen, kt] = room();
+el("rect", { x: -400, y: -400, width: 1880, height: 1400, fill: "#1d2f4a" }, kt);
+for (let x = -380; x < 1480; x += 96) el("line", { x1: x, y1: -400, x2: x, y2: 780, stroke: "#243a5a", "stroke-width": 3 }, kt);
+el("rect", { x: 700, y: 170, width: 330, height: 380, fill: "#e7dcc6" }, kt);
+el("rect", { x: 716, y: 186, width: 298, height: 348, fill: "url(#dusk)" }, kt);
+for (const [x, h] of [[730, 150], [800, 210], [868, 170], [940, 230], [990, 160]]) el("rect", { x, y: 534 - h, width: 58, height: h, fill: "#1b2338" }, kt);
+for (const [x, y] of [[748, 420], [816, 360], [816, 420], [886, 400], [958, 340], [958, 400], [958, 460]]) el("rect", { x, y, width: 14, height: 18, fill: "#ffd98a", opacity: .8 }, kt);
+el("rect", { x: 859, y: 186, width: 12, height: 348, fill: "#e7dcc6" }, kt);
+el("rect", { x: 716, y: 352, width: 298, height: 12, fill: "#e7dcc6" }, kt);
+el("path", { d: "M250 110 H390 L520 760 H120 Z", fill: "url(#cone)" }, kt);
+el("rect", { x: 316, y: -400, width: 8, height: 470, fill: "#111b2b" }, kt);
+el("path", { d: "M250 110 a70 44 0 0 1 140 0 Z", fill: "#e9b949" }, kt);
+// The dry tap over the sink
+el("rect", { x: 40, y: 560, width: 220, height: 220, fill: "#34496a" }, kt);
+el("path", { d: "M120 560 V470 a44 44 0 0 1 88 0 v20", fill: "none", stroke: "#c9d0d8", "stroke-width": 16, "stroke-linecap": "round" }, kt);
+const maria = shapes.person(kt, 560, MARIA);
+el("rect", { x: -400, y: 770, width: 1880, height: 40, fill: "#a87a4f" }, kt);
+el("rect", { x: -400, y: 810, width: 1880, height: 300, fill: "#6b4a30" }, kt);
+el("rect", { x: 430, y: 752, width: 260, height: 20, rx: 5, fill: "#d6d4ce" }, kt);
+el("rect", { x: 430, y: 752, width: 26, height: 20, rx: 5, fill: "#5a5c60" }, kt);
+
+// ------------------------------------------------------------- tablet
+const tab = group();
+// reMarkable 2: light grey frame, thin bezels, a darker metal spine down the left.
+const PAPER = "#ecebe6", INK = "#1d1d1b";
+const K = 600 / 447.292;   // pt on the page → units on the 600 × 800 screen
+grad("spine", [[0, "#3e4044"], [.45, "#6a6c70"], [1, "#4a4c50"]], { x1: 0, y1: 0, x2: 1, y2: 0 }, "linearGradient");
+el("rect", { x: -70, y: -24, width: 694, height: 848, rx: 16, fill: "#d6d4ce", filter: "url(#drop)" }, tab);
+el("path", { d: "M-40 -24 H-54 a16 16 0 0 0 -16 16 V808 a16 16 0 0 0 16 16 H-40 Z", fill: "url(#spine)" }, tab);
+el("rect", { x: -2, y: -2, width: 604, height: 804, fill: "#bdbbb5" }, tab);
+el("rect", { width: 600, height: 800, fill: PAPER }, tab);
+const SHOTS = ["master-del", "case-0", "case-1", "case-2"];
+const src = (name) => `../out/karta/${name}.png`;
+const pageG = group(tab, { style: "mix-blend-mode: multiply" });
+const shots = Object.fromEntries(SHOTS.map((n) => [n, el("image", { href: src(n), width: 600, height: 800, preserveAspectRatio: "none" }, pageG)]));
+
+// What the pen leaves on the map: the square pages.py gave the map module, and the code beside it.
+const SQ = [278.648 * K, 119.064 * K, 11 * K];
+const ink = group(tab);
+const stroke = (d, width = 2.6) => {
+  const p = el("path", { d, fill: "none", stroke: INK, "stroke-width": width, "stroke-linecap": "round", "stroke-linejoin": "round" }, ink);
+  const len = p.getTotalLength();
+  set(p, { "stroke-dasharray": len, "stroke-dashoffset": len });
+  return (f) => { p.setAttribute("stroke-dashoffset", len * (1 - f)); const pt = p.getPointAtLength(len * f); return { x: pt.x, y: pt.y }; };
+};
+const [qx, qy, qh] = SQ;
+const square = stroke(`M${qx - qh} ${qy - qh + 1} C${qx - 4} ${qy - qh - 1.2} ${qx + 5} ${qy - qh + .8} ${qx + qh + .6} ${qy - qh - .4} C${qx + qh + 1.2} ${qy - 3} ${qx + qh - .6} ${qy + 5} ${qx + qh + .3} ${qy + qh + .5} C${qx + 4} ${qy + qh + 1.1} ${qx - 5} ${qy + qh - .7} ${qx - qh - .4} ${qy + qh + .3} C${qx - qh - 1} ${qy + 4} ${qx - qh + .7} ${qy - 5} ${qx - qh + .3} ${qy - qh - 1.4}`);
+const CODE = [qx + qh + 9, qy + 9];
+const clip = el("clipPath", { id: "code" }, defs);
+const codeRect = el("rect", { x: CODE[0] - 4, y: CODE[1] - 30, width: 0, height: 44 }, clip);
+const codeText = el("text", { x: CODE[0], y: CODE[1], "font-size": 31, class: "script", fill: INK, "clip-path": "url(#code)", text: "V1 !!!" }, ink);
+const code = (f) => {
+  const w = codeText.getComputedTextLength() + 8;
+  codeRect.setAttribute("width", w * f);
+  return { x: CODE[0] - 4 + w * f, y: CODE[1] - 8 + Math.sin(f * 40) * 5 };
+};
+// E-paper turns a page with a flash
+const flash = el("rect", { width: 600, height: 800, fill: "#1d1d1b", opacity: 0 }, tab);
+
+// The toolbar down the left of the screen
+const bar = group(tab);
+el("rect", { width: 46, height: 800, fill: PAPER }, bar);
+el("line", { x1: 46, y1: 0, x2: 46, y2: 800, stroke: INK, "stroke-width": 1.5 }, bar);
+const icon = (y, paths) => {
+  const g = group(bar, { transform: `translate(23 ${y})`, fill: "none", stroke: INK, "stroke-width": 2, "stroke-linecap": "round", "stroke-linejoin": "round" });
+  paths.forEach((d) => el("path", { d }, g));
+};
+[
+  [30, ["M-7 -7 L7 7 M7 -7 L-7 7", "M-11 0 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0"]],
+  [86, ["M-9 10 L-6 1 L5 -10 L11 -4 L0 7 Z", "M2 -7 L8 -1"]],
+  [132, ["M-8 -8 H8 M0 -8 V9 M-3 9 H3"]],
+  [178, ["M-9 3 L2 -8 L10 0 L-1 10 H-6 Z", "M-4 -2 L4 6"]],
+  [224, ["M-9 -5 V-9 H-5 M-1 -9 H3 M7 -9 H9 V-5 M9 -1 V3 M9 7 V9 H5 M1 9 H-3 M-7 9 H-9 V5 M-9 1 V-2"]],
+  [270, ["M-8 -2 C-2 -9 9 -6 9 4", "M-8 -9 V-2 H-1"]],
+  [316, ["M8 -2 C2 -9 -9 -6 -9 4", "M8 -9 V-2 H1"]],
+  [578, ["M-9 -9 H-2 V-2 H-9 Z M2 -9 H9 V-2 H2 Z M-9 2 H-2 V9 H-9 Z M2 2 H9 V9 H2 Z"]],
+  [624, ["M-9 -9 H1 L10 0 L0 10 L-9 1 Z", "M-4 -4 h.1"]],
+  [670, ["M0 -10 L10 -5 L0 0 L-10 -5 Z", "M-10 0 L0 5 L10 0", "M-10 5 L0 10 L10 5"]],
+  [716, ["M0 5 V-9 M-5 -5 L0 -10 L5 -5", "M-9 1 V9 H9 V1"]],
+  [762, ["M-8 0 h.1 M0 0 h.1 M8 0 h.1"]],
+].forEach(([y, d]) => icon(y, d));
+
+// Notes laid over the page (not on the e-paper). Rectangles are in pixels of the page pictures.
+const notes = group(tab);
+const PXU = 600 / 1342;
+const note = (rect, label, at = "above") => {
+  const [x0, y0, x1, y1] = rect.map((v) => v * PXU);
+  const g = group(notes, { opacity: 0 });
+  el("rect", { x: x0 - 4, y: y0 - 3, width: x1 - x0 + 8, height: y1 - y0 + 6, rx: 5, fill: "#FFCC00", "fill-opacity": .2, stroke: "#1F4E8C", "stroke-width": 3 }, g);
+  if (label) {
+    const w = label.length * 8.6 + 22, x = Math.min(x0, 596 - w), y = at === "above" ? y0 - 32 : y1 + 8;
+    el("rect", { x, y, width: w, height: 25, rx: 5, fill: "#FFCC00", stroke: "#1F4E8C", "stroke-width": 1.5 }, g);
+    el("text", { x: x + w / 2, y: y + 17.5, "text-anchor": "middle", "font-size": 14.5, "font-weight": 700, fill: "#0F2240", text: label }, g);
+  }
+  return g;
+};
+const N = {
+  behov: note([126, 1494, 380, 1556], ""),
+  akut: note([512, 1562, 650, 1608], ""),
+  v1: note([756, 1434, 930, 1490], ""),
+  rad: note([126, 1296, 1228, 1356], "vatten, akut, Kungsholmsgatan 30", "below"),
+  mat: note([126, 1503, 1228, 1547], ""),
+  vatten: note([126, 1549, 1228, 1593], ""),
+  coop: note([770, 690, 1012, 732], "närmaste matbutik"),
+  skydd: note([126, 1318, 1228, 1410], "två skyddsrum, till fots"),
+  lage: note([776, 664, 880, 780], "", "below"),
+};
+const hand = shapes.penHand(tab, SLEEVE, CUFF, SKIN);
+const finger = shapes.fingerHand(tab, SLEEVE, CUFF, SKIN);
+
+// ------------------------------------------------------------- what rmink reads
+const panel = group(s, { transform: `translate(140 ${L.panelY})` });
+el("rect", { width: 800, height: 392, rx: 22, fill: "#16253A", stroke: "#2A3A52", "stroke-width": 2, filter: "url(#drop)" }, panel);
+el("text", { x: 40, y: 62, "font-size": 30, class: "disp", fill: "#FFD633", "letter-spacing": 2.4, text: "RMINK LÄSER" }, panel);
+const sync = el("text", { x: 760, y: 60, "text-anchor": "end", "font-size": 24, fill: "#9DAEC4", text: "Plattan synkar …" }, panel);
+const ROWS = [["Ruta", "Behov"], ["V1", "Vatten"], ["!!!", "Akut"], ["Nära", "Kungsholmsgatan 30"]].map(([a, b], i) => {
+  const g = group(panel, { transform: `translate(40 ${112 + i * 66})` });
+  el("line", { x1: 0, y1: -14, x2: 720, y2: -14, stroke: "#2A3A52", "stroke-width": 2 }, g);
+  el("circle", { cx: 20, cy: 20, r: 18, fill: "#1F4E8C" }, g);
+  const tick = el("path", { d: "M11 20 L18 27 L30 13", fill: "none", stroke: "#fff", "stroke-width": 4.5, "stroke-linecap": "round", "stroke-linejoin": "round" }, g);
+  el("text", { x: 64, y: 31, "font-size": 30, "font-weight": 700, fill: "#E8EEF6", text: a }, g);
+  el("text", { x: 220, y: 31, "font-size": 30, fill: "#E8EEF6", text: b }, g);
+  return [g, tick];
+});
+
+// ------------------------------------------------------------- render one frame
+const PX = (cy, sc, px, py) => ({ x: 540 - (px - 300) * sc, y: cy - (py - 400) * sc, s: sc });
+const [cx, cy] = L.stage;
+const B = { x: cx, y: cy, s: L.ts }, HIDE = { x: cx, y: cy + 1700, s: L.ts * .92 };
+const ZD = PX(cy, L.zd, qx + 22, qy + 62);              // close on the square
+const ZL = PX(cy + (TALL ? 60 : 80), L.zl, 300, 668);   // the legend
+const SM = { x: L.small[0], y: L.small[1], s: L.small[2] };
+const ZN = PX(cy + (TALL ? 30 : 40), L.zn, 300, 600);   // the list of what is near
+const ZK = PX(cy, L.zk, 300, 440);                      // the way to the shelters, and their rows
+const KEYS = [[UP, HIDE], [UP + 1, B], [T.ruta - .3, B], [T.ruta + .8, ZD], [WRITE[1] + .2, ZD], [LEG[0], ZL], [T.skicka, ZL], [T.skicka + .8, SM], [CASE - .4, SM], [CASE + .6, B],
+  [T.nara - .2, B], [T.nara + .9, ZN], [T.skydd - .1, ZN], [T.skydd + 1, ZK]];
+function poseTablet(t) {
+  let p = KEYS[0][1];
+  for (let i = 0; i < KEYS.length - 1; i++) {
+    const [a, A] = KEYS[i], [b, Bb] = KEYS[i + 1];
+    if (t >= a) { const x = eIO(P(t, a, b)); p = { x: mix(A.x, Bb.x, x), y: mix(A.y, Bb.y, x), s: mix(A.s, Bb.s, x) }; }
+  }
+  return p;
+}
+const FLIPS = [CASE, MARKED, NEAR];
+const ROW = (px) => px * PXU;
+
+function seek(t) {
+  // The rooms
+  const stOn = fade(t, 2.4, T.karta + .3, .5), ktOn = fade(t, T.karta - .1, UP + 1.1, .5);
+  set(stair, { opacity: stOn, display: stOn > 0 ? "inline" : "none" });
+  set(kitchen, { opacity: ktOn, display: ktOn > 0 ? "inline" : "none" });
+  granne.turn(Math.sin(t * 1.1) * 3 + 4); mariaSt.turn(-5 + Math.sin(t * .9 + 1) * 3);
+  granne.blink(Math.abs(t - 4.1) < .08); mariaSt.blink(Math.abs(t - 5.3) < .08);
+  maria.turn(mix(0, 7, eIO(P(t, T.karta + .6, T.karta + 1.6)))); maria.blink(Math.abs(t - 8.4) < .08);
+
+  // Tablet and its page
+  const pose = poseTablet(t);
+  set(tab, { transform: `translate(${pose.x} ${pose.y}) scale(${pose.s}) translate(-300 -400)`, display: t >= UP ? "inline" : "none" });
+  const page = t < CASE ? "master-del" : t < MARKED ? "case-0" : t < NEAR ? "case-1" : "case-2";
+  for (const [name, img] of Object.entries(shots)) img.setAttribute("display", name === page ? "inline" : "none");
+  flash.setAttribute("opacity", Math.max(...FLIPS.map((f) => Math.exp(-Math.pow((t - f - .05) * 16, 2)))) * .8);
+
+  // Ink: on the map, and on the first page of the case
+  ink.setAttribute("opacity", t < MARKED ? 1 : 0);
+  const tipS = square(P(t, ...DRAW)), tipC = code(P(t, ...WRITE));
+  const REST = [[T.ruta, 520, 420], [DRAW[0], qx - qh, qy - qh], [DRAW[1], qx - qh, qy - qh], [DRAW[1] + .9, qx + 70, qy + 60], [WRITE[0], CODE[0], CODE[1] - 8], [WRITE[1], CODE[0] + 60, CODE[1] - 8], [WRITE[1] + .9, qx + 120, qy + 90]];
+  let [hx, hy] = along(t, REST), down = false;
+  if (t >= DRAW[0] && t <= DRAW[1]) { hx = tipS.x; hy = tipS.y; down = true; }
+  if (t >= WRITE[0] && t <= WRITE[1]) { hx = tipC.x; hy = tipC.y; down = true; }
+  const there = Math.min(P(t, T.ruta + .5, T.ruta + 1.2), 1 - P(t, LEG[0] - .5, LEG[0]));
+  const away = 1 - eOut(there), hs = 1.25 / pose.s;
+  set(hand, { transform: `translate(${hx + away * 300} ${hy + away * 260 - (down ? 0 : 5)}) scale(${hs})`, display: there > 0 ? "inline" : "none" });
+
+  // Notes over the pages
+  const nt = (a, b) => fade(t, a, b, .3);
+  N.behov.setAttribute("opacity", nt(LEG[0] + .2, T.skicka + .1));
+  N.v1.setAttribute("opacity", nt(LEG[0] + .6, T.skicka + .1));
+  N.akut.setAttribute("opacity", nt(LEG[0] + 1, T.skicka + .1));
+  N.rad.setAttribute("opacity", nt(MARKED + .7, NEAR));
+  N.lage.setAttribute("opacity", 0);
+  N.mat.setAttribute("opacity", nt(T.nara + 1.4, T.skydd));
+  N.vatten.setAttribute("opacity", nt(T.nara + 4.4, T.skydd));
+  N.coop.setAttribute("opacity", 0);
+  N.skydd.setAttribute("opacity", nt(T.skydd + 1.2, T.end + .4));
+
+  // The finger on the rows of what is near
+  const [fx, fy] = along(t, [[T.nara + .9, 520, 760], [T.nara + 1.6, 566, ROW(1529)], [T.nara + 4, 566, ROW(1529)], [T.nara + 4.7, 566, ROW(1575)], [T.skydd - .3, 566, ROW(1575)]]);
+  const fin = Math.min(P(t, T.nara + .8, T.nara + 1.4), 1 - P(t, T.skydd - .5, T.skydd));
+  set(finger, { transform: `translate(${fx + (1 - eOut(fin)) * 260} ${fy + (1 - eOut(fin)) * 240}) scale(${1.1 / pose.s})`, display: fin > 0 ? "inline" : "none" });
+
+  // What rmink reads
+  const pan = fade(t, T.skicka + .5, CASE - .1, .4);
+  set(panel, { opacity: pan, display: pan > 0 ? "inline" : "none" });
+  sync.textContent = t < READ[0] ? "Plattan synkar …" : t < READ[3] + .5 ? "Läser …" : "Svaret skickas";
+  ROWS.forEach(([g, tick], i) => {
+    const f = P(t, READ[i], READ[i] + .35);
+    set(g, { opacity: .25 + .75 * f });
+    set(tick, { opacity: f, transform: `translate(20 20) scale(${f > 0 ? eBack(f) : 0}) translate(-20 -20)` });
+  });
+
+  // Name beside the tablet
+  const caseOn = t >= CASE;
+  tagName.textContent = caseOn ? "Trygghet Kungsholmen 01" : "Trygghet Kungsholmen";
+  tagScore.textContent = caseOn ? "1 märke · akut" : "Del 6c";
+  tagScore.style.transform = `scale(${eBack(P(t, caseOn ? CASE + .3 : UP + 1, (caseOn ? CASE + .3 : UP + 1) + .4))})`;
+  tag.style.opacity = Math.min(P(t, UP + .9, UP + 1.4), 1 - P(t, T.ruta - .3, T.ruta + .2)) + Math.min(P(t, CASE + .4, CASE + .8), 1 - P(t, T.nara - .2, T.nara + .3));
+  credit.style.opacity = Math.min(P(t, UP + .9, UP + 1.4), 1 - P(t, T.end - .1, T.end + .2));
+
+  // Hegwaldr: large at the start, then along the top
+  intro.style.opacity = fade(t, .3, 2.7, .45);
+  intro.style.transform = `scale(${mix(.96, 1, eOut(P(t, .3, 1.2)))})`;
+  corner.style.opacity = P(t, 2.5, 3.1);
+
+  // Captions, their backdrop when the page is close, and the rail
+  const close = Math.max(Math.min(P(t, T.ruta - .3, T.ruta + .6), 1 - P(t, T.skicka, T.skicka + .8)), P(t, T.nara - .2, T.nara + .7));
+  document.getElementById("capBack").style.opacity = close;
+  BEATS.forEach(([a, b], i) => {
+    beatEls[i].style.opacity = fade(t, a, b, .35);
+    beatEls[i].style.transform = `translateY(${(1 - eOut(P(t, a, a + .5))) * 26}px)`;
+  });
+  STEPS.forEach(([, a], i) => {
+    const next = i < STEPS.length - 1 ? STEPS[i + 1][1] : T.end;
+    railEls[i].className = t >= a && t < next ? "on" : t >= next ? "done" : "";
+  });
+  rail.style.opacity = P(t, 2.6, 3.1) * (1 - P(t, T.end - .1, T.end + .3));
+
+  // End
+  const end = P(t, T.end, T.end + .55);
+  const e = document.getElementById("end");
+  e.style.opacity = end;
+  e.style.transform = `scale(${mix(1.04, 1, eOut(end))})`;
+}
+window.seek = seek;
+// Draw order: table, the rooms, tablet, what rmink reads.
+s.appendChild(table); s.appendChild(stair); s.appendChild(kitchen); s.appendChild(tab); s.appendChild(panel);
+const loaded = SHOTS.map((n) => new Promise((ok, bad) => { const i = new Image(); i.onload = ok; i.onerror = () => bad(new Error("missing " + n + ": run pages.py")); i.src = src(n); }));
+Promise.all([Promise.all(['700 40px "Caveat"', '800 40px "Barlow Semi Condensed"', '700 40px "Barlow Semi Condensed"', '500 20px "Inter"', '600 20px "Inter"', '700 20px "Inter"'].map((f) => document.fonts.load(f))).then(() => document.fonts.ready), ...loaded])
+  .then(() => { seek(0); window.ready = true; });
+</script>
+</body>
+</html>

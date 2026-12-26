@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="sv"><head><meta charset="utf-8"><title>Hegwaldr: stenhuggaren och vikingen</title>
+<style>
+@font-face { font-family: "Barlow Semi Condensed"; src: url("../brand/barlow-semi-condensed-latin-800-normal.woff2"); font-weight: 800; }
+@font-face { font-family: "Inter"; src: url("../brand/inter-latin-600-normal.woff2"); font-weight: 600; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; background: #060b14; }
+body { position: relative; font: 600 30px/1.35 Inter, sans-serif; color: #E8EEF6; -webkit-font-smoothing: antialiased; }
+canvas { position: absolute; inset: 0; display: block; }
+.disp { font-family: "Barlow Semi Condensed", sans-serif; font-weight: 800; text-transform: uppercase; }
+#scrim { position: absolute; inset: 0; background: radial-gradient(ellipse 1000px 460px at 12% 100%, rgb(6 12 24 / .72) 20%, rgb(6 12 24 / 0) 100%); opacity: 0; }
+.beat { position: absolute; left: 110px; bottom: 150px; opacity: 0; text-shadow: 0 2px 24px rgb(4 8 16 / .75); }
+.chapter { font-size: 30px; line-height: 1; letter-spacing: .12em; color: #FFD633; margin-bottom: 14px; }
+.line { overflow: hidden; padding-top: .1em; } .line span { display: block; font-size: 104px; line-height: 1; letter-spacing: .01em; }
+#corner { position: absolute; right: 100px; top: 108px; height: 84px; opacity: 0; filter: drop-shadow(0 1px 9px rgb(6 12 24 / .85)) drop-shadow(0 0 22px rgb(6 12 24 / .5)); }
+.bar { position: absolute; left: 0; right: 0; height: 74px; background: #000; } #top { top: 0; } #bot { bottom: 0; }
+#intro, #end { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; text-align: center; background: #F5F7FA; color: #0F2240; opacity: 0; } #intro { opacity: 1; }
+.big { font: 800 118px/1 "Barlow Semi Condensed", sans-serif; text-transform: uppercase; } .big b { display: block; color: #1F4E8C; font-weight: 800; }
+#intro img, #end img { width: 760px; margin-bottom: 26px; }
+</style>
+<script type="importmap">{ "imports": { "three": "../out/assets/three/node_modules/three/build/three.module.js", "three/addons/": "../out/assets/three/node_modules/three/examples/jsm/" } }</script>
+</head><body>
+<canvas id="c" width="1920" height="1080"></canvas><div id="scrim"></div><div id="words"></div>
+<img id="corner" src="../brand/hegwaldr-lockup-color-dark.svg" alt="Hegwaldr">
+<div id="top" class="bar"></div><div id="bot" class="bar"></div>
+<div id="intro"><img src="../brand/hegwaldr-lockup-color.svg" alt="Hegwaldr"><div class="big">Stenhuggaren<b>och vikingen.</b></div></div>
+<div id="end"><img src="../brand/hegwaldr-lockup-color.svg" alt="Hegwaldr"><div class="big">Ristat<b>för att hålla.</b></div></div>
+<script type="module" src="film.js"></script>
+</body></html>

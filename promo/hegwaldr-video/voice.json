@@ -1,0 +1,24 @@
+{
+  "voice": "tommy",
+  "videos": "hegwaldr-film-sv-16x9.mp4",
+  "say": { "Hegwaldr": "Hehgvalder", "dopfunt": "dop-funt" },
+  "lines": [
+    [3.2, "Namnet Hegwaldr står i runor på en dopfunt på Gotland, från elvahundratalet."],
+    [9.3, "Stenhuggaren ristar ett tecken i taget."],
+    [12.9, "Han arbetar lugnt, med hela kroppen i varje slag."],
+    [17.0, "Det han hugger ska synas, länge efter honom."],
+    [24.5, "Han högg också dopfuntar. Den i Stånga kyrka räknas som hans."],
+    [28.8, "Först ett block av sandsten. Sedan skål, skaft och fot."],
+    [33.2, "Sist figurerna, under bågar, runt hela skålen."],
+    [36.6, "Den står kvar än i dag."],
+    [41.9, "Vikingen tränar med yxa och sköld."],
+    [45.2, "Samma hugg, om och om igen."],
+    [48.4, "Han samlar kraft, och väntar på rätt läge."],
+    [53.0, "Skölden tar emot. Sedan är det hans tur."],
+    [59.6, "Han övar, tills handen vet."],
+    [62.4, "Två män, med samma märke på armen."],
+    [64.7, "Den ena lever i fred, den andra i krig."],
+    [67.6, "Den ena gör hantverket. Den andra tar initiativet."],
+    [71.3, "Hegwaldr. Ristat för att hålla."]
+  ]
+}

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hegwaldr i 3D</title>
+<style>
+:root{--blue:#2b4ed6;--ink:#16161a;--paper:#fcfbf7}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--paper);color:var(--ink);font:500 16px/1.4 system-ui,sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+h1{position:fixed;left:24px;top:18px;margin:0;font:800 26px/1 system-ui,sans-serif;letter-spacing:.06em;pointer-events:none}
+h1 small{display:block;margin-top:8px;font:500 14px/1.4 system-ui,sans-serif;letter-spacing:0;color:#55555c}
+nav{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;gap:8px;width:min(94vw,720px)}
+button{min-height:44px;padding:0 16px;border:2px solid var(--ink);border-radius:8px;background:var(--paper);color:var(--ink);font:600 15px system-ui,sans-serif;cursor:pointer}
+button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}button:focus-visible{outline:3px solid #f5c930;outline-offset:2px}
+#val{position:fixed;right:24px;top:18px;display:flex;gap:8px;z-index:1}@media(max-width:699px){#val{left:24px;right:auto;top:84px}}
+#fel{position:fixed;inset:40% 10% auto;text-align:center}
+</style></head><body>
+<canvas id="c" aria-label="Figuren i 3D. Dra för att vrida."></canvas>
+<div id="val"><button data-fig="hjalm" aria-pressed="true">Hjälmen</button><button data-fig="kilt" aria-pressed="false">Hammaren</button></div>
+<h1>HEGWALDR<small>Dra för att vrida. Nyp eller rulla för att zooma.</small></h1>
+<nav><button data-a="0">Framifrån</button><button data-a="-35">Snett</button><button data-a="-90">Från sidan</button><button data-a="180">Bakifrån</button><button data-face>Ansiktet</button><button data-arm>Tatueringen</button><button id="snurra" aria-pressed="false">Snurra</button><button id="stil" aria-pressed="true">Bläck</button></nav>
+<p id="fel" hidden>Figuren kunde inte visas i den här webbläsaren.</p>
+<script type="importmap">/*KARTA*/</script>
+<script type="module">
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+const GLB = { hjalm: "/*hjalm*/", kilt: "/*kilt*/" };
+const $ = (q) => document.querySelector(q), canvas = $("#c");
+const gl = new THREE.WebGLRenderer({ canvas, antialias: false, preserveDrawingBuffer: true });
+const paper = new THREE.Color(0xfcfbf7), scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(24, 1, .1, 30);
+const ctl = new OrbitControls(cam, canvas); ctl.enableDamping = true; ctl.enablePan = false; ctl.minDistance = .9; ctl.maxDistance = 9; ctl.maxPolarAngle = 1.72;
+const target = new THREE.WebGLRenderTarget(4, 4, { count: 2, type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, samples: 4 });
+target.depthTexture = new THREE.DepthTexture(4, 4, THREE.FloatType);
+const vert = `varying vec3 vN,vP,vV;varying vec2 vU;void main(){vN=normalize(normalMatrix*normal);vP=position;vU=uv;vec4 m=modelViewMatrix*vec4(position,1.);vV=m.xyz;gl_Position=projectionMatrix*m;}`;
+// One pass gives colour with pencil shading, the other direction and part, from which the ink lines are found.
+const frag = `precision highp float;layout(location=0) out vec4 oC;layout(location=1) out vec4 oN;varying vec3 vN,vP,vV;varying vec2 vU;
+uniform sampler2D map;uniform vec3 col;uniform float has,id,hair,ink,grain,line,raw;uniform vec3 sun;
+float h3(vec3 p){uvec3 q=uvec3(ivec3(p)+4096)*uvec3(1597334673u,3812015801u,2798796415u);uint n=(q.x^q.y^q.z)*1597334673u;n^=n>>15;return float(n*2246822519u)/4294967295.;}
+float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
+void main(){vec3 n=normalize(vN);if(!gl_FrontFacing)n=-n;vec3 c=has>.5?texture2D(map,vU).rgb:col;float lum=dot(c,vec3(.3,.59,.11));
+ float d=dot(n,sun),rim=1.-abs(dot(n,normalize(-vV)));
+ float patchy=n3(vP*22.)*.5+n3(vP*61.+3.)*.5;float dark=clamp(smoothstep(.86,-.35,d)*.95+smoothstep(.40,1.,rim)*.45+(patchy-.5)*.55-.06,0.,.92);
+ float px=length(fwidth(vP))+1e-6,s=clamp(1./(px*1.25),200.,3000.);float oct=pow(2.,floor(log2(s)));
+ float g=h3(floor(vP*oct))*.45+n3(vP*oct*.7+7.)*.55;
+ float dots=smoothstep(.0,.05,dark*.92-g+.02);
+ if(hair>.5){dots=smoothstep(.62,.68,dark*.5+n3(vec3(vU.x*900.,vU.y*9.,3.))*.42);}
+ vec3 pencil=mix(c,lum>.15?c*.03:c,dots*(lum>.75?1.:.75));
+ vec3 plain=c*(.62+.38*smoothstep(-.6,.6,d));
+ oC=vec4(mix(plain,pencil,ink),1.);
+ if(raw>4.5)oC=vec4(vec3(hair>.5?1.:0.),1.);else if(raw>2.5)oC=vec4(vec3(clamp(smoothstep(.86,-.35,d)*.95+smoothstep(.40,1.,rim)*.45-.06,0.,1.)),1.);else if(raw>.5)oC=vec4(c,1.);
+ oN=vec4(n*.5+.5,id+(hair>.5?floor(fract(vU.x)*4.)*.013:0.));}`;
+const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, depthTest: false,
+  uniforms: { A: { value: target.textures[0] }, N: { value: target.textures[1] }, D: { value: target.depthTexture }, r: { value: new THREE.Vector2() }, w: { value: 1.5 }, nf: { value: new THREE.Vector2(.1, 30) }, ink: { value: 1 }, paper: { value: paper }, hairId: { value: 9 }, raw: { value: 0 } },
+  vertexShader: `out vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}`,
+  fragmentShader: `precision highp float;in vec2 u;out vec4 o;uniform sampler2D A,N,D;uniform vec2 r,nf;uniform float w,ink,hairId,raw;uniform vec3 paper;
+  float z(vec2 p){float d=texture(D,p).r;return nf.x*nf.y/(nf.y-d*(nf.y-nf.x));}
+  float hh(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5);}
+  float nn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+vec2(1,1)),f.x),f.y);}
+  void main(){vec2 px=1./r;vec2 q=u*r/w;vec2 p=u+(raw>.5?vec2(0.):(vec2(nn(q*.09),nn(q*.09+40.))-.5)*px*w*1.1);
+   float wide=w*(.62+.75*nn(q*.05+9.));vec4 n0=texture(N,p);float z0=z(p),e=0.;float close=smoothstep(4.6,2.,z0);
+   for(int i=0;i<8;i++){float a=float(i)*.7854;vec2 s=p+vec2(cos(a),sin(a))*px*wide;vec4 n=texture(N,s);float zz=z(s);
+     float far=smoothstep(.012,.03,abs(zz-z0)/(1.+.0*z0));float turn=smoothstep(.55,1.0,distance(n.xyz,n0.xyz));float id=smoothstep(.006,.011,abs(n.a-n0.a));
+     bool hair=abs(n.a-n0.a)<.045&&hairId<=n0.a+.004&&n0.a<hairId+.045;if(hair){far*=.45+.55*close;turn=0.;id*=.16+.6*close;}
+     e=max(e,max(max(far,turn*.9),id));}
+   if(raw>.5){float dz=z(u);vec3 k=texture(A,u).rgb;o=raw<1.5?vec4(vec3(e),1.):raw<3.5||raw>4.5?vec4(dz>nf.y*.9?vec3(raw<2.5?1.:0.):k,1.):vec4(floor(dz*25.)/255.,fract(dz*25.),dz>nf.y*.9?1.:0.,1.);return;}
+   vec3 c=texture(A,u).rgb;if(z(u)>nf.y*.9)c=paper;
+   c=mix(c,vec3(.007,.007,.008),e*mix(.0,1.,ink));o=vec4(mix(c*12.92,1.055*pow(max(c,vec3(1e-5)),vec3(1./2.4))-.055,step(.0031308,c)),1.);
+  }` }));
+const flat = new THREE.Scene(); flat.add(quad); const flatCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+const sun = new THREE.Vector3(-.45, .55, .70).normalize(), mats = [];
+const bytes = (s) => Uint8Array.from(atob(s), (x) => x.charCodeAt(0)).buffer, figures = {};
+let who = "hjalm";
+let goal = null, dirty = 6, spinning = false;
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+// Angles count towards the viewer's right, from the front.
+const place = (deg, face, now, arm) => { const a = deg * Math.PI / 180, wide = innerWidth / innerHeight, t = arm ? (who === "kilt" ? V(-.27, 1.30, .12) : V(-.29, 1.33, .03)) : face ? V(0, 1.70, .05) : V(0, .97, 0), d = arm ? Math.max(1.15, .95 / wide) : face ? Math.max(1.6, 1.25 / wide) : Math.max(5.05 / free, (who === "kilt" ? 3.5 : 2.9) / wide);
+  goal = { t, p: V(Math.sin(a) * d, t.y + (face ? .03 : .12), Math.cos(a) * d).add(V(t.x, 0, t.z)) }; if (now) { cam.position.copy(goal.p); ctl.target.copy(goal.t); goal = null; ctl.update(); } dirty = 6; };
+let free = .9;
+const size = () => { const low = innerHeight - $("nav").getBoundingClientRect().top, high = Math.max($("h1").getBoundingClientRect().bottom, innerWidth < 700 ? $("#val").getBoundingClientRect().bottom : 0); free = Math.max(.5, 1 - (low + (innerWidth < 700 ? high : 10)) / innerHeight); const k = Math.min(devicePixelRatio || 1, 2) * 1; gl.setPixelRatio(k); gl.setSize(innerWidth, innerHeight, false); target.setSize(innerWidth * k, innerHeight * k); quad.material.uniforms.r.value.set(innerWidth * k, innerHeight * k); quad.material.uniforms.w.value = Math.max(1.1, innerHeight * k / 900 * 1.45); cam.aspect = innerWidth / innerHeight; cam.setViewOffset(innerWidth, innerHeight, 0, (low - (innerWidth < 700 ? high : 10)) / 2, innerWidth, innerHeight); cam.updateProjectionMatrix(); dirty = 6; };
+addEventListener("resize", size); ctl.addEventListener("change", () => { dirty = 4; }); ctl.addEventListener("start", () => { goal = null; });
+const load = (key) => new Promise((ok, no) => new GLTFLoader().parse(bytes(GLB[key]), "", (g) => {
+  const names = []; g.scene.traverse((o) => { if (o.isMesh) names.push(o); });
+  const group = { "byxben-v": 5, "byxben-h": 6 };
+  names.forEach((o, i) => { const map = o.material.map; if (map) { map.anisotropy = 16; }
+    const m = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: vert, fragmentShader: frag, side: THREE.DoubleSide, uniforms: { raw: { value: 0 }, map: { value: map }, col: { value: o.material.color }, has: { value: map ? 1 : 0 }, id: { value: (names.findIndex((q) => q.name === (o.name === "tatuering" ? "hud" : o.name)) + 1) * .1 }, hair: { value: o.name === "skagg" ? 1 : 0 }, ink: { value: 1 }, grain: { value: 1 }, line: { value: 0 }, sun: { value: sun } } });
+    if (o.name === "skagg") g.scene.userData.hair = (i + 1) * .1;
+    o.material = m; mats.push(m); });
+  figures[key] = g.scene; g.scene.visible = key === who; scene.add(g.scene); ok();
+}, no));
+const show = (key) => { who = key; sun.x = key === "kilt" ? .45 : -.45; for (const k in figures) figures[k].visible = k === key; quad.material.uniforms.hairId.value = figures[key].userData.hair; document.querySelectorAll("[data-fig]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.fig === key)); dirty = 6; };
+Promise.all([load("hjalm"), load("kilt")]).then(() => {
+  size(); const q = new URLSearchParams(location.hash.slice(1)); show(q.get("fig") === "kilt" ? "kilt" : "hjalm"); place(+(q.get("a") || 0), q.has("face"), true, q.has("arm")); if (q.has("hand") || q.has("sko")) { const t = q.has("hand") ? 1.06 : .16; ctl.target.y = t; if (who === "kilt") ctl.target.z = .45; cam.position.sub(new THREE.Vector3(0, .97, 0)).multiplyScalar(.22).add(new THREE.Vector3(0, t + .1, who === "kilt" ? .45 : 0)); ctl.update(); } document.body.dataset.ready = "1"; tick();
+}).catch(() => { $("#fel").hidden = false; });
+document.querySelectorAll("[data-fig]").forEach((b) => b.addEventListener("click", () => { const at = near; show(b.dataset.fig); if (at) at(); else { stop(); place(who === "kilt" ? -60 : 0); } }));
+// For black.py: 1 the lines, 2 the colours, 3 the shade, 4 the distance, 5 the beard; 0 is the page itself.
+window.raw = (n) => { mats.forEach((m) => { m.uniforms.raw.value = n; }); quad.material.uniforms.raw.value = n; dirty = 6; };
+window.view = (a, face, arm) => { size(); place(a, face, true, arm); cam.updateMatrixWorld(); return new THREE.Matrix4().multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse).elements; };
+let last = performance.now();
+function tick() { requestAnimationFrame(tick); const now = performance.now(), dt = Math.min((now - last) / 1000, .05); last = now;
+  if (goal) { // round the figure, never through it
+    const f = 1 - Math.exp(-dt * 6), a = new THREE.Spherical().setFromVector3(cam.position.clone().sub(ctl.target)), b = new THREE.Spherical().setFromVector3(goal.p.clone().sub(goal.t));
+    let d = b.theta - a.theta; d = Math.atan2(Math.sin(d), Math.cos(d)); ctl.target.lerp(goal.t, f); a.theta += d * f; a.phi += (b.phi - a.phi) * f; a.radius += (b.radius - a.radius) * f;
+    cam.position.setFromSpherical(a).add(ctl.target); dirty = 4; if (Math.abs(d) < .002 && ctl.target.distanceTo(goal.t) < .002 && Math.abs(b.radius - a.radius) < .004) goal = null; }
+  ctl.autoRotate = spinning; ctl.autoRotateSpeed = 4; ctl.update(dt); if (spinning) dirty = 2; if (dirty-- <= 0) { dirty = 0; return; }
+  gl.setRenderTarget(target); gl.setClearColor(0, 0); gl.clear(); gl.render(scene, cam); gl.setRenderTarget(null); gl.render(flat, flatCam); }
+document.querySelectorAll("[data-a]").forEach((b) => b.addEventListener("click", () => { stop(); place(+b.dataset.a); }));
+let near = null;
+const stop = () => { near = null; spinning = false; $("#snurra").setAttribute("aria-pressed", "false"); };
+$("[data-face]").addEventListener("click", () => { stop(); place(18, true); });
+$("[data-arm]").addEventListener("click", () => { stop(); near = () => place(who === "kilt" ? -72 : -26, false, false, true); near(); });
+$("#snurra").addEventListener("click", (e) => { spinning = !spinning; goal = null; e.currentTarget.setAttribute("aria-pressed", spinning); dirty = 4; });
+$("#stil").addEventListener("click", (e) => { const on = e.currentTarget.getAttribute("aria-pressed") !== "true"; e.currentTarget.setAttribute("aria-pressed", on); mats.forEach((m) => { m.uniforms.ink.value = on ? 1 : 0; }); quad.material.uniforms.ink.value = on ? 1 : .55; dirty = 4; });
+</script></body></html>

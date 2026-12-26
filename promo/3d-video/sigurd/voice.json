@@ -1,0 +1,26 @@
+{
+  "voice": "tommy",
+  "videos": "rmink-3d-sigurd-sv-16x9.mp4",
+  "say": {
+    "rmink": "är-em-ink",
+    "Coop": "Kop",
+    "Google": "Gogel",
+    "V1": "V ett",
+    "Hegwaldr": "Hehgvalder",
+    "Open PDF": "Åpen PDF"
+  },
+  "lines": [
+    [3.6, "Tänk dig att kombinera den analoga känslan av penna och papper med det digitala."],
+    [9.4, "rmink för Sigurd."],
+    [11.96, "Sigurd är ett enkelt verktyg för arkitekturarbete."],
+    [15.91, "Dokumentera verksamheten, som noder och relationer."],
+    [20.11, "Visualisera samma modell som nätverk, hierarki eller katalog."],
+    [25.06, "Ändra, granska och förbättra, varv för varv."],
+    [28.96, "Med rmink följer modellen med på plattan."],
+    [32.49, "Sigurds pärm har många vägar in. Vyer, typer, A till Ö, taggar och status."],
+    [39.79, "Samma dokument har flera lager. Granskning, workshop och beslut."],
+    [44.69, "Tänd det lager du behöver."],
+    [48.53, "Och en hel verksamhet blir en modell att bläddra i."],
+    [56.13, "Skriv för hand. rmink gör resten."]
+  ]
+}
