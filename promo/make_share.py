@@ -30,7 +30,7 @@ PAGE = {
 }  # fmt: skip
 # The video the web app and installed versions play: the main promo, 4:5, with the voice.
 # The poster is a frame of it.
-VIDEO = OUT / "rmink-promo-sv-4x5-tommy.mp4"
+VIDEO = OUT / "rmink-promo-sv-4x5-tommy2.mp4"
 POSTER_AT = 33.5
 TARGET = "/?demo=sv"
 
