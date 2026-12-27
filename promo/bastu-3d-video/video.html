@@ -58,6 +58,19 @@ svg text { font-family: var(--sans); font-weight: 500; }
 #card { position: absolute; left: 90px; top: 672px; width: 560px; height: 232px; border-radius: 8px; background: #ecebe6; box-shadow: 0 18px 40px rgb(0 0 0 / .4); opacity: 0; overflow: hidden; }
 #card .t { position: absolute; left: 20px; top: 14px; font: 700 19px var(--display); letter-spacing: .08em; text-transform: uppercase; color: #6b6a64; }
 #card svg { position: absolute; left: 0; top: 34px; width: 560px; height: 190px; inset: auto; left: 0; top: 36px; }
+#tree { position: absolute; left: 90px; top: 516px; width: 540px; height: 448px; padding: 14px 12px; border-radius: 10px; background: rgb(15 30 52 / .96); border: 1px solid #2A3A52; opacity: 0; }
+#tree .row { display: flex; align-items: center; gap: 11px; height: 30px; padding: 0 12px; border-radius: 6px; font: 600 20px var(--sans); color: #C3CFDF; }
+#tree .d0 { color: #fff; font-weight: 700; } #tree .d1 { padding-left: 34px; color: #E8EEF6; } #tree .d2 { padding-left: 66px; }
+#tree b { font-size: 15px; color: #7FA8DE; width: 13px; } #tree span { flex: 1; }
+#tree .row i, #prop h3 i { width: 17px; height: 17px; border-radius: 4px; flex: none; }
+#tree svg { position: static; width: 24px; height: 16px; color: #7FA8DE; } #tree .x { display: none; } #tree .off { color: #5b6b82; } #tree .off svg { color: #5b6b82; } #tree .off .x { display: inline; }
+#tree .on { background: #FFD633; color: #0F2240; } #tree .on svg { color: #0F2240; }
+#prop { position: absolute; right: 60px; top: 770px; width: 480px; padding: 18px 22px; border-radius: 10px; background: rgb(15 30 52 / .96); border: 1px solid #2A3A52; opacity: 0; color: #E8EEF6; }
+#prop h3 { display: flex; align-items: center; gap: 12px; font: 800 28px/1 var(--display); letter-spacing: .04em; text-transform: uppercase; margin-bottom: 10px; }
+#prop div { display: grid; grid-template-columns: 108px 160px 1fr; align-items: center; height: 36px; font-size: 20px; } #prop span { color: #9DAEC4; } #prop b { font-weight: 700; }
+#prop em { font: 600 17px var(--sans); font-style: normal; justify-self: end; padding: 3px 10px; border-radius: 99px; background: #1d3f36; color: #7fe0a8; } #prop em.gap { background: #4a3420; color: #ffb27d; }
+#cursor { left: 0; top: 0; inset: auto; width: 34px; height: 44px; opacity: 0; transform-origin: 0 0; filter: drop-shadow(0 3px 5px rgb(0 0 0 / .5)); }
+#cursor { left: 0; top: 0; }
 </style>
 </head>
 <body>
@@ -66,7 +79,7 @@ svg text { font-family: var(--sans); font-weight: 500; }
 <svg id="over" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1230 930"></svg>
 <div id="cap"></div>
 <div id="card"><div class="t">Så står det i handritningen</div><svg xmlns="http://www.w3.org/2000/svg"></svg></div>
-<div id="tag"><span class="name"></span><span class="score"></span></div>
+<div id="tree"></div><div id="prop"></div><svg id="cursor" viewBox="0 0 26 34"><path d="M2 2 L2 27 L8.5 21.5 L13 32 L17.5 30 L13 20 L22 19.5 Z" fill="#fff" stroke="#0E1A2B" stroke-width="2.4" stroke-linejoin="round"/></svg><div id="tag"><span class="name"></span><span class="score"></span></div>
 <div id="rail"></div>
 <img id="corner" src="../brand/hegwaldr-lockup-color-dark.svg" alt="Hegwaldr">
 <div id="intro"><img src="../brand/hegwaldr-lockup-color-dark.svg" alt="Hegwaldr"><div class="by"><b>rmink</b> – av Hegwaldr</div><div class="slogan">Ristat för att hålla.</div></div>
@@ -129,9 +142,9 @@ const wrap = (parent, text, x, y, width, size, attrs = {}) => {
 
 // ------------------------------------------------------------- timeline
 // ------------------------------------------------------------- timeline
-const T = { hand: 2.4, list: 9.2, ai: 16.2, r01: 21.6, ask: 28.2, q1: 34.8, q2: 41, q3: 47.8, page: 55.2, ai2: 66.9, r02: 70.8, loop: 76.2, rise: 81.8, round: 87.6, end: 100 };
-window.DURATION = 104;
-const STEPS = [["Handritning", T.hand], ["Claude läser", T.ai], ["r01", T.r01], ["Frågor", T.ask], ["Dina svar", T.page], ["Varv 2", T.ai2], ["r02", T.r02], ["3D", T.rise]];
+const T = { hand: 2.4, list: 9.2, ai: 16.2, r01: 21.6, ask: 28.2, q1: 34.8, q2: 41, q3: 47.8, page: 55.2, ai2: 66.9, r02: 70.8, loop: 76.2, rise: 81.8, round: 87.6, parts: 100, end: 130 };
+window.DURATION = 134;
+const STEPS = [["Handritning", T.hand], ["Claude läser", T.ai], ["r01", T.r01], ["Frågor", T.ask], ["Dina svar", T.page], ["Varv 2", T.ai2], ["r02", T.r02], ["3D", T.rise], ["Delarna", T.parts]];
 const rail = document.getElementById("rail");
 const railEls = STEPS.map(([n]) => { const d = document.createElement("div"); d.textContent = n; rail.appendChild(d); return d; });
 const BEATS = [
@@ -147,7 +160,12 @@ const BEATS = [
   [T.loop + .2, T.rise, "Så går det till", "Rita. Få frågor.\nSvara.", "Så många varv som behövs.\nSedan 3D."],
   [T.rise + .2, T.round, "4 · 3D-modell", "Väggarna växer\nur strecken.", "r02 ligger kvar som golv."],
   [T.round + .1, 93.6, "4 · 3D-modell", "Ett varv\nrunt bastun.", "Dörren och fönstret har måtten från svaren."],
-  [93.8, T.end, "4 · 3D-modell", "Läst höjd,\nantagen vägg.", "2,5 meter står i listan. Väggens tjocklek, 120 mm, är fortfarande en gissning."],
+  [93.8, T.parts, "4 · 3D-modell", "Läst höjd,\nantagen vägg.", "2,5 meter står i listan. Väggens tjocklek, 120 mm, är fortfarande en gissning."],
+  [T.parts + .2, 105.6, "5 · Delarna", "Varje del\nför sig.", ""],
+  [105.8, 111.8, "5 · Delarna", "Dörren\när av glas.", ""],
+  [112, 117.8, "5 · Delarna", "Väggen\när av trä.", ""],
+  [118, 121.4, "5 · Delarna", "Bara\ninredningen.", ""],
+  [121.6, T.end, "5 · Delarna", "Allt på plats\nigen.", ""],
 ];
 const beatEls = BEATS.map(([, , c, t, b]) => {
   const d = document.createElement("div"); d.className = "beat";
@@ -369,16 +387,16 @@ const at3 = (x, y, z) => new THREE.Vector3(X(x), z, Z(y));
 // The drawing itself is the ground: its walls lie exactly under the model's
 const tex = await new THREE.TextureLoader().loadAsync("../out/bastu-3d/r02-p1.png"); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
 const pxX = (p) => (p - 326.5) * 3 / 965.5, pxY = (p) => (805.3 - p) * 2 / 617.3;
-const CROP = [120, 60, 1404, 1095];
+let paper; const CROP = [120, 60, 1404, 1095];
 {
   const [a, b, c, d] = CROP, g = new THREE.PlaneGeometry(pxX(c) - pxX(a), pxY(b) - pxY(d)), uv = g.attributes.uv;
   for (let i = 0; i < 4; i++) uv.setXY(i, mix(a, c, uv.getX(i)) / 1404, 1 - mix(d, b, uv.getY(i)) / 1872);
-  const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ map: tex, color: "#ecebe6" })); m.rotation.x = -Math.PI / 2; m.receiveShadow = true;
+  const m = paper = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ map: tex, color: "#ecebe6", transparent: true })); m.rotation.x = -Math.PI / 2; m.receiveShadow = true;
   m.position.copy(at3((pxX(a) + pxX(c)) / 2, (pxY(b) + pxY(d)) / 2, -.004)); scene.add(m);
 }
 const cube = new THREE.BoxGeometry(1, 1, 1), edge = new THREE.EdgesGeometry(cube);
 const mat = (color, o = 1) => new THREE.MeshLambertMaterial({ color, transparent: o < 1, opacity: o, depthWrite: o === 1 });
-const M = { wall: mat("#cfa878"), bench: mat("#e3c79b"), low: mat("#d6b585"), heat: mat("#5d6369"), glass: mat("#8fc4d8", .45), frame: mat("#8a5a33") };
+const M = { floor: mat("#b9b2a6"), wall: mat("#cfa878"), bench: mat("#e3c79b"), low: mat("#d6b585"), heat: mat("#5d6369"), glass: mat("#8fc4d8", .45), frame: mat("#8a5a33") };
 const box = (m, line = .35) => {
   const b = new THREE.Mesh(cube, M[m]); b.castShadow = m !== "glass"; b.receiveShadow = true;
   b.add(new THREE.LineSegments(edge, new THREE.LineBasicMaterial({ color: "#3a2a1a", transparent: true, opacity: line }))); scene.add(b); return b;
@@ -399,7 +417,7 @@ const cutaway = (much) => {
     B[k].material.opacity = o; B[k].material.depthWrite = o > .98; B[k].castShadow = o > .6;
   }
 };
-B.up = box("bench"); B.low = box("low"); B.heat = box("heat"); B.pane = box("glass", .5); B.leaf = box("glass", .8);
+B.up = box("bench"); B.low = box("low"); B.heat = box("heat"); B.pane = box("glass", .5); B.leaf = box("glass", .8); B.floor = box("floor", .3);
 for (const k of ["d1", "d2", "d3", "d4"]) B[k] = box("frame", .2);
 // m: 0 = the dimensions go to the outside of the walls, 1 = to the inside. g, f: how far walls and things have risen
 function build(m, g, f) {
@@ -413,7 +431,66 @@ function build(m, g, f) {
   put(B.leaf, x1 - .03, x1 - .014, y0 + .05, -.05, .06, z1 - .05);
   put(B.d1, x1 - .04, x1, y0, y0 + .05, .01, z1); put(B.d2, x1 - .04, x1, -.05, 0, .01, z1); put(B.d3, x1 - .04, x1, y0 + .05, -.05, .01, .06); put(B.d4, x1 - .04, x1, y0 + .05, -.05, z1 - .05, z1);
   if (g < .03) for (const k of ["d1", "d2", "d3", "d4", "leaf"]) B[k].visible = false;
+  put(B.floor, a, L, a, D, -.15, -.008);
   return { o, D1, i };
+}
+// The parts as `rmink 3d` writes them: name, meshes, and where each goes when they are taken apart (plan x, y and up)
+const OBJ = {
+  w1: ["Yttervägg 1", ["back"], [0, 1.0, 0]], w2: ["Yttervägg 2", ["right"], [1.0, 0, 0]], w3: ["Yttervägg 3", ["f1", "f2", "f3"], [0, -.9, 0]], w4: ["Yttervägg 4", ["l1", "l2", "l3", "l4"], [-.9, 0, 0]],
+  door: ["Glasdörr", ["leaf", "d1", "d2", "d3", "d4"], [.15, -1.55, 0]], win: ["Fönster", ["pane"], [-1.6, 0, 0]],
+  up: ["Övre lave", ["up"], [0, .3, .35]], low: ["Undre lave", ["low"], [0, -.05, .35]], heat: ["Elaggregat", ["heat"], [0, -.05, .35]], floor: ["Golv", ["floor"], [0, 0, -.55]],
+};
+for (const k in B) if (!B[k].material.userData.own) { B[k].material = B[k].material.clone(); B[k].material.userData.own = 1; B[k].material.transparent = true; }
+const BASE = {}; for (const k in B) BASE[k] = { o: k === "pane" || k === "leaf" ? .45 : 1, l: B[k].children[0].material.opacity };
+const GOLD = new THREE.Color("#FFD633"), DARK = new THREE.Color("#3a2a1a"), NONE = new THREE.Color("#000000");
+const TREE = [[0, "Bastu r02"], [1, "Stomme", "walls"], [2, "w1"], [2, "w2"], [2, "w3"], [2, "w4"], [2, "floor"], [1, "Öppningar", "holes"], [2, "door"], [2, "win"], [1, "Inredning", "room"], [2, "up"], [2, "low"], [2, "heat"]];
+const GROUPS = { walls: ["w1", "w2", "w3", "w4", "floor"], holes: ["door", "win"], room: ["up", "low", "heat"] };
+const CHIP = { w1: "#cfa878", w2: "#cfa878", w3: "#cfa878", w4: "#cfa878", floor: "#b9b2a6", door: "#8fc4d8", win: "#8fc4d8", up: "#e3c79b", low: "#d6b585", heat: "#5d6369" };
+const treeEl = document.getElementById("tree"), RH = 30, EYE = '<svg viewBox="0 0 24 16"><path d="M1 8 C6 0 18 0 23 8 C18 16 6 16 1 8Z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="8" r="3.4" fill="currentColor"/><path class="x" d="M4 15 L20 1" stroke="currentColor" stroke-width="2.4"/></svg>';
+const rowEls = TREE.map(([d, k, g]) => { const e = document.createElement("div"); e.className = "row d" + d; e.innerHTML = (d < 2 ? "<b>▾</b>" : `<i style="background:${CHIP[k]}"></i>`) + `<span>${d < 2 ? k : OBJ[k][0]}</span>` + EYE; treeEl.appendChild(e); return { e, k: g || k, d }; });
+const rowY = (k) => 516 + 14 + (rowEls.findIndex((q) => q.k === k) + .5) * RH;
+const propEl = document.getElementById("prop"), cursor = document.getElementById("cursor");
+const PICKS = [
+  [106.4, 111.9, "door", [["Material", "Glas", "ur listan"], ["Bredd", "800 mm", "ditt svar"], ["Höjd", "2 000 mm", "antagen"]]],
+  [112.6, 118.0, "w4", [["Material", "Trä", "ur listan"], ["Tjocklek", "120 mm", "antagen"], ["Skikt", "inte angivna", "nästa fråga?"]]],
+  [119.7, 121.5, "up", [["Material", "Trä", "ur listan"], ["Djup", "395 mm", "ur ritningen"], ["Höjd", "950 mm", "antagen"]]],
+];
+const HIDE = [[118.7, 121.9, "walls"], [119.1, 122.2, "holes"]];
+// Layers that nobody has given yet: outlines with a question mark
+const slabs = [0, 1, 2].map(() => { const g = new THREE.Mesh(cube, new THREE.MeshBasicMaterial({ color: "#FFD633", transparent: true, opacity: 0, depthWrite: false })); g.add(new THREE.LineSegments(edge, new THREE.LineBasicMaterial({ color: "#FFD633", transparent: true }))); g.visible = false; scene.add(g); return g; });
+function parts(t) {
+  const x = eIO(P(t, T.parts + .4, T.parts + 3.2)) * (1 - eIO(P(t, 122, 124.6)));
+  paper.visible = x < .98; paper.material.opacity = 1 - clamp(x * 4);
+  B.floor.visible = x > .02;
+  for (const k in OBJ) {
+    const [, ms, d] = OBJ[k], g = Object.keys(GROUPS).find((q) => GROUPS[q].includes(k));
+    const gone = Math.max(0, ...HIDE.filter((h) => h[2] === g).map((h) => fade(t, h[0], h[1], .5)));
+    let sel = 0, any = 0; for (const p of PICKS) { const f = fade(t, p[0], p[1], .35); any = Math.max(any, f); if (p[2] === k) sel = Math.max(sel, f); }
+    for (const m of ms) {
+      const b = B[m]; b.position.x += d[0] * x; b.position.z -= d[1] * x; b.position.y += d[2] * x;
+      const o = mix(1, .16, any * (1 - sel)) * (1 - gone); if (t < T.parts) { b.children[0].material.opacity = BASE[m].l; if (m !== "pane" && m !== "leaf") continue; }
+      b.material.opacity = BASE[m].o * o; b.material.depthWrite = b.material.opacity > .95; b.castShadow = o > .6 && BASE[m].o === 1;
+      if (o < .02) b.visible = false;
+      b.material.emissive.copy(NONE).lerp(GOLD, .28 * sel); b.children[0].material.color.copy(DARK).lerp(GOLD, sel); b.children[0].material.opacity = mix(BASE[m].l, 1, sel) * o;
+    }
+  }
+  const q = fade(t, 114.4, 118.0, .5); slabs.forEach((g, i) => { g.visible = q > 0; if (q <= 0) return; put(g, -1.62 - i * .3 - .05, -1.62 - i * .3 + .05, 0, 2, 0, 2.5); g.material.opacity = .1 * q; g.children[0].material.opacity = q; });
+  nSlab.forEach((n, i) => n(q, [-1.62 - i * .3, 1.0 - i * .42, 2.5], 46));
+}
+function panel(t) {
+  const o = fade(t, T.parts + .5, T.end - .1, .5); treeEl.style.opacity = o; treeEl.style.transform = `translateY(${(1 - eOut(P(t, T.parts + .5, T.parts + 1.1))) * 24}px)`;
+  const pick = PICKS.find((p) => t >= p[0] && t < p[1]);
+  rowEls.forEach((q, i) => {
+    q.e.classList.toggle("on", !!pick && pick[2] === q.k); q.e.style.opacity = P(t, T.parts + .7 + i * .07, T.parts + 1.0 + i * .07);
+    const hid = HIDE.some((h) => t >= h[0] && t < h[1] && (h[2] === q.k || GROUPS[h[2]].includes(q.k))); q.e.classList.toggle("off", hid);
+  });
+  propEl.style.opacity = pick ? fade(t, pick[0] + .5, pick[1], .3) : 0;
+  if (pick && propEl.dataset.k !== pick[2]) { propEl.dataset.k = pick[2]; propEl.innerHTML = `<h3><i style="background:${CHIP[pick[2]]}"></i>${OBJ[pick[2]][0]}</h3>` + pick[3].map((x) => `<div><span>${x[0]}</span><b>${x[1]}</b><em class="${/antagen|fråga/.test(x[2]) ? "gap" : ""}">${x[2]}</em></div>`).join(""); }
+  // The pointer goes from row to row; it clicks at each time below
+  const way = [[T.parts + 3.4, 660, 960], [106.3, 300, rowY("door")], [111.9, 300, rowY("door")], [112.5, 300, rowY("w4")], [118.0, 300, rowY("w4")], [118.6, 604, rowY("walls")], [118.75, 604, rowY("walls")], [119.0, 604, rowY("holes")], [119.15, 604, rowY("holes")], [119.6, 300, rowY("up")], [121.4, 300, rowY("up")], [121.8, 604, rowY("walls")], [121.95, 604, rowY("walls")], [122.1, 604, rowY("holes")], [123.2, 604, rowY("holes")], [124, 690, 980]];
+  let c = way[0]; for (let i = 0; i < way.length - 1; i++) if (t >= way[i][0]) { const f = eIO(P(t, way[i][0], way[i + 1][0])); c = [0, mix(way[i][1], way[i + 1][1], f), mix(way[i][2], way[i + 1][2], f)]; }
+  const press = Math.max(...[106.4, 112.6, 118.7, 119.1, 119.7, 121.9, 122.2].map((a) => Math.exp(-Math.pow((t - a) * 9, 2))));
+  cursor.style.opacity = fade(t, T.parts + 3.6, 123.8, .3); cursor.style.transform = `translate(${c[1]}px, ${c[2]}px) scale(${1 - press * .2})`;
 }
 const V = new THREE.Vector3();
 const proj = (x, y, z) => { V.copy(at3(x, y, z)).project(camera); return [(V.x + 1) / 2 * GW, (1 - V.y) / 2 * GH]; };
@@ -440,6 +517,7 @@ const name = (text) => {
   };
 };
 const nUp = name("Övre lave"), nHeat = name("Aggregat");
+const nSlab = [name("?"), name("?"), name("?")];
 const dH = dim("2 500 mm"), dT = dim("120 mm, antaget", "#ff9d5c"), dWin = dim("Fönster: 1 200 mm"), dDoor = dim("Dörr: 800 mm"), dIn = dim("Invändigt: 3 000 mm");
 const keys = (t, k) => { let v = k[0].slice(1); for (let i = 0; i < k.length - 1; i++) if (t >= k[i][0]) { const f = eIO(P(t, k[i][0], k[i + 1][0])); v = k[i].slice(1).map((a, j) => mix(a, k[i + 1][j + 1], f)); } return v; };
 // time, turn, height angle, distance, what it looks at (plan x, y and height)
@@ -447,9 +525,11 @@ const CAM = [[T.rise, 0, 89.4, 8.0, 1.6, .95, 0], [T.rise + 1.0, 0, 89.4, 8.0, 1
 const camera_ = (t) => {
   let k = keys(t, CAM);
   if (t >= T.round) { // once round at an even pace, softened at both ends
-    const f = P(t, T.round, T.end + .4), s = f < .1 ? f * f / .2 : f > .9 ? .9 - (1 - f) * (1 - f) / .2 : f - .05;
+    const f = P(t, T.round, T.parts + .4), s = f < .1 ? f * f / .2 : f > .9 ? .9 - (1 - f) * (1 - f) / .2 : f - .05;
     k = [-32 + 360 * s / .9, 40 + 8 * Math.sin(Math.PI * f), 9.4 + .9 * (1 - eIO(P(f, 0, .3))), 1.5, .9 - .15 * (1 - eIO(P(f, 0, .3))), .75 - .05 * (1 - eIO(P(f, 0, .3)))];
   }
+  if (t >= T.parts + .4) k = keys(t, [[T.parts + .4, 328, 40, 9.4, 1.5, .9, .75], [T.parts + 3.2, 334, 34, 14.4, 1.35, .7, .75], [105.6, 338, 33, 14.0, 1.35, .7, .75], [107.6, 330, 13, 9.2, 1.75, -.9, 1.15], [111.6, 334, 13, 8.8, 1.75, -.9, 1.15], [113.8, 296, 19, 11.4, -.9, .7, 1.15], [117.8, 300, 20, 11.0, -.9, .7, 1.15], [119.8, 330, 30, 8.6, 1.5, 1.0, .5], [121.4, 334, 30, 8.4, 1.5, 1.0, .5]]);
+  if (t > 121.4) { const f = P(t, 121.4, T.end + .3), q = f * f * (3 - 2 * f), u = Math.sin(Math.PI * Math.min(1, f * 1.05)); k = [mix(334, 688, q), 30 + 38 * u, mix(8.4, 10.2, q) + 3.4 * u + 4.6 * eIO(P(t, 121.4, 122.3)) * (1 - eIO(P(t, 122.8, 125.4))), 1.5, .95, mix(.5, .85, q)]; }
   const [az, elv, dist, tx, ty, tz] = k, a = az * Math.PI / 180, e = elv * Math.PI / 180, c = at3(tx, ty, tz);
   camera.position.set(c.x + dist * Math.sin(a) * Math.cos(e), c.y + dist * Math.sin(e), c.z + dist * Math.cos(a) * Math.cos(e)); camera.lookAt(c); camera.updateMatrixWorld();
 };
@@ -457,7 +537,7 @@ function model(t) {
   const on = Math.min(P(t, T.rise, T.rise + .7), 1 - P(t, T.end, T.end + .5));
   gl.style.opacity = over.style.opacity = on; if (on <= 0) return;
   build(1, eIO(P(t, T.rise + 1.9, T.rise + 4.8)), eOut(P(t, T.rise + 4.2, T.rise + 5.5)));
-  camera_(t); cutaway(fade(t, T.round + 1.6, 98.4, 1.2)); renderer.render(scene, camera);
+  parts(t); camera_(t); if (t < T.parts) cutaway(fade(t, T.round + 1.6, 98.4, 1.2)); renderer.render(scene, camera);
   dDoor(fade(t, T.round - .5, 90.4), [DOOR[0], -.12, 1.0], [DOOR[1], -.12, 1.0], -30, 44);
   dIn(fade(t, 90.4, 92.8), [0, .85, .02], [3, .85, .02], 0, -36); nUp(fade(t, 91.0, 93.4), [1.9, 1.8, .95], 120); nHeat(fade(t, 91.8, 94.4), [.9, .32, .75], 190);
   dWin(fade(t, 96.8, 99.8), [-.12, WIN[0], 1.25], [-.12, WIN[1], 1.25], 0, -36);
@@ -515,7 +595,7 @@ function seek(t) {
   }
   const pi = eOut(pA > 0 ? pA : pB);
   set(pen, { transform: `translate(${p.x + (1 - pi) * 420} ${p.y + (1 - pi) * 340}) scale(${pA > 0 ? .8 : .62})`, display: pi > 0 ? "inline" : "none" });
-  model(t);
+  model(t); panel(t);
   const c = CARDS.find((q) => t > q.a && t < q.b); CARDS.forEach((q) => q.g.setAttribute("display", q === c ? "inline" : "none"));
   cardEl.style.opacity = c ? fade(t, c.a, c.b, .35) : 0; cardEl.style.transform = c ? `translateY(${(1 - eOut(P(t, c.a, c.a + .5))) * 24}px)` : "none";
   const v2 = t > T.ai2; tagName.textContent = v2 ? "Varv 2 · Bastu r02" : "Varv 1 · Bastu r01"; tagScore.textContent = v2 ? "0 frågor" : "3 frågor";

@@ -26,6 +26,8 @@ hinge = door.at[0] + door.size / 2
 door.size = 800 / sx
 door.at = (hinge - door.size / 2, v[1][1] + door.size / 2)
 d.build.measured = "inside"
+# As the list says: "Trähus", "Trälavar", "Glasdörr"
+d.build.materials = {"v1": "Trä", "ovre": "Trä", "undre": "Trä", "d1": "Glas"}
 d.revision = 2
 for a in d.annotations:
     a.status = "accepted"

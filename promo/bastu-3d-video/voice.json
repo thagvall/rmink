@@ -20,6 +20,11 @@
     [82.1, "Sedan blir det 3D. Ritningen blir golv, och väggarna växer upp ur strecken."],
     [88.2, "Nu går det att gå runt bastun. Dörren och fönstret har måtten från svaren."],
     [94.2, "Höjden stod i listan. Väggarnas tjocklek är fortfarande en gissning."],
-    [100.4, "Rita. Svara. Se den i 3D."]
+    [100.4, "Modellen är inte en klump. Varje vägg, dörr och lave är en egen del."],
+    [106.0, "Välj dörren i trädet. Den är av glas, och bredden kommer från ditt svar."],
+    [112.2, "Väggen är av trä. Hur den är uppbyggd, skikt för skikt, vet ingen än."],
+    [118.2, "Släck stommen, så syns inredningen."],
+    [121.9, "Tänd allt igen, och flyg över bastun. Den går att öppna i Claude, del för del."],
+    [130.4, "Rita. Svara. Se den i 3D."]
   ]
 }
