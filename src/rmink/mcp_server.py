@@ -907,6 +907,29 @@ def export_drawing(drawing: dict, output_path: str, format: str = "svg") -> dict
 
 
 @server.tool()
+def create_3d_model(drawing: dict, output_dir: str) -> dict:
+    """Gör en 3D-modell av en planritning: väggar med tjocklek, dörrar, fönster, golv och
+    det som står i rummet, i ritningens mått.
+
+    Args:
+        drawing: Drawing-JSON, som från `get_drawing`. Höjder och tjocklekar läses ur
+            `build`; ett fält som är null får ett vanligt värde och räknas som antaget.
+        output_dir: Mappen för filerna: en OBJ, och `3D Builds/project` med samma modell
+            för artefakttypen 3D Builds (publicera filerna under `project/` där).
+
+    Returnerar filerna, `assumed` (det ritningen inte säger) och `remarks` (det modellen
+    visar som inte syns på planen). Berätta om båda. Fråga efter det som är antaget i öppna
+    anmärkningar i nästa revision, och skriv svaren i `build` innan den sparas. Modellen är
+    inget byggunderlag: hållfasthet, brandskydd och regler är inte kontrollerade.
+    """
+    from rmink.drawing import solid, solid_files
+
+    model = solid.build(workflow.drawing_from_json(drawing))
+    files = solid_files.write(model, Path(output_dir))
+    return {"files": [str(f) for f in files], **solid_files.report(model)}
+
+
+@server.tool()
 def create_form(
     output_path: str,
     kind: str = "catalogue",

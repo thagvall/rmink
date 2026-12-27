@@ -212,6 +212,16 @@ rmink --via usb sigurd ny modell.json --send   # till rmink/Sigurd/<modell>/ på
 
 Pärmen går över kabeln eller till en mapp, och till reMarkables moln bara med `--moln`. Den är till för att läsa: att markera med pennan och få ändringarna tillbaka till Sigurd är inte byggt. Inte provat på en platta. Se [docs/sigurd.md](docs/sigurd.md).
 
+## En planritning i 3D (rmink 3d)
+
+En sparad planritning blir en 3D-modell med väggar, dörrar, fönster och golv i ritningens mått. Det ritningen inte säger, som vägghöjden, antas och skrivs ut. Modellen är till för att titta på, inte att bygga efter.
+
+```bash
+rmink 3d Bastu        # en OBJ-fil, och samma modell för 3D Builds i Claude
+```
+
+Se [docs/3d.md](docs/3d.md).
+
 ## Teckna från många vinklar (rmink konst)
 
 En 3D-modell blir en bok att teckna i: huvudet, kroppen, ställningar, djur, växter och fåglar, ritade från många håll. Varje vy är pennstreck som går att sudda, flytta och rita om, med konturer, skuggor och hjälplinjer på egna lager.

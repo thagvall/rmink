@@ -192,6 +192,22 @@ class SketchRef(BaseModel):
     sent_as: str = ""
 
 
+class Build(BaseModel):
+    """What a plan does not say but a 3D model needs, in mm. None means that
+    nobody has said: :mod:`rmink.drawing.solid` then takes a common size and
+    lists it as assumed. Answers from the tablet are kept here between revisions."""
+
+    wall_height: float | None = Field(None, gt=0)
+    wall_thickness: float | None = Field(None, gt=0)
+    partition_thickness: float | None = Field(None, gt=0)
+    door_height: float | None = Field(None, gt=0)
+    window_sill: float | None = Field(None, ge=0)
+    window_height: float | None = Field(None, gt=0)
+    # What the lines of the outer walls and their dimensions go to.
+    measured: Literal["outside", "middle", "inside"] | None = None
+    heights: dict[str, float] = Field(default_factory=dict)  # element id -> height
+
+
 class Drawing(BaseModel):
     name: str
     # The area it is filed under on the tablet, rmink/<area>/<name>/: "Bygg"
@@ -212,6 +228,7 @@ class Drawing(BaseModel):
     # The unit after each dimension ("4800 mm"); the title block always says
     # which unit the dimensions are in.
     show_units: bool = True
+    build: Build = Field(default_factory=Build)
     sketch: SketchRef = Field(default_factory=SketchRef)
 
     @model_validator(mode="after")

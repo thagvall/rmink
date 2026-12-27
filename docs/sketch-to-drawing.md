@@ -152,7 +152,7 @@ Detaljer:
   `lookup_knowledge`, `calculate`, `measure_drawing`, `render_drawing_preview`, `save_revision`,
   `get_drawing`
 - **CLI:** `rmink cloud connect|ls|get|put`, `rmink handritning DOC --overlay groups.png`,
-  `rmink draw drawing.json [--svg] [--send]`, `rmink round NAMN|DOC`
+  `rmink draw drawing.json [--svg] [--send]`, `rmink round NAMN|DOC`, `rmink 3d NAMN` (se [3d.md](3d.md))
 - **Webb:** `/rounds` (bara för ägaren): ritningskort med **Kör nästa varv**, nya handritningar i
   *rmink* och en bläddrare som reserv
 

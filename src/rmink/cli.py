@@ -1929,6 +1929,92 @@ def sheet_drawing(
         typer.secho(f"varning: {w}", fg="yellow", err=True)
 
 
+@app.command("3d")
+def tre_d(
+    drawing: Annotated[
+        str, typer.Argument(help="Fil med Drawing-JSON, eller en sparad ritnings namn")
+    ],
+    output: Annotated[
+        Path | None, typer.Option("--output", "-o", help='Mapp, annars "<namn> r<NN> 3D"')
+    ] = None,
+    wall_height: Annotated[float | None, typer.Option("--vagghojd", help="mm")] = None,
+    wall: Annotated[float | None, typer.Option("--yttervagg", help="Tjocklek, mm")] = None,
+    partition: Annotated[float | None, typer.Option("--innervagg", help="Tjocklek, mm")] = None,
+    door: Annotated[float | None, typer.Option("--dorrhojd", help="Öppningens höjd, mm")] = None,
+    sill: Annotated[float | None, typer.Option("--fonster-fran", help="Underkant, mm")] = None,
+    window: Annotated[float | None, typer.Option("--fonsterhojd", help="mm")] = None,
+    measured: Annotated[
+        str | None,
+        typer.Option("--matt", help="Vart ytterväggarnas mått går: utsida, mitt eller insida"),
+    ] = None,
+    heights: Annotated[
+        list[str] | None,
+        typer.Option("--hojd", help="Höjd på en sak i rummet, som kamin=750; kan upprepas"),
+    ] = None,
+) -> None:
+    """Gör en 3D-modell av en planritning: väggar med tjocklek, dörrar, fönster, golv och
+    det som står i rummet. Det ritningen inte säger antas, och varje antagande skrivs ut.
+    """
+    from pydantic import ValidationError
+
+    from rmink.drawing import solid, solid_files, workflow
+
+    def fail(message: str):
+        typer.secho(f"fel: {message}", fg="red", err=True)
+        raise typer.Exit(1)
+
+    path = Path(drawing)
+    try:
+        if path.is_file():
+            text = path.read_text(encoding="utf-8")
+            d = workflow.rectify(workflow.drawing_from_json(text))
+        else:
+            d = workflow.load_drawing(drawing)
+        said = {
+            "wall_height": wall_height,
+            "wall_thickness": wall,
+            "partition_thickness": partition,
+            "door_height": door,
+            "window_sill": sill,
+            "window_height": window,
+        }
+        said = {k: v for k, v in said.items() if v is not None}
+        if measured is not None:
+            words = {v: k for k, v in solid.MEASURED.items()}
+            if measured not in words:
+                fail("--matt är utsida, mitt eller insida")
+            said["measured"] = words[measured]
+        things = dict(d.build.heights)
+        for row in heights or []:
+            id_, _, value = row.partition("=")
+            if d.find(id_) is None:
+                fail(f"--hojd {row}: ritningen har inget med id {id_}")
+            try:
+                things[id_] = float(value.replace(",", "."))
+            except ValueError:
+                fail(f"--hojd {row}: skriv som {id_}=750")
+            if not 0 < things[id_] < 100_000:
+                fail(f"--hojd {row}: höjden är i mm och större än 0")
+        d.build = type(d.build).model_validate(d.build.model_dump() | said | {"heights": things})
+        model = solid.build(d)
+    except ValidationError:
+        fail("filen är ingen Drawing-JSON, eller så är ett mått inte större än 0")
+    except (FileNotFoundError, ValueError) as e:
+        fail(str(e))
+    out = output or Path(f"{workflow.revision_title(d)} 3D".replace("/", "-"))
+    files = solid_files.write(model, out)
+    typer.echo(str(files[0]))
+    typer.echo(f"{model.size[0]:.0f} x {model.size[1]:.0f} mm, {len(model.solids)} delar")
+    if model.assumed:
+        typer.echo("Antaget, för att ritningen inte säger det:")
+        for a in model.assumed:
+            typer.echo(f"  {a}")
+    if model.remarks:
+        typer.echo("Att titta på:")
+        for remark in model.remarks:
+            typer.echo(f"  {remark}")
+
+
 @app.command()
 def export(
     drawing: Annotated[

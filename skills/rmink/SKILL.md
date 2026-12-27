@@ -111,6 +111,13 @@ then marks that up in rounds. MCP tools: `read_sketch`, `drawing_reference`, `lo
    questions as `annotations` with status "open", resolve old ones
    ("accepted"/"rejected"), bump `revision`, append a `log` line, save again.
 
+**In 3D.** `create_3d_model(drawing, output_dir)` (`rmink 3d <name>`) turns a floor
+plan into walls, openings, a floor and simplified things, as an OBJ and as files for
+the artifact type 3D Builds. Tell the user what it assumed and what it remarks on.
+Ask for what is assumed (wall height, thickness, which face the dimensions go to) as
+open `annotations` in the next revision, and put the answers in the drawing's `build`.
+It is no basis for building: strength, fire distances and rules are not checked.
+
 `rmink round <name>` runs a whole round with Claude through the API. It also reads
 text typed or dictated (reMarkable's phone app) in the notebook or in a note beside
 it, as instructions; `--note "..."` gives one with the command.

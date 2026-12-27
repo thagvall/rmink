@@ -1,5 +1,9 @@
 # Ändringslogg
 
+## Nästa version
+
+- Bygg: `rmink 3d RITNING` gör en 3D-modell av en planritning: väggar med tjocklek, dörrar, fönster, golv och det som står i rummet, i ritningens mått. Den skrivs som OBJ och som filer till 3D Builds i Claude, där höjderna går att ändra. Det ritningen inte säger antas och skrivs ut, och kommandot säger till om det som inte syns på planen: en kamin nära en vägg, en lave som blir grundare innanför väggen, en dörr som krockar. MCP-verktyget är `create_3d_model`. En ritning kan ha svaren sparade i det nya fältet `build`. Se `docs/3d.md`.
+
 ## 2.33.2 — 2026-12-26
 
 - Karta: avstånden till två skyddsrum som ligger tätt ritas inte längre på varandra på svarets sidor.
