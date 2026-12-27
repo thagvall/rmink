@@ -1,7 +1,7 @@
 {
   "voice": "tommy2",
   "videos": "rmink-bastu-3d-sv-*.mp4",
-  "say": {"rmink": "är-em-ink", "Claude": "Klåd", "3D": "tre-de"},
+  "say": {"rmink": "är-em-ink", "Claude": "Klåd", "3D": "tree dee"},
   "lines": [
     [0.5, "Från handritning till 3D, med svar på vägen."],
     [4.2, "Steg ett. En bastu, ritad för hand på plattan. Två mått, och en lista."],
