@@ -61,6 +61,7 @@ MINIATYR = {  # film: time, eyebrow, heading, its size, more, what moves the pic
     "bygg": ("bygg-video", 54, "rmink för bygg", "Garaget,<b>varv<br>för varv.</b>", 176, "", ""),
     "ritning": ("sketch-video", 11.2, "rmink för bygg", "Rita du.<b>Få en<br>ritning.</b>", 176, "", ""),
     "bastun-ops": ("bastu-ops-video", 10.6, "rmink för bygg", "Från hand<b>till PDF<br>i skala.</b>", 168, "", ""),
+    "bastun-3d": ("bastu-3d-video", 126.7, "rmink för bygg", "Bastun<b>blir<br>3D.</b>", 192, "", ""),
     "ops": ("ops-video", 29.2, "rmink för bygg", "Ritning<b>ut på<br>bygget.</b>", 160, "", ""),
     "rmink": ("promo-video", 52, "rmink i korthet", "Papper<b>blir<br>bläck.</b>", 192, "", ""),
     "hegwaldr": ("hegwaldr-video", 67.5, "Hegwaldr", "Namnet<b>i<br>sten.</b>", 192, "", ".bar,.beat,#intro,#end{display:none!important}#c{transform:translateX(5%)}"),

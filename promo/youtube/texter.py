@@ -19,7 +19,7 @@ rmink är gratis och har öppen källkod.""",
 LISTOR = [
     ("rmink: börja här", "Vad rmink är och vad du kan göra med det. Börja med den långa filmen.", ["lang", "rmink", "kartan"]),
     ("rmink för skola", "Läxor och arbetsböcker som besvaras med pennan och kommer tillbaka rättade, med facit.", ["laxan", "skolan", "arbetsboken"]),
-    ("rmink för bygg", "Från handritning till digital ritning med mått, frågor och alternativ, varv för varv.", ["garaget", "bastun", "bygg", "ritning", "bastun-ops", "ops"]),
+    ("rmink för bygg", "Från handritning till digital ritning med mått, frågor och alternativ, varv för varv.", ["garaget", "bastun", "bygg", "ritning", "bastun-ops", "ops", "bastun-3d"]),
     ("rmink för kalender", "Kalendern på plattan: boka och bocka av med pennan, tillsammans med Google Kalender.", ["kalendern"]),
     ("Hegwaldr", "Namnet, märket och berättelsen bakom Hegwaldr.", ["hegwaldr"]),
 ]
@@ -312,6 +312,29 @@ Skyddsrum: Myndigheten för civilt försvar.
         "taggar": "rmink, reMarkable, reMarkable 2, karta, beredskap, skyddsrum, Kungsholmen, OpenStreetMap, digitalt bläck, Hegwaldr",
         "kategori": "Vetenskap och teknik",
         "lista": "rmink: börja här",
+    },
+    "bastun-3d": {
+        "uppe": "https://youtu.be/IzOQPTsYRSY",
+        "mapp": "15 Bastun i 3D",
+        "voice": "bastu-3d-video",
+        "filmer": [("rmink-bastu-3d-sv-16x9-tommy2.mp4", "Film")],
+        "titel": "Bastun i 3D: från handritning till modell, med svar på vägen | rmink för bygg",
+        "text": """En bastu på tre gånger två meter, ritad för hand på plattan med två mått och en lista. rmink gör en digital ritning av den, och Claude frågar om det som är oklart: hur brett är fönstret, hur bred är glasdörren, och är måtten invändiga?
+
+Svaren skrivs med pennan. Sedan kommer en fråga till: hur är väggen uppbyggd? Fyra alternativ, A till D, med skikt och tjocklek. En bokstav på plattan räcker.
+
+När inga frågor är kvar blir ritningen en 3D-modell. Gå runt bastun, välj delarna i ett träd och ta isär väggen skikt för skikt.
+
+Handritning till digital ritning finns nu. 3D är på väg.
+
+Så gör du: https://rmink.hegwaldr.eu/bygg
+Prova rmink: https://rmink.hegwaldr.eu
+
+""",
+        "efter": "Svaren i filmen är exempel, och väggarna är typexempel, inget byggunderlag. Låt någon kunnig granska stomme, fukt och brandskydd, och följ aggregatets anvisning. Trädet och 3D-vyn är filmens egna bilder av modellen.\n\n",
+        "taggar": "rmink, reMarkable, bastu, bygga bastu, handritning, ritning, 3D-modell, väggens uppbyggnad, isolering, bastufolie, Claude, Hegwaldr",
+        "kategori": "Vetenskap och teknik",
+        "lista": "rmink för bygg",
     },
 }
 

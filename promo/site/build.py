@@ -675,6 +675,9 @@ FILMS = [
     ("bastun-ops", "Bastun till Open PDF Studio", "Samma bastu som PDF i skala på A3, öppnad i Open PDF Studio "
      "med lager att släcka och mått att ta.", 60, (16, 9), YOUTUBE + "lXK1QyMEfyQ",
      "rmink-bastu-ops-sv-9x16-tommy2.mp4", 30),
+    ("bastun-3d", "Bastun i 3D", "En handritad bastu blir digital ritning, frågorna besvaras med pennan, och "
+     "väggens skikt väljs på plattan. Sedan växer den upp i 3D.", 181, (16, 9), YOUTUBE + "IzOQPTsYRSY",
+     "rmink-bastu-3d-sv-16x9-tommy2.mp4", 125.8),
     ("ops", "Ritningen på bygget", "Ett A3-ark läggs på plattan, pennan skriver på det, och bläcket kommer "
      "tillbaka in i PDF:en som ett eget lager.", 60, (16, 9), YOUTUBE + "3v-x3Ck5h70",
      "rmink-ops-sv-9x16-tommy2.mp4", 30),
@@ -695,6 +698,7 @@ FILMS = [
 FILM_CONTEXT = {
     "laxan": "skola", "skolan": "skola", "arbetsboken": "skola", "kalendern": "kalender", "bygg": "bygg",
     "garaget": "bygg", "bastun": "bygg", "ritning": "bygg", "bastun-ops": "bygg", "ops": "bygg",
+    "bastun-3d": "bygg",
     "kartan": "karta",
 }  # fmt: skip
 
@@ -769,7 +773,8 @@ def films() -> None:
             raise SystemExit(f"{key}: the film is {length:.0f} s, the page says {secs} s")
         # The top of the frame, 4:5: the caption and the tablet, also from a 9:16 film. The film
         # Hegwaldr has only 16:9: the stonemason, between the black bars.
-        crop = "crop=746:932:587:74" if key == "hegwaldr" else "crop=iw:iw*5/4:0:0"
+        # and Bastun i 3D the model beside the words.
+        crop = {"hegwaldr": "crop=746:932:587:74", "bastun-3d": "crop=760:950:915:30"}.get(key, "crop=iw:iw*5/4:0:0")
         subprocess.run(
             ["ffmpeg", "-v", "error", "-y", "-ss", str(at), "-i", str(dest), "-frames:v", "1",
              "-vf", f"{crop},scale=540:675", "-q:v", "4", str(posters / f"{key}.jpg")],
