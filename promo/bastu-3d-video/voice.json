@@ -1,0 +1,24 @@
+{
+  "voice": "tommy2",
+  "videos": "rmink-bastu-3d-sv-*.mp4",
+  "say": {"rmink": "är-em-ink", "Claude": "Klåd", "3D": "tre-de"},
+  "lines": [
+    [0.5, "Från handritning till 3D, i tre steg."],
+    [4.2, "Steg ett. En bastu, ritad för hand på plattan. Två mått, och en lista."],
+    [10.2, "Listan förklarar resten. A är aggregatet, F är fönstret och V är ventilationen."],
+    [16.6, "Claude läser strecken, rätar väggarna och räknar ut skalan ur måtten."],
+    [22.0, "Steg två. Samma bastu som digital ritning, med raka väggar och mått i millimeter."],
+    [28.3, "Det som är oklart blir frågor. Här blev det tre."],
+    [32.6, "Steg tre. Ritningen blir golvet, och väggarna växer upp ur strecken."],
+    [37.9, "Nu går det att gå runt bastun. Två lavar längs väggen, aggregatet, glasdörren och fönstret."],
+    [44.9, "Höjden stod i listan. Väggarnas tjocklek är en gissning, tills någon svarar."],
+    [50.4, "Första frågan. Fönstret ska vara två meter brett. Men hela väggen är bara två meter."],
+    [57.3, "På ritningen är det sjuttio centimeter. Vilket gäller?"],
+    [62.0, "Andra frågan. Glasdörren är ritad fyrtiofyra centimeter bred. Det är trångt att gå igenom."],
+    [69.4, "Tredje frågan. Är tre gånger två meter utvändigt eller invändigt?"],
+    [74.2, "Utvändigt blir övre laven tjugosju centimeter djup. Invändigt blir den fyrtio."],
+    [80.5, "Frågorna ligger på plattan, på sidan efter ritningen. Varje fråga har egna rader för svar."],
+    [87.3, "Svara med pennan. I nästa varv ritas svaren in."],
+    [91.6, "Rita för hand. Se den i 3D."]
+  ]
+}

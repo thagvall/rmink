@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<title>rmink: bastun i 3D</title>
+<style>
+@font-face { font-family: "Caveat"; src: url("../out/assets/Caveat.ttf"); font-weight: 400 700; }
+@font-face { font-family: "Barlow Semi Condensed"; src: url("../brand/barlow-semi-condensed-latin-700-normal.woff2"); font-weight: 700; }
+@font-face { font-family: "Barlow Semi Condensed"; src: url("../brand/barlow-semi-condensed-latin-800-normal.woff2"); font-weight: 800; }
+@font-face { font-family: "Inter"; src: url("../brand/inter-latin-500-normal.woff2"); font-weight: 500; }
+@font-face { font-family: "Inter"; src: url("../brand/inter-latin-600-normal.woff2"); font-weight: 600; }
+@font-face { font-family: "Inter"; src: url("../brand/inter-latin-700-normal.woff2"); font-weight: 700; }
+/* Hegwaldr's colours (brand/tokens.json in the hegwaldr repository) */
+:root { --warm: #FFD633; --ok: #2fbf71; --bad: #ff6b5e; --facit: #3f6fd8; --ai: #7FA8DE;
+  --text: #E8EEF6; --muted: #9DAEC4; --gul: #FFD633; --on-gul: #0F2240;
+  --display: "Barlow Semi Condensed", "Arial Narrow", sans-serif; --sans: Inter, -apple-system, sans-serif; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { overflow: hidden; background: #0E1A2B; }
+body { position: relative; font-family: var(--sans); font-weight: 500; -webkit-font-smoothing: antialiased; }
+svg { position: absolute; inset: 0; }
+svg text { font-family: var(--sans); font-weight: 500; }
+.mono { font-family: var(--sans) !important; }
+.script { font-family: "Caveat", cursive !important; font-weight: 700; }
+#cap { position: absolute; color: #fff; }
+.beat { position: absolute; left: 0; width: 100%; opacity: 0; will-change: transform; }
+.chapter { font: 800 var(--fs-chapter)/1 var(--display); color: var(--gul); letter-spacing: .08em; text-transform: uppercase; margin-bottom: .5em; }
+.title { font: 800 var(--fs-title)/1 var(--display); letter-spacing: .01em; text-transform: uppercase; color: var(--text); white-space: pre-line; }
+.body { font-size: var(--fs-body); line-height: 1.3; color: #C3CFDF; margin-top: .55em; white-space: pre-line; }
+#corner { position: absolute; opacity: 0; }
+#intro { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; text-align: center; background: radial-gradient(ellipse at 50% 45%, #16305a, #0E1A2B 70%); opacity: 0; }
+#intro img { display: block; margin-bottom: 34px; }
+#intro .by { font: 800 54px/1 var(--display); letter-spacing: .06em; text-transform: uppercase; color: var(--text); }
+#intro .by b { color: var(--gul); font-weight: 800; }
+#intro .slogan { font-size: 34px; color: var(--muted); margin-top: 22px; }
+#checks { margin-top: 1em; display: grid; gap: .45em; font-size: var(--fs-body); font-weight: 600; color: var(--text); }
+#checks div { display: flex; gap: .55em; align-items: center; opacity: .22; }
+#checks i { width: 1.05em; height: 1.05em; border-radius: 50%; border: 3px solid #7FA8DE; flex: none; display: grid; place-items: center; font-size: .8em; font-style: normal; color: #0f1630; }
+#checks .on { opacity: 1; }
+#checks .done i { background: var(--ai); border-color: var(--ai); }
+#checks .done i::after { content: "✓"; font-weight: 900; }
+#capBack { position: absolute; left: 0; right: 0; top: 0; height: 420px; opacity: 0; background: linear-gradient(#0E1A2B 88%, rgb(14 26 43 / 0)); }
+#rail { position: absolute; display: flex; gap: 6px; justify-content: center; left: 50%; transform: translateX(-50%); padding: 6px 10px; border-radius: 999px; background: rgb(11 31 58 / .92); border: 1px solid #2A3A52; }
+#rail div { font: 700 var(--fs-rail) var(--display); letter-spacing: .06em; text-transform: uppercase; color: rgb(232 238 246 / .45); padding: .32em .7em; border-radius: 999px; border: 2px solid transparent; white-space: nowrap; }
+#rail .done { color: rgb(255 255 255 / .82); }
+#rail .on { color: var(--on-gul); background: var(--gul); }
+#tag { position: absolute; display: flex; gap: .7em; align-items: baseline; padding: .5em .8em; border-radius: 6px; background: rgb(22 37 58 / .95); border: 1px solid #2A3A52; color: #fff; opacity: 0; white-space: nowrap; }
+#tag .name { font: 800 var(--fs-tag) var(--display); letter-spacing: .08em; text-transform: uppercase; color: var(--text); }
+#tag .score { font-size: calc(var(--fs-tag) * 1.4); font-weight: 700; color: var(--gul); transform-origin: left center; display: inline-block; }
+#end { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; text-align: center; gap: 26px; background: #F5F7FA; color: #0F2240; opacity: 0; }
+#end .big { font: 800 calc(var(--fs-title) * 1.5)/1 var(--display); letter-spacing: .01em; text-transform: uppercase; }
+#end .big span { color: #1F4E8C; display: block; }
+#end .url { font: 700 var(--fs-body) var(--sans); color: #1F4E8C; }
+#end .small { font-size: calc(var(--fs-body) * .82); color: #4A5A72; }
+#end .by { font: 800 calc(var(--fs-body) * 1.1)/1 var(--display); letter-spacing: .08em; text-transform: uppercase; color: #4A5A72; margin-top: 44px; }
+#end img { margin-top: -6px; }
+#gl, #over { position: absolute; left: 690px; top: 60px; width: 1230px; height: 930px; opacity: 0; }
+#over text { font: 700 27px var(--sans); }
+#card { position: absolute; left: 90px; top: 672px; width: 560px; height: 232px; border-radius: 8px; background: #ecebe6; box-shadow: 0 18px 40px rgb(0 0 0 / .4); opacity: 0; overflow: hidden; }
+#card .t { position: absolute; left: 20px; top: 14px; font: 700 19px var(--display); letter-spacing: .08em; text-transform: uppercase; color: #6b6a64; }
+#card svg { position: absolute; left: 0; top: 34px; width: 560px; height: 190px; inset: auto; left: 0; top: 36px; }
+</style>
+</head>
+<body>
+<svg id="s" xmlns="http://www.w3.org/2000/svg"></svg>
+<canvas id="gl" width="1230" height="930"></canvas>
+<svg id="over" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1230 930"></svg>
+<div id="cap"></div>
+<div id="card"><div class="t">Så står det i handritningen</div><svg xmlns="http://www.w3.org/2000/svg"></svg></div>
+<div id="tag"><span class="name"></span><span class="score"></span></div>
+<div id="rail"></div>
+<img id="corner" src="../brand/hegwaldr-lockup-color-dark.svg" alt="Hegwaldr">
+<div id="intro"><img src="../brand/hegwaldr-lockup-color-dark.svg" alt="Hegwaldr"><div class="by"><b>rmink</b> – av Hegwaldr</div><div class="slogan">Ristat för att hålla.</div></div>
+<div id="end"><div class="big">Rita för hand.<span>Se den i 3D.</span></div><div class="url">rmink.hegwaldr.eu</div><div class="small">Handritning till digital ritning finns nu. 3D är på väg.</div><div class="by">rmink – av</div><img src="../brand/hegwaldr-lockup-color.svg" alt="Hegwaldr"></div>
+<script src="../shapes.js"></script>
+<script type="module">
+import * as THREE from "../out/assets/three.module.js";
+const Q = new URLSearchParams(location.search);
+const W = +(Q.get("w") || 1920), H = +(Q.get("h") || 1080), LAND = W > H;
+Object.assign(document.body.style, { width: W + "px", height: H + "px" });
+const SVGNS = "http://www.w3.org/2000/svg";
+const s = document.getElementById("s");
+s.setAttribute("viewBox", `0 0 ${W} ${H}`); s.setAttribute("width", W); s.setAttribute("height", H);
+
+const L = LAND
+  ? { cap: [90, 0, 570], capY: 300, stage: [1330, 520], ts: 1.13, ls: 1.0, small: [1330, 780, .5], orb: [1330, 250],
+      fs: { chapter: 27, title: 68, body: 32, rail: 20, tag: 22 }, tag: [90, 690], railY: 1012, logo: [84, 64, 104], introW: 900, zoom: 1.5, zoomY: 500 }
+  : { cap: [70, 0, 940], capY: 158, stage: [540, 850], ts: .96, ls: .98, small: [540, 1050, .46], orb: [540, 690],
+      fs: { chapter: 24, title: 66, body: 29, rail: 16, tag: 19 }, tag: [70, 402], railY: 1290, logo: [58, 26, 112], introW: 820, zoom: 1.55, zoomY: 860 };
+const rs = document.documentElement.style;
+for (const [k, v] of Object.entries(L.fs)) rs.setProperty(`--fs-${k}`, v + "px");
+const cap = document.getElementById("cap");
+Object.assign(cap.style, { left: L.cap[0] + "px", top: L.capY + "px", width: L.cap[2] + "px" });
+document.getElementById("rail").style.top = L.railY + "px";
+const tag = document.getElementById("tag"), tagName = tag.children[0], tagScore = tag.children[1];
+Object.assign(tag.style, { left: L.tag[0] + "px", top: L.tag[1] + "px" });
+const corner = document.getElementById("corner"), intro = document.getElementById("intro");
+Object.assign(corner.style, { left: L.logo[0] + "px", top: L.logo[1] + "px", height: L.logo[2] + "px" });
+intro.querySelector("img").style.width = L.introW + "px";
+document.querySelector("#end img").style.width = (LAND ? 620 : 640) + "px";
+
+// Helpers. Everything is a pure function of t, so any frame can be rendered.
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const P = (t, a, b) => clamp((t - a) / (b - a));
+const eOut = (x) => 1 - Math.pow(1 - x, 3);
+const eIO = (x) => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const eBack = (x) => { const c = 1.9; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const mix = (a, b, x) => a + (b - a) * x;
+const fade = (t, a, b, f = .4) => Math.min(P(t, a, a + f), 1 - P(t, b - f, b));
+const el = (tag, attrs = {}, parent = s) => {
+  const e = document.createElementNS(SVGNS, tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "text") e.textContent = v; else e.setAttribute(k, v);
+  }
+  parent.appendChild(e);
+  return e;
+};
+const group = (parent = s, attrs = {}) => el("g", attrs, parent);
+const set = (e, attrs) => { for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); };
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const wrap = (parent, text, x, y, width, size, attrs = {}) => {
+  const lines = []; let line = "";
+  for (const word of text.split(" ")) {
+    const next = line ? line + " " + word : word;
+    if (next.length * size * .5 > width && line) { lines.push(line); line = word; } else line = next;
+  }
+  lines.push(line);
+  return lines.map((l, i) => el("text", { x, y: y + i * size * 1.28, "font-size": size, text: l, ...attrs }, parent));
+};
+
+// ------------------------------------------------------------- timeline
+// ------------------------------------------------------------- timeline
+const T = { hand: 2.4, list: 9.2, ai: 16.2, r01: 21.6, ask: 28.2, rise: 32.2, round: 37.4, q1: 50, q2: 61.6, q3: 69, page: 80, end: 91 };
+window.DURATION = 95;
+const STEPS = [["Handritning", T.hand], ["Claude läser", T.ai], ["Digital ritning", T.r01], ["3D", T.rise], ["Runt bastun", T.round], ["Fönstret", T.q1], ["Dörren", T.q2], ["Måtten", T.q3], ["Frågorna", T.page]];
+const rail = document.getElementById("rail");
+const railEls = STEPS.map(([n]) => { const d = document.createElement("div"); d.textContent = n; rail.appendChild(d); return d; });
+const BEATS = [
+  [T.hand + .5, 9.6, "1 · Handritning", "En bastu,\nritad för hand.", "Två mått, några streck och en lista."],
+  [9.8, T.ai, "1 · Handritning", "Listan förklarar\nresten.", "A är aggregatet, F är fönstret och V är ventilationen."],
+  [T.r01 + .2, T.ask, "2 · Digital ritning", "Samma bastu,\nmed raka väggar.", "Måtten är i millimeter. Dörr, fönster, lampa och ventilation är symboler."],
+  [T.ask + .1, T.rise, "2 · Digital ritning", "Tre saker\när oklara.", "De blir numrerade frågor på ritningen."],
+  [T.rise + .2, T.round, "3 · 3D-modell", "Väggarna växer\nur strecken.", "Ritningen ligger kvar som golv."],
+  [T.round + .1, 44.6, "3 · 3D-modell", "Ett varv\nrunt bastun.", "Två lavar, aggregat, glasdörr och fönster, där de är ritade."],
+  [44.8, T.q1, "3 · 3D-modell", "Läst höjd,\nantagen vägg.", "2,5 meter står i listan. Väggens tjocklek, 120 mm, är en gissning tills någon svarar."],
+  [T.q1 + .2, T.q2, "Fråga 1", "Hur brett\när fönstret?", "Listan säger 2 meter. Hela väggen är 2 meter. Ritat är det 70 cm."],
+  [T.q2 + .2, T.q3, "Fråga 2", "Hur bred\när glasdörren?", "Som den är ritad blir den 44 cm."],
+  [T.q3 + .2, T.page, "Fråga 3", "Invändigt eller\nutvändigt?", "Svaret avgör hur djup den övre laven blir."],
+  [T.page + .3, 87, "4 · Tillbaka på plattan", "Tre frågor\nmed svarsrader.", "De ligger på sidan efter ritningen."],
+  [87.2, T.end, "4 · Tillbaka på plattan", "Svara\nmed pennan.", "I nästa varv ritas svaren in."],
+];
+const beatEls = BEATS.map(([, , c, t, b]) => {
+  const d = document.createElement("div"); d.className = "beat";
+  d.innerHTML = `<div class="chapter"></div><div class="title"></div><div class="body"></div>`;
+  d.children[0].textContent = c; d.children[1].textContent = t; d.children[2].textContent = b;
+  cap.appendChild(d); return d;
+});
+const aiBeat = document.createElement("div"); aiBeat.className = "beat";
+aiBeat.innerHTML = `<div class="chapter">Mellan 1 och 2</div><div class="title">Claude läser\nhandritningen.</div>`
+  + `<div id="checks"><div><i></i>Läser streck och handstil</div><div><i></i>Rätar väggar och hörn</div><div><i></i>Räknar ut skalan</div><div><i></i>Skriver frågor</div></div>`;
+cap.appendChild(aiBeat);
+const checks = [...aiBeat.querySelectorAll("#checks div")];
+
+const defs = el("defs");
+const grad = (id, stops, attrs = {}, tag = "radialGradient") => {
+  const g = el(tag, { id, ...attrs }, defs);
+  stops.forEach(([o, c, a = 1]) => el("stop", { offset: o, "stop-color": c, "stop-opacity": a }, g));
+};
+grad("pool", [[0, "#7FA8DE", .34], [.5, "#3A6DB5", .12], [1, "#0E1A2B", 0]]);
+grad("wood", [[0, "#0E1A2B"], [.5, "#0B1F3A"], [1, "#0E1A2B"]], { x1: 0, y1: 0, x2: 1, y2: 0 }, "linearGradient");
+grad("night", [[0, "#1b2c5e"], [1, "#090d1f"]]);
+grad("orb", [[0, "#ffffff"], [.3, "#c6d6ff"], [.62, "#6d8fff", .75], [1, "#6d8fff", 0]]);
+grad("cone", [[0, "#ffd089", .5], [1, "#ffd089", 0]], { x1: 0, y1: 0, x2: 0, y2: 1 }, "linearGradient");
+grad("dusk", [[0, "#1d2a55"], [.65, "#6a4a7a"], [1, "#e78f63"]], { x1: 0, y1: 0, x2: 0, y2: 1 }, "linearGradient");
+const blur = el("filter", { id: "soft", x: "-30%", y: "-30%", width: "160%", height: "160%" }, defs);
+el("feGaussianBlur", { stdDeviation: 22 }, blur);
+const shadow = el("filter", { id: "drop", x: "-20%", y: "-20%", width: "140%", height: "150%" }, defs);
+el("feDropShadow", { dx: 0, dy: 24, stdDeviation: 26, "flood-color": "#000", "flood-opacity": .55 }, shadow);
+
+const table = group();
+el("rect", { width: W, height: H, fill: "url(#wood)" }, table);
+for (let i = 0; i < 26; i++) {
+  const y = i * H / 26 + rnd() * 18;
+  el("path", { d: `M0 ${y} C${W * .3} ${y + rnd() * 26 - 13} ${W * .6} ${y + rnd() * 26 - 13} ${W} ${y + rnd() * 16 - 8}`, fill: "none", stroke: "#16253A", "stroke-width": 1 + rnd() * 2, opacity: .5 }, table);
+}
+el("ellipse", { cx: L.stage[0], cy: L.stage[1], rx: W * .62, ry: H * .68, fill: "url(#pool)" }, table);
+
+// ------------------------------------------------------------- hands
+// Each hand's origin is the point that touches: the pen tip or the fingertip.
+// The shapes are the website's (promo/shapes.js, written from promo/site/scenes.py).
+const shapes = RminkShapes(group);
+const penHand = shapes.penHand, fingerHand = shapes.fingerHand;
+
+
+const tab = group();
+// reMarkable 2: light grey frame, thin bezels, a darker metal spine down the left.
+// The screen is e-paper, so everything on it is shades of grey.
+const PAPER = "#ecebe6", INK = "#1d1d1b";
+grad("spine", [[0, "#3e4044"], [.45, "#6a6c70"], [1, "#4a4c50"]], { x1: 0, y1: 0, x2: 1, y2: 0 }, "linearGradient");
+el("rect", { x: -70, y: -24, width: 694, height: 848, rx: 16, fill: "#d6d4ce", filter: "url(#drop)" }, tab);
+el("path", { d: "M-40 -24 H-54 a16 16 0 0 0 -16 16 V808 a16 16 0 0 0 16 16 H-40 Z", fill: "url(#spine)" }, tab);
+el("rect", { x: -2, y: -2, width: 604, height: 804, fill: "#bdbbb5" }, tab);
+el("rect", { width: 600, height: 800, fill: PAPER }, tab);
+const pageG = group(tab);
+// Page pixels (1404 wide) to the 600-wide screen
+const K = 600 / 1404;
+
+const PX = 600 / 1404, R00 = await (await fetch("../out/bastu-3d/r00.json")).json();
+const PAGES = [1, 2].map((n) => el("image", { href: `../out/bastu-3d/r01-p${n}.png`, width: 600, height: 800, style: "mix-blend-mode:multiply", opacity: 0 }, pageG));
+// The owner's own strokes, each drawn along its length
+const path = (p) => p.length < 2 ? `M${p[0]} l.1 0` : "M" + p.map((q) => q.join(" ")).join("L");
+const len = (p) => { let s = 0; for (let i = 1; i < p.length; i++) s += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); return s; };
+const handClip = el("clipPath", { id: "handclip" }, defs), handRect = el("rect", { x: 0, y: 0, width: 600, height: 800 }, handClip);
+const handG = group(group(pageG, { "clip-path": "url(#handclip)" }), { transform: `scale(${PX})`, fill: "none", stroke: INK, "stroke-width": 4.6, "stroke-linecap": "round", "stroke-linejoin": "round" });
+const sorted = R00.map((p) => ({ p, y: Math.min(...p.map((q) => q[1])), l: Math.max(len(p), 14) }));
+const plan = sorted.filter((q) => q.y < 1000), list = sorted.filter((q) => q.y >= 1000);
+const timed = (set_, a, b, gap) => {
+  const total = set_.reduce((n, q) => n + q.l + gap, 0); let at = a;
+  for (const q of set_) { const d = (q.l + gap) / total * (b - a); q.a = at; q.b = at + d * q.l / (q.l + gap); at += d; }
+};
+timed(plan, 3.4, 9.0, 45); timed(list, T.list, 11.2, 20);
+for (const q of sorted) { q.e = el("path", { d: path(q.p), "stroke-dasharray": `${q.l + 2} ${q.l + 9}` }, handG); }
+const along = (p, f) => {
+  let s = len(p) * f;
+  for (let i = 1; i < p.length; i++) { const d = Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); if (s <= d && d > 0) return [mix(p[i - 1][0], p[i][0], s / d), mix(p[i - 1][1], p[i][1], s / d)]; s -= d; }
+  return p.at(-1);
+};
+const all = [...plan, ...list];
+const tipAt = (t) => {
+  let k = all.findIndex((q) => t < q.b); if (k < 0) return all.at(-1).p.at(-1);
+  const q = all[k]; if (t >= q.a || k === 0) return along(q.p, P(t, q.a, q.b));
+  const z = all[k - 1], f = P(t, z.b, q.a), u = z.p.at(-1); return [mix(u[0], q.p[0][0], f), mix(u[1], q.p[0][1], f)];
+};
+const tip = (t) => { let x = 0, y = 0; for (let i = -4; i <= 4; i++) { const p = tipAt(t + i * .03); x += p[0]; y += p[1]; } return { x: x / 9 * PX, y: y / 9 * PX }; };
+const wipe = el("rect", { y: 0, width: 5, height: 800, fill: "#FFD633", opacity: 0 }, tab);
+// Yellow marks on top of the page: the letters, and the numbers of the questions
+const mark = (x, y, w, h) => el("rect", { x: x * PX, y: y * PX, width: w * PX, height: h * PX, rx: 9, fill: "#FFD633", "fill-opacity": .22, stroke: "#E0A800", "stroke-width": 3.5, opacity: 0 }, tab);
+const LETTERS = [[mark(445, 636, 136, 118), 12.6], [mark(748 + 60, 1268, 90, 70), 12.6], [mark(268, 462, 92, 160), 13.7], [mark(445, 1596, 880, 136), 13.7], [mark(326, 640, 74, 98), 14.8], [mark(820, 1488, 392, 80), 14.8]];
+const NUMS = [[190, 332], [880, 875], [1319, 831]].map(([x, y]) => el("circle", { cx: x * PX, cy: y * PX, r: 20, fill: "#FFD633", "fill-opacity": .3, stroke: "#E0A800", "stroke-width": 4, opacity: 0 }, tab));
+const ROWS = [[118, 158, 916, 38], [118, 400, 424, 38], [118, 642, 618, 38]].map((r) => mark(...r));
+const flash = el("rect", { width: 600, height: 800, fill: INK, opacity: 0 }, tab);
+
+const bar = group(tab);
+el("rect", { width: 46, height: 800, fill: PAPER }, bar);
+el("line", { x1: 46, y1: 0, x2: 46, y2: 800, stroke: INK, "stroke-width": 1.5 }, bar);
+const icon = (y, paths) => {
+  const g = group(bar, { transform: `translate(23 ${y})`, fill: "none", stroke: INK, "stroke-width": 2, "stroke-linecap": "round", "stroke-linejoin": "round" });
+  paths.forEach((d) => el("path", { d }, g));
+  return g;
+};
+const ICONS = [
+  [30, ["M-7 -7 L7 7 M7 -7 L-7 7", "M-11 0 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0"]],
+  [86, ["M-9 10 L-6 1 L5 -10 L11 -4 L0 7 Z", "M2 -7 L8 -1"]],
+  [132, ["M-8 -8 H8 M0 -8 V9 M-3 9 H3"]],
+  [178, ["M-9 3 L2 -8 L10 0 L-1 10 H-6 Z", "M-4 -2 L4 6"]],
+  [224, ["M-9 -5 V-9 H-5 M-1 -9 H3 M7 -9 H9 V-5 M9 -1 V3 M9 7 V9 H5 M1 9 H-3 M-7 9 H-9 V5 M-9 1 V-2"]],
+  [270, ["M-8 -2 C-2 -9 9 -6 9 4", "M-8 -9 V-2 H-1"]],
+  [316, ["M8 -2 C2 -9 -9 -6 -9 4", "M8 -9 V-2 H1"]],
+  [578, ["M-9 -9 H-2 V-2 H-9 Z M2 -9 H9 V-2 H2 Z M-9 2 H-2 V9 H-9 Z M2 2 H9 V9 H2 Z"]],
+  [624, ["M-9 -9 H1 L10 0 L0 10 L-9 1 Z", "M-4 -4 h.1"]],
+  [716, ["M0 5 V-9 M-5 -5 L0 -10 L5 -5", "M-9 1 V9 H9 V1"]],
+  [762, ["M-8 0 h.1 M0 0 h.1 M8 0 h.1"]],
+];
+ICONS.forEach(([y, d]) => icon(y, d));
+// "Three papers stacked on top of each other"
+icon(670, ["M0 -10 L10 -5 L0 0 L-10 -5 Z", "M-10 0 L0 5 L10 0", "M-10 5 L0 10 L10 5"]);
+
+const barMini = group(tab, { transform: "translate(23 30)", fill: PAPER, stroke: INK, "stroke-width": 2, "stroke-linecap": "round" });
+el("circle", { r: 12 }, barMini);
+el("path", { d: "M-5 -4 H5 M-5 0 H5 M-5 4 H5", fill: "none" }, barMini);
+
+const pen = penHand(tab, "#2b4a78", "#e8e2d2", "#e7b48f");
+const night = group();
+el("rect", { width: W, height: H, fill: "url(#night)" }, night);
+for (let i = 0; i < 70; i++) el("circle", { cx: rnd() * W, cy: rnd() * H, r: .8 + rnd() * 1.8, fill: "#c9d6ff", opacity: .15 + rnd() * .5 }, night);
+const orbG = group(night, { transform: `translate(${L.orb[0]} ${L.orb[1]})` });
+const halo = el("circle", { r: 200, fill: "url(#orb)", opacity: .75 }, orbG);
+const rings = [0, 1, 2].map((i) => el("circle", { r: 110 + i * 44, fill: "none", stroke: "#a9c1ff", "stroke-width": 2.4, "stroke-dasharray": "14 26", opacity: .55 - i * .12 }, orbG));
+el("circle", { r: 62, fill: "#fff" }, orbG);
+el("text", { y: 12, "text-anchor": "middle", "font-size": 34, "font-weight": 800, fill: "#1a2a66", text: "AI" }, orbG);
+const orbLabel = el("text", { y: LAND ? -190 : -176, "text-anchor": "middle", "font-size": 24, fill: "#c9d6ff", class: "mono", text: "Claude" }, orbG);
+const motes = group(night);
+const MOTES = Array.from({ length: 74 }, () => ({ o: rnd(), a: rnd() * 2 - 1, b: rnd() * 2 - 1, r: 2 + rnd() * 4 }));
+const moteEls = MOTES.map((m) => el("circle", { r: m.r, fill: "#fff" }, motes));
+const flyDigits = ["3 meter", "2 meter", "A", "F"].map((d, i) => el("text", { x: 0, y: 0, "font-size": 58, class: "script", fill: "#fff", "text-anchor": "middle", text: d }, night));
+const docFly = group(night);
+el("rect", { x: -70, y: -92, width: 140, height: 184, rx: 4, fill: "#ecebe6" }, docFly);
+for (const y of [-60, -32, -4, 24, 52]) el("rect", { x: -48, y, width: 96, height: 9, rx: 3, fill: "#cfccc3" }, docFly);
+el("path", { d: "M-22 -6 L-6 12 L28 -28", fill: "none", stroke: "#1d1d1b", "stroke-width": 12, "stroke-linecap": "round", "stroke-linejoin": "round" }, docFly);
+
+
+
+
+// ------------------------------------------------------------- the model (metres, as `rmink 3d` made it from r01)
+const gl = document.getElementById("gl"), over = document.getElementById("over");
+const GW = 1230, GH = 930;
+const renderer = new THREE.WebGLRenderer({ canvas: gl, antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setSize(GW, GH, false); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(32, GW / GH, .1, 60);
+scene.add(new THREE.HemisphereLight("#eef4ff", "#6b5a48", 1.7));
+const sun = new THREE.DirectionalLight("#fff1d6", 2.3); sun.position.set(-3.2, 6.5, 4.2); sun.castShadow = true;
+sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = .02;
+scene.add(sun);
+const X = (x) => x - 1.5, Z = (y) => 1 - y;       // the plan's x and y to the scene
+const at3 = (x, y, z) => new THREE.Vector3(X(x), z, Z(y));
+// The drawing itself is the ground: its walls lie exactly under the model's
+const tex = await new THREE.TextureLoader().loadAsync("../out/bastu-3d/r01-p1.png"); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+const pxX = (p) => (p - 326.5) * 3 / 965.5, pxY = (p) => (805.3 - p) * 2 / 617.3;
+const CROP = [120, 60, 1404, 1000];
+{
+  const [a, b, c, d] = CROP, g = new THREE.PlaneGeometry(pxX(c) - pxX(a), pxY(b) - pxY(d)), uv = g.attributes.uv;
+  for (let i = 0; i < 4; i++) uv.setXY(i, mix(a, c, uv.getX(i)) / 1404, 1 - mix(d, b, uv.getY(i)) / 1872);
+  const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ map: tex, color: "#ecebe6" })); m.rotation.x = -Math.PI / 2; m.receiveShadow = true;
+  m.position.copy(at3((pxX(a) + pxX(c)) / 2, (pxY(b) + pxY(d)) / 2, -.004)); scene.add(m);
+}
+const cube = new THREE.BoxGeometry(1, 1, 1), edge = new THREE.EdgesGeometry(cube);
+const mat = (color, o = 1) => new THREE.MeshLambertMaterial({ color, transparent: o < 1, opacity: o, depthWrite: o === 1 });
+const M = { wall: mat("#cfa878"), bench: mat("#e3c79b"), low: mat("#d6b585"), heat: mat("#5d6369"), glass: mat("#8fc4d8", .45), frame: mat("#8a5a33") };
+const box = (m, line = .35) => {
+  const b = new THREE.Mesh(cube, M[m]); b.castShadow = m !== "glass"; b.receiveShadow = true;
+  b.add(new THREE.LineSegments(edge, new THREE.LineBasicMaterial({ color: "#3a2a1a", transparent: true, opacity: line }))); scene.add(b); return b;
+};
+const put = (b, x0, x1, y0, y1, z0, z1) => {
+  b.visible = z1 - z0 > .002; if (!b.visible) return;
+  b.scale.set(x1 - x0, z1 - z0, y1 - y0); b.position.copy(at3((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2));
+};
+const HT = 2.5, TH = .12, WIN = [.744, 1.441, .5, 2], DOOR = [1.829, 2.272, 2];
+const B = {}; for (const k of ["l1", "l2", "l3", "l4", "back", "right", "f1", "f2", "f3"]) B[k] = box("wall", .22);
+const SIDES = { l: [-1, 0], b: [0, 1], r: [1, 0], f: [0, -1] };   // which way each wall faces on the plan
+for (const k in B) { B[k].material = M.wall.clone(); B[k].material.transparent = true; }
+// Walls between the camera and the room are thin as glass while we walk round
+const cutaway = (much) => {
+  const cx = camera.position.x, cy = -camera.position.z, d = Math.hypot(cx, cy) || 1;
+  for (const k of ["l1", "l2", "l3", "l4", "back", "right", "f1", "f2", "f3"]) {
+    const [nx, ny] = SIDES[k[0]], f = clamp(((cx * nx + cy * ny) / d - .12) / .3), o = 1 - .86 * f * much;
+    B[k].material.opacity = o; B[k].material.depthWrite = o > .98; B[k].castShadow = o > .6;
+  }
+};
+B.up = box("bench"); B.low = box("low"); B.heat = box("heat"); B.pane = box("glass", .5); B.leaf = box("glass", .8);
+for (const k of ["d1", "d2", "d3", "d4"]) B[k] = box("frame", .2);
+// m: 0 = the dimensions go to the outside of the walls, 1 = to the inside. g, f: how far walls and things have risen
+function build(m, g, f) {
+  const o = TH * m, a = -o, i = TH - o, L = 3 + o, D = 2 + o, L1 = 3 - TH + o, D1 = 2 - TH + o, h = HT * g, c = (z) => Math.min(z, h);
+  put(B.l1, a, i, a, WIN[0], 0, h); put(B.l2, a, i, WIN[1], D, 0, h); put(B.l3, a, i, WIN[0], WIN[1], 0, c(WIN[2])); put(B.l4, a, i, WIN[0], WIN[1], WIN[3], Math.max(WIN[3], h));
+  put(B.back, i, L, D1, D, 0, h); put(B.right, L1, L, a, D1, 0, h);
+  put(B.f1, i, DOOR[0], a, i, 0, h); put(B.f2, DOOR[1], L1, a, i, 0, h); put(B.f3, DOOR[0], DOOR[1], a, i, DOOR[2], Math.max(DOOR[2], h));
+  put(B.up, i, L1, 1.605, D1, 0, .95 * f); put(B.low, i, L1, 1.174, 1.605, 0, .45 * f); put(B.heat, .659, 1.141, Math.max(.103, i), .523, 0, .75 * f);
+  put(B.pane, (a + i) / 2 - .012, (a + i) / 2 + .012, WIN[0], WIN[1], WIN[2], Math.max(WIN[2], c(WIN[3])));
+  const x1 = DOOR[1], y0 = a - .461, z1 = .01 + 1.98 * g;
+  put(B.leaf, x1 - .03, x1 - .014, y0 + .05, a - .05, .06, z1 - .05);
+  put(B.d1, x1 - .04, x1, y0, y0 + .05, .01, z1); put(B.d2, x1 - .04, x1, a - .05, a, .01, z1); put(B.d3, x1 - .04, x1, y0 + .05, a - .05, .01, .06); put(B.d4, x1 - .04, x1, y0 + .05, a - .05, z1 - .05, z1);
+  return { o, D1, i };
+}
+const ghost = (geo) => { const g = new THREE.Mesh(cube, new THREE.MeshBasicMaterial({ color: "#FFD633", transparent: true, opacity: .4, depthWrite: false })); g.add(new THREE.LineSegments(edge, new THREE.LineBasicMaterial({ color: "#FFD633" }))); scene.add(g); return g; };
+const wishWin = ghost(), wishDoor = ghost();
+const V = new THREE.Vector3();
+const proj = (x, y, z) => { V.copy(at3(x, y, z)).project(camera); return [(V.x + 1) / 2 * GW, (1 - V.y) / 2 * GH]; };
+// Dimension lines and names, drawn over the picture at projected points
+const Y = "#FFD633";
+const dim = (text, color = Y) => {
+  const g = group(over), back = el("line", { stroke: "#0E1A2B", "stroke-width": 9, "stroke-linecap": "round", opacity: .55 }, g), l = el("line", { stroke: color, "stroke-width": 4 }, g);
+  const c = [0, 1].map(() => el("circle", { r: 7, fill: color }, g)), bg = el("rect", { rx: 7, fill: "#0E1A2B", opacity: .92 }, g), tx = el("text", { "text-anchor": "middle", fill: color, text }, g);
+  return (o, p, q, dx = 0, dy = 0, say = null) => {
+    set(g, { opacity: o, display: o > 0 ? "inline" : "none" }); if (o <= 0) return;
+    if (say !== null && tx.textContent !== say) tx.textContent = say;
+    const [a, b] = [proj(...p), proj(...q)]; for (const e of [back, l]) set(e, { x1: a[0], y1: a[1], x2: b[0], y2: b[1] });
+    set(c[0], { cx: a[0], cy: a[1] }); set(c[1], { cx: b[0], cy: b[1] });
+    const w = tx.getComputedTextLength() + 26, mx = (a[0] + b[0]) / 2 + dx, my = (a[1] + b[1]) / 2 + dy;
+    set(bg, { x: mx - w / 2, y: my - 21, width: w, height: 42 }); set(tx, { x: mx, y: my + 10 });
+  };
+};
+const name = (text) => {
+  const g = group(over), l = el("line", { stroke: "#E8EEF6", "stroke-width": 3 }, g), c = el("circle", { r: 6, fill: "#E8EEF6" }, g), bg = el("rect", { rx: 7, fill: "#0E1A2B", opacity: .92 }, g), tx = el("text", { "text-anchor": "middle", fill: "#E8EEF6", text }, g);
+  return (o, p, up) => {
+    set(g, { opacity: o, display: o > 0 ? "inline" : "none" }); if (o <= 0) return;
+    const a = proj(...p), w = tx.getComputedTextLength() + 26, y = a[1] - up;
+    set(l, { x1: a[0], y1: a[1], x2: a[0], y2: y }); set(c, { cx: a[0], cy: a[1] }); set(bg, { x: a[0] - w / 2, y: y - 21, width: w, height: 42 }); set(tx, { x: a[0], y: y + 10 });
+  };
+};
+const nUp = name("Övre lave"), nLow = name("Undre lave"), nHeat = name("Aggregat"), nWin = name("Fönster"), nDoor = name("Glasdörr");
+const dH = dim("2 500 mm"), dT = dim("120 mm, antaget", "#ff9d5c"), dWall = dim("Väggen: 2 000 mm", "#E8EEF6"), dWish = dim("Listan: 2 000 mm"), dDrawn = dim("Ritat: 700 mm", "#8fd3ea");
+const dDoor = dim("Ritat: 443 mm", "#8fd3ea"), dDoorW = dim("Jämför: 800 mm"), dOut = dim("3 000 mm"), dBench = dim("275 mm");
+const keys = (t, k) => { let v = k[0].slice(1); for (let i = 0; i < k.length - 1; i++) if (t >= k[i][0]) { const f = eIO(P(t, k[i][0], k[i + 1][0])); v = k[i].slice(1).map((a, j) => mix(a, k[i + 1][j + 1], f)); } return v; };
+// time, turn, height angle, distance, what it looks at (plan x, y and height)
+const CAM = [
+  [T.rise, 0, 89.4, 8.42, 1.047, .5355, 0], [T.rise + .9, 0, 89.4, 8.42, 1.047, .5355, 0], [T.rise + 3.4, -32, 42, 9.0, 1.5, .9, .75], [T.round, -32, 42, 9.0, 1.5, .9, .75],
+];
+const camera_ = (t) => {
+  let k = keys(t, CAM);
+  if (t >= T.round) { // once round at an even pace, softened at both ends
+    const f = P(t, T.round, 48.4), s = f < .1 ? f * f / .2 : f > .9 ? .9 - (1 - f) * (1 - f) / .2 : f - .05;
+    k = [-32 + 360 * s / .9, 42 + 7 * Math.sin(Math.PI * f), 9.0, 1.5, .9, .75];
+  }
+  if (t >= T.q1 - .6) k = keys(t, [[T.q1 - .6, 328, 42, 9.0, 1.5, .9, .75], [T.q1 + 1.4, 292, 14, 7.6, .3, 1, 1.2], [T.q2 - .4, 286, 14, 7.3, .3, 1, 1.2], [T.q2 + 1.6, 346, 13, 7.0, 1.75, 0, 1.15], [T.q3 - .4, 350, 13, 6.7, 1.75, 0, 1.15], [T.q3 + 1.6, 360, 89.4, 7.4, 1.5, 1, 0], [T.page, 360, 89.4, 7.4, 1.5, 1, 0]]);
+  const [az, elv, dist, tx, ty, tz] = k, a = az * Math.PI / 180, e = elv * Math.PI / 180, c = at3(tx, ty, tz);
+  camera.position.set(c.x + dist * Math.sin(a) * Math.cos(e), c.y + dist * Math.sin(e), c.z + dist * Math.cos(a) * Math.cos(e)); camera.lookAt(c); camera.updateMatrixWorld();
+};
+function model(t) {
+  const on = fade(t, T.rise, T.page + .3, .6);
+  gl.style.opacity = over.style.opacity = on; if (on <= 0) return;
+  const m = eIO(P(t, 74.4, 75.8)), s = build(m, eIO(P(t, T.rise + 1.6, T.rise + 4.4)), eOut(P(t, T.rise + 3.6, T.rise + 4.9)));
+  const w = .697 + (2 - .697) * eIO(P(t, T.q1 + 2.2, T.q1 + 3.6)), wo = fade(t, T.q1 + 1.7, 57.2, .4), wy = mix(1.0925, 1, P(w, .697, 2));
+  wishWin.visible = wo > 0; wishWin.material.opacity = .42 * wo; wishWin.children[0].material.opacity = wo; if (wo > 0) put(wishWin, -.03, -.012, wy - w / 2, wy + w / 2, .5, 2);
+  const dO = fade(t, T.q2 + 3.6, T.q3 - .2, .4); wishDoor.visible = dO > 0; if (dO > 0) { wishDoor.material.opacity = .42 * dO; put(wishDoor, DOOR[1] - .8, DOOR[1], -.03, -.012, 0, 2); }
+  camera_(t); cutaway(fade(t, T.round + .6, 46.6, 1.2)); renderer.render(scene, camera);
+  nUp(fade(t, 39.6, 44.4), [1.9, 1.75, .95], 150); nLow(fade(t, 40.2, 44.4), [1.1, 1.38, .45], 190); nHeat(fade(t, 41.2, 44.4), [.9, .32, .75], 210); nDoor(fade(t, 38.2, 40.2), [2.25, -.25, 1.98], 90); nWin(fade(t, 43.0, 45.0), [0, 1.09, 2], 110);
+  dH(fade(t, 45.2, T.q1 - .3), [3, 0, 0], [3, 0, HT], 0, 0); dT(fade(t, 47.0, T.q1 - .3), [3 - TH, 0, HT], [3, 0, HT], 0, -44);
+  dWall(fade(t, T.q1 + 1.6, T.q2 - .3), [0, 0, 2.62], [0, 2, 2.62], 0, -34); dWish(fade(t, T.q1 + 3.6, 57.1), [-.03, 0, 1.25], [-.03, 2, 1.25]); dDrawn(fade(t, 57.4, T.q2 - .3), [0, WIN[0], 1.25], [0, WIN[1], 1.25], 0, 40);
+  dDoor(fade(t, T.q2 + 1.6, T.q3 - .2), [DOOR[0], 0, 1.0], [DOOR[1], 0, 1.0], 0, 40); dDoorW(dO, [DOOR[1] - .8, 0, 2.12], [DOOR[1], 0, 2.12], 0, -34);
+  const q = fade(t, T.q3 + 1.5, T.page - .1), inn = m > .5;
+  dOut(q, [0, inn ? .85 : -.2, HT], [3, inn ? .85 : -.2, HT], 0, inn ? 34 : 32, inn ? "Invändigt: 3 000 mm" : "Utvändigt: 3 000 mm");
+  dBench(q, [1.5, 1.605, .97], [1.5, s.D1, .97], 190, 0, `Övre lave: ${Math.round((s.D1 - 1.605) * 1000 / 5) * 5} mm`);
+}
+// The words as they stand in the hand drawing
+const cardEl = document.getElementById("card"), cardSvg = cardEl.querySelector("svg");
+const CARDS = [[T.q1 + .8, T.q2 - .2, 455, 1590, 1330, 1740, () => true], [T.q2 + .8, T.q3 - .2, 640, 725, 1190, 872, () => true], [T.q3 + .8, T.page - .1, 190, 262, 985, 392, () => true]].map(([a, b, x0, y0, x1, y1]) => {
+  const g = group(cardSvg, { fill: "none", stroke: INK, "stroke-width": 5, "stroke-linecap": "round", "stroke-linejoin": "round" }), k = Math.min(516 / (x1 - x0), 150 / (y1 - y0));
+  for (const p of R00) if (p.every(([x, y]) => x > x0 && x < x1 && y > y0 && y < y1)) el("path", { d: path(p) }, g);
+  set(g, { transform: `translate(${280 - (x0 + x1) / 2 * k} ${92 - (y0 + y1) / 2 * k}) scale(${k})` }); return { a, b, g };
+});
+
+// ------------------------------------------------------------- render one frame
+const look = (px, py, s) => ({ x: L.stage[0] + 40 - (px - 300) * s, y: L.stage[1] - (py - 400) * s, s });
+function poseTablet(t) {
+  const B0 = { x: L.stage[0], y: L.stage[1], s: L.ts }, hide = { x: L.stage[0] + 300, y: L.stage[1] + 900, s: L.ts * .92 }, small = { x: L.small[0], y: L.small[1], s: L.small[2] };
+  const D = look(322, 235, 1.52), R = look(322, 205, 1.52), N = look(330, 270, 1.4);
+  const k = [[T.hand - .2, hide], [T.hand + .8, B0], [11.4, B0], [T.ai - .4, B0], [T.ai + .4, small], [T.r01 - .6, small], [T.r01 + .3, B0], [T.ask - .2, B0], [T.ask + .7, N], [T.rise, N], [T.page - .3, B0], [T.page + 1.2, B0], [T.page + 2.3, D], [T.end, R]];
+  let p = k[0][1]; for (let i = 0; i < k.length - 1; i++) if (t >= k[i][0]) { const x = eIO(P(t, k[i][0], k[i + 1][0])), a = k[i][1], b = k[i + 1][1]; p = { x: mix(a.x, b.x, x), y: mix(a.y, b.y, x), s: mix(a.s, b.s, x) }; }
+  return p;
+}
+function seek(t) {
+  const pose = poseTablet(t), tO = t < T.rise + 1 ? 1 - P(t, T.rise + .2, T.rise + .8) : P(t, T.page - .1, T.page + .5);
+  const shown = t >= T.hand - .2 && t < T.end + .6 && tO > 0;
+  set(tab, { transform: `translate(${pose.x} ${pose.y}) scale(${pose.s}) translate(-300 -400)`, display: shown ? "inline" : "none", opacity: tO });
+  // The hand drawing, and the wipe that turns it into r01
+  for (const q of sorted) { const f = P(t, q.a, q.b); set(q.e, { "stroke-dashoffset": (q.l + 2) * (1 - f), visibility: f > 0 ? "inherit" : "hidden" }); }
+  const wf = eIO(P(t, T.r01 + .5, T.r01 + 2.1)), wx = 600 * wf;
+  set(handRect, { x: wx, width: 600 - wx }); set(wipe, { x: wx - 2, opacity: wf > 0 && wf < 1 ? 1 : 0 });
+  PAGES[0].setAttribute("opacity", t > T.r01 && t < T.page + 1.2 ? 1 : 0); PAGES[0].style.clipPath = wf < 1 ? `inset(0 ${600 - wx}px 0 0)` : "none";
+  PAGES[1].setAttribute("opacity", t >= T.page + 1.2 ? 1 : 0);
+  flash.setAttribute("opacity", Math.abs(t - T.page - 1.2) < .07 ? .9 : 0);
+  const open = t < T.ai; set(bar, { display: open ? "inline" : "none" }); set(barMini, { display: open ? "none" : "inline" });
+  LETTERS.forEach(([e, a]) => e.setAttribute("opacity", fade(t, a, a + 1.05, .2)));
+  NUMS.forEach((e, i) => { const a = T.ask + .9 + i * .55; set(e, { opacity: fade(t, a, T.rise + .2, .2), r: 20 + 14 * (1 - eOut(P(t, a, a + .5))) }); });
+  ROWS.forEach((e, i) => e.setAttribute("opacity", fade(t, T.page + 2.5 + i * 1.3, T.page + 3.9 + i * 1.3, .25)));
+  // The pen: writes the hand drawing, and comes back to the first line for an answer
+  const pA = Math.min(P(t, 2.9, 3.4), 1 - P(t, 11.3, 11.9)), pB = P(t, 87.4, 88.4), p = pA > 0 ? tip(clamp(t, 3.4, 11.2)) : { x: 262 * PX + Math.sin(t * 1.6) * 3, y: 236 * PX + Math.sin(t * 2.3) * 2 - 5 }, pi = eOut(pA > 0 ? pA : pB);
+  set(pen, { transform: `translate(${p.x + (1 - pi) * 420} ${p.y + (1 - pi) * 340}) scale(${pA > 0 ? .8 : .62})`, display: pi > 0 ? "inline" : "none" });
+  model(t);
+  const c = CARDS.find((q) => t > q.a && t < q.b); CARDS.forEach((q) => q.g.setAttribute("display", q === c ? "inline" : "none"));
+  cardEl.style.opacity = c ? fade(t, c.a, c.b, .35) : 0; cardEl.style.transform = c ? `translateY(${(1 - eOut(P(t, c.a, c.a + .5))) * 24}px)` : "none";
+  tagName.textContent = "Bastu r01"; tagScore.textContent = "3 frågor"; tagScore.style.transform = `scale(${eBack(P(t, t > 60 ? T.page + 1.2 : T.ask + .8, (t > 60 ? T.page + 1.2 : T.ask + .8) + .4))})`;
+  tag.style.opacity = Math.max(fade(t, T.ask + .8, T.rise + .2), fade(t, T.page + 1.2, T.end));
+  // Claude reads
+  const nightOn = Math.min(P(t, T.ai - .3, T.ai + .4), 1 - P(t, T.r01 - .7, T.r01));
+  set(night, { opacity: nightOn, display: nightOn > 0 ? "inline" : "none" });
+  rings.forEach((r, i) => r.setAttribute("transform", `rotate(${(i % 2 ? -1 : 1) * t * (28 + i * 12)})`)); halo.setAttribute("r", 200 + Math.sin(t * 3) * 14);
+  const [ox, oy] = L.orb, [sx, sy] = L.small;
+  MOTES.forEach((m, i) => { const f = ((t - T.ai) * .55 + m.o) % 1, x = mix(sx + m.a * 120, ox + m.b * 30, f) + Math.sin(f * 6 + i) * 34 * (1 - f); set(moteEls[i], { cx: x, cy: mix(sy - 120, oy, eIO(clamp(f))), opacity: fade(t, T.ai, T.ai + 3.2, .5) * Math.max(0, Math.sin(f * Math.PI)) }); });
+  flyDigits.forEach((d, i) => { const a = T.ai + .5 + i * .45, f = eIO(P(t, a, a + 1.5)); set(d, { x: mix(sx + (i - 1.5) * 90, ox, f) + Math.sin(f * 5) * 28 * (1 - f), y: mix(sy - 140, oy, f), opacity: t >= a ? 1 - P(f, .78, 1) : 0, "font-size": 62 * (1 - f * .6) }); });
+  const back = eIO(P(t, T.r01 - 1.8, T.r01 - .6));
+  set(docFly, { transform: `translate(${mix(ox, sx, back)} ${mix(oy, sy, back)}) scale(${mix(.4, 1, Math.min(back * 3, 1))}) rotate(${(1 - back) * -8})`, opacity: t >= T.r01 - 1.9 ? 1 - P(back, .86, 1) : 0 });
+  [.4, 1.5, 2.5, 3.4].forEach((a, i) => { checks[i].classList.toggle("on", t >= T.ai + a - .1); checks[i].classList.toggle("done", t >= T.ai + a + .9); });
+  aiBeat.style.opacity = fade(t, T.ai + .1, T.r01 - .1, .35); aiBeat.style.transform = `translateY(${(1 - eOut(P(t, T.ai + .1, T.ai + .6))) * 26}px)`;
+  BEATS.forEach(([a, b], i) => { beatEls[i].style.opacity = fade(t, a, b, .35); beatEls[i].style.transform = `translateY(${(1 - eOut(P(t, a, a + .5))) * 26}px)`; });
+  STEPS.forEach(([, a], i) => { const n = i < STEPS.length - 1 ? STEPS[i + 1][1] : T.end; railEls[i].className = t >= a && t < n ? "on" : t >= n ? "done" : ""; });
+  rail.style.opacity = P(t, T.hand + .2, T.hand + .7) * (1 - P(t, T.end - .1, T.end + .3));
+  intro.style.opacity = 1 - P(t, 1.9, 2.6); intro.style.display = t < 2.6 ? "grid" : "none"; intro.firstElementChild.style.transform = `scale(${mix(.96, 1, eOut(P(t, 0, 1)))})`;
+  corner.style.opacity = P(t, 2.3, 2.9);
+  const end = P(t, T.end, T.end + .55), e = document.getElementById("end"); e.style.opacity = end; e.style.transform = `scale(${mix(1.04, 1, eOut(end))})`;
+}
+window.seek = seek;
+s.appendChild(table); s.appendChild(night); s.appendChild(tab);
+await Promise.all([...['700 40px "Caveat"', '800 40px "Barlow Semi Condensed"', '700 40px "Barlow Semi Condensed"', '500 20px "Inter"', '600 20px "Inter"', '700 20px "Inter"'].map((f) => document.fonts.load(f)), ...PAGES.map((p) => new Promise((ok) => { const i = new Image(); i.onload = i.onerror = ok; i.src = p.getAttribute("href"); }))]);
+await document.fonts.ready; seek(0); window.ready = true;
+</script>
+</body>
+</html>
