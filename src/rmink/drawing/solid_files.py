@@ -31,6 +31,29 @@ LOOKS: dict[str, tuple[str, str, int]] = {
 }
 
 
+# Words in a material the drawing names -> colour (None: the part's own) and density
+MATERIALS: list[tuple[tuple[str, ...], str | None, int]] = [
+    (("glas",), "#9cc3cf", 2500),
+    (("betong",), "#b4b4b0", 2400),
+    (("tegel",), "#a8583f", 1700),
+    (("stål", "plåt"), "#8b9095", 7850),
+    (("trä", "furu", "gran", "asp"), None, 500),
+]
+
+
+def look(s: Solid) -> tuple[str, str, int]:
+    """Colour, material and density: the drawing's own word for it goes first."""
+    colour, material, density = LOOKS[s.kind]
+    if not s.material:
+        return colour, material, density
+    for words, own, weight in MATERIALS:
+        if any(w in s.material.lower() for w in words):
+            # A wall is mostly hollow, so it keeps its average.
+            hollow = s.kind in ("wall", "partition") and own is None
+            return own or colour, s.material, density if hollow else weight
+    return colour, s.material, density
+
+
 def file_name(text: str) -> str:
     """``text`` as a name with a-z, 0-9 and _ only."""
     plain = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode().lower()
@@ -68,7 +91,7 @@ def obj(model: Model, mtl: str) -> str:
     rows = [f"# {model.name} r{model.revision:02d}, rmink. Meter, y uppåt.", f"mtllib {mtl}"]
     n = 1
     for s in model.solids:
-        rows += [f"o {file_name(s.label)}_{file_name(s.id)}", f"usemtl {s.kind}"]
+        rows += [f"o {file_name(s.label)}_{file_name(s.id)}", f"usemtl {_mtl(s)}"]
         for outline, z0, z1 in model.pieces(s):
             k = len(outline)
             for z in (z0, z1):
@@ -83,9 +106,13 @@ def obj(model: Model, mtl: str) -> str:
     return "\n".join(rows) + "\n"
 
 
-def mtl() -> str:
+def _mtl(s: Solid) -> str:
+    return f"{s.kind}_{file_name(s.material)}" if s.material else s.kind
+
+
+def mtl(model: Model) -> str:
     rows = []
-    for kind, (colour, _, _) in LOOKS.items():
+    for kind, colour in sorted({(_mtl(s), look(s)[0]) for s in model.solids}):
         rgb = " ".join(f"{int(colour[i : i + 2], 16) / 255:.3f}" for i in (1, 3, 5))
         rows += [f"newmtl {kind}", f"Kd {rgb}", "Ka 0 0 0", "Ks 0 0 0", ""]
     return "\n".join(rows)
@@ -128,7 +155,7 @@ def partdown(model: Model) -> dict[str, str]:
 
     def part(s: Solid) -> None:
         name = file_name(f"{s.label}_{s.id}")
-        colour, material, density = LOOKS[s.kind]
+        colour, material, density = look(s)
         takes: list[tuple[str, str]] = []  # the part's param, what the assembly gives it
         body: list[str] = []
         levels = {k: model.levels[v] for k, v in _LEVELS.items()}
@@ -231,6 +258,7 @@ def report(model: Model) -> dict:
             for a in model.assumed
         ],
         "remarks": model.remarks,
+        "parts": [{"id": s.id, "label": s.label, "material": s.material} for s in model.solids],
     }
 
 
@@ -238,7 +266,7 @@ def write(model: Model, folder: Path) -> list[Path]:
     """The model's files in ``folder``. What an earlier run left in its
     ``3D Builds/project`` and is no longer part of the model is removed."""
     name = file_name(f"{model.name}_r{model.revision:02d}")
-    texts = {f"{name}.obj": obj(model, f"{name}.mtl"), f"{name}.mtl": mtl()}
+    texts = {f"{name}.obj": obj(model, f"{name}.mtl"), f"{name}.mtl": mtl(model)}
     texts |= {f"3D Builds/{k}": v for k, v in partdown(model).items()}
     for old in (folder / "3D Builds" / "project").glob("*.part.txt"):
         if f"3D Builds/project/{old.name}" not in texts:

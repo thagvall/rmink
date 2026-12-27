@@ -919,7 +919,8 @@ def create_3d_model(drawing: dict, output_dir: str) -> dict:
 
     Returnerar filerna, `assumed` (det ritningen inte säger) och `remarks` (det modellen
     visar som inte syns på planen). Berätta om båda. Fråga efter det som är antaget i öppna
-    anmärkningar i nästa revision, och skriv svaren i `build` innan den sparas. Modellen är
+    anmärkningar i nästa revision, och skriv svaren i `build` innan den sparas. Skriv material
+    som ritningen nämner i `build.materials` (id till ord, som "Trä"). Modellen är
     inget byggunderlag: hållfasthet, brandskydd och regler är inte kontrollerade.
     """
     from rmink.drawing import solid, solid_files

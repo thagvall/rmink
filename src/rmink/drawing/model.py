@@ -206,6 +206,8 @@ class Build(BaseModel):
     # What the lines of the outer walls and their dimensions go to.
     measured: Literal["outside", "middle", "inside"] | None = None
     heights: dict[str, float] = Field(default_factory=dict)  # element id -> height
+    # What things are made of, as the drawing says: element or symbol id -> "Trä", "Glas"
+    materials: dict[str, str] = Field(default_factory=dict)
 
 
 class Drawing(BaseModel):

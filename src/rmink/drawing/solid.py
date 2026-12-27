@@ -92,6 +92,7 @@ class Solid:
     origin: np.ndarray | None = None
     along: np.ndarray | None = None
     openings: list[Opening] = field(default_factory=list)
+    material: str = ""  # as the drawing says it; empty when it does not
 
     def hole(self, o: Opening, margin: float = 0.0) -> np.ndarray:
         """The opening's outline on the plan, ``margin`` wider than the wall."""
@@ -625,6 +626,13 @@ def build(drawing: Drawing) -> Model:
         words = symbols()
         names = ", ".join(words[k][0] if k in words else k for k in left)
         remarks.append(f"Symbolerna är inte med: {names}.")
+    said = given.materials
+    for s in solids:
+        if s in wall_solids:
+            ids = next(r.ids for i, r in enumerate(runs) if s is wall_solids[i])
+            s.material = next((said[k] for k in ids if k in said), "")
+        else:
+            s.material = said.get(s.id, "")
     model = Model(drawing.name, drawing.revision, solids, levels, assumed, remarks)
     _swing(model)
     remarks.append("Taket är inte med: en planritning säger inget om det.")
@@ -666,7 +674,7 @@ def _leaf(s: Symbol, edge: int, mm, height: float) -> Solid:
     width = float(np.linalg.norm(shut - hinge))
     across = (shut - hinge) / width * min(LEAF, width / 4)
     outline = ccw(np.array([hinge, tip, tip + across, hinge + across]))
-    return Solid(s.id, "Dörr", "door", outline, 10.0, height - 10)
+    return Solid(s.id, s.label or "Dörr", "door", outline, 10.0, height - 10)
 
 
 def _connected(lines: list[dict]) -> list[_Run]:

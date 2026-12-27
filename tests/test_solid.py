@@ -143,6 +143,21 @@ def test_every_guess_is_listed_and_an_answer_ends_it():
     assert of(m, "wall")[0].z1 == 2500 and of(m, "fire")[0].z1 == 800
 
 
+def test_materials_the_drawing_names_follow_their_parts(tmp_path):
+    d = room()
+    d.symbols[0].label = "Glasdörr"
+    d.build.materials = {"v1": "Trä", "d1": "Glas", "b": "Trä"}
+    m = build(d)
+    assert {s.material for s in of(m, "wall")} == {"Trä"} and of(m, "partition")[0].material == ""
+    files = partdown(m)
+    door = files["project/glasdorr_d1.part.txt"]
+    assert 'material "Glas" (density: 2500 kg/m3)' in door and "#9cc3cf" in door
+    write(m, tmp_path)
+    used = {r for r in (tmp_path / "stuga_r01.obj").read_text().splitlines() if "usemtl" in r}
+    made = (tmp_path / "stuga_r01.mtl").read_text()
+    assert all(r.replace("usemtl", "newmtl") + "\n" in made for r in used)
+
+
 def test_a_drawing_saved_before_opens():
     old = room().model_dump(mode="json")
     del old["build"]
