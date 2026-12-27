@@ -1,4 +1,5 @@
-"""r02 of the film: the three questions of r01 answered (examples), drawn in by rmink.
+"""r02 and r03 of the film: the three questions of r01 answered (examples) and the wall's
+build-up asked (r02), then alternative B chosen (r03), all drawn by rmink.
 
 Usage: python promo/bastu-3d-video/svar.py tolkning.json
 """
@@ -8,7 +9,8 @@ from pathlib import Path
 
 from rmink.devices import get_device
 from rmink.drawing import workflow
-from rmink.drawing.model import Drawing
+from rmink.drawing.model import Annotation, Drawing, Element
+from rmink.drawing.solid import layers_of, wall_question
 from rmink.drawing.store import MemoryStore
 from rmink.ingest.rm import read_rmdoc
 from rmink.render.preview import render_lines
@@ -37,8 +39,42 @@ d.log = [
     "R2: SVAR 2: GLASDÖRREN ÄR 800 mm BRED.",
     "R2: SVAR 3: 3 x 2 m ÄR INVÄNDIGA MÅTT.",
 ]
-rev = workflow.build_revision(d, out / "r02.rmdoc", store=MemoryStore())
-doc = read_rmdoc(out / "r02.rmdoc", dev)
-pg = doc.pages[0]
-render_lines(page_lines(pg, dev), dev, pg.height).convert("RGB").save(out / "r02-p1.png")
-(out / "r02.json").write_text(rev.drawing.model_dump_json())
+ask = wall_question(d)
+d.alternatives = [ask]
+d.annotations.append(
+    Annotation(
+        id="a4",
+        kind="note",
+        targets=["v1"],
+        text="VÄLJ YTTERVÄGG A/B/C/D (SIDAN ALTERNATIV).",
+        revision=2,
+    )
+)
+
+
+def pages(d: Drawing) -> Drawing:
+    name = f"r{d.revision:02d}"
+    rev = workflow.build_revision(d, out / f"{name}.rmdoc", store=MemoryStore())
+    for i, pg in enumerate(read_rmdoc(out / f"{name}.rmdoc", dev).pages, 1):
+        image = render_lines(page_lines(pg, dev), dev, pg.height)
+        image.convert("RGB").save(out / f"{name}-p{i}.png")
+        print(name, i, image.size)
+    (out / f"{name}.json").write_text(rev.drawing.model_dump_json())
+    return rev.drawing
+
+
+d = pages(d)
+# The answer: B, with its layers written on the drawing
+d.revision = 3
+d.alternatives = [ask.model_copy(update={"chosen": "B"})]
+d.annotations[-1].status = "accepted"
+d.log.append("R3: YTTERVÄGG B VALD, 180 mm.")
+rows = ["YTTERVÄGG B, 180 mm, UTIFRÅN:"]
+for k, x in enumerate(layers_of(ask.options[1]), 1):
+    rows.append(f"{k}. {x.name}")
+for i, row in enumerate(rows):
+    at = [(130.0, 868.0 + 30 * i)]
+    d.elements.append(
+        Element(id=f"skikt{i}", kind="text", category="text", points=at, text=row, size=16)
+    )
+pages(d)

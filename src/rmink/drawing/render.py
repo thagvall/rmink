@@ -31,6 +31,7 @@ from rmink.drawing.model import (
     LineType,
 )
 from rmink.drawing.symbols import symbol_paths, symbols
+from rmink.knowledge import between_studs
 from rmink.model import Page, Stroke
 
 COMMENT_LAYER = "Kommentarer"
@@ -641,21 +642,33 @@ def _option(pen: _Pen, opt, x0: float, x1: float, y: float) -> float:
 
     layers = opt.layers
     if layers:
-        total = sum(max(layer.thickness_mm, 0) for layer in layers) or 1
+        # Insulation between studs lies in the studs' layer, not after it
+        shared = [i > 0 and between_studs(layers[i - 1], x) for i, x in enumerate(layers)]
+        rest = zip(layers, shared, strict=True)
+        total = sum(max(x.thickness_mm, 0) for x, between in rest if not between) or 1
         scale = min(0.6, 280 / total)
         sx0, sx1 = tx, tx + 170
         top, rows, last_text = y, [], y - 24
-        for layer in layers:
+        for i, layer in enumerate(layers):
             h = max(layer.thickness_mm * scale, 6 if layer.thickness_mm > 0 else 0)
-            box = (sx0, top, sx1, top + h)
-            if h > 0:
+            studs = i + 1 < len(layers) and shared[i + 1]
+            if studs or shared[i]:
+                top -= h if shared[i] else 0
+                cuts = [sx0, sx0 + 30, sx0 + 52, sx0 + 118, sx0 + 140, sx1]
+                pattern, angle = _material_hatch(layer.material)
+                for a, b in list(zip(cuts, cuts[1:], strict=False))[1 if studs else 0 :: 2]:
+                    ring = [[a, top], [b, top], [b, top + h], [a, top + h], [a, top]]
+                    pen.paths([np.array(ring)], st_line)
+                    pen.paths(_hatch((a, top, b, top + h), pattern, angle, 9.0), thin)
+            elif h > 0:
+                box = (sx0, top, sx1, top + h)
                 pattern, angle = _material_hatch(layer.material)
                 pen.paths([np.array([[sx0, top], [sx1, top], [sx1, top + h], [sx0, top + h],
                                      [sx0, top]])], st_line)  # fmt: skip
                 pen.paths(_hatch(box, pattern, angle, 9.0), thin)
             else:
                 pen.paths([np.array([[sx0 - 6, top], [sx1 + 6, top]])], thin)
-            mid = top + h / 2
+            mid = top + h * (0.3 if studs else 0.7 if shared[i] else 0.5)
             ty = max(mid + 6, last_text + 24)
             rows.append((mid, ty, layer.text))
             last_text = ty

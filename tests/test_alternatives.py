@@ -9,7 +9,7 @@ from rmink import knowledge
 from rmink.calc import evaluate, u_value
 from rmink.devices import get_device
 from rmink.drawing import workflow
-from rmink.drawing.model import Alternatives, Drawing, Option
+from rmink.drawing.model import Alternatives, Drawing, Option, OptionLayer
 from rmink.drawing.render import render_alternatives
 
 RM2 = get_device("rm2")
@@ -114,3 +114,11 @@ def test_revision_has_the_alternatives_page(tmp_path):
     d.alternatives[0].chosen = "A"
     rev = workflow.build_revision(d, tmp_path / "Garage r2.rmdoc", sketch, seed=1, store=store)
     assert len(read_rmdoc(rev.path, RM2).pages) == 2
+
+
+def test_insulation_between_studs_is_drawn_in_their_layer():
+    """Two rows of a list, one layer of the wall."""
+    v = knowledge.variants("yv_bastu")[1]
+    layers = [OptionLayer(**x) for x in knowledge.option(v)["layers"]]
+    pairs = [i for i in range(1, len(layers)) if knowledge.between_studs(layers[i - 1], layers[i])]
+    assert [layers[i].material for i in pairs] == ["mineralull"]

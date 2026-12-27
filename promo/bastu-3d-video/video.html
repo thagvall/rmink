@@ -65,12 +65,13 @@ svg text { font-family: var(--sans); font-weight: 500; }
 #tree .row i, #prop h3 i { width: 17px; height: 17px; border-radius: 4px; flex: none; }
 #tree svg { position: static; width: 24px; height: 16px; color: #7FA8DE; } #tree .x { display: none; } #tree .off { color: #5b6b82; } #tree .off svg { color: #5b6b82; } #tree .off .x { display: inline; }
 #tree .on { background: #FFD633; color: #0F2240; } #tree .on svg { color: #0F2240; }
-#prop { position: absolute; right: 60px; top: 770px; width: 480px; padding: 18px 22px; border-radius: 10px; background: rgb(15 30 52 / .96); border: 1px solid #2A3A52; opacity: 0; color: #E8EEF6; }
+#prop { position: absolute; right: 60px; bottom: 106px; width: 480px; padding: 18px 22px; border-radius: 10px; background: rgb(15 30 52 / .96); border: 1px solid #2A3A52; opacity: 0; color: #E8EEF6; }
 #prop h3 { display: flex; align-items: center; gap: 12px; font: 800 28px/1 var(--display); letter-spacing: .04em; text-transform: uppercase; margin-bottom: 10px; }
 #prop div { display: grid; grid-template-columns: 108px 160px 1fr; align-items: center; height: 36px; font-size: 20px; } #prop span { color: #9DAEC4; } #prop b { font-weight: 700; }
 #prop em { font: 600 17px var(--sans); font-style: normal; justify-self: end; padding: 3px 10px; border-radius: 99px; background: #1d3f36; color: #7fe0a8; } #prop em.gap { background: #4a3420; color: #ffb27d; }
 #cursor { left: 0; top: 0; inset: auto; width: 34px; height: 44px; opacity: 0; transform-origin: 0 0; filter: drop-shadow(0 3px 5px rgb(0 0 0 / .5)); }
 #cursor { left: 0; top: 0; }
+#prop .sk { grid-template-columns: 44px 1fr auto; height: 33px; padding: 0 8px; margin: 0 -8px; border-radius: 6px; } #prop .sk i { font: 700 16px/24px var(--sans); width: 24px; height: 24px; border-radius: 5px; color: #0F2240; text-align: center; } #prop .sk em { background: none; color: #C3CFDF; font-size: 19px; padding: 0; } #prop .sk.lit { background: #FFD633; color: #0F2240; } #prop .sk.lit em { color: #0F2240; }
 </style>
 </head>
 <body>
@@ -142,9 +143,15 @@ const wrap = (parent, text, x, y, width, size, attrs = {}) => {
 
 // ------------------------------------------------------------- timeline
 // ------------------------------------------------------------- timeline
-const T = { hand: 2.4, list: 9.2, ai: 16.2, r01: 21.6, ask: 28.2, q1: 34.8, q2: 41, q3: 47.8, page: 55.2, ai2: 66.9, r02: 70.8, loop: 76.2, rise: 81.8, round: 87.6, parts: 100, end: 130 };
-window.DURATION = 134;
-const STEPS = [["Handritning", T.hand], ["Claude läser", T.ai], ["r01", T.r01], ["Frågor", T.ask], ["Dina svar", T.page], ["Varv 2", T.ai2], ["r02", T.r02], ["3D", T.rise], ["Delarna", T.parts]];
+const T = { hand: 2.4, list: 9.2, ai: 16.2, r01: 21.6, ask: 28.2, q1: 34.8, q2: 41, q3: 47.8, page: 55.2, ai2: 66.9, r02: 70.8,
+  wall: 75.6, alt: 81.6, a: 85.6, b: 88.4, c: 91.2, d: 94, pick: 97, ai3: 103, r03: 106.6, loop: 113, rise: 121 };
+// The model's own clock (U): the scenes in 3D were timed on it. It runs slower while the wall's layers are shown.
+const U = { rise: 81.8, round: 87.6, parts: 100, slow: [114.4, 117.6, 8], end: 130 }, S0 = T.rise - U.rise;
+const modelTime = (t) => { const v = t - S0, [a, b, x] = U.slow; return v < a ? v : v < b + x ? a + (v - a) * (b - a) / (b - a + x) : v - x; };
+const real = (u) => { const [a, b, x] = U.slow; return S0 + (u < a ? u : u < b ? a + (u - a) * (b - a + x) / (b - a) : u + x); };
+Object.assign(T, { round: real(U.round), parts: real(U.parts), end: real(U.end) });
+window.DURATION = T.end + 4;
+const STEPS = [["Handritning", T.hand], ["Claude läser", T.ai], ["r01", T.r01], ["Frågor", T.ask], ["Dina svar", T.page], ["Varv 2", T.ai2], ["Väggen", T.wall], ["Ditt val", T.pick], ["Varv 3", T.ai3], ["3D", T.rise], ["Delarna", T.parts]];
 const rail = document.getElementById("rail");
 const railEls = STEPS.map(([n]) => { const d = document.createElement("div"); d.textContent = n; rail.appendChild(d); return d; });
 const BEATS = [
@@ -156,16 +163,24 @@ const BEATS = [
   [T.q2 + .2, T.q3, "Fråga 2", "Hur bred\när glasdörren?", "Som den är ritad blir den 44 cm."],
   [T.q3 + .2, T.page, "Fråga 3", "Invändigt eller\nutvändigt?", "Svaret avgör hur djup den övre laven blir."],
   [T.page + .3, T.ai2, "3 · Dina svar", "Du svarar\nmed pennan.", "Varje fråga har egna rader på sidan efter ritningen."],
-  [T.r02 + .2, T.loop, "3 · Varv 2", "Svaren\när inritade.", "Inga frågor kvar på ritningen."],
+  [T.r02 + .2, T.wall, "3 · Varv 2", "Svaren\när inritade.", "Fönster, dörr och mått stämmer nu."],
+  [T.wall + .2, T.alt, "Ny fråga", "Vad finns\ni väggen?", "Listan säger bara trähus. Hur väggen är uppbyggd avgör hur tjock den blir."],
+  [T.alt + .2, T.a - .1, "Ny fråga", "Fyra sätt\natt bygga.", "rmink lägger dem på en egen sida, med skikt, tjocklek, för och emot."],
+  [T.a, T.b - .1, "Alternativ A", "Tunn,\nutan folie.", "70 mm mineralull.\nVäggen blir 151 mm."],
+  [T.b, T.c - .1, "Alternativ B", "Tjockare,\nmed folie.", "95 mm mineralull.\nVäggen blir 180 mm."],
+  [T.c, T.d - .1, "Alternativ C", "Tunn, men\ndyrare.", "45 mm mineralull + PIR.\nVäggen blir 160 mm."],
+  [T.d, T.pick - .1, "Alternativ D", "Massivt trä,\noisolerat.", "70 mm planktimmer.\nVäggen blir 70 mm."],
+  [T.pick + .2, T.ai3, "Ditt val", "Du skriver\nen bokstav.", "I filmen blir det B."],
+  [T.r03 + .2, T.loop, "3 · Varv 3", "Skikten står\npå ritningen.", "Inga frågor kvar."],
   [T.loop + .2, T.rise, "Så går det till", "Rita. Få frågor.\nSvara.", "Så många varv som behövs.\nSedan 3D."],
-  [T.rise + .2, T.round, "4 · 3D-modell", "Väggarna växer\nur strecken.", "r02 ligger kvar som golv."],
-  [T.round + .1, 93.6, "4 · 3D-modell", "Ett varv\nrunt bastun.", "Dörren och fönstret har måtten från svaren."],
-  [93.8, T.parts, "4 · 3D-modell", "Läst höjd,\nantagen vägg.", "2,5 meter står i listan. Väggens tjocklek, 120 mm, är fortfarande en gissning."],
-  [T.parts + .2, 105.6, "5 · Delarna", "Varje del\nför sig.", ""],
-  [105.8, 111.8, "5 · Delarna", "Dörren\när av glas.", ""],
-  [112, 117.8, "5 · Delarna", "Väggen\när av trä.", ""],
-  [118, 121.4, "5 · Delarna", "Bara\ninredningen.", ""],
-  [121.6, T.end, "5 · Delarna", "Allt på plats\nigen.", ""],
+  [T.rise + .2, T.round, "4 · 3D-modell", "Väggarna växer\nur strecken.", "r03 ligger kvar som golv."],
+  [T.round + .1, real(93.6), "4 · 3D-modell", "Ett varv\nrunt bastun.", "Dörren och fönstret har måtten från svaren."],
+  [real(93.8), T.parts, "4 · 3D-modell", "Läst höjd,\nvald vägg.", "2,5 meter står i listan. Väggen är 180 mm: skikten i B, hopräknade."],
+  [T.parts + .2, real(105.6), "5 · Delarna", "Varje del\nför sig.", ""],
+  [real(105.8), real(111.8), "5 · Delarna", "Dörren\när av glas.", ""],
+  [real(112), real(117.8), "5 · Delarna", "Skikten\ndu valde.", ""],
+  [real(118), real(121.4), "5 · Delarna", "Bara\ninredningen.", ""],
+  [real(121.6), T.end, "5 · Delarna", "Allt på plats\nigen.", ""],
 ];
 const beatEls = BEATS.map(([, , c, t, b]) => {
   const d = document.createElement("div"); d.className = "beat";
@@ -176,6 +191,7 @@ const beatEls = BEATS.map(([, , c, t, b]) => {
 const AI = [
   { at: T.ai, end: T.r01, chapter: "Varv 1", title: "Claude läser\nhandritningen.", todo: ["Läser streck och handstil", "Rätar väggar och hörn", "Räknar ut skalan", "Skriver frågor"], when: [.4, 1.5, 2.5, 3.4], fly: ["3 meter", "2 meter", "A", "F"] },
   { at: T.ai2, end: T.r02, chapter: "Varv 2", title: "Claude läser\ndina svar.", todo: ["Läser det nya bläcket", "Ritar in svaren", "Kollar vad som är oklart"], when: [.3, 1.1, 1.9], fly: ["120 cm", "80 cm", "invändigt"] },
+  { at: T.ai3, end: T.r03, chapter: "Varv 3", title: "Claude läser\nditt val.", todo: ["Läser bokstaven", "Skriver in skikten", "Räknar väggens tjocklek"], when: [.3, 1.0, 1.7], fly: ["B"] },
 ].map((a) => {
   const d = document.createElement("div"); d.className = "beat";
   d.innerHTML = `<div class="chapter"></div><div class="title"></div><div class="checks">${a.todo.map((x) => `<div><i></i>${x}</div>`).join("")}</div>`;
@@ -222,12 +238,13 @@ el("rect", { x: -70, y: -24, width: 694, height: 848, rx: 16, fill: "#d6d4ce", f
 el("path", { d: "M-40 -24 H-54 a16 16 0 0 0 -16 16 V808 a16 16 0 0 0 16 16 H-40 Z", fill: "url(#spine)" }, tab);
 el("rect", { x: -2, y: -2, width: 604, height: 804, fill: "#bdbbb5" }, tab);
 el("rect", { width: 600, height: 800, fill: PAPER }, tab);
-const pageG = group(tab);
+el("rect", { width: 600, height: 800 }, el("clipPath", { id: "screen" }, defs));
+const pageG = group(tab, { "clip-path": "url(#screen)" });
 // Page pixels (1404 wide) to the 600-wide screen
 const K = 600 / 1404;
 
 const PX = K, R00 = await (await fetch("../out/bastu-3d/r00.json")).json();
-const PAGES = ["r01-p1", "r01-p2", "r02-p1"].map((n) => el("image", { href: `../out/bastu-3d/${n}.png`, width: 600, height: 800, style: "mix-blend-mode:multiply", opacity: 0 }, pageG));
+const PAGES = ["r01-p1", "r01-p2", "r02-p1", "r02-p2", "r02-p3", "r03-p1"].map((n) => el("image", { href: `../out/bastu-3d/${n}.png`, width: 600, height: n === "r02-p3" ? 600 * 1990 / 1404 : 800, style: "mix-blend-mode:multiply", opacity: 0 }, pageG));
 // The owner's own strokes, each drawn along its length
 const path = (p) => p.length < 2 ? `M${p[0]} l.1 0` : "M" + p.map((q) => q.join(" ")).join("L");
 const len = (p) => { let s = 0; for (let i = 1; i < p.length; i++) s += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); return s; };
@@ -285,6 +302,10 @@ const script = (parent, text, x, y, size) => {
 
 const ansG = group(pageG, { transform: `scale(${PX})`, fill: "none", stroke: INK, "stroke-linecap": "round", "stroke-linejoin": "round" });
 const ANS = [[script(ansG, "120 cm", 262, 240, 84), 61.0, 62.3], [script(ansG, "80 cm", 262, 482, 84), 63.0, 64.0], [script(ansG, "invändigt", 262, 724, 84), 64.6, 66.0]];
+const pickG = group(pageG, { transform: `scale(${PX})`, fill: "none" }), PICK = script(pickG, "B", 272, 242, 80);
+const wallMark = el("path", { d: `M${326.5 * PX} ${188 * PX}H${1292 * PX}V${805.3 * PX}H${326.5 * PX}Z`, fill: "none", stroke: "#E0A800", "stroke-width": 9, "stroke-opacity": .75, "stroke-linejoin": "round", opacity: 0 }, tab);
+const wallNum = el("circle", { cx: 1319 * PX, cy: 832 * PX, r: 20, fill: "#FFD633", "fill-opacity": .3, stroke: "#E0A800", "stroke-width": 4, opacity: 0 }, tab);
+const ALTS = [[204, 0], [642, 1], [1082, 2], [1520, 3]].map(([y]) => mark(118, y - 36, 1080, 60)), skiktMark = mark(140, 856, 580, 282), pickRow = mark(118, 156, 700, 40);
 // What each question is about, drawn on r01 (page pixels: the walls' lines are 326.5..1292 by 188..805.3)
 const QG = [0, 1, 2].map(() => group(tab, { opacity: 0 })), WX = [326.5, 1292], WY = [188, 805.3], SX = 965.5 / 3000, SY = 617.3 / 2000;
 const bar2 = (g, x, y, w, h, c, o = .5) => el("rect", { x: x * PX, y: y * PX, width: w * PX, height: h * PX, fill: c, "fill-opacity": o, stroke: c, "stroke-width": 1.4 }, g);
@@ -346,7 +367,7 @@ el("path", { d: "M-22 -6 L-6 12 L28 -28", fill: "none", stroke: "#1d1d1b", "stro
 
 
 
-const fly2 = AI[1].fly.map((d) => el("text", { "font-size": 58, class: "script", fill: "#fff", "text-anchor": "middle", text: d }, night));
+const flyMore = AI.slice(1).map((r) => r.fly.map((d) => el("text", { "font-size": 58, class: "script", fill: "#fff", "text-anchor": "middle", text: d }, night)));
 // ------------------------------------------------------------- the rounds: draw, questions, answers, and out to 3D
 const loopG = group(), LC = [1300, 590], LR = 215;
 const spot = (deg) => [LC[0] + LR * Math.cos(deg * Math.PI / 180), LC[1] + LR * Math.sin(deg * Math.PI / 180)];
@@ -361,14 +382,15 @@ const runner = el("circle", { r: 17, fill: "#fff", stroke: "#FFD633", "stroke-wi
 const roundT = el("text", { x: LC[0], y: LC[1] - 6, "text-anchor": "middle", fill: "#FFD633", style: "font: 800 54px var(--display)" }, loopG), roundQ = el("text", { x: LC[0], y: LC[1] + 42, "text-anchor": "middle", fill: "#E8EEF6", style: "font: 600 31px var(--sans)" }, loopG);
 const gate = el("text", { x: 1545, y: TOP[1] - 62, "text-anchor": "middle", fill: "#E8EEF6", style: "font: 600 25px var(--sans)", text: "inga frågor kvar" }, loopG);
 // Where the runner is: along the way in, once round, and out
-const WAY = [[0, 0], [.55, 0], [1.2, inLen], [1.7, inLen], [2.3, inLen + round / 3], [2.65, inLen + round / 3], [3.2, inLen + round * 2 / 3], [3.5, inLen + round * 2 / 3], [4.0, inLen + round], [4.4, inLen + round], [5.0, trailLen]];
+const WAY = [[0, 0], [.5, 0], [1.1, inLen], [1.5, inLen], [2, inLen + round / 3], [2.4, inLen + round / 3], [2.9, inLen + round * 2 / 3], [3.2, inLen + round * 2 / 3], [3.7, inLen + round], [4, inLen + round], [4.4, inLen + round * 4 / 3], [4.8, inLen + round * 4 / 3], [5.2, inLen + round * 5 / 3], [5.5, inLen + round * 5 / 3], [5.9, inLen + round * 2], [6.4, inLen + round * 2], [7, trailLen + round]];
 const loop = (t) => {
   const o = fade(t, T.loop + .1, T.rise + .2, .4); set(loopG, { opacity: o, display: o > 0 ? "inline" : "none" }); if (o <= 0) return;
   const u = t - T.loop; let d = 0; for (let i = 0; i < WAY.length - 1; i++) if (u >= WAY[i][0]) d = mix(WAY[i][1], WAY[i + 1][1], eIO(P(u, WAY[i][0], WAY[i + 1][0])));
-  const q = trail.getPointAtLength(d); set(runner, { cx: q.x, cy: q.y }); set(trail, { "stroke-dasharray": `${d} ${trailLen + 20}` });
+  const far = d; if (d > inLen + round) d = d < inLen + 2 * round ? d - round : d - round;
+  const q = trail.getPointAtLength(d); set(runner, { cx: q.x, cy: q.y }); set(trail, { "stroke-dasharray": `${far > inLen + round && far < inLen + 2 * round ? inLen + round : d} ${trailLen + 20}` });
   const near = [0, inLen, inLen + round / 3, inLen + round * 2 / 3, trailLen], back = Math.abs(d - inLen - round) < 25;
   nodes.forEach((n, i) => { const on = Math.abs(d - near[i]) < 25 || (i === 1 && back); n(on, on ? 1.08 : 1); }); runner.setAttribute("opacity", nodes.some((_, i) => Math.abs(d - near[i]) < 90) || Math.abs(d - inLen - round) < 90 ? 0 : 1);
-  roundT.textContent = u < 3.8 ? "VARV 1" : "VARV 2"; roundQ.textContent = u < 1.5 ? "" : u < 3.8 ? "3 frågor" : "0 frågor"; gate.setAttribute("opacity", P(u, 4.0, 4.4));
+  roundT.textContent = u < 3.7 ? "VARV 1" : u < 5.9 ? "VARV 2" : "VARV 3"; roundQ.textContent = u < 1.4 ? "" : u < 3.7 ? "3 frågor" : u < 5.9 ? "1 fråga" : "0 frågor"; gate.setAttribute("opacity", P(u, 5.9, 6.3));
 };
 
 
@@ -385,9 +407,9 @@ scene.add(sun);
 const X = (x) => x - 1.5, Z = (y) => 1 - y;       // the plan's x and y to the scene
 const at3 = (x, y, z) => new THREE.Vector3(X(x), z, Z(y));
 // The drawing itself is the ground: its walls lie exactly under the model's
-const tex = await new THREE.TextureLoader().loadAsync("../out/bastu-3d/r02-p1.png"); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
-const pxX = (p) => (p - 326.5) * 3 / 965.5, pxY = (p) => (805.3 - p) * 2 / 617.3;
-let paper; const CROP = [120, 60, 1404, 1095];
+const tex = await new THREE.TextureLoader().loadAsync("../out/bastu-3d/r03-p1.png"); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+const pxX = (p) => (p - 359.3) * 3 / 994.7, pxY = (p) => (824 - p) * 2 / 636;
+let paper; const CROP = [145, 60, 1404, 1125];
 {
   const [a, b, c, d] = CROP, g = new THREE.PlaneGeometry(pxX(c) - pxX(a), pxY(b) - pxY(d)), uv = g.attributes.uv;
   for (let i = 0; i < 4; i++) uv.setXY(i, mix(a, c, uv.getX(i)) / 1404, 1 - mix(d, b, uv.getY(i)) / 1872);
@@ -405,7 +427,7 @@ const put = (b, x0, x1, y0, y1, z0, z1) => {
   b.visible = z1 - z0 > .002; if (!b.visible) return;
   b.scale.set(x1 - x0, z1 - z0, y1 - y0); b.position.copy(at3((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2));
 };
-const HT = 2.5, TH = .12, WIN = [.492, 1.692, .5, 2], DOOR = [1.472, 2.272, 2];
+const HT = 2.5, TH = .18, WIN = [.492, 1.692, .5, 2], DOOR = [1.472, 2.272, 2];
 const B = {}; for (const k of ["l1", "l2", "l3", "l4", "back", "right", "f1", "f2", "f3"]) B[k] = box("wall", .22);
 const SIDES = { l: [-1, 0], b: [0, 1], r: [1, 0], f: [0, -1] };   // which way each wall faces on the plan
 for (const k in B) { B[k].material = M.wall.clone(); B[k].material.transparent = true; }
@@ -443,7 +465,7 @@ const OBJ = {
 for (const k in B) if (!B[k].material.userData.own) { B[k].material = B[k].material.clone(); B[k].material.userData.own = 1; B[k].material.transparent = true; }
 const BASE = {}; for (const k in B) BASE[k] = { o: k === "pane" || k === "leaf" ? .45 : 1, l: B[k].children[0].material.opacity };
 const GOLD = new THREE.Color("#FFD633"), DARK = new THREE.Color("#3a2a1a"), NONE = new THREE.Color("#000000");
-const TREE = [[0, "Bastu r02"], [1, "Stomme", "walls"], [2, "w1"], [2, "w2"], [2, "w3"], [2, "w4"], [2, "floor"], [1, "Öppningar", "holes"], [2, "door"], [2, "win"], [1, "Inredning", "room"], [2, "up"], [2, "low"], [2, "heat"]];
+const TREE = [[0, "Bastu r03"], [1, "Stomme", "walls"], [2, "w1"], [2, "w2"], [2, "w3"], [2, "w4"], [2, "floor"], [1, "Öppningar", "holes"], [2, "door"], [2, "win"], [1, "Inredning", "room"], [2, "up"], [2, "low"], [2, "heat"]];
 const GROUPS = { walls: ["w1", "w2", "w3", "w4", "floor"], holes: ["door", "win"], room: ["up", "low", "heat"] };
 const CHIP = { w1: "#cfa878", w2: "#cfa878", w3: "#cfa878", w4: "#cfa878", floor: "#b9b2a6", door: "#8fc4d8", win: "#8fc4d8", up: "#e3c79b", low: "#d6b585", heat: "#5d6369" };
 const treeEl = document.getElementById("tree"), RH = 30, EYE = '<svg viewBox="0 0 24 16"><path d="M1 8 C6 0 18 0 23 8 C18 16 6 16 1 8Z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="8" r="3.4" fill="currentColor"/><path class="x" d="M4 15 L20 1" stroke="currentColor" stroke-width="2.4"/></svg>';
@@ -452,14 +474,27 @@ const rowY = (k) => 516 + 14 + (rowEls.findIndex((q) => q.k === k) + .5) * RH;
 const propEl = document.getElementById("prop"), cursor = document.getElementById("cursor");
 const PICKS = [
   [106.4, 111.9, "door", [["Material", "Glas", "ur listan"], ["Bredd", "800 mm", "ditt svar"], ["Höjd", "2 000 mm", "antagen"]]],
-  [112.6, 118.0, "w4", [["Material", "Trä", "ur listan"], ["Tjocklek", "120 mm", "antagen"], ["Skikt", "inte angivna", "nästa fråga?"]]],
+  [112.6, 118.0, "w4", []],
   [119.7, 121.5, "up", [["Material", "Trä", "ur listan"], ["Djup", "395 mm", "ur ritningen"], ["Höjd", "950 mm", "antagen"]]],
 ];
 const HIDE = [[118.7, 121.9, "walls"], [119.1, 122.2, "holes"]];
-// Layers that nobody has given yet: outlines with a question mark
-const slabs = [0, 1, 2].map(() => { const g = new THREE.Mesh(cube, new THREE.MeshBasicMaterial({ color: "#FFD633", transparent: true, opacity: 0, depthWrite: false })); g.add(new THREE.LineSegments(edge, new THREE.LineBasicMaterial({ color: "#FFD633", transparent: true }))); g.visible = false; scene.add(g); return g; });
+// The layers of wall B, outside in: name, thickness (mm; a membrane is drawn as 1) and rmink's colour for it
+const SKIKT = [["Lockpanel", 22, "#b9824c"], ["Spikläkt, luftspalt", 28, "#e6cf9f"], ["Vindskyddsduk", 1, "#7f9db0"], ["Reglar + mineralull", 94, "#ecd9a0"], ["Bastufolie", 1, "#c3c9ce"], ["Spikläkt", 19, "#e6cf9f"], ["Bastupanel", 15, "#b9824c"]];
+const SAY = ["22 mm", "28 mm", "duk", "95 mm", "folie", "20 mm", "15 mm"];
+const skiktM = SKIKT.map(([, , c]) => [0, 1, 2, 3].map(() => { const g = new THREE.Mesh(cube, new THREE.MeshLambertMaterial({ color: c, transparent: true })); g.add(new THREE.LineSegments(edge, new THREE.LineBasicMaterial({ color: "#3a2a1a", transparent: true, opacity: .4 }))); g.castShadow = true; g.visible = false; scene.add(g); return g; }));
+const L0 = real(113.6), skiktOn = (t, k) => fade(t, L0 + 2.4 + k * 1.02, L0 + 2.4 + (k + 1) * 1.02 + (k === 6 ? .9 : .1), .2);
+function layers(t, x) {
+  const f = eIO(P(t, L0, L0 + 1.8)) * (1 - eIO(P(t, real(117.9) - 1.1, real(117.9)))), on = f > .001; let cum = 0;
+  SKIKT.forEach(([, mm], k) => {
+    const x0 = -.9 * x - TH + cum / 1000 - (6 - k) * .3 * f, x1 = x0 + mm / 1000, out = TH - cum / 1000, z = 2.5, m = skiktM[k], lit = skiktOn(t, k); cum += mm;
+    if (on) { put(m[0], x0, x1, -out, WIN[0], 0, z); put(m[1], x0, x1, WIN[1], 2 + out, 0, z); put(m[2], x0, x1, WIN[0], WIN[1], 0, WIN[2]); put(m[3], x0, x1, WIN[0], WIN[1], WIN[3], z); }
+    for (const b of m) { b.visible = on; b.position.y += .32 * eIO(lit) * f; b.material.emissive.copy(NONE).lerp(GOLD, .45 * lit); b.children[0].material.color.copy(DARK).lerp(GOLD, lit); b.children[0].material.opacity = mix(.4, 1, lit); }
+    nSkikt[k](P(f, .75, 1), [(x0 + x1) / 2, -out + .02, z + .32 * eIO(lit) * f], 40);
+  });
+  if (on) for (const k of ["l1", "l2", "l3", "l4"]) B[k].visible = false;
+}
 function parts(t) {
-  const x = eIO(P(t, T.parts + .4, T.parts + 3.2)) * (1 - eIO(P(t, 122, 124.6)));
+  const x = eIO(P(t, U.parts + .4, U.parts + 3.2)) * (1 - eIO(P(t, 122, 124.6)));
   paper.visible = x < .98; paper.material.opacity = 1 - clamp(x * 4);
   B.floor.visible = x > .02;
   for (const k in OBJ) {
@@ -468,29 +503,28 @@ function parts(t) {
     let sel = 0, any = 0; for (const p of PICKS) { const f = fade(t, p[0], p[1], .35); any = Math.max(any, f); if (p[2] === k) sel = Math.max(sel, f); }
     for (const m of ms) {
       const b = B[m]; b.position.x += d[0] * x; b.position.z -= d[1] * x; b.position.y += d[2] * x;
-      const o = mix(1, .16, any * (1 - sel)) * (1 - gone); if (t < T.parts) { b.children[0].material.opacity = BASE[m].l; if (m !== "pane" && m !== "leaf") continue; }
+      const o = mix(1, .16, any * (1 - sel)) * (1 - gone); if (t < U.parts) { b.children[0].material.opacity = BASE[m].l; if (m !== "pane" && m !== "leaf") continue; }
       b.material.opacity = BASE[m].o * o; b.material.depthWrite = b.material.opacity > .95; b.castShadow = o > .6 && BASE[m].o === 1;
       if (o < .02) b.visible = false;
       b.material.emissive.copy(NONE).lerp(GOLD, .28 * sel); b.children[0].material.color.copy(DARK).lerp(GOLD, sel); b.children[0].material.opacity = mix(BASE[m].l, 1, sel) * o;
     }
   }
-  const q = fade(t, 114.4, 118.0, .5); slabs.forEach((g, i) => { g.visible = q > 0; if (q <= 0) return; put(g, -1.62 - i * .3 - .05, -1.62 - i * .3 + .05, 0, 2, 0, 2.5); g.material.opacity = .1 * q; g.children[0].material.opacity = q; });
-  nSlab.forEach((n, i) => n(q, [-1.62 - i * .3, 1.0 - i * .42, 2.5], 46));
 }
-function panel(t) {
-  const o = fade(t, T.parts + .5, T.end - .1, .5); treeEl.style.opacity = o; treeEl.style.transform = `translateY(${(1 - eOut(P(t, T.parts + .5, T.parts + 1.1))) * 24}px)`;
+function panel(t, rt) {
+  const o = fade(t, U.parts + .5, U.end - .1, .5); treeEl.style.opacity = o; treeEl.style.transform = `translateY(${(1 - eOut(P(t, U.parts + .5, U.parts + 1.1))) * 24}px)`;
   const pick = PICKS.find((p) => t >= p[0] && t < p[1]);
   rowEls.forEach((q, i) => {
-    q.e.classList.toggle("on", !!pick && pick[2] === q.k); q.e.style.opacity = P(t, T.parts + .7 + i * .07, T.parts + 1.0 + i * .07);
+    q.e.classList.toggle("on", !!pick && pick[2] === q.k); q.e.style.opacity = P(t, U.parts + .7 + i * .07, U.parts + 1.0 + i * .07);
     const hid = HIDE.some((h) => t >= h[0] && t < h[1] && (h[2] === q.k || GROUPS[h[2]].includes(q.k))); q.e.classList.toggle("off", hid);
   });
   propEl.style.opacity = pick ? fade(t, pick[0] + .5, pick[1], .3) : 0;
-  if (pick && propEl.dataset.k !== pick[2]) { propEl.dataset.k = pick[2]; propEl.innerHTML = `<h3><i style="background:${CHIP[pick[2]]}"></i>${OBJ[pick[2]][0]}</h3>` + pick[3].map((x) => `<div><span>${x[0]}</span><b>${x[1]}</b><em class="${/antagen|fråga/.test(x[2]) ? "gap" : ""}">${x[2]}</em></div>`).join(""); }
+  if (pick && propEl.dataset.k !== pick[2]) { propEl.dataset.k = pick[2]; propEl.innerHTML = `<h3><i style="background:${CHIP[pick[2]]}"></i>${OBJ[pick[2]][0]}</h3>` + (pick[2] === "w4" ? SKIKT.map((x, k) => `<div class=sk><i style="background:${x[2]}">${k + 1}</i><b>${x[0]}</b><em>${SAY[k]}</em></div>`) : pick[3].map((x) => `<div><span>${x[0]}</span><b>${x[1]}</b><em class="${/antagen|fråga/.test(x[2]) ? "gap" : ""}">${x[2]}</em></div>`)).join(""); }
+  if (pick && pick[2] === "w4") [...propEl.querySelectorAll(".sk")].forEach((e, k) => e.classList.toggle("lit", skiktOn(rt, k) > .5));
   // The pointer goes from row to row; it clicks at each time below
-  const way = [[T.parts + 3.4, 660, 960], [106.3, 300, rowY("door")], [111.9, 300, rowY("door")], [112.5, 300, rowY("w4")], [118.0, 300, rowY("w4")], [118.6, 604, rowY("walls")], [118.75, 604, rowY("walls")], [119.0, 604, rowY("holes")], [119.15, 604, rowY("holes")], [119.6, 300, rowY("up")], [121.4, 300, rowY("up")], [121.8, 604, rowY("walls")], [121.95, 604, rowY("walls")], [122.1, 604, rowY("holes")], [123.2, 604, rowY("holes")], [124, 690, 980]];
+  const way = [[U.parts + 3.4, 660, 960], [106.3, 300, rowY("door")], [111.9, 300, rowY("door")], [112.5, 300, rowY("w4")], [118.0, 300, rowY("w4")], [118.6, 604, rowY("walls")], [118.75, 604, rowY("walls")], [119.0, 604, rowY("holes")], [119.15, 604, rowY("holes")], [119.6, 300, rowY("up")], [121.4, 300, rowY("up")], [121.8, 604, rowY("walls")], [121.95, 604, rowY("walls")], [122.1, 604, rowY("holes")], [123.2, 604, rowY("holes")], [124, 690, 980]];
   let c = way[0]; for (let i = 0; i < way.length - 1; i++) if (t >= way[i][0]) { const f = eIO(P(t, way[i][0], way[i + 1][0])); c = [0, mix(way[i][1], way[i + 1][1], f), mix(way[i][2], way[i + 1][2], f)]; }
   const press = Math.max(...[106.4, 112.6, 118.7, 119.1, 119.7, 121.9, 122.2].map((a) => Math.exp(-Math.pow((t - a) * 9, 2))));
-  cursor.style.opacity = fade(t, T.parts + 3.6, 123.8, .3); cursor.style.transform = `translate(${c[1]}px, ${c[2]}px) scale(${1 - press * .2})`;
+  cursor.style.opacity = fade(t, U.parts + 3.6, 123.8, .3); cursor.style.transform = `translate(${c[1]}px, ${c[2]}px) scale(${1 - press * .2})`;
 }
 const V = new THREE.Vector3();
 const proj = (x, y, z) => { V.copy(at3(x, y, z)).project(camera); return [(V.x + 1) / 2 * GW, (1 - V.y) / 2 * GH]; };
@@ -517,31 +551,31 @@ const name = (text) => {
   };
 };
 const nUp = name("Övre lave"), nHeat = name("Aggregat");
-const nSlab = [name("?"), name("?"), name("?")];
-const dH = dim("2 500 mm"), dT = dim("120 mm, antaget", "#ff9d5c"), dWin = dim("Fönster: 1 200 mm"), dDoor = dim("Dörr: 800 mm"), dIn = dim("Invändigt: 3 000 mm");
+const nSkikt = SKIKT.map((_, k) => name(`${k + 1}`));
+const dH = dim("2 500 mm"), dT = dim("180 mm, vägg B"), dWin = dim("Fönster: 1 200 mm"), dDoor = dim("Dörr: 800 mm"), dIn = dim("Invändigt: 3 000 mm");
 const keys = (t, k) => { let v = k[0].slice(1); for (let i = 0; i < k.length - 1; i++) if (t >= k[i][0]) { const f = eIO(P(t, k[i][0], k[i + 1][0])); v = k[i].slice(1).map((a, j) => mix(a, k[i + 1][j + 1], f)); } return v; };
 // time, turn, height angle, distance, what it looks at (plan x, y and height)
-const CAM = [[T.rise, 0, 89.4, 8.0, 1.6, .95, 0], [T.rise + 1.0, 0, 89.4, 8.0, 1.6, .95, 0], [T.rise + 3.8, -32, 40, 10.3, 1.5, .75, .7], [T.round, -32, 40, 10.3, 1.5, .75, .7]];
+const CAM = [[U.rise, 0, 89.4, 8.0, 1.6, .95, 0], [U.rise + 1.0, 0, 89.4, 8.0, 1.6, .95, 0], [U.rise + 3.8, -32, 40, 10.3, 1.5, .75, .7], [U.round, -32, 40, 10.3, 1.5, .75, .7]];
 const camera_ = (t) => {
   let k = keys(t, CAM);
-  if (t >= T.round) { // once round at an even pace, softened at both ends
-    const f = P(t, T.round, T.parts + .4), s = f < .1 ? f * f / .2 : f > .9 ? .9 - (1 - f) * (1 - f) / .2 : f - .05;
+  if (t >= U.round) { // once round at an even pace, softened at both ends
+    const f = P(t, U.round, U.parts + .4), s = f < .1 ? f * f / .2 : f > .9 ? .9 - (1 - f) * (1 - f) / .2 : f - .05;
     k = [-32 + 360 * s / .9, 40 + 8 * Math.sin(Math.PI * f), 9.4 + .9 * (1 - eIO(P(f, 0, .3))), 1.5, .9 - .15 * (1 - eIO(P(f, 0, .3))), .75 - .05 * (1 - eIO(P(f, 0, .3)))];
   }
-  if (t >= T.parts + .4) k = keys(t, [[T.parts + .4, 328, 40, 9.4, 1.5, .9, .75], [T.parts + 3.2, 334, 34, 14.4, 1.35, .7, .75], [105.6, 338, 33, 14.0, 1.35, .7, .75], [107.6, 330, 13, 9.2, 1.75, -.9, 1.15], [111.6, 334, 13, 8.8, 1.75, -.9, 1.15], [113.8, 296, 19, 11.4, -.9, .7, 1.15], [117.8, 300, 20, 11.0, -.9, .7, 1.15], [119.8, 330, 30, 8.6, 1.5, 1.0, .5], [121.4, 334, 30, 8.4, 1.5, 1.0, .5]]);
-  if (t > 121.4) { const f = P(t, 121.4, T.end + .3), q = f * f * (3 - 2 * f), u = Math.sin(Math.PI * Math.min(1, f * 1.05)); k = [mix(334, 688, q), 30 + 38 * u, mix(8.4, 10.2, q) + 3.4 * u + 4.6 * eIO(P(t, 121.4, 122.3)) * (1 - eIO(P(t, 122.8, 125.4))), 1.5, .95, mix(.5, .85, q)]; }
+  if (t >= U.parts + .4) k = keys(t, [[U.parts + .4, 328, 40, 9.4, 1.5, .9, .75], [U.parts + 3.2, 334, 34, 14.4, 1.35, .7, .75], [105.6, 338, 33, 14.0, 1.35, .7, .75], [107.6, 330, 13, 9.2, 1.75, -.9, 1.15], [111.6, 334, 13, 8.8, 1.75, -.9, 1.15], [113.8, 322, 20, 12, -.95, .5, .85], [117.8, 329, 22, 11.6, -.95, .5, .85], [119.8, 330, 30, 8.6, 1.5, 1.0, .5], [121.4, 334, 30, 8.4, 1.5, 1.0, .5]]);
+  if (t > 121.4) { const f = P(t, 121.4, U.end + .3), q = f * f * (3 - 2 * f), u = Math.sin(Math.PI * Math.min(1, f * 1.05)); k = [mix(334, 688, q), 30 + 38 * u, mix(8.4, 10.2, q) + 3.4 * u + 4.6 * eIO(P(t, 121.4, 122.3)) * (1 - eIO(P(t, 122.8, 125.4))), 1.5, .95, mix(.5, .85, q)]; }
   const [az, elv, dist, tx, ty, tz] = k, a = az * Math.PI / 180, e = elv * Math.PI / 180, c = at3(tx, ty, tz);
   camera.position.set(c.x + dist * Math.sin(a) * Math.cos(e), c.y + dist * Math.sin(e), c.z + dist * Math.cos(a) * Math.cos(e)); camera.lookAt(c); camera.updateMatrixWorld();
 };
-function model(t) {
-  const on = Math.min(P(t, T.rise, T.rise + .7), 1 - P(t, T.end, T.end + .5));
+function model(t, rt) {
+  const on = Math.min(P(t, U.rise, U.rise + .7), 1 - P(t, U.end, U.end + .5));
   gl.style.opacity = over.style.opacity = on; if (on <= 0) return;
-  build(1, eIO(P(t, T.rise + 1.9, T.rise + 4.8)), eOut(P(t, T.rise + 4.2, T.rise + 5.5)));
-  parts(t); camera_(t); if (t < T.parts) cutaway(fade(t, T.round + 1.6, 98.4, 1.2)); renderer.render(scene, camera);
-  dDoor(fade(t, T.round - .5, 90.4), [DOOR[0], -.12, 1.0], [DOOR[1], -.12, 1.0], -30, 44);
+  build(1, eIO(P(t, U.rise + 1.9, U.rise + 4.8)), eOut(P(t, U.rise + 4.2, U.rise + 5.5)));
+  parts(t); camera_(t); layers(rt, eIO(P(t, U.parts + .4, U.parts + 3.2)) * (1 - eIO(P(t, 122, 124.6)))); if (t < U.parts) cutaway(fade(t, U.round + 1.6, 98.4, 1.2)); renderer.render(scene, camera);
+  dDoor(fade(t, U.round - .5, 90.4), [DOOR[0], -TH, 1.0], [DOOR[1], -TH, 1.0], -30, 44);
   dIn(fade(t, 90.4, 92.8), [0, .85, .02], [3, .85, .02], 0, -36); nUp(fade(t, 91.0, 93.4), [1.9, 1.8, .95], 120); nHeat(fade(t, 91.8, 94.4), [.9, .32, .75], 190);
-  dWin(fade(t, 96.8, 99.8), [-.12, WIN[0], 1.25], [-.12, WIN[1], 1.25], 0, -36);
-  dH(fade(t, 94.4, 99.8), [3.12, -.12, 0], [3.12, -.12, HT], 0, 40); dT(fade(t, 97.4, 99.8), [3, -.12, HT], [3.12, -.12, HT], 0, -44);
+  dWin(fade(t, 96.8, 99.8), [-TH, WIN[0], 1.25], [-TH, WIN[1], 1.25], 0, -36);
+  dH(fade(t, 94.4, 99.8), [3 + TH, -TH, 0], [3 + TH, -TH, HT], 0, 40); dT(fade(t, 97.4, 99.8), [3, -TH, HT], [3 + TH, -TH, HT], 0, -44);
 }
 // The words as they stand in the hand drawing
 const cardEl = document.getElementById("card"), cardSvg = cardEl.querySelector("svg");
@@ -556,7 +590,8 @@ const look = (px, py, s) => ({ x: L.stage[0] + 40 - (px - 300) * s, y: L.stage[1
 function poseTablet(t) {
   const B0 = { x: L.stage[0], y: L.stage[1], s: L.ts }, hide = { x: L.stage[0] + 300, y: L.stage[1] + 900, s: L.ts * .92 }, small = { x: L.small[0], y: L.small[1], s: L.small[2] };
   const N = look(330, 270, 1.4), A = look(322, 225, 1.52), Q1 = look(212, 212, 2.1), Q2 = { ...look(420, 330, 1.62) }, Q3 = look(346, 232, 1.52); Q2.x += 190;
-  const k = [[T.hand - .2, hide], [T.hand + .8, B0], [T.ai - .4, B0], [T.ai + .4, small], [T.r01 - .6, small], [T.r01 + .3, B0], [T.ask - .2, B0], [T.ask + .7, N], [T.q1 - .4, N], [T.q1 + .7, Q1], [T.q2 - .4, Q1], [T.q2 + .7, Q2], [T.q3 - .4, Q2], [T.q3 + .7, Q3], [T.page - .4, Q3], [T.page + .5, B0], [T.page + 1.4, B0], [T.page + 2.4, A], [T.ai2 - .4, A], [T.ai2 + .3, small], [T.r02 - .6, small], [T.r02 + .3, N], [T.loop - .3, N], [T.loop + .5, { ...N, y: N.y + 1000 }]];
+  const V4 = [394, 832, 1272, 1640].map((y) => ({ ...look(318, y * PX, 2.05), x: 1450 })), PK = look(318, 150, 1.9), SK = look(250, 400, 2);
+  const k = [[T.hand - .2, hide], [T.hand + .8, B0], [T.ai - .4, B0], [T.ai + .4, small], [T.r01 - .6, small], [T.r01 + .3, B0], [T.ask - .2, B0], [T.ask + .7, N], [T.q1 - .4, N], [T.q1 + .7, Q1], [T.q2 - .4, Q1], [T.q2 + .7, Q2], [T.q3 - .4, Q2], [T.q3 + .7, Q3], [T.page - .4, Q3], [T.page + .5, B0], [T.page + 1.4, B0], [T.page + 2.4, A], [T.ai2 - .4, A], [T.ai2 + .3, small], [T.r02 - .6, small], [T.r02 + .3, N], [T.wall - .3, N], [T.alt - .4, N], [T.alt + .5, B0], [T.a - .5, B0], [T.a + .3, V4[0]], [T.b - .4, V4[0]], [T.b + .3, V4[1]], [T.c - .4, V4[1]], [T.c + .3, V4[2]], [T.d - .4, V4[2]], [T.d + .3, V4[3]], [T.pick - .4, V4[3]], [T.pick + .5, PK], [T.ai3 - .4, PK], [T.ai3 + .3, small], [T.r03 - .6, small], [T.r03 + .3, N], [T.r03 + 2.4, N], [T.r03 + 3.4, SK], [T.loop - .3, SK], [T.loop + .5, { ...SK, y: SK.y + 1200 }]];
   let p = k[0][1]; for (let i = 0; i < k.length - 1; i++) if (t >= k[i][0]) { const x = eIO(P(t, k[i][0], k[i + 1][0])), a = k[i][1], b = k[i + 1][1]; p = { x: mix(a.x, b.x, x), y: mix(a.y, b.y, x), s: mix(a.s, b.s, x) }; }
   return p;
 }
@@ -566,12 +601,16 @@ function seek(t) {
   // The hand drawing, and the wipe that turns it into r01
   for (const q of sorted) { const f = P(t, q.a, q.b); set(q.e, { "stroke-dashoffset": (q.l + 2) * (1 - f), visibility: f > 0 ? "inherit" : "hidden" }); }
   const wf = eIO(P(t, T.r01 + .5, T.r01 + 2.1)), wx = 600 * wf;
-  const w2 = 600 * eIO(P(t, T.r02 + .5, T.r02 + 2.1)), pg = T.page + 1.2;
-  set(handRect, { x: wx, width: 600 - wx }); const wn = wf > 0 && wf < 1 ? wx : w2 > 0 && w2 < 600 ? w2 : -1; set(wipe, { x: wn - 2, opacity: wn >= 0 ? 1 : 0 });
+  const w2 = 600 * eIO(P(t, T.r02 + .5, T.r02 + 2.1)), pg = T.page + 1.2, w3 = 600 * eIO(P(t, T.r03 + .5, T.r03 + 2.1)), pa = T.alt + .5, pk = T.pick + .1;
+  set(handRect, { x: wx, width: 600 - wx }); const wn = wf > 0 && wf < 1 ? wx : w2 > 0 && w2 < 600 ? w2 : w3 > 0 && w3 < 600 ? w3 : -1; set(wipe, { x: wn - 2, opacity: wn >= 0 ? 1 : 0 });
   PAGES[0].setAttribute("opacity", (t > T.r01 && t < pg) || (t > T.r02 - .3 && w2 < 600) ? 1 : 0); PAGES[0].style.clipPath = wf < 1 ? `inset(0 ${600 - wx}px 0 0)` : w2 > 0 ? `inset(0 0 0 ${w2}px)` : "none";
-  PAGES[1].setAttribute("opacity", t >= pg && t <= T.r02 - .3 ? 1 : 0); PAGES[2].setAttribute("opacity", w2 > 0 ? 1 : 0); PAGES[2].style.clipPath = `inset(0 ${600 - w2}px 0 0)`;
+  PAGES[1].setAttribute("opacity", t >= pg && t <= T.r02 - .3 ? 1 : 0); PAGES[2].setAttribute("opacity", (w2 > 0 && t < pa) || (t > T.r03 - .3 && w3 < 600) ? 1 : 0); PAGES[2].style.clipPath = w3 > 0 ? `inset(0 0 0 ${w3}px)` : `inset(0 ${600 - w2}px 0 0)`;
+  PAGES[4].setAttribute("opacity", t >= pa && t < pk ? 1 : 0); PAGES[3].setAttribute("opacity", t >= pk && t <= T.r03 - .3 ? 1 : 0); PAGES[5].setAttribute("opacity", w3 > 0 ? 1 : 0); PAGES[5].style.clipPath = `inset(0 ${600 - w3}px 0 0)`;
+  pickG.setAttribute("display", t >= pk && t <= T.r03 - .3 ? "inline" : "none"); const pTip = PICK.draw(P(t, T.pick + 2.4, T.pick + 3.1));
+  wallMark.setAttribute("opacity", fade(t, T.wall + .5, T.alt - .1, .35) * (.7 + .3 * Math.cos((t - T.wall) * 4))); set(wallNum, { opacity: fade(t, T.wall + 1, T.alt - .1, .2), r: 20 + 14 * (1 - eOut(P(t, T.wall + 1, T.wall + 1.5))) });
+  [T.a, T.b, T.c, T.d, T.pick].forEach((a, i, l) => i < 4 && ALTS[i].setAttribute("opacity", fade(t, a + .1, l[i + 1] - .3, .25))); pickRow.setAttribute("opacity", fade(t, T.pick + .9, T.pick + 3.2, .25)); skiktMark.setAttribute("opacity", fade(t, T.r03 + 3.2, T.loop - .3, .3));
   ansG.setAttribute("display", t >= pg && t <= T.r02 - .3 ? "inline" : "none"); const aTip = ANS.map(([o, a, b]) => [o.draw(P(t, a, b)), a, b]);
-  flash.setAttribute("opacity", Math.abs(t - pg) < .07 ? .9 : 0);
+  flash.setAttribute("opacity", [pg, pa, pk].some((x) => Math.abs(t - x) < .07) ? .9 : 0);
   // The three questions on the drawing
   [[T.q1, T.q2], [T.q2, T.q3], [T.q3, T.page]].forEach(([a, b], i) => QG[i].setAttribute("opacity", fade(t, a + .5, b - .3, .35)));
   const g1 = eIO(P(t, T.q1 + 1.2, T.q1 + 2.4)); set(q1w, { y: mix(468.2 - 108, WY[0], g1) * PX, height: mix(215.3, 617.3, g1) * PX }); q1a.b.setAttribute("opacity", P(t, T.q1 + 2, T.q1 + 2.4)); q1b.b.setAttribute("opacity", P(t, T.q1 + 3.8, T.q1 + 4.2)); q1d.setAttribute("opacity", P(t, T.q1 + 3.6, T.q1 + 4));
@@ -581,34 +620,35 @@ function seek(t) {
   q3band.setAttribute("d", rc(WX[0] - ox3, WY[0] - oy3, WX[1] + ox3, WY[1] + oy3) + rc(WX[0] + ix, WY[0] + iy, WX[1] - ix, WY[1] - iy));
   set(q3lave, { x: (WX[0] + ix) * PX, y: (WY[0] + iy) * PX, width: (965.5 - 2 * ix) * PX, height: (309.9 - WY[0] - iy) * PX });
   q3t.e.textContent = `Övre lave: ${Math.round((275 + 120 * m3) / 5) * 5} mm`; q3s.e.textContent = m3 > .5 ? "Invändigt: 3 000 mm" : "Utvändigt: 3 000 mm";
-  OKS.forEach((e, i) => e.setAttribute("opacity", fade(t, T.r02 + 2.2 + i * .45, T.loop - .4, .25)));
+  OKS.forEach((e, i) => e.setAttribute("opacity", fade(t, T.r02 + 2.0 + i * .35, T.wall + .1, .25)));
   const open = t < T.ai; set(bar, { display: open ? "inline" : "none" }); set(barMini, { display: open ? "none" : "inline" });
   LETTERS.forEach(([e, a]) => e.setAttribute("opacity", fade(t, a, a + 1.05, .2)));
   NUMS.forEach((e, i) => { const a = T.ask + .9 + i * .55; set(e, { opacity: fade(t, a, T.q1 + .1, .2), r: 20 + 14 * (1 - eOut(P(t, a, a + .5))) }); });
   ROWS.forEach((e, i) => e.setAttribute("opacity", fade(t, ANS[i][1] - 1.0, ANS[i][2] + .2, .25)));
   // The pen: writes the hand drawing, and comes back to the first line for an answer
   const pA = Math.min(P(t, 2.9, 3.4), 1 - P(t, 11.3, 11.9)), pB = Math.min(P(t, 59.8, 60.8), 1 - P(t, 66.1, 66.7));
+  const pC = Math.min(P(t, T.pick + 1.5, T.pick + 2.3), 1 - P(t, T.pick + 3.6, T.pick + 4.3));
   let p = tip(clamp(t, 3.4, 11.2));
-  if (pA <= 0) { // from answer to answer
+  if (pC > 0) p = pTip; else if (pA <= 0) { // from answer to answer
     const n = aTip.findIndex(([, a]) => t < a), last = (i, f) => { const q = ANS[i][0].draw(f); ANS[i][0].draw(P(t, ANS[i][1], ANS[i][2])); return q; };
     if (n === 0) p = last(0, 0); else { const i = n < 0 ? 2 : n - 1; p = aTip[i][0]; if (n > 0 && t > ANS[i][2]) { const f = eIO(P(t, ANS[i][2], ANS[n][1])), q = last(n, 0); p = { x: mix(p.x, q.x, f), y: mix(p.y, q.y, f) }; } }
   }
-  const pi = eOut(pA > 0 ? pA : pB);
+  const pi = eOut(pA > 0 ? pA : Math.max(pB, pC));
   set(pen, { transform: `translate(${p.x + (1 - pi) * 420} ${p.y + (1 - pi) * 340}) scale(${pA > 0 ? .8 : .62})`, display: pi > 0 ? "inline" : "none" });
-  model(t); panel(t);
+  const u = modelTime(t); model(u, t); panel(u, t);
   const c = CARDS.find((q) => t > q.a && t < q.b); CARDS.forEach((q) => q.g.setAttribute("display", q === c ? "inline" : "none"));
   cardEl.style.opacity = c ? fade(t, c.a, c.b, .35) : 0; cardEl.style.transform = c ? `translateY(${(1 - eOut(P(t, c.a, c.a + .5))) * 24}px)` : "none";
-  const v2 = t > T.ai2; tagName.textContent = v2 ? "Varv 2 · Bastu r02" : "Varv 1 · Bastu r01"; tagScore.textContent = v2 ? "0 frågor" : "3 frågor";
-  const ta = v2 ? T.r02 + 2.2 : t > 50 ? T.page + 1.2 : T.ask + .8; tagScore.style.transform = `scale(${eBack(P(t, ta, ta + .4))})`;
-  tag.style.opacity = Math.max(fade(t, T.ask + .8, T.q1), fade(t, T.page + 1.2, T.ai2 - .2), fade(t, T.r02 + 2.2, T.loop));
+  const v = t > T.ai3 ? 3 : t > T.ai2 ? 2 : 1; tagName.textContent = `Varv ${v} · Bastu r0${v}`; tagScore.textContent = ["3 frågor", "1 fråga", "0 frågor"][v - 1];
+  const ta = v > 2 ? T.r03 + 2.2 : t > T.alt ? T.pick + .8 : v > 1 ? T.wall + 1 : t > 50 ? T.page + 1.2 : T.ask + .8; tagScore.style.transform = `scale(${eBack(P(t, ta, ta + .4))})`;
+  tag.style.opacity = Math.max(fade(t, T.ask + .8, T.q1), fade(t, T.page + 1.2, T.ai2 - .2), fade(t, T.wall + 1, T.alt), fade(t, T.pick + .8, T.ai3 - .2), fade(t, T.r03 + 2.2, T.loop));
   // Claude reads
-  const run = t < 45 ? AI[0] : AI[1], t0 = run.at, t1 = run.end, first = run === AI[0];
+  const run = t < 45 ? AI[0] : t < T.pick ? AI[1] : AI[2], t0 = run.at, t1 = run.end, first = run === AI[0];
   const nightOn = Math.min(P(t, t0 - .3, t0 + .4), 1 - P(t, t1 - .7, t1));
   set(night, { opacity: nightOn, display: nightOn > 0 ? "inline" : "none" });
   rings.forEach((r, i) => r.setAttribute("transform", `rotate(${(i % 2 ? -1 : 1) * t * (28 + i * 12)})`)); halo.setAttribute("r", 200 + Math.sin(t * 3) * 14);
   const [ox, oy] = L.orb, [sx, sy] = L.small, long = first ? 3.2 : 2.2;
   MOTES.forEach((m, i) => { const f = (Math.max(0, t - t0) * .55 + m.o) % 1, x = mix(sx + m.a * 120, ox + m.b * 30, f) + Math.sin(f * 6 + i) * 34 * (1 - f); set(moteEls[i], { cx: x, cy: mix(sy - 120, oy, eIO(clamp(f))), opacity: fade(t, t0, t0 + long, .5) * Math.max(0, Math.sin(f * Math.PI)) }); });
-  [[flyDigits, first], [fly2, !first]].forEach(([els, on]) => els.forEach((d, i) => { const a = t0 + .4 + i * .4, f = eIO(P(t, a, a + 1.4)); set(d, { x: mix(sx + (i - (els.length - 1) / 2) * 110, ox, f) + Math.sin(f * 5) * 28 * (1 - f), y: mix(sy - 140, oy, f), opacity: on && t >= a ? 1 - P(f, .78, 1) : 0, "font-size": 62 * (1 - f * .6) }); }));
+  [[flyDigits, first], ...flyMore.map((e, i) => [e, run === AI[i + 1]])].forEach(([els, on]) => els.forEach((d, i) => { const a = t0 + .4 + i * .4, f = eIO(P(t, a, a + 1.4)); set(d, { x: mix(sx + (i - (els.length - 1) / 2) * 110, ox, f) + Math.sin(f * 5) * 28 * (1 - f), y: mix(sy - 140, oy, f), opacity: on && t >= a ? 1 - P(f, .78, 1) : 0, "font-size": 62 * (1 - f * .6) }); }));
   const back = eIO(P(t, t1 - 1.5, t1 - .6));
   set(docFly, { transform: `translate(${mix(ox, sx, back)} ${mix(oy, sy, back)}) scale(${mix(.4, 1, Math.min(back * 3, 1))}) rotate(${(1 - back) * -8})`, opacity: t >= t1 - 1.6 && t < t1 ? 1 - P(back, .86, 1) : 0 });
   AI.forEach((a) => {

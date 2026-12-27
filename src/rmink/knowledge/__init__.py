@@ -314,6 +314,17 @@ def option(variant: dict, key: str | None = None) -> dict:
     }
 
 
+def between_studs(stud, fill) -> bool:
+    """Whether ``fill`` lies between the studs that ``stud`` is about: insulation
+    right after wood of the same thickness (two rows of a layer list)."""
+    groups = {m["id"]: m["group"] for m in load()["materials"]["material"]}
+    return (
+        stud.thickness_mm == fill.thickness_mm > 0
+        and groups.get(stud.material) == "tra"
+        and groups.get(fill.material) == "isolering"
+    )
+
+
 def variants(assembly_id: str) -> list[dict]:
     """The alternatives to an assembly, A first."""
     found = [v for v in load()["assemblies"].get("variant", []) if v["assembly"] == assembly_id]

@@ -136,8 +136,8 @@ engineer decides thickness and reinforcement (and the energy calculation the \
 U-value) when it matters. Letter the options A, B, C … in the order shown, \
 whatever key the variant has. Use the variants' numbers as they are; for an option \
 of your own, calculate its facts with calculate (u_value, weight). Add an open \
-annotation that asks the user to choose, e.g. "Välj bottenplatta A/B/C (se \
-sida 2)". The choices are drawn on their own page after the drawing. When the \
+annotation that asks the user to choose, e.g. "Välj bottenplatta A/B/C \
+(sidan ALTERNATIV)". The choices are drawn on their own page after the drawing. When the \
 user answers with a key, set chosen, write that option's layers on the drawing \
 (texts or the section), add a log line and mark the annotation accepted. \
 When the user asks for a 3D model ("3D") of a plan that does not say how the outer \

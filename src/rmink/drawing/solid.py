@@ -428,23 +428,18 @@ def layers_of(option: Option) -> list[Layer]:
     """An alternative's layers as they lie in the wall. Studs and what is
     between them are one layer, and a membrane takes FOIL from its neighbour."""
     groups, out = _groups(), []
+    before = None
     for row in option.layers:
         head, _, tail = row.text.partition(":")
         wood = groups.get(row.material) == "tra"
         name = (tail.split(",")[0] if wood and tail else head).strip()
-        last = out[-1] if out else None
-        between = (
-            last is not None
-            and last.thickness == row.thickness_mm > 0
-            and groups.get(last.material) == "tra"
-            and groups.get(row.material) == "isolering"
-            and not last.fill
-        )
-        if between:
+        if before is not None and knowledge.between_studs(before, row):
+            last = out[-1]
             last.name += f" + {name.lower()}"
             last.fill = row.material
         else:
             out.append(Layer(name, row.thickness_mm, row.material))
+        before = row
     if not any(x.thickness > 2 * FOIL for x in out):
         return []
     for i, x in enumerate(out):
