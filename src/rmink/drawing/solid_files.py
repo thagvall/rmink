@@ -16,6 +16,7 @@ from pathlib import Path
 
 import numpy as np
 
+from rmink import knowledge
 from rmink.drawing.solid import DEFAULTS, FLOOR, Model, Solid
 
 # kind -> colour, material and its density in kg/m3 (a wall's is an average)
@@ -41,8 +42,33 @@ MATERIALS: list[tuple[tuple[str, ...], str | None, int]] = [
 ]
 
 
+# A wall's layers, by the material's id or its group in the knowledge base
+LAYERS = {
+    "lakt": "#e6cf9f", "konstruktionsvirke": "#dcb878", "panel_tra": "#b9824c", "tra": "#cfa878",
+    "skiva": "#d9d6cc", "trafiberskiva": "#8a6a4a", "isolering": "#ecd9a0", "pir": "#f0c987",
+    "bastufolie": "#c3c9ce", "folie": "#7f9db0", "mur": "#b9967c", "betong": "#b4b4b0",
+    "stal": "#8b9095",
+}  # fmt: skip
+STUDS = 0.12  # the share of a wall that is wood, studs or battens at 600
+
+
+def _layer_look(s: Solid) -> tuple[str, str, int]:
+    found = {m["id"]: m for m in knowledge.load()["materials"]["material"]}
+    own = found.get(s.layer.material, {})
+    colour = LAYERS.get(s.layer.material) or LAYERS.get(own.get("group"), LOOKS[s.kind][0])
+    density = own.get("density") or 900
+    if s.layer.fill:
+        colour = LAYERS["isolering"]
+        density = STUDS * density + (1 - STUDS) * (found[s.layer.fill].get("density") or 30)
+    elif s.layer.material == "lakt":
+        density *= STUDS
+    return colour, s.layer.name, round(density)
+
+
 def look(s: Solid) -> tuple[str, str, int]:
     """Colour, material and density: the drawing's own word for it goes first."""
+    if s.layer:
+        return _layer_look(s)
     colour, material, density = LOOKS[s.kind]
     if not s.material:
         return colour, material, density
@@ -258,6 +284,7 @@ def report(model: Model) -> dict:
             for a in model.assumed
         ],
         "remarks": model.remarks,
+        "wall_question": model.ask.model_dump() if model.ask else None,
         "parts": [{"id": s.id, "label": s.label, "material": s.material} for s in model.solids],
     }
 

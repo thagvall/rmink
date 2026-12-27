@@ -116,6 +116,8 @@ plan into walls, openings, a floor and simplified things, as an OBJ and as files
 the artifact type 3D Builds. Tell the user what it assumed and what it remarks on.
 Ask for what is assumed (wall height, thickness, which face the dimensions go to) as
 open `annotations` in the next revision, and put the answers in the drawing's `build`.
+`wall_question` is the choice A-D of how the outer walls are built: put it in
+`alternatives`, and set `chosen` when it is answered; each layer is then its own part.
 It is no basis for building: strength, fire distances and rules are not checked.
 
 `rmink round <name>` runs a whole round with Claude through the API. It also reads

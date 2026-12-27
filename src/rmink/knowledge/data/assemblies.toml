@@ -48,6 +48,31 @@ layers = [
 ]
 
 [[assembly]]
+id = "yv_bastu"
+code = "YV2"
+name = "Yttervägg i fristående bastu"
+drawing_label = "YV2 – se typlista"
+used_in = ["planritning", "sektion", "detalj"]
+typical_thickness_mm = 180
+requirements = ["luft bakom bastupanelen", "avstånd till aggregat och kamin enligt tillverkaren", "kortlingar för lavar och aggregat"]
+review_points = [
+  "Är panelen öppen nedtill och upptill, så att den torkar?",
+  "Finns kortlingar där lavar, aggregat och räcke fästs?",
+  "Säger aggregatets anvisning något om folie eller väggens uppbyggnad?",
+]
+rules = ["rmink-material-klass"]
+layers = [
+  { material = "panel_tra", thickness_mm = 22, note = "Lockpanel 22×145 + 22×95" },
+  { material = "lakt", thickness_mm = 28, ventilated = true, note = "Spikläkt 28×70 c600, luftspalt" },
+  { material = "vindskydd_duk", thickness_mm = 0 },
+  { material = "konstruktionsvirke", thickness_mm = 95, note = "Regel 45×95 C24 c600" },
+  { material = "mineralull", thickness_mm = 95, note = "Mellan reglarna" },
+  { material = "bastufolie", thickness_mm = 0, note = "Skarvar tejpade" },
+  { material = "lakt", thickness_mm = 20, note = "Spikläkt, luft bakom panelen" },
+  { material = "panel_tra", thickness_mm = 15, note = "Bastupanel, gran eller asp" },
+]
+
+[[assembly]]
 id = "iv1"
 code = "IV1"
 name = "Innervägg, träregel med gips"
@@ -478,6 +503,92 @@ layers = [
   { material = "mineralull", thickness_mm = 170, fraction = 0.88, note = "Mellan reglarna" },
   { material = "pir", thickness_mm = 50, note = "Aluminiumfolierad, tejpade skarvar (ångspärr)" },
   { material = "gips_a", thickness_mm = 12.5, note = "Invändig beklädnad" },
+]
+
+# ------------------------------------------------------ yttervägg, bastu (YV2)
+# u_kind är tomt: en bastu är varm bara när någon badar, så ett U-värde säger lite.
+# A följer Svenskt Träs byggbeskrivning Bastu (45×70 regel, 70 mineralull,
+# träfiberskiva 3,2, spikläkt 16, panel 12); där stommen står innanför en annan vägg.
+
+[[variant]]
+id = "yvb_a"
+assembly = "yv_bastu"
+key = "A"
+name = "Efter Svenskt Trä: 70 mineralull, utan folie"
+u_kind = ""
+cost = "låg"
+when = "Liten bastu som eldas då och då."
+pros = ["Efter en publicerad byggbeskrivning", "Väggen kan torka åt båda håll"]
+cons = ["Tunnare isolering tar mer effekt"]
+note = "Beskrivningen gäller en bastu innanför en annan vägg; ytterpanelen är tillagd."
+layers = [
+  { material = "panel_tra", thickness_mm = 22, note = "Lockpanel 22×145 + 22×95" },
+  { material = "lakt", thickness_mm = 28, ventilated = true, note = "Spikläkt 28×70 c600, luftspalt" },
+  { material = "vindskydd_duk", thickness_mm = 0 },
+  { material = "konstruktionsvirke", thickness_mm = 70, fraction = 0.12, note = "Regel 45×70 c600" },
+  { material = "mineralull", thickness_mm = 70, fraction = 0.88, note = "Mellan reglarna" },
+  { material = "trafiberskiva", thickness_mm = 3.2 },
+  { material = "lakt", thickness_mm = 16, note = "Spikläkt 16×45, luft bakom panelen" },
+  { material = "panel_tra", thickness_mm = 12, note = "Bastupanel 12×70, gran eller asp" },
+]
+
+[[variant]]
+id = "yvb_b"
+assembly = "yv_bastu"
+key = "B"
+name = "95 mineralull med bastufolie"
+u_kind = ""
+cost = "medel"
+when = "Bastu som används ofta, året om."
+pros = ["Håller värmen bättre", "Folien håller fukten borta från isoleringen"]
+cons = ["Folien måste vara tät i skarvar och genomföringar", "Tjockare vägg"]
+note = ""
+layers = [
+  { material = "panel_tra", thickness_mm = 22, note = "Lockpanel 22×145 + 22×95" },
+  { material = "lakt", thickness_mm = 28, ventilated = true, note = "Spikläkt 28×70 c600, luftspalt" },
+  { material = "vindskydd_duk", thickness_mm = 0 },
+  { material = "konstruktionsvirke", thickness_mm = 95, fraction = 0.12, note = "Regel 45×95 C24 c600" },
+  { material = "mineralull", thickness_mm = 95, fraction = 0.88, note = "Mellan reglarna" },
+  { material = "bastufolie", thickness_mm = 0, note = "Skarvar tejpade" },
+  { material = "lakt", thickness_mm = 20, note = "Spikläkt, luft bakom panelen" },
+  { material = "panel_tra", thickness_mm = 15, note = "Bastupanel, gran eller asp" },
+]
+
+[[variant]]
+id = "yvb_c"
+assembly = "yv_bastu"
+key = "C"
+name = "45 mineralull + 30 PIR med folie"
+u_kind = ""
+cost = "hög"
+when = "När väggen ska vara tunn men välisolerad."
+pros = ["Mycket isolering i tunn vägg", "Folierad skiva med tejpade skarvar är tät"]
+cons = ["Dyrare", "Skivan måste vara godkänd för bastu"]
+note = ""
+layers = [
+  { material = "panel_tra", thickness_mm = 22, note = "Lockpanel 22×145 + 22×95" },
+  { material = "lakt", thickness_mm = 28, ventilated = true, note = "Spikläkt 28×70 c600, luftspalt" },
+  { material = "vindskydd_duk", thickness_mm = 0 },
+  { material = "konstruktionsvirke", thickness_mm = 45, fraction = 0.12, note = "Regel 45×45 c600" },
+  { material = "mineralull", thickness_mm = 45, fraction = 0.88, note = "Mellan reglarna" },
+  { material = "pir", thickness_mm = 30, note = "Bastuskiva med aluminiumfolie, tejpade skarvar" },
+  { material = "lakt", thickness_mm = 20, note = "Spikläkt, luft bakom panelen" },
+  { material = "panel_tra", thickness_mm = 15, note = "Bastupanel, gran eller asp" },
+]
+
+[[variant]]
+id = "yvb_d"
+assembly = "yv_bastu"
+key = "D"
+name = "Planktimmer 70, utan isolering"
+u_kind = ""
+cost = "medel"
+when = "Enkel vedeldad bastu utan skikt."
+pros = ["Få delar", "Inga skikt som kan stänga in fukt"]
+cons = ["Tar längre tid och mer ved att värma", "Virket rör sig, så dörr och fönster behöver sättmån"]
+note = ""
+layers = [
+  { material = "konstruktionsvirke", thickness_mm = 70, note = "Planktimmer med spont" },
 ]
 
 # ------------------------------------------------------ altan på plint (ALT1)

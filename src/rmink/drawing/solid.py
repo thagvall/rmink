@@ -15,11 +15,12 @@ lower left corner of the walls' lines and z = 0 on the floor.
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 import numpy as np
 
-from rmink.drawing.model import Dimension, Drawing, Element, Symbol
+from rmink import knowledge
+from rmink.drawing.model import Alternatives, Dimension, Drawing, Element, Option, Symbol
 from rmink.drawing.symbols import symbol_paths, symbols
 from rmink.drawing.workflow import _NUMBER, _segments
 
@@ -58,6 +59,7 @@ FIRE_REMARK = 500.0
 NARROW = 600.0  # a door narrower than this is worth asking about
 
 FLOOR = 150.0
+FOIL = 1.0  # a membrane has no thickness to speak of; this much of its neighbour shows it
 LEAF = 40.0
 GLASS = 24.0
 JOIN = 30.0  # mm between ends or lines that are meant to be the same
@@ -79,6 +81,16 @@ class Opening:
 
 
 @dataclass
+class Layer:
+    """One layer of a wall, as thick as it is in the model."""
+
+    name: str
+    thickness: float
+    material: str  # id in the knowledge base
+    fill: str = ""  # what lies between the studs
+
+
+@dataclass
 class Solid:
     """An upright prism: ``outline`` (mm, counter-clockwise) from ``z0`` to ``z1``."""
 
@@ -93,6 +105,7 @@ class Solid:
     along: np.ndarray | None = None
     openings: list[Opening] = field(default_factory=list)
     material: str = ""  # as the drawing says it; empty when it does not
+    layer: Layer | None = None  # for one layer of a wall that is built of several
 
     def hole(self, o: Opening, margin: float = 0.0) -> np.ndarray:
         """The opening's outline on the plan, ``margin`` wider than the wall."""
@@ -126,6 +139,7 @@ class Model:
     levels: dict[str, float]  # the heights used, by field of Build
     assumed: list[Assumed]
     remarks: list[str]
+    ask: Alternatives | None = None  # how the outer walls are built, when nobody has said
 
     @property
     def size(self) -> tuple[float, float]:
@@ -232,6 +246,7 @@ class _Run:
     hi: float = 0.0
     open: bool = False  # the outside is on both sides
     mixed: bool = False  # an outer wall for a part of its length only
+    layers: list[Layer] = field(default_factory=list)  # outside in
 
     def at(self, s: float) -> np.ndarray:
         return self.origin + self.u * s
@@ -369,13 +384,16 @@ def _join(runs: list[_Run], i: int, s: float) -> tuple[int, bool] | None:
     return best[1:] if best else None
 
 
-def _wall_outline(runs: list[_Run], i: int) -> np.ndarray:
+def _wall_outline(runs: list[_Run], i: int, layer: int | None = None) -> np.ndarray:
     """The wall's outline, ended against the walls it meets: at a corner one
-    wall goes through to the outside and the other stops against it."""
+    wall goes through to the outside and the other stops against it. With
+    ``layer``, that layer of the wall; outer walls built the same way are joined
+    layer by layer, so that each layer goes round the corner."""
     w = runs[i]
+    lo, hi = _band(w, layer)
     far = w.end - w.start + 10_000
     a, b = w.at(w.start - far), w.at(w.end + far)
-    band = np.array([a + w.n * w.lo, b + w.n * w.lo, b + w.n * w.hi, a + w.n * w.hi])
+    band = np.array([a + w.n * lo, b + w.n * lo, b + w.n * hi, a + w.n * hi])
     for s, out in ((w.start, -w.u), (w.end, w.u)):
         met = _join(runs, i, s)
         if met is None:
@@ -385,9 +403,107 @@ def _wall_outline(runs: list[_Run], i: int) -> np.ndarray:
         v = runs[j]
         through = corner and (w.outer, -i) > (v.outer, -j)
         side = 1 if (w.middle - v.origin) @ v.n > (v.lo + v.hi) / 2 else -1
-        near = (v.hi if side > 0 else v.lo, v.lo if side > 0 else v.hi)[bool(through)]
+        same = corner and w.outer and v.outer and w.layers == v.layers
+        v_lo, v_hi = _band(v, layer if same else None)
+        near = (v_hi if side > 0 else v_lo, v_lo if side > 0 else v_hi)[bool(through)]
         band = clip(band, v.origin + v.n * near, -v.n * side)
     return ccw(band)
+
+
+def _band(r: _Run, layer: int | None) -> tuple[float, float]:
+    if layer is None:
+        return r.lo, r.hi
+    lo = r.lo + sum(x.thickness for x in r.layers[:layer])
+    return lo, lo + r.layers[layer].thickness
+
+
+# How the walls are built
+
+
+def _groups() -> dict[str, str]:
+    return {m["id"]: m["group"] for m in knowledge.load()["materials"]["material"]}
+
+
+def layers_of(option: Option) -> list[Layer]:
+    """An alternative's layers as they lie in the wall. Studs and what is
+    between them are one layer, and a membrane takes FOIL from its neighbour."""
+    groups, out = _groups(), []
+    for row in option.layers:
+        head, _, tail = row.text.partition(":")
+        wood = groups.get(row.material) == "tra"
+        name = (tail.split(",")[0] if wood and tail else head).strip()
+        last = out[-1] if out else None
+        between = (
+            last is not None
+            and last.thickness == row.thickness_mm > 0
+            and groups.get(last.material) == "tra"
+            and groups.get(row.material) == "isolering"
+            and not last.fill
+        )
+        if between:
+            last.name += f" + {name.lower()}"
+            last.fill = row.material
+        else:
+            out.append(Layer(name, row.thickness_mm, row.material))
+    if not any(x.thickness > 2 * FOIL for x in out):
+        return []
+    for i, x in enumerate(out):
+        if x.thickness <= 0:
+            thick = [y for y in out[i + 1 :] + out[:i][::-1] if y.thickness > 2 * FOIL]
+            thick[0].thickness -= FOIL
+            x.thickness = FOIL
+    return out
+
+
+def about(alt: Alternatives) -> str:
+    """Which walls a choice is about: "outer", "inner" or neither ("")."""
+    found = {v["id"]: v["assembly"] for v in knowledge.load()["assemblies"]["variant"]}
+    of = {found[o.variant] for o in alt.options if o.variant in found}
+    if of:
+        codes = {a["id"]: a["code"] for a in knowledge.load()["assemblies"]["assembly"]}
+        starts = {codes[a][:2] for a in of}
+        return {"YV": "outer", "IV": "inner"}.get(starts.pop(), "") if len(starts) == 1 else ""
+    asked = alt.question.lower()
+    return "outer" if "yttervägg" in asked else "inner" if "innervägg" in asked else ""
+
+
+def wall_question(drawing: Drawing) -> Alternatives | None:
+    """The question of how the outer walls are built, ready for the
+    alternatives page: the drawing's own if it is there, otherwise the knowledge
+    base's walls for a sauna or a house. None when it has been answered."""
+    mine = [a for a in drawing.alternatives if about(a) == "outer"]
+    if mine:
+        return next((a for a in mine if not a.chosen), None)
+    words = " ".join([drawing.name, *(e.text or "" for e in drawing.elements)]).lower()
+    sauna = "bastu" in words
+    ids = {e.id for e in drawing.elements if e.category == "structure"}
+    return Alternatives(
+        id="yttervagg",
+        question="Yttervägg: hur är den uppbyggd?",
+        targets=sorted(ids),
+        options=[
+            Option(**knowledge.option(v))
+            for v in knowledge.variants("yv_bastu" if sauna else "yv_tra")
+        ],
+        note="Typexempel. Stomme, fukt och brandskydd kontrolleras av den som kan det"
+        + (", och aggregatets anvisning gäller före." if sauna else "."),
+    )
+
+
+def _build_up(drawing: Drawing, runs: list[_Run], remarks: list[str]) -> None:
+    """Gives the walls the layers of the alternatives that were chosen."""
+    for alt in drawing.alternatives:
+        option = next((o for o in alt.options if o.key == alt.chosen), None)
+        part = about(alt)
+        if option is None or not part:
+            continue
+        layers = layers_of(option)
+        if not layers:
+            remarks.append(f"{alt.question} {option.key}: skikten har inga tjocklekar.")
+            continue
+        for r in runs:
+            if r.outer == (part == "outer") and (not alt.targets or set(alt.targets) & set(r.ids)):
+                r.layers = layers
 
 
 def _floor_outline(runs: list[_Run]) -> np.ndarray | None:
@@ -520,8 +636,15 @@ def build(drawing: Drawing) -> Model:
 
     runs = _connected(lines)
     _sides(runs)
+    _build_up(drawing, runs, remarks)
     for r in runs:
-        t = levels["wall_thickness" if r.outer else "partition_thickness"]
+        key = "wall_thickness" if r.outer else "partition_thickness"
+        t = sum(x.thickness for x in r.layers) or levels[key]
+        said = getattr(given, key)
+        if r.layers and said is not None and abs(said - t) > 1:
+            told = f"Skikten blir {t:g} mm, inte {said:g} som är angivet. Skikten gäller."
+            if told not in remarks:
+                remarks.append(told)
         where = levels["measured"] if r.outer and not r.open else "middle"
         r.lo = {"outside": 0.0, "middle": -t / 2, "inside": -t}[where]
         r.hi = r.lo + t
@@ -605,7 +728,9 @@ def build(drawing: Drawing) -> Model:
         skip.add("door_height")
     if "window" not in has:
         skip |= {"window_sill", "window_height"}
-    if all(r.outer for r in runs):
+    if all(r.layers for r in runs if r.outer):
+        skip.add("wall_thickness")
+    if all(r.layers for r in runs if not r.outer):
         skip.add("partition_thickness")
     assumed = [
         Assumed(key, label, levels[key])
@@ -635,6 +760,27 @@ def build(drawing: Drawing) -> Model:
             s.material = said.get(s.id, "")
     model = Model(drawing.name, drawing.revision, solids, levels, assumed, remarks)
     _swing(model)
+    if any(r.outer and not r.layers for r in runs):
+        model.ask = wall_question(drawing)
+    for wall, (i, r) in zip(wall_solids, enumerate(runs), strict=True):
+        if r.layers:
+            at = next(k for k, s in enumerate(solids) if s is wall)
+            solids[at : at + 1] = [
+                replace(
+                    wall,
+                    id=f"{wall.id}_{k + 1}",
+                    label=f"{wall.label}, {k + 1} {x.name}",
+                    outline=_wall_outline(runs, i, k),
+                    material=x.name,
+                    layer=x,
+                )
+                for k, x in enumerate(r.layers)
+            ]
+    if any(r.layers for r in runs):
+        remarks.append(
+            "Väggens skikt går hela vägen fram till dörrar och fönster. Reglarna är inte "
+            "utritade var för sig, och folier och dukar visas 1 mm tjocka."
+        )
     remarks.append("Taket är inte med: en planritning säger inget om det.")
     return model
 

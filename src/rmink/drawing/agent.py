@@ -139,7 +139,11 @@ of your own, calculate its facts with calculate (u_value, weight). Add an open \
 annotation that asks the user to choose, e.g. "Välj bottenplatta A/B/C (se \
 sida 2)". The choices are drawn on their own page after the drawing. When the \
 user answers with a key, set chosen, write that option's layers on the drawing \
-(texts or the section), add a log line and mark the annotation accepted.
+(texts or the section), add a log line and mark the annotation accepted. \
+When the user asks for a 3D model ("3D") of a plan that does not say how the outer \
+walls are built, ask that the same way, with the variants of yv_bastu for a sauna \
+and yv_tra for a house: the chosen layers become parts of the model. Keep the \
+chosen alternatives in the drawing in later rounds.
 
 Write annotation texts, log lines and the summary in the user's language: \
 Swedish when the sketch is in Swedish. Keep coordinates in page pixels.

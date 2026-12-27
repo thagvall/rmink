@@ -366,6 +366,24 @@ ama_ref = ""
 rules = ["rmink-material-klass"]
 
 [[material]]
+id = "trafiberskiva"
+group = "skiva"
+name = "Träfiberskiva (hård, masonit)"
+synonyms = ["masonit", "träfiberskiva", "board", "hardboard"]
+product_types = ["våttillverkad träfiberskiva"]
+class_kind = "typ"
+classes = ["hård (HB)"]
+required = ["tjocklek"]
+label_template = "Träfiberskiva {dim}"
+example = "Träfiberskiva 3,2"
+hatch = "skiva"
+fire_class = ""
+density = 900
+lambda = 0.14
+ama_ref = ""
+rules = []
+
+[[material]]
 id = "vatrumsskiva"
 group = "skiva"
 name = "Våtrumsskiva (cementbaserad eller cellplast)"
@@ -644,6 +662,23 @@ fire_class = "E"
 ama_ref = ""
 rules = ["bfs8-fukt-75rf"]
 note = "Placeras på den varma sidan. Tumregel: högst en tredjedel av isoleringen på insidan av spärren (installationsskikt)."
+
+[[material]]
+id = "bastufolie"
+group = "folie"
+name = "Bastufolie (aluminium)"
+synonyms = ["bastufolie", "aluminiumfolie", "aluminiumpapper", "bastupapper"]
+product_types = ["aluminiumlaminerat papper"]
+class_kind = "typ"
+classes = ["aluminiumlaminerat papper"]
+required = ["placering (varma sidan)", "skarvar tejpade med aluminiumtejp", "luftspalt mot panelen"]
+label_template = "Bastufolie"
+example = "Bastufolie, skarvar tejpade, spikläkt utanpå"
+hatch = "tatskikt"
+fire_class = ""
+ama_ref = ""
+rules = []
+note = "Vanlig byggplast är inte gjord för bastuvärme. Om folie behövs är omdiskuterat: Svenskt Träs byggbeskrivning klarar sig utan. Följ aggregatets anvisning."
 
 [[material]]
 id = "vindskydd_duk"

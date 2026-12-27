@@ -2,7 +2,8 @@
 
 ## Nästa version
 
-- Bygg: `rmink 3d RITNING` gör en 3D-modell av en planritning: väggar med tjocklek, dörrar, fönster, golv och det som står i rummet, i ritningens mått. Den skrivs som OBJ och som filer till 3D Builds i Claude, där höjderna går att ändra. Det ritningen inte säger antas och skrivs ut, och kommandot säger till om det som inte syns på planen: en kamin nära en vägg, en lave som blir grundare innanför väggen, en dörr som krockar. MCP-verktyget är `create_3d_model`. En ritning kan ha svaren sparade i det nya fältet `build`. En handritning går också bra, som `rmink 3d /rmink/Garage`: Claude läser den, och tolkningen visas och ska godkännas innan modellen byggs. Se `docs/3d.md`.
+- Bygg: `rmink 3d RITNING` gör en 3D-modell av en planritning: väggar med tjocklek, dörrar, fönster, golv och det som står i rummet, i ritningens mått. Den skrivs som OBJ och som filer till 3D Builds i Claude, där höjderna går att ändra. Det ritningen inte säger antas och skrivs ut, och kommandot säger till om det som inte syns på planen: en kamin nära en vägg, en lave som blir grundare innanför väggen, en dörr som krockar. MCP-verktyget är `create_3d_model`. En ritning kan ha svaren sparade i det nya fältet `build`. En handritning går också bra, som `rmink 3d /rmink/Garage`: Claude läser den, och tolkningen visas och ska godkännas innan modellen byggs. Ytterväggens uppbyggnad är en fråga med alternativ A–D, och med ett svar (`--vagg B` eller bokstaven på plattan) blir varje skikt en egen del. Se `docs/3d.md`.
+- Bygg: en ny typkonstruktion, yttervägg i fristående bastu (YV2), med fyra alternativ.
 
 ## 2.33.2 — 2026-12-26
 

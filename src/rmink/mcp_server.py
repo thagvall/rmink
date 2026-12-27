@@ -920,7 +920,10 @@ def create_3d_model(drawing: dict, output_dir: str) -> dict:
     Returnerar filerna, `assumed` (det ritningen inte säger) och `remarks` (det modellen
     visar som inte syns på planen). Berätta om båda. Fråga efter det som är antaget i öppna
     anmärkningar i nästa revision, och skriv svaren i `build` innan den sparas. Skriv material
-    som ritningen nämner i `build.materials` (id till ord, som "Trä"). Modellen är
+    som ritningen nämner i `build.materials` (id till ord, som "Trä"). `wall_question` är
+    frågan om hur ytterväggen är uppbyggd, med alternativ A–D, när den inte är besvarad: lägg
+    den i ritningens `alternatives` i nästa revision tillsammans med en öppen anmärkning, och
+    sätt `chosen` när svaret kommer. Då blir varje skikt en egen del i modellen. Modellen är
     inget byggunderlag: hållfasthet, brandskydd och regler är inte kontrollerade.
     """
     from rmink.drawing import solid, solid_files

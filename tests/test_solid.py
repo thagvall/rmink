@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import itertools
 import json
 from collections import Counter
 
@@ -12,8 +13,8 @@ from test_usb import tablet  # noqa: F401
 from typer.testing import CliRunner
 
 from rmink.cli import app
-from rmink.drawing.model import Dimension, Drawing, Element, Symbol
-from rmink.drawing.solid import PlanError, area, build, overlap
+from rmink.drawing.model import Alternatives, Dimension, Drawing, Element, Option, Symbol
+from rmink.drawing.solid import PlanError, area, build, overlap, wall_question
 from rmink.drawing.solid_files import _triangles, obj, partdown, write
 from rmink.drawing.store import FileStore
 
@@ -156,6 +157,64 @@ def test_materials_the_drawing_names_follow_their_parts(tmp_path):
     used = {r for r in (tmp_path / "stuga_r01.obj").read_text().splitlines() if "usemtl" in r}
     made = (tmp_path / "stuga_r01.mtl").read_text()
     assert all(r.replace("usemtl", "newmtl") + "\n" in made for r in used)
+
+
+def l_shaped() -> Drawing:
+    points = [(100, 100), (700, 100), (700, 300), (400, 300), (400, 500), (100, 500)]
+    size = Dimension(id="m1", start=(100, 100), end=(700, 100), text="6000", value=6000)
+    return Drawing(name="Vinkel", elements=[wall("v", *points, closed=True)], dimensions=[size])
+
+
+@pytest.mark.parametrize("plan", [room, l_shaped])
+@pytest.mark.parametrize("measured", ["outside", "middle", "inside"])
+@pytest.mark.parametrize("key", "ABCD")
+def test_layers_fill_the_wall_and_go_round_the_corners(plan, measured, key):
+    d = plan()
+    d.build.measured = measured
+    ask = build(d).ask
+    assert [o.key for o in ask.options] == ["A", "B", "C", "D"]
+    d.alternatives = [ask.model_copy(update={"chosen": key})]
+    m = build(d)
+    assert m.ask is None and "wall_thickness" not in {a.key for a in m.assumed}
+    parts = of(m, "wall")
+    first = [s for s in parts if s.label.startswith("Yttervägg 1,")]
+    assert len(parts) == len(first) * len({s.label.split(",")[0] for s in parts})
+    for a, b in itertools.combinations([*parts, *of(m, "partition")], 2):
+        assert area(overlap(a.outline, b.outline)) < 1, (a.label, b.label)
+    d.alternatives = []
+    d.build.wall_thickness = sum(s.layer.thickness for s in first)
+    whole = build(d)
+    assert m.size == pytest.approx(whole.size)
+    assert sum(volume(m, s) for s in parts) == pytest.approx(
+        sum(volume(whole, s) for s in of(whole, "wall"))
+    )
+
+
+def test_the_question_fits_the_building():
+    assert wall_question(room()).options[0].variant == "yv1_a"
+    sauna = wall_question(room(name="Bastu"))
+    assert [o.variant for o in sauna.options] == ["yvb_a", "yvb_b", "yvb_c", "yvb_d"]
+    # The drawing's own question goes first, and another choice is none of the walls'.
+    own = sauna.model_copy(update={"id": "egen", "options": sauna.options[:2]})
+    slab = Alternatives(id="p", question="Platta", options=[Option(key="A", title="x")], chosen="A")
+    d = room(alternatives=[slab, own])
+    assert wall_question(d) is own
+    assert build(d).ask is own
+
+
+def test_an_open_question_is_told_and_a_letter_answers_it(tmp_path):
+    file = tmp_path / "bastu.json"
+    file.write_text(room(name="Bastu").model_dump_json(), encoding="utf-8")
+    args = ["3d", str(file), "-o", str(tmp_path / "ut")]
+    r = CliRunner().invoke(app, args)
+    assert r.exit_code == 0 and "bastufolie" in r.output and "--vagg A" in r.output
+    r = CliRunner().invoke(app, [*args, "--vagg", "b"])
+    assert r.exit_code == 0, r.output
+    assert "ytterväggens tjocklek" not in r.output and "--vagg A" not in r.output
+    text = (tmp_path / "ut" / "bastu_r01.obj").read_text()
+    assert "bastufolie" in text and "bastupanel" in text
+    r = CliRunner().invoke(app, [*args, "--vagg", "x"])
+    assert r.exit_code == 1 and "A, B, C, D" in r.output
 
 
 def test_a_drawing_saved_before_opens():

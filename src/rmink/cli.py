@@ -2051,6 +2051,10 @@ def tre_d(
     door: Annotated[float | None, typer.Option("--dorrhojd", help="Öppningens höjd, mm")] = None,
     sill: Annotated[float | None, typer.Option("--fonster-fran", help="Underkant, mm")] = None,
     window: Annotated[float | None, typer.Option("--fonsterhojd", help="mm")] = None,
+    build_up: Annotated[
+        str | None,
+        typer.Option("--vagg", help="Ytterväggens uppbyggnad, A, B, C eller D: skikt för skikt"),
+    ] = None,
     measured: Annotated[
         str | None,
         typer.Option("--matt", help="Vart ytterväggarnas mått går: utsida, mitt eller insida"),
@@ -2074,6 +2078,8 @@ def tre_d(
     det som står i rummet. Det ritningen inte säger antas, och varje antagande skrivs ut.
     En handritning läses först av Claude (kräver ANTHROPIC_API_KEY) och visas innan den byggs.
     """
+    import sys
+
     from pydantic import ValidationError
 
     from rmink.drawing import solid, solid_files, workflow
@@ -2136,6 +2142,19 @@ def tre_d(
                 fail(f"--hojd {row}: höjden är i mm och större än 0")
         d.build = type(d.build).model_validate(d.build.model_dump() | said | {"heights": things})
         model = solid.build(d)
+        if build_up is None and wall is None and model.ask and sys.stdin.isatty():
+            _print_walls(model.ask)
+            build_up = typer.prompt("Vilken? (Enter hoppar över)", default="", show_default=False)
+        if build_up:
+            build_up = build_up.strip().upper()
+            choice = next((a for a in d.alternatives if solid.about(a) == "outer"), model.ask)
+            keys = [o.key for o in choice.options] if choice else []
+            if build_up not in keys:
+                fail(f"--vagg är {', '.join(keys) or 'inget: ritningen har ingen yttervägg'}")
+            choice = choice.model_copy(update={"chosen": build_up})
+            others = [a for a in d.alternatives if a.id != choice.id]
+            d.alternatives = [*others, choice]
+            model = solid.build(d)
     except ValidationError:
         fail("filen är ingen Drawing-JSON, eller så är ett mått inte större än 0")
     except (FileNotFoundError, ValueError) as e:
@@ -2152,6 +2171,15 @@ def tre_d(
         typer.echo("Att titta på:")
         for remark in model.remarks:
             typer.echo(f"  {remark}")
+    if model.ask and wall is None:
+        _print_walls(model.ask)
+        typer.echo("Kör igen med --vagg A så blir varje skikt en egen del i modellen.")
+
+
+def _print_walls(ask) -> None:
+    typer.echo(ask.question)
+    for o in ask.options:
+        typer.echo(f"  {o.key}  {o.title} ({o.facts[0].lower() if o.facts else 'eget förslag'})")
 
 
 @app.command()
