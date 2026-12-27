@@ -7,12 +7,14 @@ from collections import Counter
 
 import numpy as np
 import pytest
+from test_rounds import FakeClient, _turns, config_home, sketch  # noqa: F401
 from typer.testing import CliRunner
 
 from rmink.cli import app
 from rmink.drawing.model import Dimension, Drawing, Element, Symbol
 from rmink.drawing.solid import PlanError, area, build, overlap
 from rmink.drawing.solid_files import _triangles, obj, partdown, write
+from rmink.drawing.store import FileStore
 
 
 def wall(id_, *points, closed=False):
@@ -224,3 +226,93 @@ def test_the_tool(tmp_path):
     assert r["assumed"][0] == {
         "field": "wall_height", "label": "vägghöjd", "value": 2300.0, "text": "vägghöjd 2300 mm",
     }  # fmt: skip
+
+
+# From a page drawn by hand
+
+HAND = {
+    "name": "x",
+    "elements": [
+        {"id": "V1", "kind": "rect", "points": [[200, 300], [1200, 1000]], "category": "structure"}
+    ],
+    "dimensions": [
+        {"id": "M1", "start": [200, 300], "end": [1200, 300], "text": "4800", "value": 4800}
+    ],
+    "symbols": [{"id": "d1", "kind": "door", "at": [700, 900], "size": 200}],
+}
+
+
+@pytest.fixture
+def hand(sketch, monkeypatch, tmp_path):  # noqa: F811
+    """`rmink 3d` on a handmade page, with Claude's answers played back."""
+    import anthropic
+
+    clients = []
+
+    def client():
+        clients.append(FakeClient(_turns(HAND)))
+        return clients[-1]
+
+    monkeypatch.setattr(anthropic, "Anthropic", client)
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "test")
+
+    def run(*args, answer=None):
+        args = ["3d", str(sketch), "-o", str(tmp_path / "ut"), *args]
+        return CliRunner().invoke(app, args, input=answer)
+
+    run.clients, run.out, run.sketch = clients, tmp_path / "ut", sketch
+    return run
+
+
+def test_a_hand_drawing_is_shown_before_it_is_built(hand):
+    r = hand(answer="j\n")
+    assert r.exit_code == 0, r.output
+    assert r.output.index("mått: 4800") < r.output.index("Stämmer det?")
+    assert "väggar: 4" in r.output and "dörrar: 1" in r.output
+    assert (hand.out / "tolkning.png").read_bytes()[:4] == b"\x89PNG"
+    assert (hand.out / "altan_r01.obj").exists()
+    assert FileStore().load("Altan").revision == 1
+    # It is saved now: its name is enough, and the page is not paid for twice.
+    r = hand("--ja")
+    assert r.exit_code == 1 and "redan läst" in r.output and len(hand.clients) == 1
+    r = CliRunner().invoke(app, ["3d", "Altan", "-o", str(hand.out)])
+    assert r.exit_code == 0, r.output
+
+
+@pytest.mark.parametrize("answer", ["n\n", ""])
+def test_a_wrong_reading_leaves_nothing_saved(hand, answer):
+    r = hand(answer=answer)
+    assert r.exit_code == 1 and "Ingen ritning är sparad" in r.output
+    assert not list(hand.out.glob("*.obj")) and FileStore().load("Altan") is None
+    r = hand("--ja", "--note", "måttet är 4500")
+    assert r.exit_code == 0, r.output
+    assert "måttet är 4500" in str(hand.clients[-1].requests[0]["messages"])
+
+
+def test_a_hand_drawing_needs_a_key(hand, monkeypatch):
+    monkeypatch.delenv("ANTHROPIC_API_KEY")
+    r = hand()
+    assert r.exit_code == 1 and "ANTHROPIC_API_KEY" in r.output and not hand.clients
+
+
+def test_send_puts_the_read_drawing_on_the_tablet(hand, monkeypatch, tmp_path):
+    folder = tmp_path / "platta"
+    folder.mkdir()
+    monkeypatch.setenv("RMINK_TRANSPORT", f"folder:{folder}")
+    r = hand("--ja", "--send")
+    assert r.exit_code == 0, r.output
+    assert "Skickad som" in r.output and list(folder.rglob("*Altan r01*"))
+    saved = FileStore().load("Altan")
+    assert saved.sketch.sent_as and saved.sketch.written_ids
+
+
+def test_what_is_no_drawing_is_told_plainly(tmp_path):
+    picture = tmp_path / "x.png"
+    picture.write_bytes(b"\x89PNG")
+    for what, says in (
+        (str(picture), "går inte att läsa som ritning"),
+        ("Finns inte", 'skriv sökvägen: "/rmink/Finns inte"'),
+        (str(tmp_path / "x.rmdoc"), "finns inte"),
+    ):
+        r = CliRunner().invoke(app, ["3d", what])
+        assert r.exit_code == 1 and says in r.output.replace("\n", " "), r.output

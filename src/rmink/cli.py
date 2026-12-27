@@ -1929,10 +1929,118 @@ def sheet_drawing(
         typer.secho(f"varning: {w}", fg="yellow", err=True)
 
 
+def _read_sketch(document: str, device: str, note: str, folder: Path | None, yes: bool, send: bool):
+    """A page drawn by hand as a Drawing, which the user has seen and said yes to.
+
+    The round works in a store of its own, so a reading that was wrong leaves
+    nothing behind and the same page can be read again."""
+    import os
+
+    from rmink import cloud, transport
+    from rmink.drawing import workflow
+    from rmink.drawing.store import MemoryStore, default_store, guess_drawing_name
+
+    def fail(message: str):
+        typer.secho(f"fel: {message}", fg="red", err=True)
+        raise typer.Exit(1)
+
+    store = default_store()
+    name = store.linked(document) or guess_drawing_name(document)
+    if saved := store.load(name):
+        fail(
+            f'"{name}" är redan läst och sparad som r{saved.revision:02d}. Kör rmink 3d "{name}" '
+            f'för en 3D-modell av den, eller rmink round "{name}" för att läsa nya markeringar.'
+        )
+    if not (os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_AUTH_TOKEN")):
+        fail(
+            "det här är en handritning, och den läses av Claude: sätt ANTHROPIC_API_KEY. "
+            'En ritning som redan är digital behöver ingen nyckel: rmink 3d "NAMN".'
+        )
+    try:
+        import anthropic
+
+        from rmink.drawing.agent import RoundError, run_round
+    except ImportError:
+        fail("Att läsa en handritning kräver: pip install 'rmink[rounds]'")
+    via = _via() if send else None
+
+    typer.echo("Läser handritningen med Claude. Det tar någon minut och kostar lite.")
+    reading = MemoryStore()
+    try:
+        r = run_round(document, device, reading, send=False, note=note)
+    except (RoundError, transport.TransportError, cloud.CloudError, OSError, ValueError) as e:
+        fail(str(e))
+    except anthropic.APIError as e:
+        fail(f"Claude svarade inte som väntat: {e}")
+    d = reading.load(r.drawing)
+
+    folder = folder or Path(f"{workflow.revision_title(d)} 3D".replace("/", "-"))
+    folder.mkdir(parents=True, exist_ok=True)
+    picture = folder / "tolkning.png"
+    picture.write_bytes(r.preview_png)
+    (folder / "tolkning.json").write_text(d.model_dump_json(indent=1), encoding="utf-8")
+    typer.echo(f"{r.summary} ({r.seconds:.0f} s, cirka {r.usage['usd']} USD)")
+    _print_reading(d)
+    typer.echo(f"Bild av tolkningen: {picture}")
+    try:
+        right = yes or typer.prompt("Stämmer det? (j/n)", default="n").strip().lower() in (
+            "j", "ja", "y", "yes",
+        )  # fmt: skip
+    except typer.Abort:
+        right = False
+    if not right:
+        typer.echo(
+            "Ingen ritning är sparad och ingen 3D-modell gjord. Säg vad som var fel med --note, "
+            'till exempel --note "måttet är 4500, inte 4800", eller rätta på plattan, och kör igen.'
+        )
+        raise typer.Exit(1)
+    store.save(d)
+    store.link(document, d.name)
+    if via is not None:
+        import tempfile
+
+        try:
+            with tempfile.TemporaryDirectory() as tmp:
+                file = Path(tmp) / f"{workflow.revision_title(d)}.rmdoc"
+                rev = workflow.build_revision(d, file, store=store)
+                typer.echo(f"Skickad som {workflow.send_revision(rev, via, store)!r}")
+        except (transport.TransportError, cloud.CloudError) as e:
+            typer.secho(f"varning: ritningen skickades inte: {e}", fg="yellow", err=True)
+    return d, folder
+
+
+def _print_reading(d) -> None:
+    from rmink.drawing import workflow
+
+    def rows(label: str, values: list[str]) -> None:
+        typer.echo(f"  {label}: {', '.join(values) if values else 'inga'}")
+
+    typer.echo("Så här är handritningen läst:")
+    rows("mått", [m.text for m in d.dimensions])
+    lines = [e for e in d.elements if e.category == "structure" and e.kind != "text"]
+    rows("väggar", [str(sum(len(workflow._segments(e)) for e in lines))] if lines else [])
+    for label, kind in (("dörrar", "door"), ("fönster", "window")):
+        n = sum(s.kind == kind for s in d.symbols)
+        rows(label, [str(n)] if n else [])
+    rows("text", [e.text for e in d.elements if e.kind == "text" and e.text])
+    for row in workflow.check_dimensions(d)["dimensions"]:
+        if not row["consistent"]:
+            typer.echo(f"  ? {row['text']} är ritat {row['deviation_pct']:+}% från skalan")
+    for a in d.annotations:
+        if a.status == "open":
+            typer.echo(f"  ? {a.text}")
+
+
 @app.command("3d")
 def tre_d(
     drawing: Annotated[
-        str, typer.Argument(help="Fil med Drawing-JSON, eller en sparad ritnings namn")
+        str,
+        typer.Argument(
+            help=(
+                "En sparad ritnings namn, en fil med Drawing-JSON, eller en handritning: "
+                'en sökväg på plattan som "/rmink/Garage" eller en .rmdoc-fil'
+            )
+        ),
     ],
     output: Annotated[
         Path | None, typer.Option("--output", "-o", help='Mapp, annars "<namn> r<NN> 3D"')
@@ -1951,25 +2059,56 @@ def tre_d(
         list[str] | None,
         typer.Option("--hojd", help="Höjd på en sak i rummet, som kamin=750; kan upprepas"),
     ] = None,
+    note: Annotated[
+        str, typer.Option(help="Handritning: något att säga till Claude som läser den")
+    ] = "",
+    yes: Annotated[
+        bool, typer.Option("--ja", help="Handritning: fråga inte om tolkningen stämmer")
+    ] = False,
+    send: Annotated[
+        bool, typer.Option("--send", help="Handritning: skicka den digitala ritningen till plattan")
+    ] = False,
+    device: Device = "rm2",
 ) -> None:
     """Gör en 3D-modell av en planritning: väggar med tjocklek, dörrar, fönster, golv och
     det som står i rummet. Det ritningen inte säger antas, och varje antagande skrivs ut.
+    En handritning läses först av Claude (kräver ANTHROPIC_API_KEY) och visas innan den byggs.
     """
     from pydantic import ValidationError
 
     from rmink.drawing import solid, solid_files, workflow
+    from rmink.drawing.store import default_store
 
     def fail(message: str):
         typer.secho(f"fel: {message}", fg="red", err=True)
         raise typer.Exit(1)
 
-    path = Path(drawing)
+    path = Path(drawing).expanduser()
+    by_hand = path.suffix.lower() in (".rmdoc", ".rm") if path.is_file() else "/" in drawing
+    if path.is_file() and not by_hand and path.suffix.lower() != ".json":
+        fail(
+            f"{path.name} går inte att läsa som ritning. Ange en sparad ritnings namn, en "
+            "JSON-fil, eller en handritning från plattan: en .rmdoc eller en sökväg som "
+            "/rmink/Garage."
+        )
+    if not path.is_file() and path.suffix.lower() in (".json", ".rmdoc", ".rm"):
+        fail(f"filen {drawing} finns inte")
+    if not by_hand and (note or yes or send):
+        fail("--note, --ja och --send gäller bara en handritning")
     try:
-        if path.is_file():
+        if by_hand:
+            source = str(path) if path.is_file() else "/" + drawing.strip("/")
+            d, output = _read_sketch(source, device, note, output, yes, send)
+        elif path.is_file():
             text = path.read_text(encoding="utf-8")
             d = workflow.rectify(workflow.drawing_from_json(text))
         else:
-            d = workflow.load_drawing(drawing)
+            d = default_store().load(drawing)
+            if d is None:
+                fail(
+                    f'det finns ingen sparad ritning som heter "{drawing}". Är det en handritning '
+                    f'på plattan, skriv sökvägen: "/rmink/{drawing}"'
+                )
         said = {
             "wall_height": wall_height,
             "wall_thickness": wall,
