@@ -8,6 +8,7 @@ from collections import Counter
 import numpy as np
 import pytest
 from test_rounds import FakeClient, _turns, config_home, sketch  # noqa: F401
+from test_usb import tablet  # noqa: F401
 from typer.testing import CliRunner
 
 from rmink.cli import app
@@ -316,3 +317,12 @@ def test_what_is_no_drawing_is_told_plainly(tmp_path):
     ):
         r = CliRunner().invoke(app, ["3d", what])
         assert r.exit_code == 1 and says in r.output.replace("\n", " "), r.output
+
+
+def test_a_hand_drawing_goes_both_ways_over_the_cable(hand, tablet, tmp_path):  # noqa: F811
+    folder = tablet.add("Rum", tablet.add("Bygg", tablet.add("rmink")))
+    tablet.add("ritning", folder, hand.sketch.read_bytes())
+    args = ["--via", f"usb:{tablet.host}", "3d", "/rmink/Bygg/Rum/ritning", "--ja", "--send"]
+    r = CliRunner().invoke(app, [*args, "-o", str(tmp_path / "ut")])
+    assert r.exit_code == 0, r.output
+    assert tablet.uploads == [(folder, "Rum r01")] and (tmp_path / "ut" / "rum_r01.obj").exists()
