@@ -160,6 +160,26 @@ def test_what_cannot_be_built_says_why():
         build(d)
 
 
+def test_a_tall_window_ends_level_with_the_door():
+    d = room()
+    d.build.window_height = 1500
+    m = build(d)
+    assert (of(m, "window")[0].z0, of(m, "window")[0].z1) == (500, 2000)
+    assert "fönstrets underkant 500 mm" in map(str, m.assumed)
+
+
+def test_two_benches_get_their_own_heights_and_a_narrow_door_is_told():
+    d = room()
+    d.elements[2].points, d.elements[4].points = [(310, 100), (700, 200)], [(310, 200), (700, 280)]
+    d.elements[3].points = [(450, 160)]
+    d.elements[3].text = "ÖVRE LAVE"
+    d.elements.append(Element(id="u", kind="text", points=[(450, 250)], text="UNDRE LAVE", size=10))
+    d.symbols[0].size, d.symbols[0].at = 45, (322, 478)
+    m = build(d)
+    assert {s.label: s.z1 for s in of(m, "thing")} == {"Övre lave": 950, "Undre lave": 450}
+    assert "Dörren d1 är bara 450 mm bred som den är ritad." in m.remarks
+
+
 def test_a_door_away_from_the_walls_is_left_out_and_told():
     d = room()
     d.symbols.append(Symbol(id="d9", kind="door", at=(550, 300), size=80))

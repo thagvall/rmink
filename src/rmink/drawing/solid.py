@@ -41,6 +41,7 @@ MEASURED = {"outside": "utsida", "middle": "mitt", "inside": "insida"}
 HEIGHTS: list[tuple[tuple[str, ...], float]] = [
     (("arbetsbänk", "diskbänk", "köksbänk", "spis"), 900.0),
     (("kamin", "ugn", "aggregat"), 750.0),
+    (("undre lav", "nedre lav"), 450.0),
     (("lave", "lava"), 950.0),
     (("bänk", "soffa"), 450.0),
     (("bord",), 750.0),
@@ -53,6 +54,8 @@ THING_HEIGHT = 900.0
 # Closer than this to a wall, a stove's distance is worth mentioning. It is no
 # rule: the stove's own manual says what is needed.
 FIRE_REMARK = 500.0
+
+NARROW = 600.0  # a door narrower than this is worth asking about
 
 FLOOR = 150.0
 LEAF = 40.0
@@ -468,6 +471,9 @@ def build(drawing: Drawing) -> Model:
     for key, (value, _) in DEFAULTS.items():
         said = getattr(given, key)
         levels[key] = value if said is None else said
+    if given.window_sill is None:  # a tall window ends level with the door, not at the roof
+        top = min(levels["door_height"], levels["wall_height"])
+        levels["window_sill"] = max(0.0, min(levels["window_sill"], top - levels["window_height"]))
     remarks: list[str] = []
 
     sx, sy = _scales(drawing)
@@ -524,6 +530,12 @@ def build(drawing: Drawing) -> Model:
                 "ytterväggens tjocklek; dela strecket där innerväggen börjar."
             )
     _double_lines(runs, remarks)
+    for r in runs:
+        for o in r.openings:
+            if o.kind == "door" and o.end - o.start < NARROW:
+                remarks.append(
+                    f"Dörren {o.id} är bara {o.end - o.start:.0f} mm bred som den är ritad."
+                )
 
     solids: list[Solid] = []
     count = {True: 0, False: 0}
@@ -595,8 +607,8 @@ def build(drawing: Drawing) -> Model:
     if all(r.outer for r in runs):
         skip.add("partition_thickness")
     assumed = [
-        Assumed(key, label, value)
-        for key, (value, label) in DEFAULTS.items()
+        Assumed(key, label, levels[key])
+        for key, (_, label) in DEFAULTS.items()
         if getattr(given, key) is None and key not in skip
     ] + assumed
 
