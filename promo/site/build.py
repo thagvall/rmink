@@ -119,7 +119,7 @@ TEXT = {
         "films": "Filmer", "more_films": "Fler filmer",
         "devices": "Testat på reMarkable 2. Paper Pro, Paper Pure och Move är i beta.",
         "legal": "rmink är fri programvara (AGPL-3.0). Fristående från reMarkable AS.",
-        "video": "https://youtu.be/9qLqASC9jts", "ratio": "16/9",
+        "video": "https://youtu.be/IERxtmILIzc", "ratio": "16/9",
     },
 }
 
@@ -650,45 +650,45 @@ def bygg() -> str:
 YOUTUBE = "https://youtu.be/"
 FILMS = [
     ("laxan", "Läxan", "Alva gör läxan vid köksbordet: pappa beställer en arbetsbok, hon svarar för hand, "
-     "och rmink rättar och visar facit.", 60, (9, 16), YOUTUBE + "t8GDcHAnK0Q",
+     "och rmink rättar och visar facit.", 60, (9, 16), YOUTUBE + "f4z0p2DyqTE",
      "rmink-laxa-sv-9x16-tommy2.mp4", 20),
     ("kalendern", "Kalendern", "Boka med pennan på fyra sätt, läs av från mobilen och få tillbaka veckan med "
-     "Google Kalenders möten bredvid dina egna.", 86, (9, 16), YOUTUBE + "aQcn3H8IByo",
+     "Google Kalenders möten bredvid dina egna.", 86, (9, 16), YOUTUBE + "RAikNfHhZOQ",
      "rmink-kalender-sv-9x16-tommy2.mp4", 26.4),
     ("skolan", "Skolan", "Arbetsböcker i matte, svenska och engelska: enval, flerval, skrivna svar och "
-     "kartfrågor, rättade direkt på plattan.", 71, (16, 9), YOUTUBE + "YrJFrJv09ig",
+     "kartfrågor, rättade direkt på plattan.", 71, (16, 9), YOUTUBE + "0NQGr_yaHI4",
      "rmink-skola-sv-4x5-tommy2.mp4", 16),
     ("arbetsboken", "En riktig arbetsbok", "Plus och minus på en riktig platta: elevens egen handstil, den "
-     "rättade revisionen, facit och resultatsidan.", 52, (16, 9), YOUTUBE + "YBIZBGoliX8",
+     "rättade revisionen, facit och resultatsidan.", 52, (16, 9), YOUTUBE + "6f1K1_qRDB0",
      "rmink-skola-real-sv-4x5-tommy2.mp4", 21),
     ("bygg", "Bygg: garaget", "Ett garage från handritning till revision 8: digital ritning, frågor på "
-     "SVAR-rader och ett nytt varv för varje svar.", 60, (16, 9), YOUTUBE + "i5UUutU1agE",
+     "SVAR-rader och ett nytt varv för varje svar.", 60, (16, 9), YOUTUBE + "l1OY1y46-fQ",
      "rmink-bygg-real-sv-4x5-tommy2.mp4", 12),
     ("garaget", "Garaget och alternativen", "Hur tjock ska plattan vara? rmink visar alternativen A–D med för- "
-     "och nackdelar, och svaret skrivs med pennan.", 60, (16, 9), YOUTUBE + "lOrwvJ_RAd8",
+     "och nackdelar, och svaret skrivs med pennan.", 60, (16, 9), YOUTUBE + "hCRJeJ-ABhw",
      "rmink-garage-sv-4x5-tommy2.mp4", 30),
     ("bastun", "Bastun", "Stefan ritar en bastu i stugan, svarar på frågorna och tar ritningen till snickaren, "
-     "som ringar in dörren.", 60, (16, 9), YOUTUBE + "RxGS5fWgRUU", "rmink-bastu-sv-4x5-tommy2.mp4", 30),
+     "som ringar in dörren.", 60, (16, 9), YOUTUBE + "bRRd3th3VjA", "rmink-bastu-sv-4x5-tommy2.mp4", 30),
     ("ritning", "Från handritning till digital ritning", "Hela tanken i ett svep: rita, få en digital ritning, "
      "markera och få nästa revision. Med varianter, detaljer och export.", 161, (16, 9),
-     YOUTUBE + "a-8qitBEvRA", "rmink-sketch-sv-4x5-tommy2.mp4", 12),
+     YOUTUBE + "VQ_E7es3VEk", "rmink-sketch-sv-4x5-tommy2.mp4", 12),
     ("bastun-ops", "Bastun till Open PDF Studio", "Samma bastu som PDF i skala på A3, öppnad i Open PDF Studio "
-     "med lager att släcka och mått att ta.", 60, (16, 9), YOUTUBE + "lXK1QyMEfyQ",
+     "med lager att släcka och mått att ta.", 60, (16, 9), YOUTUBE + "fHZwG4FHZFI",
      "rmink-bastu-ops-sv-9x16-tommy2.mp4", 30),
     ("bastun-3d", "Bastun i 3D", "En handritad bastu blir digital ritning, frågorna besvaras med pennan, och "
-     "väggens skikt väljs på plattan. Sedan växer den upp i 3D.", 181, (16, 9), YOUTUBE + "IzOQPTsYRSY",
+     "väggens skikt väljs på plattan. Sedan växer den upp i 3D.", 181, (16, 9), YOUTUBE + "GZIPxrLmewE",
      "rmink-bastu-3d-sv-16x9-tommy2.mp4", 125.8),
     ("ops", "Ritningen på bygget", "Ett A3-ark läggs på plattan, pennan skriver på det, och bläcket kommer "
-     "tillbaka in i PDF:en som ett eget lager.", 60, (16, 9), YOUTUBE + "3v-x3Ck5h70",
+     "tillbaka in i PDF:en som ett eget lager.", 60, (16, 9), YOUTUBE + "rzO5nsn7XCE",
      "rmink-ops-sv-9x16-tommy2.mp4", 30),
     ("kartan", "Kartan", "Vattnet är slut i trappuppgången. Maria märker ut behovet på kartan, och rmink "
-     "svarar med närmaste mat, vatten och skyddsrum.", 60, (9, 16), YOUTUBE + "oam0q0uTl94",
+     "svarar med närmaste mat, vatten och skyddsrum.", 60, (9, 16), YOUTUBE + "QO4CfoATu_Y",
      "rmink-karta-sv-9x16-tommy2.mp4", 23.3),
     ("rmink", "rmink i korthet", "Ett foto av en lapp blir riktiga pennstreck som går att sudda och flytta. "
-     "Porträtt, logotyper och skuggning.", 84, (16, 9), YOUTUBE + "K7IzX8DRH5I",
+     "Porträtt, logotyper och skuggning.", 84, (16, 9), YOUTUBE + "ld2JfuHWvzQ",
      "rmink-promo-sv-9x16-tommy2.mp4", 33.5),
-    ("hegwaldr", "Hegwaldr", "Stenhuggaren ristar en runsten och hugger en dopfunt, vikingen övar med yxa och "
-     "sköld. En fri berättelse om namnet bakom rmink.", 75, (16, 9), YOUTUBE + "1tNn1d5D48Y",
+    ("hegwaldr", "Hegwaldr", "Stenhuggaren ristar en runsten och hugger en dopfunt, vikingen tränar med yxa och "
+     "sköld. I dag har de pennan och rösten. En fri berättelse om namnet bakom rmink.", 94, (16, 9), YOUTUBE + "l6pbXUNzgTg",
      "hegwaldr-film-sv-16x9-tommy2.mp4", 14),
 ]  # fmt: skip
 
