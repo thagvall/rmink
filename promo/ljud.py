@@ -21,13 +21,16 @@ from scipy.signal import lfilter
 PROMO = Path(__file__).resolve().parent
 OUT = PROMO / "out"
 SR = 48000
-VOICE = -10.5                                # LUFS; YouTube plays at -14 and turns louder films down, but never quiet ones up
+VOICE = -12.5                                # LUFS, chosen by ear; YouTube plays at -14 and turns louder films down, but never quiet ones up
 UNDER = {"music": (23.5, 13.5), "fx": (18.5, 10.5)}   # LU below the voice: while it speaks, and in the pauses
 CEILING = (15.5, 9.5)                         # LU below the voice that no single second of music or effects comes above
 BEDS = {"3d-video": ("3d-music.wav", "3d-fx.wav"), "sigurd": ("3d-sigurd-music.wav", "3d-sigurd-fx.wav"),
         "hegwaldr-video": ("hegwaldr/music.wav", "hegwaldr/fx.wav")}  # fmt: skip
-# Evens out the voice, so that weak words are heard as well as strong ones
-EVEN = "highpass=f=70,acompressor=threshold=-28dB:ratio=4:attack=5:release=120:knee=6dB"
+# Evens out the voice, so that weak words are heard as well as strong ones, but gently. Pressed hard (4:1, back in 120 ms,
+# then up to -11 LUFS) the breaths came 9 dB nearer the words, and the voice sounded out of breath and anxious.
+# With the gate they stay within about 3 dB of the recording; it is too mild to cut the ends of words.
+EVEN = ("highpass=f=70,agate=threshold=0.02:ratio=2:range=0.5:attack=5:release=200:knee=6:detection=rms,"
+        "acompressor=threshold=-24dB:ratio=2:attack=15:release=250:knee=8dB")  # fmt: skip
 
 
 def load(path: Path, n: int, chain: str = "anull") -> np.ndarray:
@@ -67,12 +70,20 @@ def limit(x: np.ndarray, n: int) -> np.ndarray:
         return load(Path(f"{d}/x.wav"), n, "aresample=192000,alimiter=limit=0.80:attack=4:release=60:level=false:latency=true,aresample=48000")
 
 
+def master(v: np.ndarray, target: float = VOICE) -> np.ndarray:
+    """The evened voice at its loudness. The limiter takes a little, so aim again, but always from the
+    voice before the limiter: limited over and over, it sounds strained."""
+    gain, y = target - loudness(power(v)), v
+    for _ in range(3):
+        y = limit(v * 10 ** (gain / 20), v.shape[1])
+        gain += target - loudness(power(y))
+    return y
+
+
 def mix(video: Path, voice: Path, out: Path, beds: tuple[Path, ...] = ()) -> None:
     probe = ["ffprobe", "-v", "error", "-select_streams", "v", "-show_entries", "stream=duration", "-of", "csv=p=0", str(video)]
     n = round(float(subprocess.check_output(probe, text=True).strip().strip(",")) * SR)
-    v = load(voice, n, EVEN)
-    for _ in range(3):      # the limiter takes a little, so aim again
-        v = limit(v * 10 ** ((VOICE - loudness(power(v))) / 20), n)
+    v = master(load(voice, n, EVEN))
     total, under, says = v.copy(), np.zeros_like(v), speech(v)
     mark = np.interp((np.arange(len(power(v))) * .1 + .2) * SR, np.arange(n), says)
     for path, kind in zip(beds, UNDER, strict=False):
@@ -97,7 +108,7 @@ def mix(video: Path, voice: Path, out: Path, beds: tuple[Path, ...] = ()) -> Non
 
 def films(name: str, only: list[str]) -> list[tuple]:
     todo = []
-    for spec in [*sorted(PROMO.glob("*/voice.json")), PROMO / "3d-video/sigurd/voice.json"]:
+    for spec in [*sorted(PROMO.glob("*/voice.json")), PROMO / "3d-video/sigurd/voice.json", *sorted(PROMO.glob("instagram/*/voice.json"))]:
         key = spec.parent.name
         voice = OUT / f"{key}-{name}.wav"
         if (only and key not in only) or not voice.exists():
