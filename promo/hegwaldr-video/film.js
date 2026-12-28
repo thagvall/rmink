@@ -4,7 +4,9 @@ import { figure } from "./figure.js";
 import { scene, world, makeStone, onStone, runeAt, stonePaper, stone, cut, shine, axe, shield, chisel, post, topAt, chips, sunlight, moonlight, bounce, sky, POST_Z, POST_R, clamp, P, mix, eIO, eOut, eIn, sm } from "./world.js";
 import { renderer, camera, shoot } from "./lens.js";
 import { font, carve, FONT } from "./font.js";
-export const BEAT = .75, SECONDS = 75, V = (x, y, z) => new THREE.Vector3(x, y, z);
+import { todayStage, atDesk, tools, SPOKEN, TOLD, LOUD } from "./today.js";
+import { talkStage, hideTalk, putDown, SAYS } from "./talk.js";
+export const BEAT = .75, SECONDS = 94, V = (x, y, z) => new THREE.Vector3(x, y, z);
 const UP = V(0, 1, 0), SUN = V(.95, .24, -1).normalize(), $ = (q) => document.querySelector(q);
 
 // ---- light from the sky, for metal and shade
@@ -12,13 +14,13 @@ const envs = {}; { const pm = new THREE.PMREMGenerator(renderer); for (const [k,
 sky.material.uniforms.sun.value.copy(SUN);
 
 const mason = await figure("kilt"), viking = await figure("hjalm"); scene.add(mason.root, viking.root, mason.tool, axe, shield, chisel); await makeStone();
-mason.tool.userData.size = V(.80, .80, .80);
+mason.tool.userData.size = V(.80, .80, .80); tools(mason.tool, chisel); putDown();
 
 // ---- the stonemason. A blow on each beat of BLOWS; the cut grows a little with each
 const shotsA = [{ a: 3, b: 9, c: .55 }, { a: 9, b: 12, c: 2.10 }, { a: 12, b: 15.75, c: 3.30 }, { a: 15.75, b: 18.75, c: 5.15 }, { a: 18.75, b: 21.01, c: 7.35 }];
 export const BLOWS = []; for (let k = 5; k <= 28; k++) BLOWS.push(k * BEAT);
 const wave = (f) => f < .10 ? mix(0, .10, eOut(f / .10)) : f < .60 ? mix(.10, 1, eIO((f - .10) / .50)) : f < .76 ? 1 : 1 - eIn((f - .76) / .24);
-const cutAt = (t) => { const s = shotsA.find((q) => t < q.b) || shotsA[4]; let c = s.c; for (const b of BLOWS) if (b >= s.a - .01 && b <= t) c += (s.b > 21 ? .20 : .155) * eOut(P(t, b, b + .10)); return t >= 21 ? 8 : Math.min(c, 7.93); };
+const cutAt = (t) => { const s = shotsA.find((q) => t < q.b) || shotsA[4]; let c = s.c; for (const b of BLOWS) if (b >= s.a - .01 && b <= t) c += (s.b > 21 ? .20 : .155) * eOut(P(t, b, b + .10)); return t >= 21 ? 8 : clamp(c, 1.01, 7.93); };   // never below the second rune: at the foot of the first the hammer arm is folded against the body
 const REST = { hips: [0, -.012, 0], hipsRot: [0, 0, .02], spine: [.02, 0, 0], chest: [-.03, 0, -.01], look: [0, 1.6, 4], footL: [.17, 0, .04, .28], footR: [-.17, 0, -.02, -.28],
   handR: { p: [-.27, 1.26, .23], a: [.02, .80, -.60], pole: [-.6, -.9, .1] }, handL: { p: [.27, 1.0, .10], a: [-.9, .25, .35], f: [-.2, -.9, .25], pole: [1, .1, -.5] } };
 function masonWorks(t) {
@@ -26,11 +28,12 @@ function masonWorks(t) {
   R.position.set(mid.x - .55, 0, mid.z + .33); R.rotation.y = Math.atan2(mid.x - R.position.x, mid.z - R.position.z) - .12; R.updateMatrixWorld(true);
   return strike(t, tip, n, BLOWS);
 }
+// On the rune stone the hammer is lifted to the same height however low the chisel stands: else it goes into the shoulder
 function strike(t, tip, n, BLOWS, deep = 0) {
   const R = mason.root, him = R.position.clone().sub(tip).setY(0).normalize(), cd = n.clone().multiplyScalar(.62).addScaledVector(him, .50).addScaledVector(UP, .42).normalize(), next = BLOWS.find((b) => b > t), f = t < BLOWS[0] - BEAT ? .10 : next === undefined ? P(t, 21, 21.75) * .5 : 1 - (next - t) / BEAT, big = t > 20.25 && t < 21 ? 1.45 : 1, w = wave(f) * big, hit = Math.exp(-f * 16) * (t > BLOWS[0] ? 1 : 0);
   chisel.position.copy(tip).addScaledVector(cd, -.003 + hit * -.002); chisel.quaternion.setFromUnitVectors(UP, cd);
-  const L = mason.local(tip.clone().addScaledVector(cd, .118)), la = mason.dir(cd), H = mason.local(tip.clone().addScaledVector(cd, .222)), sh = V(-.30, 1.16, .10), a = H.clone().sub(sh); a.addScaledVector(la, -a.dot(la)).normalize();
-  const ax = a.clone().cross(la.clone().negate()).normalize(), a2 = a.clone().applyAxisAngle(ax, -1.15 * w), f2 = la.clone().negate().applyAxisAngle(ax, -1.15 * w), p = H.clone().addScaledVector(la, .086 + .17 * w).addScaledVector(a, -.24).add(V(-.03 * w, .17 * w, -.05 * w));
+  const L = mason.local(tip.clone().addScaledVector(cd, .118)), la = mason.dir(cd), H = mason.local(tip.clone().addScaledVector(cd, .222)).add(V(0, deep ? 0 : Math.max(0, runeAt(.3).y - tip.y) * Math.min(w, 1), 0)), sh = V(-.30, 1.16, .10), a = H.clone().sub(sh); a.addScaledVector(la, -a.dot(la)).normalize();
+  const ax = a.clone().cross(la.clone().negate()).normalize(), a2 = a.clone().applyAxisAngle(ax, -1.15 * w), f2 = la.clone().negate().applyAxisAngle(ax, -1.15 * w), p = H.clone().addScaledVector(la, .086 + .17 * w).addScaledVector(a, -.24).add(V(-.03 * w - .26 * Math.max(0, w - 1), .17 * w, -.05 * w));      // the big last blow: the hand further out, so that the shaft clears the beard
   const br = Math.sin(t * 1.9) * .006, look = L.clone().lerp(H, .1);
   mason.pose({ hips: [.0, -.045 - deep + br * .4, .01 + .012 * (1 - w)], hipsRot: [.05, -.10 - .05 * w, 0], spine: [.10 - .03 * w, -.02 - .07 * w, 0], chest: [.12 - .07 * w + br, .02 - .16 * w, .02 * w], look: look.toArray(), tilt: -.05, footL: [.17, 0, .15, .20], footR: [-.19, 0, -.12, -.45],
     handL: { p: L.toArray(), a: la.toArray(), pole: [.9, -.7, -.1] }, handR: { p: p.toArray(), a: a2.toArray(), f: f2.toArray(), pole: [-1, -.45 + .35 * w, -.35] } });
@@ -117,12 +120,14 @@ const pan = (a, b, k) => a.clone().lerp(b, k), shots = [
 ];
 export const CUTS = shots.map((s) => s[0]);
 
-// ---- the font: a film within the film, from FUNT on. Everything after it comes MORE seconds later than its own clock says
-const FUNT = 24, MORE = 15, CUT = []; for (let k = 36; k <= 46; k++) CUT.push(k * BEAT);
-const own = (t) => t < FUNT ? t : Math.max(FUNT, t - MORE);
+// ---- the font, from FUNT on, and then today, from TODAY on. The viking comes MORE seconds later than his own clock says.
+// SKIP: what is left out of his training, [from on his clock, how long], LESS seconds in all.
+// At STOP on that clock comes the word, from TALK on, and what is after it another LONG seconds later
+const FUNT = 24, TODAY = 39, MORE = 27, SKIP = [[25.5, 1.5], [30.75, 7.5]], LESS = 9, STOP = 47.25, TALK = STOP + MORE - LESS, LONG = 15, CUT = []; for (let k = 36; k <= 46; k++) CUT.push(k * BEAT);
+const own = (t) => t < FUNT ? t : t < TALK ? SKIP.reduce((u, [a, d]) => u < a ? u : u + d, Math.max(FUNT, t - MORE)) : Math.max(STOP - 1e-4, t - MORE + LESS - LONG);
 const step = (t, a, b) => CUT.filter((x) => x >= a && x < b && x <= t).reduce((s, x) => s + eOut(P(t, x, x + .16)), 0) / CUT.filter((x) => x >= a && x < b).length;
 const mid = V(FONT.x, 0, FONT.z), around = (a, r, y) => V(FONT.x + Math.sin(a) * r, y, FONT.z + Math.cos(a) * r), fontShots = [
-  [24, 30, (t) => pan(V(.02, .62, 4.22), V(-.42, 1.02, 5.35), eIO(P(t, 26.4, 30.2))), (t) => pan(V(.02, .60, 1), V(-.24, .84, 1.1), eIO(P(t, 26.4, 30))), 30, () => around(0, .4, 1), .05],
+  [24, 30, (t) => pan(V(-.16, .92, 5.0), V(-.42, 1.02, 5.35), sm(P(t, 23, 30.2))), (t) => pan(V(-.16, .88, 1), V(-.24, .84, 1.1), sm(P(t, 23, 30))), 30, () => around(0, .4, 1), .05],
   [30, 33, (t) => around(mix(.85, .50, sm(P(t, 30, 33))), 3.15, mix(.70, .86, P(t, 30, 33))), () => V(-.20, .93, 1.05), 32, () => around(.4, .35, .9), .08],
   [33, 36, (t) => around(mix(.52, .30, sm(P(t, 33, 36))), mix(1.28, 1.12, P(t, 33, 36)), 1.13), () => around(-.10, .40, .955), 30, () => around(-.05, .41, .95), .12],
   [36, 39, (t) => around(mix(.62, -.30, sm(P(t, 35.6, 39.2))), mix(1.75, 3.9, eIO(P(t, 36, 38.8))), mix(1.15, 1.22, P(t, 36, 39))), (t) => V(mix(0, -.18, P(t, 36.5, 39)), mix(.92, .94, P(t, 36, 39)), 1), 32, () => around(.1, .4, .95), .07],
@@ -137,12 +142,13 @@ function fontStage(t) {
   const pos = s[2](t), at = s[3](t), d = pos.distanceTo(at), last = CUT.filter((h) => h <= t).pop(), kick = last === undefined || t >= 36 ? 0 : Math.exp(-(t - last) * 11) * .0028, free = d * .0022; pos.add(V(Math.sin(t * .9) * free + Math.sin(t * 71) * kick * d * .3, Math.sin(t * 1.23 + 1) * free + Math.cos(t * 83) * kick * d * .4, 0));
   camera.position.copy(pos); camera.fov = s[4]; camera.near = .06; camera.updateProjectionMatrix(); camera.up.set(0, 1, 0); camera.lookAt(at); camera.updateMatrixWorld();
   scene.environment = envs.night; scene.environmentIntensity = .42; moonlight.position.set(-5, 7, -6); moonlight.target.position.set(0, .8, 1); bounce.position.copy(camera.position).add(V(-1.5, 2, 0)); bounce.target.position.set(0, .8, 1); bounce.intensity = .55; topAt(0); world(t, 0, camera, true);
-  const v = V(0, .75, 1).project(camera);
-  return { focus: camera.position.distanceTo(s[5](t)), ap: s[6], paper: t < 30 ? 1 - eIO(P(t, 26.55, 28.1)) : 0, sheet: t < 30 ? mix(1.19, 1.13, P(t, 24, 28)) : 0, draw: P(t, 24.05, 25.9), at: new THREE.Vector2(v.x * .5 + .5, v.y * .5 + .5), day: 0, rays: 0, sun: null, flash: .9 * eIn(P(t, 38.35, 39)), ex: 1.45 };
+  return { focus: camera.position.distanceTo(s[5](t)), ap: s[6], paper: 0, draw: 1, at: new THREE.Vector2(.5, .5), day: 0, rays: 0, sun: null, ex: 1.45 };
 }
 function stage(t0) {
-  if (t0 >= FUNT && t0 < FUNT + MORE) return fontStage(t0); font.visible = false;
-  const t = clamp(own(t0), 0, SECONDS - MORE), i = shots.findIndex((s) => t < s[1]), s = shots[i < 0 ? shots.length - 1 : i], day = s[2], pair = t >= 51, closeA = t >= 47.25 && t < 49.1;
+  if (t0 >= TODAY && t0 < FUNT + MORE) return { ...todayStage(t0 - TODAY), flash: .9 * eIn(P(t0, 50.35, 51)) };
+  if (t0 >= TALK && t0 < TALK + LONG) return talkStage(t0 - TALK); hideTalk(); atDesk(false);
+  if (t0 >= FUNT && t0 < TODAY) return fontStage(t0); font.visible = false;
+  const t = clamp(own(t0), 0, SECONDS - MORE + LESS - LONG), i = shots.findIndex((s) => t < s[1]), s = shots[i < 0 ? shots.length - 1 : i], day = s[2], pair = t >= 51, closeA = t >= 47.25 && t < 49.1;
   mason.root.visible = mason.tool.visible = !day; chisel.visible = !day && t < 21.4; viking.root.visible = axe.visible = shield.visible = !!day || pair; stone.visible = !day; post.visible = !!day && !(t >= 37.5 && t < 41.25); stonePaper(t > 30);
   cut.value = cutAt(t); shine.value = t < 21 ? 0 : t < 47 ? P(t, 21.05, 23.6) : 1; topAt(0); let hits = [], tip = null;
   if (!day) {
@@ -168,15 +174,19 @@ function stage(t0) {
 }
 
 // ---- the words
-const LATER = (w) => w[0] < FUNT ? w : [w[0] + MORE, w[1] + MORE, ...w.slice(2)], WORDS = [...[[7.6, 11.6, "Hegwaldr", "Stenhuggaren", ""], [21.8, 23.7, "", "Ristat för hand", ""], [26.9, 31.2, "Hegwaldr", "Vikingen", ""], [47.6, 50.8, "", "Samma märke", ""]].map(LATER), [36.2, 38.6, "Stånga kyrka, Gotland", "Dopfunten", ""]];
-$("#words").innerHTML = WORDS.map((w) => `<div class="beat">${w[2] ? `<div class="chapter disp">${w[2]}</div>` : ""}<div class="line disp"><span>${w[3]}</span></div></div>`).join("");
+const LATER = (w) => { const d = w[0] < FUNT ? 0 : MORE - LESS + LONG; return [w[0] + d, w[1] + d, ...w.slice(2)]; }, WORDS = [...[[7.6, 11.6, "Hegwaldr", "Stenhuggaren", ""], [21.8, 23.7, "", "Ristat för hand", ""], [47.6, 50.8, "", "Samma märke", ""]].map(LATER), [36.2, 38.6, "Stånga kyrka, Gotland", "Dopfunten", ""], [39.6, 42.9, "Hegwaldr", "I dag", "onpage"], [52.5, 56.2, "Hegwaldr", "Vikingen", ""], [TALK + 1, TALK + 3.8, "Hegwaldr", "Har ordet", "right"]];
+$("#words").innerHTML = WORDS.map((w) => `<div class="beat ${w[4]}">${w[2] ? `<div class="chapter disp">${w[2]}</div>` : ""}<div class="line disp"><span>${w[3]}</span></div></div>`).join("");
+// What is said in the picture, each line in its own box: [from, how long, its element, the words, when they come, the bars, how loud]
+const said = [{ at: TODAY + SPOKEN[0], text: "Gör en 3D-modell av dopfunten.", told: TOLD, loud: LOUD }, ...SAYS.map((q) => ({ ...q, at: TALK + q.at }))].map((q, i) => { const e = i ? $(".said").cloneNode(true) : $(".said"); if (i) $(".said").after(e); e.querySelector("p").innerHTML = q.text.split(" ").map((w) => `<span>${w}</span>`).join(" "); return { ...q, long: q.loud.length / 10, e, words: [...e.querySelectorAll("span")], bars: [...e.querySelectorAll("i")] }; });
 const els = [...document.querySelectorAll(".beat")];
 window.seek = (real) => {
   let t = real; shoot(t, stage, window.moments || 8);
   WORDS.forEach(([a, b], i) => { const e = els[i], o = Math.min(P(t, a, a + .5), 1 - P(t, b - .45, b)); e.style.opacity = o; e.querySelector("span").style.transform = `translateY(${(1 - eOut(P(t, a, a + .8))) * 105}%)`; });
-  const inFont = t >= FUNT && t < FUNT + MORE, onSheet = inFont ? 1 - P(t, 27.2, 28.1) : 0; t = inFont ? 23.99 : own(t);
+  for (const q of said) { const u = t - q.at, now = u > 0 ? q.loud[Math.floor(u * 10)] || 0 : 0; q.e.style.opacity = Math.min(P(u, -.35, -.05), 1 - P(u, q.long + .2, q.long + .5));
+    q.words.forEach((e, i) => { e.style.opacity = P(u, q.told[i], q.told[i] + .12); }); q.bars.forEach((e, i) => { e.style.transform = `scaleY(${.10 + .90 * now * (.35 + .65 * Math.abs(Math.sin(real * 9 + i * 1.7)))})`; }); }
+  t = t >= FUNT && t < FUNT + MORE ? 23.99 : own(t);
   $("#intro").style.opacity = 1 - P(t, 2.55, 3.05); $("#end").style.opacity = P(t, 55.1, 55.8);
   const bars = Math.min(eIO(P(t, 5.6, 7.2)), 1 - eIO(P(t, 52.8, 54))); for (const [q, m] of [["#top", -1], ["#bot", 1]]) $(q).style.transform = `translateY(${m * (1 - bars) * 100}%)`;
-  $("#corner").style.opacity = .92 * (1 - onSheet) * Math.min(P(t, 7.4, 8), 1 - P(t, 50.4, 50.9)); $("#scrim").style.opacity = Math.max(...els.map((e) => +e.style.opacity));
+  $("#corner").style.opacity = .92 * Math.min(P(t, 7.4, 8), 1 - P(t, 50.4, 50.9)); $("#scrim").style.opacity = Math.max(...els.map((e) => e.classList.contains("onpage") ? 0 : +e.style.opacity));
 };
 await document.fonts.ready; await Promise.all([...document.images].map((i) => i.decode().catch(() => {}))); window.seek(4); window.ready = true;

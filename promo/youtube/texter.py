@@ -3,7 +3,7 @@
 KANAL = {
     "Namn": "Hegwaldr",
     "Användarnamn, i den här ordningen": "@hegwaldr\n@hegwaldr.se\n@hegwaldr_se",
-    "Beskrivning": """Ristat för att hålla.
+    "Beskrivning": """Gjort för hand. Kvar i generationer.
 
 Hegwaldr gör det komplexa konkret, beständigt och användbart, med AI som verktyg och handen som utgångspunkt.
 
@@ -27,9 +27,14 @@ LISTOR = [
 FOT = """rmink är gratis och har öppen källkod. Provat på reMarkable 2.
 Källkoden: https://github.com/thagvall/rmink
 
-rmink – av Hegwaldr. Ristat för att hålla.
+rmink – av Hegwaldr. Gjort för hand. Kvar i generationer.
 
 Inte knutet till eller godkänt av reMarkable AS. "reMarkable" är ett varumärke som tillhör reMarkable AS."""
+
+# The films that are up get a new upload: the voice is calmer (promo/ljud.py) and the slogan in the opening is new.
+# bygg.py prepares a film here again although it has "uppe". Empty this when the new ones are up.
+BYTS = {"lang", "laxan", "garaget", "bastun", "kalendern", "skolan", "arbetsboken", "bygg", "ritning", "bastun-ops", "ops", "rmink", "hegwaldr",
+        "kartan", "bastun-3d"}  # fmt: skip
 
 FILMER = {
     "lang": {
@@ -274,19 +279,29 @@ Prova gratis: https://rmink.hegwaldr.eu
         "uppe": "https://youtu.be/1tNn1d5D48Y",
         "voice": "hegwaldr-video",
         "filmer": [("hegwaldr-film-sv-16x9-tommy2.mp4", "Film")],
-        "titel": "Hegwaldr: stenhuggaren och vikingen",
+        "titel": "Hegwaldr: stenhuggaren och vikingen, då och nu",
         "text": """Namnet Hegwaldr står i runor på en medeltida dopfunt på Gotland.
 
-Filmen visar två män med samma märke på armen. Stenhuggaren ristar en runsten och hugger en dopfunt ur ett block av sandsten. Vikingen övar med yxa och sköld, tills handen vet. Den ena lever i fred, den andra i krig.
+Stenhuggaren ristar en runsten och hugger en dopfunt ur ett block av sandsten. Vikingen tränar med yxa och sköld. Den ena lever i fred, den andra i krig.
+
+Dagens Hegwaldr har nya verktyg. Dopfunten ritas för hand på en reMarkable och blir en 3D-modell på ett talat kommando. En överenskommelse ändras med rösten och skrivs under med pennan. Pennan och rösten ger orden kraft.
 
 Mer om det vi gör: https://rmink.hegwaldr.eu
 
+KAPITEL
+0:00 Stenhuggaren
+0:24 Dopfunten
+0:39 I dag: från handritning till 3D
+0:51 Vikingen
+1:05 I dag: pennan och rösten
+1:20 Två män
+
 """,
-        "efter": "Runorna med namnet finns på dopfunten i Etelhems kyrka. Dopfunten i Stånga kyrka tillskrivs samma mästare. Filmen är en fri tolkning: figurerna, runstenen och hur arbetet gick till är vår egen skildring.\n\n",
-        "taggar": "Hegwaldr, Hegvald, dopfunt, Stånga kyrka, Etelhem, Gotland, runor, runsten, stenhuggare, viking, medeltid, 3D-animation",
+        "efter": "Runorna med namnet finns på dopfunten i Etelhems kyrka. Dopfunten i Stånga kyrka tillskrivs samma mästare. Filmen är en fri tolkning: figurerna, runstenen och hur arbetet gick till är vår egen skildring. Scenerna från i dag är animerade och visar en idé. Att styra med rösten och få en 3D-modell finns inte i rmink än.\n\n",
+        "taggar": "Hegwaldr, Hegvald, dopfunt, Stånga kyrka, Etelhem, Gotland, runor, runsten, stenhuggare, viking, medeltid, 3D-animation, reMarkable, 3D-modell, röststyrning",
         "kategori": "Vetenskap och teknik",
         "lista": "Hegwaldr",
-        "fot": "Hegwaldr. Ristat för att hålla.",
+        "fot": "Hegwaldr. Gjort för hand. Kvar i generationer.",
     },
     "kartan": {
         "mapp": "14 Kartan",

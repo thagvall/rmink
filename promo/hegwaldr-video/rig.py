@@ -1,12 +1,14 @@
 """Give the two figures of promo/bild3d/hegwaldr a skeleton: out/hegwaldr/<figure>.json, .bin and the textures.
 
     .venv/bin/python promo/hegwaldr-video/rig.py          (after promo/bild3d/hegwaldr/allt.sh)
+    .venv/bin/python promo/hegwaldr-video/rig.py idag     (one figure: hjalm, kilt or idag, the viking of today with a pen in his hand)
 
 Axes as in three.js: x to the viewer's right, y up, z towards the viewer. The bones have no turn of their
 own in the bind pose, so a pose is just how much each has turned from there.
 """
 import json
 import shutil
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -76,7 +78,53 @@ def close_hand(v, w, names, J, s, a, f, rs):
     v += move; return O
 
 
-for fig in ("hjalm", "kilt"):
+def hold_pen(v, w, names, J, s, a, f, rs):
+    """A writer's grip: the pen between thumb, first and middle finger, its upper end against the hand at the first knuckle.
+
+    Changes the skin v in place, as close_hand. Gives the point of the pen that the fingers hold, and the way up along it."""
+    col = lambda F, j: names.index(f"finger{F}-{j}.{s}"); P = {(F, j): J[f"finger{F}-{j}.{s}"] for F in range(1, 6) for j in (1, 2, 3)}
+    for F in range(1, 6): near = w[:, col(F, 3)] > .6; q = v[near] - P[F, 3]; u = q.mean(0); u /= np.linalg.norm(u); P[F, 4] = P[F, 3] + u * (q @ u).max() * .80
+    n = np.mean([P[F, 3] - P[F, 1] for F in (2, 3, 4, 5)], 0); n -= a * (n @ a) + f * (n @ f); n /= np.linalg.norm(n)      # out of the palm
+    k2 = P[2, 1]; hold = k2 + f * .014 + n * .050 + a * .004; rest = k2 + a * .018 + n * .004 - f * .010; up = rest - hold; up /= np.linalg.norm(up)
+    off = lambda d: (lambda q: q / np.linalg.norm(q))(d - up * (d @ up)); pad = {1: .0088, 2: .0075, 3: .0078}
+    goal = {2: hold + off(f * .95 + a * .25) * (rs + pad[2]), 3: hold - up * .003 + off(-a * .90 + f * .15) * (rs + pad[3])}
+    turns, new = {}, {}
+
+    def finger(F, x):                                    # three links in the plane of f and n, a little to the side
+        p, out = P[F, 1], []; ang = 0
+        for j in (1, 2, 3):
+            ang += x[j]; d = np.cos(ang) * f + np.sin(ang) * n + x[0] * a; d /= np.linalg.norm(d); p = p + d * np.linalg.norm(P[F, j + 1] - P[F, j]); out.append((d, p))
+        return out
+
+    line = lambda q: np.linalg.norm((q - hold) - ((q - hold) @ up)[..., None] * up, axis=-1)
+    for F in (2, 3, 4, 5):
+        easy = {2: [0, .45, .60, .30], 3: [0, .55, .75, .40], 4: [0, .85, 1.05, .55], 5: [0, .95, 1.05, .55]}[F]
+        def cost(x):
+            out = finger(F, x); e = .02 * ((np.array(x) - easy) ** 2 * [4, 1, 1, 1]).sum() + 2 * sum(max(0, lo - q) ** 2 + max(0, q - 1.7) ** 2 for lo, q in zip((-.2, 0, 0), x[1:], strict=True))
+            if F in goal: e += 4e3 * ((out[2][1] - goal[F]) ** 2).sum()
+            pts = np.array([P[F, 1] * (1 - t) + out[0][1] * t for t in (.4, .7)] + [out[i][1] * (1 - t) + out[i + 1][1] * t for i in (0, 1) for t in (0, .33, .67)]); return e + 4e3 * (np.clip(rs + .0080 - line(pts), 0, None) ** 2).sum()
+        x = min((minimize(cost, np.array(easy) + q, method="Powell", options=dict(maxiter=4000)) for q in (0, .2, -.2)), key=lambda m: m.fun).x; p = P[F, 1]; new[F, 1] = p
+        for j, (d, q) in enumerate(finger(F, x), 1): turns[F, j] = between(P[F, j + 1] - P[F, j], d); new[F, j + 1] = q
+        print(f"  finger {F}: {np.round(x, 2)}", f"misses by {1000 * np.linalg.norm(new[F, 4] - goal[F]):.1f} mm" if F in goal else "")
+    T = [P[1, k] for k in (1, 2, 3, 4)]; want = hold + up * .004 + off(a * .55 - f * .80) * (rs + pad[1])
+
+    def thumb(x):
+        r1 = Rotation.from_rotvec(x[:3]); r2 = Rotation.from_rotvec(x[3:6]) * r1; r3 = Rotation.from_rotvec(x[6:9]) * r2; p2 = T[0] + r1.apply(T[1] - T[0]); p3 = p2 + r2.apply(T[2] - T[1]); return (r1, r2, r3), (T[0], p2, p3, p3 + r3.apply(T[3] - T[2]))
+
+    others = np.array([new[F, j] * (1 - t) + new[F, j + 1] * t for F in (2, 3) for j in (1, 2, 3) for t in (0, .33, .67)] + [new[2, 4], new[3, 4]])
+    def cost(x):
+        _, q = thumb(x); e = .010 * (x[:3] @ x[:3]) + .012 * (x[3:] @ x[3:]) + 4e3 * ((q[3] - want) ** 2).sum(); pts = np.array([q[k] * (1 - t) + q[k + 1] * t for k in (0, 1, 2) for t in (.25, .5, .75)]); gap = np.linalg.norm(pts[:, None] - others[None], axis=2).min(1)
+        return e + 4e3 * (np.clip(rs + .0085 - line(pts), 0, None) ** 2).sum() + 4e3 * (np.clip(.0150 - gap, 0, None) ** 2).sum()
+    best = min((minimize(cost, x0, method="Powell", options=dict(maxiter=8000)) for x0 in (np.zeros(9), np.r_[a * .4, a * .3, a * .3], np.r_[-a * .4, -a * .3, -a * .3], np.r_[f * .4, f * .2, f * .2])), key=lambda m: m.fun); rot, q = thumb(best.x)
+    print(f"  thumb misses by {1000 * np.linalg.norm(q[3] - want):.1f} mm")
+    for j in (1, 2, 3): turns[1, j] = rot[j - 1]; new[1, j] = q[j - 1]
+    move = np.zeros_like(v)
+    for (F, j), R in turns.items(): k = w[:, col(F, j)][:, None]; move += k * (R.apply(v - P[F, j]) + new[F, j] - v)
+    v += move; return hold, up
+
+
+for out in sys.argv[1:] or ("hjalm", "kilt", "idag"):
+    fig = "hjalm" if out == "idag" else out
     b, d = np.load(SRC / f"kropp-{fig}.npz"), np.load(SRC / f"delar-{fig}.npz")
     names = [str(n) for n in b["joint_names"]]; J = {n: turn(p) for n, p in zip(names, b["joints"])}
     Wb = np.zeros((len(b["body_v"]), len(BONES)))
@@ -95,7 +143,8 @@ for fig in ("hjalm", "kilt"):
         f_ = np.mean([k(f, 1) for f in (2, 3, 4, 5)], 0) - J["wrist." + s]; f_ -= a * (f_ @ a); f_ /= np.linalg.norm(f_)
         if fig == "kilt":
             a2 = turn(b["shaft"][1]); a = a2 / np.linalg.norm(a2) * np.sign(a2 @ a); at = turn(b["shaft"][2 if s == "L" else 3]); o = at; f_ -= a * (f_ @ a); f_ /= np.linalg.norm(f_)
-        o = close_hand(skin, b["body_w"], names, J, s, a, f_, .013 if fig == "hjalm" else ROD[s])
+        if out != "idag": o = close_hand(skin, b["body_w"], names, J, s, a, f_, .013 if fig == "hjalm" else ROD[s])
+        elif s == "R": o, a = hold_pen(skin, b["body_w"], names, J, s, a, f_, .0045); f_ -= a * (f_ @ a); f_ /= np.linalg.norm(f_)      # the left hand stays open
         grips[s] = dict(o=o.round(5).tolist(), a=a.round(5).tolist(), f=f_.round(5).tolist())
     parts, blob, at0 = [], [], 0
 
@@ -142,7 +191,7 @@ for fig in ("hjalm", "kilt"):
         t = f"{fig}-{n}.jpg" if n + "|tex" in d.files else ""
         if t: Image.open(SRC / f"tex-{fig}-{n}.png").convert("RGB").save(OUT / t, quality=93)
         parts.append(dict(name=n, tool=tool, tex=t, color=d[n + "|color"].round(4).tolist(), v=put(v, "<f4"), uv=put(uv, "<f4"), f=put(f, "<u4"), si=put(o, "<u2"), sw=put(w, "<f4")))
-    (OUT / f"{fig}.bin").write_bytes(b"".join(blob))
-    (OUT / f"{fig}.json").write_text(json.dumps(dict(bones=BONES, joints={k: joints[k].round(5).tolist() for k in BONES}, grips=grips, parts=parts)))
-    print(fig, len(parts), "parts", at0 // 1000, "kB", grips)
+    (OUT / f"{out}.bin").write_bytes(b"".join(blob))
+    (OUT / f"{out}.json").write_text(json.dumps(dict(bones=BONES, joints={k: joints[k].round(5).tolist() for k in BONES}, grips=grips, parts=parts)))
+    print(out, len(parts), "parts", at0 // 1000, "kB", grips)
 shutil.copy(SRC / "logga.png", OUT / "logga.png")

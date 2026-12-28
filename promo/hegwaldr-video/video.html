@@ -12,8 +12,12 @@ canvas { position: absolute; inset: 0; display: block; }
 .beat { position: absolute; left: 110px; bottom: 150px; opacity: 0; text-shadow: 0 2px 24px rgb(4 8 16 / .75); }
 .chapter { font-size: 30px; line-height: 1; letter-spacing: .12em; color: #FFD633; margin-bottom: 14px; }
 .line { overflow: hidden; padding-top: .1em; } .line span { display: block; font-size: 104px; line-height: 1; letter-spacing: .01em; }
+.onpage { color: #0F2240; text-shadow: none; } .onpage .chapter { color: #1F4E8C; }
+.right { left: auto; right: 110px; text-align: right; }
 #corner { position: absolute; right: 100px; top: 108px; height: 84px; opacity: 0; filter: drop-shadow(0 1px 9px rgb(6 12 24 / .85)) drop-shadow(0 0 22px rgb(6 12 24 / .5)); }
 .bar { position: absolute; left: 0; right: 0; height: 74px; background: #000; } #top { top: 0; } #bot { bottom: 0; }
+.said { position: absolute; left: 50%; bottom: 128px; transform: translateX(-50%); display: flex; align-items: center; gap: 30px; padding: 22px 42px 22px 34px; border-radius: 60px; background: rgb(8 16 32 / .80); box-shadow: 0 10px 50px rgb(2 6 14 / .5); font-size: 44px; line-height: 1.2; white-space: nowrap; opacity: 0; }
+.said svg { width: 40px; height: 54px; flex: none; } .said div { display: flex; align-items: center; gap: 7px; height: 56px; } .said i { width: 7px; height: 56px; border-radius: 4px; background: #FFD633; }
 #intro, #end { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; text-align: center; background: #F5F7FA; color: #0F2240; opacity: 0; } #intro { opacity: 1; }
 .big { font: 800 118px/1 "Barlow Semi Condensed", sans-serif; text-transform: uppercase; } .big b { display: block; color: #1F4E8C; font-weight: 800; }
 #intro img, #end img { width: 760px; margin-bottom: 26px; }
@@ -21,9 +25,10 @@ canvas { position: absolute; inset: 0; display: block; }
 <script type="importmap">{ "imports": { "three": "../out/assets/three/node_modules/three/build/three.module.js", "three/addons/": "../out/assets/three/node_modules/three/examples/jsm/" } }</script>
 </head><body>
 <canvas id="c" width="1920" height="1080"></canvas><div id="scrim"></div><div id="words"></div>
+<div class="said"><svg viewBox="0 0 40 54" fill="none" stroke="#FFD633" stroke-width="4" stroke-linecap="round"><rect x="12" y="3" width="16" height="28" rx="8"/><path d="M4 23v2a16 16 0 0 0 32 0v-2M20 41v9M11 51h18"/></svg><div><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><p></p></div>
 <img id="corner" src="../brand/hegwaldr-lockup-color-dark.svg" alt="Hegwaldr">
 <div id="top" class="bar"></div><div id="bot" class="bar"></div>
 <div id="intro"><img src="../brand/hegwaldr-lockup-color.svg" alt="Hegwaldr"><div class="big">Stenhuggaren<b>och vikingen.</b></div></div>
-<div id="end"><img src="../brand/hegwaldr-lockup-color.svg" alt="Hegwaldr"><div class="big">Ristat<b>för att hålla.</b></div></div>
+<div id="end"><img src="../brand/hegwaldr-lockup-color.svg" alt="Hegwaldr"><div class="big">Gjort för hand.<b>Kvar i generationer.</b></div></div>
 <script type="module" src="film.js"></script>
 </body></html>

@@ -22,7 +22,7 @@ from playwright.sync_api import sync_playwright
 PROMO = Path(__file__).resolve().parent.parent
 OUT = PROMO / "out"
 FPS, W, H, WORKERS = 30, 1920, 1080, 3
-NAME, SECONDS = "hegwaldr/film", 75
+NAME, SECONDS = "hegwaldr/film", 94
 
 
 def serve() -> int:

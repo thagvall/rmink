@@ -25,11 +25,6 @@ const inScene = quad(LINES + `void main(){vec3 c=min(texture(A,u).rgb,vec3(60.))
   float e=edge(u,wide)*max(k,step(gz,mz+.05));float d=min(gz,mz);c=mix(c,vec3(.0035,.004,.006),e*.86*exp(-d*.055));o=vec4(c*share,share);}`, common);
 const onPaper = quad(LINES + `void main(){vec3 p=vec3(.9131,.9301,.9560),c=texture(C,u).a>.02?mix(p,texture(C,u).rgb/max(texture(C,u).a,.02)*p,texture(C,u).a):p;c=mix(c,vec3(.006,.006,.008),edge(u,wide*1.15));
   float m=n3(vec3(u*vec2(16.,9.)*1.1,3.))*.55+n3(vec3(u*vec2(16.,9.)*5.,8.))*.25+u.x*.2;c=mix(p,c,smoothstep(m-.08,m+.05,draw*1.15));o=vec4(c*share,share);}`, common);
-// A drawing made by hand, on the same paper; it comes from above and down
-const sheet = new THREE.TextureLoader().load("../out/hegwaldr/skiss-dopfunt.png"); sheet.colorSpace = THREE.NoColorSpace; sheet.anisotropy = 8;
-const byHand = quad(`precision highp float;in vec2 u;out vec4 o;uniform sampler2D S;uniform float share,draw,zoom;${NOISE}
-  void main(){vec3 p=vec3(.9131,.9301,.9560);vec2 q=vec2(485.,525.)+vec2((u.x-.5)*${W}.,(.5-u.y)*${H}.)*zoom;float k=0.;if(q.x>2.&&q.x<990.&&q.y>2.&&q.y<1340.)k=1.-texture(S,vec2(q.x/998.,1.-q.y/1462.)).r;
-  float m=q.y/1100.*.78+n3(vec3(q*.011,2.))*.16+n3(vec3(q*.05,6.))*.06;k*=smoothstep(m-.02,m+.03,draw*1.1);o=vec4(mix(p,vec3(.006,.006,.008),clamp(k,0.,1.))*share,share);}`, { S: { value: sheet }, share, draw: { value: 1 }, zoom: { value: 1.05 } });
 const pass = (q, to, clear) => { flat.clear(); flat.add(q); renderer.setRenderTarget(to); renderer.autoClear = false; if (clear) { renderer.setClearColor(0, 0); renderer.clear(); } renderer.render(flat, one); renderer.autoClear = true; };
 
 const composer = new EffectComposer(renderer, T());
@@ -63,7 +58,7 @@ export function shoot(t, stage, moments = 8, shutter = 1 / 60) {
     for (const g of G) g.mesh.material = g.ink; hid.length = 0; scene.traverse((o) => { if ((o.isMesh || o.isPoints || o.isSprite) && !seen.has(o) && o.visible) { hid.push(o); o.visible = false; } });
     const fog = scene.fog; scene.fog = null; renderer.setRenderTarget(ink); renderer.setClearColor(0, 0); renderer.clear(); renderer.render(scene, camera); scene.fog = fog; renderer.shadowMap.autoUpdate = auto;
     for (const o of hid) o.visible = true; for (const g of G) g.mesh.material = g.lit;
-    if (look.paper < 1) pass(inScene, sumA, !i); if (look.paper > 0) { if (look.sheet) { byHand.material.uniforms.draw.value = look.draw; byHand.material.uniforms.zoom.value = look.sheet; } pass(look.sheet ? byHand : onPaper, sumB, !i); }
+    if (look.paper < 1) pass(inScene, sumA, !i); if (look.paper > 0) pass(onPaper, sumB, !i);
   }
   renderer.setRenderTarget(null); camera.clearViewOffset();
   dof.uniforms.focus.value = look.focus; dof.uniforms.ap.value = look.ap; const L = last.uniforms; L.paper.value = look.paper; L.t.value = t % 7; L.at.value.copy(look.at); L.flash.value = look.flash || 0; L.ex.value = look.ex || 1.1; L.day.value = look.day;

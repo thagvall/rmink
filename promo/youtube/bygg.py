@@ -1,11 +1,12 @@
 """Everything the YouTube channel needs, made from the films' own pages and voice tracks.
 
     .venv/bin/python promo/youtube/bygg.py            # all, into output/youtube/
-    .venv/bin/python promo/youtube/bygg.py bilder     # only the pictures (or: undertexter, texter)
+    .venv/bin/python promo/youtube/bygg.py bilder     # only the pictures (or: undertexter, filmer, texter)
+    .venv/bin/python promo/youtube/bygg.py bilder hegwaldr    # only this film
 
 Pictures: the profile picture, the banner and a thumbnail per film, 3840 x 2160, drawn anew from
 the film's page. Captions: voice.json's words, with the ends measured in the voice track.
-A film that is on YouTube already ("uppe" in texter.py) is left as it is. Nothing is uploaded.
+A film that is on YouTube already ("uppe" in texter.py) is left as it is, unless it is in BYTS. Nothing is uploaded.
 """
 
 import functools
@@ -17,14 +18,22 @@ import subprocess
 import sys
 import threading
 import wave
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
 from playwright.sync_api import sync_playwright
-from texter import FILMER, FOT, KANAL, KAPITEL, LISTOR, VAL
+from texter import BYTS, FILMER, FOT, KANAL, KAPITEL, LISTOR, VAL
 
 PROMO = Path(__file__).resolve().parents[1]
 OUT = PROMO.parent / "output" / "youtube"
+ONLY = {a for a in sys.argv[1:] if a in FILMER}
+
+
+def todo(key: str) -> bool:
+    """Is this film to be prepared: not on YouTube yet, or up and about to be replaced."""
+    return ("uppe" not in FILMER[key] or key in BYTS) and (not ONLY or key in ONLY)
+
 
 FONT = "".join(f'@font-face{{font-family:"{f}";src:url("/brand/{n}-latin-{w}-normal.woff2");font-weight:{w}}}' for f, n, w in [
     ("Barlow Semi Condensed", "barlow-semi-condensed", 700), ("Barlow Semi Condensed", "barlow-semi-condensed", 800),
@@ -64,7 +73,7 @@ MINIATYR = {  # film: time, eyebrow, heading, its size, more, what moves the pic
     "bastun-3d": ("bastu-3d-video", 126.7, "rmink för bygg", "Bastun<b>blir<br>3D.</b>", 192, "", ""),
     "ops": ("ops-video", 29.2, "rmink för bygg", "Ritning<b>ut på<br>bygget.</b>", 160, "", ""),
     "rmink": ("promo-video", 52, "rmink i korthet", "Papper<b>blir<br>bläck.</b>", 192, "", ""),
-    "hegwaldr": ("hegwaldr-video", 67.5, "Hegwaldr", "Namnet<b>i<br>sten.</b>", 192, "", ".bar,.beat,#intro,#end{display:none!important}#c{transform:translateX(5%)}"),
+    "hegwaldr": ("hegwaldr-video", 85.5, "Hegwaldr", "Namnet<b>i<br>sten.</b>", 192, "", ".bar,.beat,#intro,#end{display:none!important}#c{transform:translateX(5%)}"),
 }  # fmt: skip
 
 
@@ -83,7 +92,7 @@ def omslag(guide: bool) -> str:
     row = lambda ks: "".join(f'<img class="st" src="/out/3d/sten-{k}.png">' for k in ks)  # noqa: E731
     mark = '<div style="position:absolute;left:507px;top:508px;width:1546px;height:423px;outline:4px dashed red"></div>' if guide else ""
     return page_of(
-        f'<div class="r">{row(left)}<div class="m"><img src="/brand/hegwaldr-lockup-color-dark.svg"><p>Ristat för att hålla.</p>'
+        f'<div class="r">{row(left)}<div class="m"><img src="/brand/hegwaldr-lockup-color-dark.svg"><p>Gjort för hand. Kvar i generationer.</p>'
         f"<small>Penna och papper möter det digitala</small></div>{row(right)}</div>{mark}",
         "body{width:2560px;height:1440px;background:radial-gradient(ellipse 70% 60% at 50% 50%,#1F4E8C,#0B1F3A)}"
         ".r{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:30px}"
@@ -124,7 +133,7 @@ def bilder() -> None:
         still(omslag(False), 2560, 1440, OUT / "Kanalen" / "omslag.png")
         still(omslag(True), 2560, 1440, OUT / "arbete" / "omslag-ytor.png")
         for key, (folder, t, over, head, size, more, css) in MINIATYR.items():
-            if "uppe" in FILMER[key]:
+            if not todo(key) or not (PROMO / folder).exists():  # the sauna in 3D has its page in the branch 3d
                 continue
             pg = b.new_page(viewport={"width": 1920, "height": 1080}, device_scale_factor=2)
             pg.goto(f"{base}/{folder}/video.html?lang=sv&w=1920&h=1080")
@@ -174,10 +183,11 @@ def clock(t: float) -> str:
 
 
 def undertexter() -> None:
-    for f in FILMER.values():
-        if "uppe" in f:
+    for key, f in FILMER.items():
+        spec = PROMO / f["voice"] / "voice.json"
+        if not todo(key) or not spec.exists():
             continue
-        lines = json.loads((PROMO / f["voice"] / "voice.json").read_text())["lines"]
+        lines = json.loads(spec.read_text())["lines"]
         with wave.open(str(PROMO / "out" / f"{f['voice']}-{f.get('rost', 'tommy2')}.wav")) as w:
             rate = w.getframerate()
             loud = np.abs(np.frombuffer(w.readframes(w.getnframes()), np.int16)) > 400
@@ -216,7 +226,7 @@ def kapitel() -> str:
 
 def film(src: Path, dest: Path) -> None:
     """Copy the film, or squeeze it to just under 10 MB: Claude in Chrome uploads no larger file."""
-    if src.stat().st_size < 9.8e6 or src.name.startswith(("rmink-3d", "hegwaldr")):  # those two are dropped in by hand, whole
+    if src.stat().st_size < 9.8e6 or src.name.startswith(("rmink-3d", "hegwaldr", "rmink-bastu-3d")):  # these three are dropped in by hand, whole
         subprocess.run(["cp", "-c", src, dest], check=True)
         return
     for crf in (19.5, 20.5, 21.5, 22.5, 23.5, 24.5):
@@ -228,6 +238,16 @@ def film(src: Path, dest: Path) -> None:
     raise SystemExit(f"too large: {src}")
 
 
+def filmer() -> None:
+    jobs = []
+    for key, f in FILMER.items():
+        d = OUT / f["mapp"]
+        d.mkdir(parents=True, exist_ok=True)
+        jobs += [(PROMO / "out" / src, d / f"{namn(f)} ({kind.lower()}).mp4") for src, kind in f["filmer"]] if todo(key) else []
+    with ThreadPoolExecutor(3) as pool:
+        list(pool.map(lambda j: film(*j), jobs))
+
+
 def texter() -> None:
     def ruta(name: str, text: str) -> str:
         return f'<div class="f"><h4>{html.escape(name)}</h4><button>Kopiera</button><pre>{html.escape(text)}</pre></div>'
@@ -236,17 +256,14 @@ def texter() -> None:
     lis = "".join(f'<section class="k">{ruta("Namn", n)}{ruta("Beskrivning", b)}<p>Innehåller nu: {", ".join(namn(FILMER[x]) for x in f)}</p></section>' for n, b, f in LISTOR)
     fil = ""
     for key, f in FILMER.items():
-        d = OUT / f["mapp"]
-        d.mkdir(parents=True, exist_ok=True)
-        for src, kind in f["filmer"] if "uppe" not in f else []:
-            film(PROMO / "out" / src, d / f"{namn(f)} ({kind.lower()}).mp4")
         desc = f["text"] + (kapitel() if key == "lang" else "") + f["efter"] + f.get("fot", FOT)
         if len(f["titel"]) > 100 or len(desc) > 5000 or len(f["taggar"]) > 500 or "<" in desc:
             raise SystemExit(f"too long: {key}")
         short = ruta("Titel för Short", f["short"]) if "short" in f else ""
+        pic = f'<img src="{html.escape(f["mapp"])}/miniatyr.jpg">' if key in MINIATYR else ""  # a Short alone has none
         names = ", ".join(f"{namn(f)} ({k.lower()}).mp4" for _, k in f["filmer"])
-        fil += (f'<section><h2>{html.escape(f["mapp"])}</h2><img src="{html.escape(f["mapp"])}/miniatyr.jpg"><p><b>Mapp:</b> {f["mapp"]}<br><b>Filer:</b> {names}, miniatyr.jpg, undertexter.srt'
-                f'<br><b>På YouTube:</b> {f.get("uppe", "nej, inte uppladdad")}<br><b>Spellista:</b> {f["lista"]}<br><b>Kategori:</b> {f["kategori"]}</p>{ruta("Titel", f["titel"])}{short}{ruta("Beskrivning", desc)}{ruta("Taggar", f["taggar"])}</section>')  # fmt: skip
+        fil += (f'<section><h2>{html.escape(f["mapp"])}</h2>{pic}<p><b>Mapp:</b> {f["mapp"]}<br><b>Filer:</b> {names}{", miniatyr.jpg" if pic else ""}, undertexter.srt'
+                f'<br><b>På YouTube:</b> {f.get("uppe", "nej, inte uppladdad")}{" (byts ut mot filen här)" if "uppe" in f and key in BYTS else ""}<br><b>Spellista:</b> {f["lista"]}<br><b>Kategori:</b> {f["kategori"]}</p>{ruta("Titel", f["titel"])}{short}{ruta("Beskrivning", desc)}{ruta("Taggar", f["taggar"])}</section>')  # fmt: skip
     val = "".join(f"<tr><th>{a}</th><td>{b}</td></tr>" for a, b in VAL)
     css = """body{font:16px/1.5 Inter,sans-serif;font-weight:500;background:#F5F7FA;color:#0F2240;max-width:900px;margin:0 auto;padding:40px 24px 90px}
 h1,h2,h3{font-family:"Barlow Semi Condensed";font-weight:800;text-transform:uppercase;line-height:1.1}h1{font-size:44px;margin:0 0 8px}h2{font-size:30px;margin:0 0 16px}
@@ -264,5 +281,6 @@ button{position:absolute;right:0;top:-6px;font:600 13px Inter;background:#1F4E8C
 
 
 if __name__ == "__main__":
-    for step in sys.argv[1:] or ["bilder", "undertexter", "texter"]:
-        {"bilder": bilder, "undertexter": undertexter, "texter": texter}[step]()
+    steps = {"bilder": bilder, "undertexter": undertexter, "filmer": filmer, "texter": texter}
+    for step in [a for a in sys.argv[1:] if a not in FILMER] or steps:
+        steps[step]()

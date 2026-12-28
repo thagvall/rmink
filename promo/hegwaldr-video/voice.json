@@ -1,7 +1,7 @@
 {
   "voice": "tommy",
   "videos": "hegwaldr-film-sv-16x9.mp4",
-  "say": { "Hegwaldr": "Hehgvalder", "dopfunt": "dop-funt" },
+  "say": { "Hegwaldr": "Hehgvalder", "en dopfunt": "en doop-funt", "av dopfunten": "av doop-funten", "dopfunt": "dop-funt", "3D-modell": "tre dé modell" },
   "lines": [
     [3.2, "Namnet Hegwaldr står i runor på en dopfunt på Gotland, från elvahundratalet."],
     [9.3, "Stenhuggaren ristar ett tecken i taget."],
@@ -11,14 +11,19 @@
     [28.8, "Först ett block av sandsten. Sedan skål, skaft och fot."],
     [33.2, "Sist figurerna, under bågar, runt hela skålen."],
     [36.6, "Den står kvar än i dag."],
-    [41.9, "Vikingen tränar med yxa och sköld."],
-    [45.2, "Samma hugg, om och om igen."],
-    [48.4, "Han samlar kraft, och väntar på rätt läge."],
-    [53.0, "Skölden tar emot. Sedan är det hans tur."],
-    [59.6, "Han övar, tills handen vet."],
-    [62.4, "Två män, med samma märke på armen."],
-    [64.7, "Den ena lever i fred, den andra i krig."],
-    [67.6, "Den ena gör hantverket. Den andra tar initiativet."],
-    [71.3, "Hegwaldr. Ristat för att hålla."]
+    [39.2, "Dagens Hegwaldr använder både analog och digital teknik."],
+    [43.5, "Gör en 3D-modell av dopfunten."],
+    [51.75, "Vikingen tränar med yxa och sköld."],
+    [54.7, "Samma hugg, om och om igen."],
+    [57.2, "Skölden skyddar mot slag. Sedan är det hans tur."],
+    [62.6, "Övning ger färdighet."],
+    [64.6, "Vikingen hade yxan. Dagens Hegwaldr har ordet."],
+    [69.35, "Ändra tredje mars till tionde mars."],
+    [72.85, "Lägg till: Vi hörs varje vecka."],
+    [76.75, "Pennan och rösten ger orden kraft."],
+    [79.7, "Två män med kraft, kunskap och beslutsamhet."],
+    [82.9, "Den ena lever i fred, den andra i krig."],
+    [85.8, "Den ena gör hantverket. Den andra tar initiativet."],
+    [89.8, "Hegwaldr. Gjort för hand. Kvar i generationer."]
   ]
 }
