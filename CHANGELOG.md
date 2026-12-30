@@ -1,5 +1,9 @@
 # Ändringslogg
 
+## 2.33.3 — 2026-12-31
+
+- Verktygets startbild visar samma hand och penna som filmerna och webbplatsen, i stället för den tecknade.
+
 ## 2.33.2 — 2026-12-26
 
 - Karta: avstånden till två skyddsrum som ligger tätt ritas inte längre på varandra på svarets sidor.
