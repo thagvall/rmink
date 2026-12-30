@@ -2,8 +2,8 @@
 
 Two kinds. A close-up of the table (`bord`): the tablet with a real page, the hand
 with the pen in the sleeve of whoever is writing, and a thing or two beside it. It
-is put together in HTML from the symbols in SPRITE, so one page picture serves
-every size. And a scene (`SCENES`): the people at their table, seen from the
+is put together in HTML from the hands in /hander and the symbols in SPRITE, so one
+page picture serves every size. And a scene (`SCENES`): the people at their table, seen from the
 front, one SVG file per context.
 
 The shapes are those of promo/*-video/video.html (penHand, person, the kitchen,
@@ -13,6 +13,9 @@ the colour is in the people and the things, and each scene has one yellow detail
 """
 
 from __future__ import annotations
+
+import base64
+from pathlib import Path
 
 INK = "#1d1d1b"
 PAPER = "#E8EEF6"
@@ -428,12 +431,8 @@ SCENES = {
 
 # ------------------------------------------------------------------ the table, seen from above
 
-# The hand's box. Its origin is the pen tip, at TIP of the box; the sleeve runs on far
-# past the wrist so that it always leaves the picture.
-HAND_BOX = (-8, -140, 1160, 1270)
-TIP = (8 / 1160 * 100, 140 / 1270 * 100)
-
-
+# The drawn hands below are only in shapes.js now: the site and the films show pictures of posed
+# hands (HANDS, promo/hander.js). Their origin is the point that touches.
 def _pen_hand() -> str:
     """A right hand writing, seen from above, with the pen tip at 0,0. The forearm comes in from
     the lower right; the pen lies back over the hand between the thumb and the forefinger, as it
@@ -595,12 +594,11 @@ THINGS = {
     )),
 }  # fmt: skip
 
-# Put once at the top of a page that shows a table: the hand and the things, as symbols.
+# Put once at the top of a page that shows a table: the things, as symbols.
 SPRITE = (
     '<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>'
     '<linearGradient id="beam" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFD633" stop-opacity=".55"/>'
     '<stop offset="1" stop-color="#FFD633" stop-opacity="0"/></linearGradient>'
-    + _symbol("pen-hand", HAND_BOX, _pen_hand())
     + "".join(_symbol(name, box, body) for name, (box, body) in THINGS.items())
     + "</defs></svg>\n"
 )
@@ -608,18 +606,22 @@ SPRITE = (
 # The tablet as CSS draws it (.tablet in site.css), in parts of its own width:
 # the frame to the left of the screen (spine included), the screen, the frame above it.
 FRAME_LEFT, SCREEN, FRAME_TOP = .101, .864, .035
-# Sleeve, cuffs and skin of whoever holds the pen.
+# Whose hand is in which sleeve. They are pictures of posed MakeHuman hands (CC0), the same as in
+# the films (promo/hander/gor.py); build.py --hands makes /hander/<name>.webp of them.
 HANDS = {
-    "blue": ("#1F4E8C", "#16335f", "#e7b48f"),
-    "red": ("#d8533f", "#f4ecdd", "#f0c3a0"),
-    "orange": ("#e8792b", "#f6e6a6", "#d9a57f"),
-    "green": ("#4f7a5a", "#e8e2d2", "#e7b48f"),
-    "grey": ("#59647a", "#f1eee6", "#f0c3a0"),
-    "forest": ("#3f5f45", "#2c4433", "#e7b48f"),
-    "dark": ("#2b2f3a", "#3a3f4d", "#f0c3a0"),
-    "olive": ("#5C6B4A", "#e8e2d2", "#d9a57f"),
-    "navy": ("#24456E", "#C9D8EC", "#e7b48f"),
+    "blue": ("erik", "1f4e8c"),
+    "red": ("nils", "d8533f"),
+    "orange": ("erik", "e8792b"),
+    "green": ("lars", "4f7a5a"),
+    "grey": ("anna", "59647a"),
+    "forest": ("erik", "3f5f45"),
+    "dark": ("anna", "2b2f3a"),
+    "olive": ("erik", "5c6b4a"),
+    "navy": ("lars", "24456e"),
 }
+# Where the pen tip lies in the picture (.bord .hand in site.css moves it there), and how wide the
+# picture is beside the tablet when a hand has the size 1.
+HAND_TIP, HAND_WIDE = (.12, .25), 2.3
 
 
 def thing(name: str, left: float, top: float, width: float, turn: float = 0, vars: str = "") -> str:
@@ -650,17 +652,16 @@ def bord(page: str, *, aspect: float, zoom: float, focus: tuple[float, float] = 
         f'<div class="tablet" style="width:{zoom * 100:.1f}%;left:{left * 100:.1f}%;top:{top * 100:.1f}%">'
         f"{screen(page, alt=alt, lazy=lazy, ink=ink)}</div>"
     )
-    pen = ""
+    pen, loading = "", ' loading="lazy"' if lazy else ""
     if tip:
         x = left + zoom * (FRAME_LEFT + SCREEN * tip[0])
         y = top + zoom * aspect * (FRAME_TOP + SCREEN * 4 / 3 * tip[1])
         pen = (
-            f'<svg class="hand" style="left:{x * 100:.1f}%;top:{y * 100:.1f}%;width:{zoom * size * 150:.1f}%" '
-            f'viewBox="0 0 {HAND_BOX[2]} {HAND_BOX[3]}" aria-hidden="true"><use href="#pen-hand"/></svg>'
+            f'<img class="hand" src="/hander/{hand}.webp" alt="" width="1120" height="1120"{loading} '
+            f'style="left:{x * 100:.1f}%;top:{y * 100:.1f}%;width:{zoom * size * HAND_WIDE * 100:.1f}%">'
         )
-    sleeve, cuff, skin = HANDS[hand]
     return (
-        f'<div class="bord{" " + cls if cls else ""}" style="aspect-ratio:{aspect:.3f};--sleeve:{sleeve};--cuff:{cuff};--skin:{skin}">'
+        f'<div class="bord{" " + cls if cls else ""}" style="aspect-ratio:{aspect:.3f}">'
         f"{things}{tablet}{extra}{pen}</div>"
     )
 
@@ -674,7 +675,8 @@ def preview() -> str:
     sx, sy, sw = x + FRAME_LEFT * w, y + FRAME_TOP * w, SCREEN * w
     k = 4.6  # the strokes are the squiggle and two lines of the old icon, this many times larger
     tx, ty = sx + 50 - 32 * k, sy + 90 - 30 * k
-    sleeve, cuff, skin = HANDS["blue"]
+    wide = 760  # the hand's picture; it is in the SVG itself
+    photo = base64.b64encode(Path(__file__).with_name("hand.webp").read_bytes()).decode()
     defs = (
         '<defs><radialGradient id="rk-pool" cx=".5" cy=".45" r=".6"><stop offset="0" stop-color="#7FA8DE" stop-opacity=".26"/>'
         '<stop offset="1" stop-color="#0E1A2B" stop-opacity="0"/></radialGradient>'
@@ -693,8 +695,8 @@ def preview() -> str:
         path("M32 30c8-14 14-14 18-2s10 12 18-2 12-6 20 4") + path("M32 52h56M32 66h36"),
         transform=f"translate({tx:.1f} {ty:.1f}) scale({k})", stroke=INK, stroke_width=1.1, stroke_linecap="round",
     )
-    hand = el("g", _pen_hand(), transform=f"translate({tx + 68 * k:.1f} {ty + 66 * k:.1f}) scale(.5)",
-              style=f"--sleeve:{sleeve};--cuff:{cuff};--skin:{skin}")  # fmt: skip
+    hand = el("image", href=f"data:image/webp;base64,{photo}", x=f"{tx + 68 * k - HAND_TIP[0] * wide:.1f}",
+              y=f"{ty + 66 * k - HAND_TIP[1] * wide:.1f}", width=wide, height=wide)  # fmt: skip
     body = rect(0, 0, 800, 500, "#0B1F3A") + grain + rect(0, 0, 800, 500, "url(#rk-pool)") + tablet + ink + hand
     return (
         '<svg class="hand-pic" viewBox="0 0 800 500" fill="none" role="img" '

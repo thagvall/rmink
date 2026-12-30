@@ -4,6 +4,8 @@
     python promo/site/build.py            # pages
     python promo/site/build.py --images   # also the pictures, from promo/out
     python promo/site/build.py --films    # also the films of /filmer and their posters
+    python promo/site/build.py --posters  # also the posters alone, from the films in promo/out
+    python promo/site/build.py --hands    # also the hands of the tables, from promo/hander/gor.py
 
 site.css and site.js in deploy/vercel/public are hand-written. Pictures need
 Pillow and the local promo/out, which is why they are a separate step.
@@ -119,7 +121,7 @@ TEXT = {
         "films": "Filmer", "more_films": "Fler filmer",
         "devices": "Testat på reMarkable 2. Paper Pro, Paper Pure och Move är i beta.",
         "legal": "rmink är fri programvara (AGPL-3.0). Fristående från reMarkable AS.",
-        "video": "https://youtu.be/IERxtmILIzc", "ratio": "16/9",
+        "video": "https://youtu.be/aEcMzswccX0", "ratio": "16/9",
     },
 }
 
@@ -650,42 +652,42 @@ def bygg() -> str:
 YOUTUBE = "https://youtu.be/"
 FILMS = [
     ("laxan", "Läxan", "Alva gör läxan vid köksbordet: pappa beställer en arbetsbok, hon svarar för hand, "
-     "och rmink rättar och visar facit.", 60, (9, 16), YOUTUBE + "f4z0p2DyqTE",
+     "och rmink rättar och visar facit.", 62, (9, 16), YOUTUBE + "1cJ8XTAt5Ws",
      "rmink-laxa-sv-9x16-tommy2.mp4", 20),
     ("kalendern", "Kalendern", "Boka med pennan på fyra sätt, läs av från mobilen och få tillbaka veckan med "
-     "Google Kalenders möten bredvid dina egna.", 86, (9, 16), YOUTUBE + "RAikNfHhZOQ",
+     "Google Kalenders möten bredvid dina egna.", 86, (9, 16), YOUTUBE + "fAP2CeLdsiw",
      "rmink-kalender-sv-9x16-tommy2.mp4", 26.4),
     ("skolan", "Skolan", "Arbetsböcker i matte, svenska och engelska: enval, flerval, skrivna svar och "
-     "kartfrågor, rättade direkt på plattan.", 71, (16, 9), YOUTUBE + "0NQGr_yaHI4",
+     "kartfrågor, rättade direkt på plattan.", 73, (16, 9), YOUTUBE + "slCw0-NGGcE",
      "rmink-skola-sv-4x5-tommy2.mp4", 16),
     ("arbetsboken", "En riktig arbetsbok", "Plus och minus på en riktig platta: elevens egen handstil, den "
-     "rättade revisionen, facit och resultatsidan.", 52, (16, 9), YOUTUBE + "6f1K1_qRDB0",
+     "rättade revisionen, facit och resultatsidan.", 54, (16, 9), YOUTUBE + "VZG7mAFSwUQ",
      "rmink-skola-real-sv-4x5-tommy2.mp4", 21),
     ("bygg", "Bygg: garaget", "Ett garage från handritning till revision 8: digital ritning, frågor på "
-     "SVAR-rader och ett nytt varv för varje svar.", 60, (16, 9), YOUTUBE + "l1OY1y46-fQ",
+     "SVAR-rader och ett nytt varv för varje svar.", 62, (16, 9), YOUTUBE + "Ac33--YBU_U",
      "rmink-bygg-real-sv-4x5-tommy2.mp4", 12),
     ("garaget", "Garaget och alternativen", "Hur tjock ska plattan vara? rmink visar alternativen A–D med för- "
-     "och nackdelar, och svaret skrivs med pennan.", 60, (16, 9), YOUTUBE + "hCRJeJ-ABhw",
+     "och nackdelar, och svaret skrivs med pennan.", 62, (16, 9), YOUTUBE + "3LoW-Rwm7Po",
      "rmink-garage-sv-4x5-tommy2.mp4", 30),
     ("bastun", "Bastun", "Stefan ritar en bastu i stugan, svarar på frågorna och tar ritningen till snickaren, "
-     "som ringar in dörren.", 60, (16, 9), YOUTUBE + "bRRd3th3VjA", "rmink-bastu-sv-4x5-tommy2.mp4", 30),
+     "som ringar in dörren.", 62, (16, 9), YOUTUBE + "FadBBC24tlw", "rmink-bastu-sv-4x5-tommy2.mp4", 30),
     ("ritning", "Från handritning till digital ritning", "Hela tanken i ett svep: rita, få en digital ritning, "
      "markera och få nästa revision. Med varianter, detaljer och export.", 161, (16, 9),
-     YOUTUBE + "VQ_E7es3VEk", "rmink-sketch-sv-4x5-tommy2.mp4", 12),
+     YOUTUBE + "b9jVbzC_mJU", "rmink-sketch-sv-4x5-tommy2.mp4", 12),
     ("bastun-ops", "Bastun till Open PDF Studio", "Samma bastu som PDF i skala på A3, öppnad i Open PDF Studio "
-     "med lager att släcka och mått att ta.", 60, (16, 9), YOUTUBE + "fHZwG4FHZFI",
+     "med lager att släcka och mått att ta.", 60, (16, 9), YOUTUBE + "L6uS0fCMr5s",
      "rmink-bastu-ops-sv-9x16-tommy2.mp4", 30),
     ("bastun-3d", "Bastun i 3D", "En handritad bastu blir digital ritning, frågorna besvaras med pennan, och "
-     "väggens skikt väljs på plattan. Sedan växer den upp i 3D.", 181, (16, 9), YOUTUBE + "GZIPxrLmewE",
+     "väggens skikt väljs på plattan. Sedan växer den upp i 3D.", 181, (16, 9), YOUTUBE + "FZacisnuJiI",
      "rmink-bastu-3d-sv-16x9-tommy2.mp4", 125.8),
     ("ops", "Ritningen på bygget", "Ett A3-ark läggs på plattan, pennan skriver på det, och bläcket kommer "
-     "tillbaka in i PDF:en som ett eget lager.", 60, (16, 9), YOUTUBE + "rzO5nsn7XCE",
+     "tillbaka in i PDF:en som ett eget lager.", 60, (16, 9), YOUTUBE + "uneGCFnjAsg",
      "rmink-ops-sv-9x16-tommy2.mp4", 30),
     ("kartan", "Kartan", "Vattnet är slut i trappuppgången. Maria märker ut behovet på kartan, och rmink "
-     "svarar med närmaste mat, vatten och skyddsrum.", 60, (9, 16), YOUTUBE + "QO4CfoATu_Y",
+     "svarar med närmaste mat, vatten och skyddsrum.", 60, (9, 16), YOUTUBE + "qkbjXwRe7B8",
      "rmink-karta-sv-9x16-tommy2.mp4", 23.3),
     ("rmink", "rmink i korthet", "Ett foto av en lapp blir riktiga pennstreck som går att sudda och flytta. "
-     "Porträtt, logotyper och skuggning.", 84, (16, 9), YOUTUBE + "ld2JfuHWvzQ",
+     "Porträtt, logotyper och skuggning.", 84, (16, 9), YOUTUBE + "xWFpd2KtCGo",
      "rmink-promo-sv-9x16-tommy2.mp4", 33.5),
     ("hegwaldr", "Hegwaldr", "Stenhuggaren ristar en runsten och hugger en dopfunt, vikingen tränar med yxa och "
      "sköld. I dag har de pennan och rösten. En fri berättelse om namnet bakom rmink.", 94, (16, 9), YOUTUBE + "l6pbXUNzgTg",
@@ -748,13 +750,27 @@ def filmer() -> str:
     )
 
 
+def poster(key: str, film: Path, at: float) -> None:
+    """The film's picture on /filmer: the top of the frame, 4:5, with the caption and the tablet,
+    also from a 9:16 film. The film Hegwaldr has only 16:9: the stonemason, between the black
+    bars; and Bastun i 3D the model beside the words."""
+    import subprocess
+
+    dest = PUBLIC / "promo" / "filmer" / f"{key}.jpg"
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    crop = {"hegwaldr": "crop=746:932:587:74", "bastun-3d": "crop=760:950:915:30"}.get(key, "crop=iw:iw*5/4:0:0")
+    subprocess.run(
+        ["ffmpeg", "-v", "error", "-y", "-ss", str(at), "-i", str(film), "-frames:v", "1",
+         "-vf", f"{crop},scale=540:675", "-q:v", "4", str(dest)],
+        check=True,
+    )  # fmt: skip
+
+
 def films() -> None:
     """Copy the films of /filmer from promo/out and take a poster from each. A film
     that its own page already put on the site is left where it is."""
     import subprocess
 
-    posters = PUBLIC / "promo" / "filmer"
-    posters.mkdir(parents=True, exist_ok=True)
     for key, _, _, secs, _, file, source, at in FILMS:
         # A film on YouTube has only its poster here, taken from the film that was uploaded.
         dest = OUT / source if file.startswith(YOUTUBE) else PUBLIC / "promo" / file
@@ -771,15 +787,7 @@ def films() -> None:
         ).stdout)  # fmt: skip
         if round(length) != secs:
             raise SystemExit(f"{key}: the film is {length:.0f} s, the page says {secs} s")
-        # The top of the frame, 4:5: the caption and the tablet, also from a 9:16 film. The film
-        # Hegwaldr has only 16:9: the stonemason, between the black bars.
-        # and Bastun i 3D the model beside the words.
-        crop = {"hegwaldr": "crop=746:932:587:74", "bastun-3d": "crop=760:950:915:30"}.get(key, "crop=iw:iw*5/4:0:0")
-        subprocess.run(
-            ["ffmpeg", "-v", "error", "-y", "-ss", str(at), "-i", str(dest), "-frames:v", "1",
-             "-vf", f"{crop},scale=540:675", "-q:v", "4", str(posters / f"{key}.jpg")],
-            check=True,
-        )  # fmt: skip
+        poster(key, dest, at)
         print(key, dest.relative_to(ROOT), f"{dest.stat().st_size / 1e6:.1f} MB")
 
 
@@ -880,7 +888,7 @@ def images() -> None:
     import subprocess
 
     frame = subprocess.run(
-        ["ffmpeg", "-v", "error", "-ss", "25.5", "-i", str(OUT / "rmink-laxa-sv-9x16-tommy.mp4"),
+        ["ffmpeg", "-v", "error", "-ss", "25.5", "-i", str(OUT / "rmink-laxa-sv-9x16-tommy2.mp4"),
          "-frames:v", "1", "-f", "image2pipe", "-c:v", "png", "-"],
         check=True, capture_output=True,
     ).stdout  # fmt: skip
@@ -966,6 +974,24 @@ def fonts() -> None:
         shutil.copyfile(brand / name, out / name)
 
 
+def hands() -> None:
+    """The hands of the tables (/hander) and of the tool's empty preview, small enough for the web."""
+    from PIL import Image
+
+    dest = PUBLIC / "hander"
+    dest.mkdir(exist_ok=True)
+
+    def small(name: str, width: int, path: Path) -> None:
+        who, sleeve = scenes.HANDS[name]
+        im = Image.open(OUT / "hander" / f"{who}-penna-{sleeve}.png").resize((width, width), Image.LANCZOS)
+        im.save(path, quality=82, alpha_quality=80, method=6)
+        print(path.relative_to(ROOT), f"{path.stat().st_size / 1000:.0f} kB")
+
+    for name in scenes.HANDS:
+        small(name, 1120, dest / f"{name}.webp")
+    small("blue", 760, Path(scenes.__file__).with_name("hand.webp"))
+
+
 def write_scenes() -> None:
     """One SVG for each context's scene, where the pages read them."""
     out = PUBLIC / "scenes"
@@ -992,6 +1018,8 @@ def tool_assets() -> None:
 
 def main() -> None:
     fonts()
+    if "--hands" in sys.argv:
+        hands()
     write_scenes()
     # The films draw the same hands and people (promo/<film>/video.html loads the file).
     (ROOT / "promo" / "shapes.js").write_text(scenes.film_shapes(), encoding="utf-8")
@@ -1000,6 +1028,9 @@ def main() -> None:
         images()
     if "--films" in sys.argv:
         films()
+    elif "--posters" in sys.argv:
+        for key, *_, source, at in FILMS:
+            poster(key, OUT / source, at)
     pages = {
         "home-sv.html": home(),
         "skola.html": skola(),

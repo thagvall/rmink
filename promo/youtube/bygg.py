@@ -41,7 +41,7 @@ FONT = "".join(f'@font-face{{font-family:"{f}";src:url("/brand/{n}-latin-{w}-nor
 DISP = 'font-family:"Barlow Semi Condensed";font-weight:800;text-transform:uppercase'
 
 # ---------------------------------------------------------------- pictures
-HIDE = "#cap,#capBack,#cards,#rail,#corner,#tag,#beats,#scrim,#stones,#credit,.cap,.name,.lbl{display:none!important}"
+HIDE = "#cap,#capBack,#cards,#rail,#corner,#tag,#beats,#scrim,#stones,#credit,.cap,.name,.lbl,.hand-platta{display:none!important}"
 MINI = """#yt{position:absolute;inset:0;z-index:99;color:#fff}
 #yt:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0B1F3A 0%,rgb(11 31 58/.9) 34%,rgb(11 31 58/0) 50%)}
 #yt>*{position:absolute;left:84px}#yt .o{top:96px;font:800 62px "Barlow Semi Condensed";text-transform:uppercase;color:#FFD633;letter-spacing:.03em}
@@ -92,7 +92,7 @@ def omslag(guide: bool) -> str:
     row = lambda ks: "".join(f'<img class="st" src="/out/3d/sten-{k}.png">' for k in ks)  # noqa: E731
     mark = '<div style="position:absolute;left:507px;top:508px;width:1546px;height:423px;outline:4px dashed red"></div>' if guide else ""
     return page_of(
-        f'<div class="r">{row(left)}<div class="m"><img src="/brand/hegwaldr-lockup-color-dark.svg"><p>Gjort för hand. Kvar i generationer.</p>'
+        f'<div class="r">{row(left)}<div class="m"><img src="/brand/hegwaldr-lockup-color-dark.svg"><p>Analogt och digitalt i samma hantverk.</p>'
         f"<small>Penna och papper möter det digitala</small></div>{row(right)}</div>{mark}",
         "body{width:2560px;height:1440px;background:radial-gradient(ellipse 70% 60% at 50% 50%,#1F4E8C,#0B1F3A)}"
         ".r{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:30px}"
@@ -225,17 +225,8 @@ def kapitel() -> str:
 
 
 def film(src: Path, dest: Path) -> None:
-    """Copy the film, or squeeze it to just under 10 MB: Claude in Chrome uploads no larger file."""
-    if src.stat().st_size < 9.8e6 or src.name.startswith(("rmink-3d", "hegwaldr", "rmink-bastu-3d")):  # these three are dropped in by hand, whole
-        subprocess.run(["cp", "-c", src, dest], check=True)
-        return
-    for crf in (19.5, 20.5, 21.5, 22.5, 23.5, 24.5):
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", src, "-c:v", "libx264", "-preset", "veryslow", "-crf", str(crf),
-                        "-c:a", "copy", "-movflags", "+faststart", dest], check=True)  # fmt: skip
-        if dest.stat().st_size < 9.8e6:
-            print(dest.name, "crf", crf)
-            return
-    raise SystemExit(f"too large: {src}")
+    """Copy the film whole. Claude in Chrome takes no file over 10 MB, so it goes up in parts that are joined in the page."""
+    subprocess.run(["cp", "-c", src, dest], check=True)
 
 
 def filmer() -> None:

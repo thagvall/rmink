@@ -158,8 +158,8 @@ figure { margin: 0; }
 }
 .bord .tablet { position: absolute; box-shadow: 0 16px 28px -12px rgb(0 0 0 / .65); }
 .bord .hand, .bord .ting { position: absolute; display: block; height: auto; overflow: visible; pointer-events: none; }
-/* The hand's origin is the pen tip (scenes.TIP). */
-.bord .hand { translate: -0.69% -11.02%; filter: drop-shadow(0 8px 8px rgb(0 0 0 / .3)); }
+/* The hand's origin is the pen tip (scenes.HAND_TIP); its shadow is in the picture. */
+.bord .hand { translate: -12% -25%; max-width: none; }
 .bord .ting { filter: drop-shadow(0 5px 5px rgb(0 0 0 / .3)); }
 .bord .foto { position: absolute; left: 3%; bottom: 7%; width: 31%; rotate: -5deg; border: 5px solid #fff; box-shadow: 0 12px 20px -10px rgb(0 0 0 / .7); }
 .bord.foto-mitt .foto { left: 22%; top: 12%; bottom: auto; width: 30%; rotate: -4deg; }

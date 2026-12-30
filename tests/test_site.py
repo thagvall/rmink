@@ -124,7 +124,8 @@ def test_every_context_has_a_scene_a_page_and_its_words(build):
         assert (PUBLIC / "scenes" / f"{c['key']}.svg").is_file()
         # Their table, with a real page on the tablet and the hand in the context's sleeve.
         assert f'src="/home/{c["page"]}"' in stone and (PUBLIC / "home" / c["page"]).is_file()
-        assert 'href="#pen-hand"' in stone and c["hand"] in build.scenes.HANDS
+        assert f'src="/hander/{c["hand"]}.webp"' in stone and c["hand"] in build.scenes.HANDS
+        assert (PUBLIC / "hander" / f"{c['hand']}.webp").is_file()
         assert c["name"] in stone and c["who"] in stone and c["need"] in stone
         # The chapter row under the top leads here.
         assert f'<a href="#for-{c["key"]}">{c["short"]}</a>' in home

@@ -49,8 +49,8 @@ PAGE = {
 }  # fmt: skip
 # The video is on YouTube; the poster comes from the same film in promo/out, the share
 # image from its thumbnail there (promo/youtube/bygg.py), with a play button.
-YOUTUBE = "VQ_E7es3VEk"
-VIDEO = "rmink-sketch-sv-16x9-tommy.mp4"
+YOUTUBE = "b9jVbzC_mJU"
+VIDEO = "rmink-sketch-sv-16x9-tommy2.mp4"
 THUMB = PROMO.parent / "output" / "youtube" / "9 Från handritning till digital ritning" / "miniatyr.jpg"
 PLAY_AT = (0.735, 0.86)
 POSTER_AT = 6  # seconds into the video
