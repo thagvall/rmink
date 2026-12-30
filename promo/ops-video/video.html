@@ -29,7 +29,8 @@ svg text { font-family: -apple-system, "SF Pro Text", "Helvetica Neue", sans-ser
 #intro img { width: var(--intro-w); display: block; margin: 0 auto 34px; }
 #intro .by { font: 800 var(--intro-by)/1 var(--display); letter-spacing: .06em; text-transform: uppercase; color: var(--text); }
 #intro .by b { color: var(--gul); font-weight: 800; }
-#intro .slogan { font-size: calc(var(--intro-by) * .63); color: var(--muted); margin-top: 22px; }
+#intro .slogan { font-size: calc(calc(var(--intro-by) * .63) * 1.28); font-weight: 700; color: #fff; margin-top: 22px; }
+#intro .url { font: 600 calc(calc(var(--intro-by) * .63) * 1.1)/1.2 var(--sans); color: #FFD633; margin-top: .7em; }
 #rail { position: absolute; display: flex; gap: 6px; justify-content: center; left: 50%; transform: translateX(-50%); padding: 6px 10px; border-radius: 999px; background: rgb(11 31 58 / .92); border: 1px solid #2A3A52; }
 #rail div { font: 700 var(--fs-rail) var(--display); letter-spacing: .06em; text-transform: uppercase; color: rgb(232 238 246 / .45); padding: .32em .7em; border-radius: 999px; white-space: nowrap; }
 #rail .done { color: rgb(232 238 246 / .85); }
@@ -43,6 +44,9 @@ svg text { font-family: -apple-system, "SF Pro Text", "Helvetica Neue", sans-ser
 #end .small { font-size: calc(var(--fs-body) * .82); color: #4A5A72; line-height: 1.4; }
 #end .by { font: 800 40px/1 var(--display); letter-spacing: .08em; text-transform: uppercase; color: #4A5A72; margin-top: var(--end-gap); }
 #end img { width: var(--end-logo); margin-top: -8px; }
+#end .motto { font: 700 calc(var(--fs-body) * 1.1)/1.2 var(--sans); color: #0F2240; white-space: nowrap; }
+@media (min-aspect-ratio: 1/1) { .up { display: none; } }
+@media (max-aspect-ratio: 1/1) { #end .motto { font-size: calc(var(--fs-body) * 1.3); } }
 </style>
 </head>
 <body>
@@ -52,8 +56,8 @@ svg text { font-family: -apple-system, "SF Pro Text", "Helvetica Neue", sans-ser
 <div id="tag"></div>
 <div id="rail"></div>
 <img id="corner" src="../brand/hegwaldr-lockup-color-dark.svg" alt="Hegwaldr">
-<div id="intro"><img src="../brand/hegwaldr-lockup-color-dark.svg" alt="Hegwaldr"><div class="by"><b>rmink</b> – av Hegwaldr</div><div class="slogan">Gjort för hand. Kvar i generationer.</div></div>
-<div id="end"><div class="big">Rita på plattan.<span>Mät i Open PDF Studio.</span></div><div class="url">rmink.hegwaldr.eu/bygg</div><div class="small">rmink är gratis och öppen källkod.<br>Open PDF Studio är fri programvara från OpenAEC.</div><div class="by">rmink – av</div><img src="../brand/hegwaldr-lockup-color.svg" alt="Hegwaldr"></div>
+<div id="intro"><img src="../brand/hegwaldr-lockup-color-dark.svg" alt="Hegwaldr"><div class="by"><b>rmink</b> – av Hegwaldr</div><div class="slogan">Analogt och digitalt i samma hantverk.</div><div class="url">rmink.hegwaldr.eu</div></div>
+<div id="end"><div class="big">Rita på plattan.<span>Mät i Open PDF Studio.</span></div><div class="url">rmink.hegwaldr.eu</div><div class="small">rmink är gratis och öppen källkod.<br>Open PDF Studio är fri programvara från OpenAEC.</div><div class="by">rmink – av</div><img src="../brand/hegwaldr-lockup-color.svg" alt="Hegwaldr"><div class="motto">Analogt och digitalt i samma hantverk.</div></div>
 <script>
 const Q = new URLSearchParams(location.search);
 const W = +(Q.get("w") || 1920), H = +(Q.get("h") || 1080), LAND = W > H, PHONE = H / W > 1.5;

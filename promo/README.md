@@ -39,7 +39,7 @@ som de är; omvandlat bläck är användarens eget innehåll och bär ingen logo
 och ur exemplens PDF:er. `promo/site/og.py` tar delningsbilderna: sidornas
 övre del så som den ser ut. Bilden till `/video` görs av `make_share.py --shots`.
 
-Bilderna är ritade, inte fotade, och kommer ur `promo/site/scenes.py`, som bär
+Människorna och tingen är ritade och kommer ur `promo/site/scenes.py`, som bär
 filmernas former. Det finns två sorter:
 
 - **Vid bordet** (`bord`): plattan uppifrån med en riktig sida, handen med pennan
@@ -61,10 +61,22 @@ det **På väg**, utan länk och utan löfte: sajten lovar inte det en besökare
 kan göra själv. Bara påhittade exempel visas, aldrig en kunds material, och en
 kartbild behöver sin källrad (`credit`).
 
-Filmerna ritar samma händer och personer. Bygget skriver `promo/shapes.js` ur
-`scenes.py`, och en film läser in den med `<script src="../shapes.js">` och
-`RminkShapes(group)`, som ger `penHand`, `fingerHand` och `person`. Ändra formerna
-i `scenes.py`, kör bygget och rendera om filmen; ändra aldrig i `shapes.js`.
+Händerna är inte ritade. De är bilder av MakeHuman-händer (CC0) som ställs i rätt
+grepp och renderas i Blender av `promo/hander/gor.py`, till `promo/out/hander/`.
+`build.py --hands` gör små kopior av dem till `/hander/` på sajten; vilken hand som
+hör till vilken ärmfärg står i `HANDS` i `scenes.py`. Filmerna läser samma bilder
+genom `promo/hander.js` (penna, finger, hand om telefonen och om plattan). En ny
+ärmfärg läggs till i `HANDS` i `gor.py`, i `scenes.py` och i `WHO` i `hander.js`.
+
+Filmerna har samma personer. Bygget skriver `promo/shapes.js` ur `scenes.py`, och
+en film läser in den med `<script src="../shapes.js">` och `RminkShapes(group)`,
+och därefter `../hander.js` och `RminkHands(group)`. Ändra formerna i `scenes.py`,
+kör bygget och rendera om filmen; ändra aldrig i `shapes.js`.
+
+Byts en hand eller en scen på sajten ska även dessa göras om: områdesbilderna i den
+långa filmen och Sigurd (`promo/3d-video/stenar.py`, sedan hela filmerna), filmernas
+bilder på `/filmer` (`build.py --posters`), delningsbilderna (`promo/site/og.py`) och
+YouTube-miniatyrerna (`promo/youtube/bygg.py bilder`).
 
 Samma körning skriver det som verktyget `/app` behöver för att se ut som resten:
 typsnitten, bilden i den tomma förhandsvisningen (`hand.svg`) och Hegwaldrs

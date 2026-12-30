@@ -30,7 +30,8 @@ svg text { font-family: -apple-system, "SF Pro Text", "Helvetica Neue", sans-ser
 #intro img { width: 860px; display: block; margin: 0 auto 34px; }
 #intro .by { font: 800 54px/1 var(--display); letter-spacing: .06em; text-transform: uppercase; color: var(--text); }
 #intro .by b { color: var(--warm); font-weight: 800; }
-#intro .slogan { font-size: 34px; color: var(--muted); margin-top: 22px; }
+#intro .slogan { font-size: calc(34px * 1.28); font-weight: 700; color: #fff; margin-top: 22px; }
+#intro .url { font: 600 calc(34px * 1.1)/1.2 var(--sans); color: #FFD633; margin-top: .7em; }
 #checks { margin-top: 1em; display: grid; gap: .45em; font-size: var(--fs-body); font-weight: 650; }
 #checks div { display: flex; gap: .55em; align-items: center; opacity: .22; }
 #checks i { width: 1.05em; height: 1.05em; border-radius: 50%; border: 3px solid #7f8bb0; flex: none; display: grid; place-items: center; font-size: .8em; font-style: normal; color: #0f1630; }
@@ -52,6 +53,9 @@ svg text { font-family: -apple-system, "SF Pro Text", "Helvetica Neue", sans-ser
 #end .small { font-size: calc(var(--fs-body) * .82); color: #4A5A72; }
 #end .by { font: 800 40px/1 var(--display); letter-spacing: .08em; text-transform: uppercase; color: #4A5A72; margin-top: 50px; }
 #end img { width: 760px; margin-top: -8px; }
+#end .motto { font: 700 calc(var(--fs-body) * 1.1)/1.2 var(--sans); color: #0F2240; white-space: nowrap; }
+@media (min-aspect-ratio: 1/1) { .up { display: none; } }
+@media (max-aspect-ratio: 1/1) { #end .motto { font-size: calc(var(--fs-body) * 1.3); } }
 </style>
 </head>
 <body>
@@ -61,9 +65,10 @@ svg text { font-family: -apple-system, "SF Pro Text", "Helvetica Neue", sans-ser
 <div id="tag"><span class="name"></span><span class="score"></span></div>
 <div id="rail"></div>
 <img id="corner" src="../brand/hegwaldr-lockup-color-dark.svg" alt="Hegwaldr">
-<div id="intro"><img src="../brand/hegwaldr-lockup-color-dark.svg" alt="Hegwaldr"><div class="by"><b>rmink</b> – av Hegwaldr</div><div class="slogan">Gjort för hand. Kvar i generationer.</div></div>
-<div id="end"><div class="big">Skriv för hand.<span>rmink rättar.</span></div><div class="url">rmink.vercel.app/skola</div><div class="small">Gratis och öppen källkod. Med din egen Claude.</div><div class="by">rmink – av</div><img src="../brand/hegwaldr-lockup-color.svg" alt="Hegwaldr"></div>
+<div id="intro"><img src="../brand/hegwaldr-lockup-color-dark.svg" alt="Hegwaldr"><div class="by"><b>rmink</b> – av Hegwaldr</div><div class="slogan">Analogt och digitalt i samma hantverk.</div><div class="url">rmink.hegwaldr.eu</div></div>
+<div id="end"><div class="big">Rita, skriv <br class="up">och tala.<span>rmink gör <br class="up">det digitalt.</span></div><div class="url">rmink.hegwaldr.eu</div><div class="small">Gratis och öppen källkod. Med din egen Claude.</div><div class="by">rmink – av</div><img src="../brand/hegwaldr-lockup-color.svg" alt="Hegwaldr"><div class="motto">Analogt och digitalt i samma hantverk.</div></div>
 <script src="../shapes.js"></script>
+<script src="../hander.js"></script>
 <script>
 const Q = new URLSearchParams(location.search);
 const W = +(Q.get("w") || 1920), H = +(Q.get("h") || 1080), LAND = W > H;
@@ -124,7 +129,7 @@ const wrap = (parent, text, x, y, width, size, attrs = {}) => {
 
 // ------------------------------------------------------------- timeline
 const T = { ask: 5.5, write: 12.5, send: 26, ai: 30, back: 37, wrong: 43, facit: 47.2, fix: 53.2, end: 57.4 };
-window.DURATION = 60;
+window.DURATION = 62.5;
 const STEPS = [["Läxan", T.ask], ["Svara", T.write], ["Skicka in", T.send], ["AI rättar", T.ai], ["Tillbaka", T.back], ["Fel svar", T.wrong], ["Facit", T.facit], ["Nytt försök", T.fix]];
 const rail = document.getElementById("rail");
 const railEls = STEPS.map(([n]) => { const d = document.createElement("div"); d.textContent = n; rail.appendChild(d); return d; });
@@ -179,11 +184,11 @@ el("ellipse", { cx: L.stage[0], cy: L.stage[1], rx: W * .62, ry: H * .68, fill: 
 
 // ------------------------------------------------------------- hands
 // Each hand's origin is the point that touches: the pen tip or the fingertip.
-// The shapes are the website's (promo/shapes.js, written from promo/site/scenes.py).
-const shapes = RminkShapes(group);
+// The hands are pictures (promo/hander.js). The other shapes are the website's (promo/shapes.js, written from promo/site/scenes.py).
+const drawn = group, shapes = { ...RminkShapes(drawn), ...RminkHands(drawn) };
 const penHand = shapes.penHand;
 // A pointing hand has no cuff colour of its own in this film: a darker band of the sleeve.
-const fingerHand = (parent, sleeve, skin) => shapes.fingerHand(parent, sleeve, "rgb(0 0 0 / .28)", skin);
+const fingerHand = (parent, sleeve, skin) => shapes.fingerHand(parent, sleeve);
 
 // ------------------------------------------------------------- laptop
 const lap = group();
@@ -356,6 +361,7 @@ const eyeShut = eye(626, false), eyeOpen = eye(626, true);
 eye(672, false); eye(718, true);
 // Sync arrows, flying page and hands stay on top of the page
 const childHand = penHand(tab, "#d8533f", "#f4ecdd", "#f0c3a0");
+const holdTab = shapes.holdTablet(tab, "#d8533f", [[T.write - 1.3, T.send + .1, false], [T.back + .4, T.end + .4, true, false]], LAND);
 const dadFinger = fingerHand(tab, "#1F4E8C", "#e7b48f");
 const aha = group(tab, { opacity: 0 });
 el("path", { d: "M0 -46 C-70 -46 -86 34 0 30 L-16 58 L24 28 C96 20 84 -46 0 -46Z", fill: "#fff", stroke: "#1d1d1b", "stroke-width": 3 }, aha);
@@ -515,6 +521,7 @@ function seek(t) {
   const pose = poseTablet(t);
   const shown = t >= T.write - 1.3 && t < T.end + .4;
   set(tab, { transform: `translate(${pose.x} ${pose.y}) scale(${pose.s}) translate(-300 -400)`, display: shown ? "inline" : "none" });
+  holdTab(t, pose);
   const done = T.fix + 2.1;
   docName.textContent = `Läxa vecka 45 ${t < T.back ? "r01" : t < done ? "r02" : "r03"} · 2026-11-03`;
 
@@ -652,7 +659,7 @@ function seek(t) {
 window.seek = seek;
 // Draw order: table, laptop, tablet, night sky behind the tablet, kitchen on top.
 s.appendChild(table); s.appendChild(night); s.appendChild(lap); s.appendChild(tab); s.appendChild(k);
-Promise.all(['700 40px "Caveat"', '800 40px "Barlow Semi Condensed"', '700 40px "Barlow Semi Condensed"', '500 20px "Inter"', '600 20px "Inter"', '700 20px "Inter"'].map((f) => document.fonts.load(f))).then(() => document.fonts.ready).then(() => { seek(0); window.ready = true; });
+Promise.all(['700 40px "Caveat"', '800 40px "Barlow Semi Condensed"', '700 40px "Barlow Semi Condensed"', '500 20px "Inter"', '600 20px "Inter"', '700 20px "Inter"'].map((f) => document.fonts.load(f))).then(() => document.fonts.ready).then(RminkHands.ready).then(() => { seek(0); window.ready = true; });
 </script>
 </body>
 </html>

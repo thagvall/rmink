@@ -53,22 +53,27 @@ svg text { font-family: -apple-system, "SF Pro Text", "Helvetica Neue", sans-ser
 #intro img { display: block; margin: 0 auto 30px; }
 #intro .by { font: 800 50px/1 var(--display); letter-spacing: .06em; text-transform: uppercase; color: var(--text); }
 #intro .by b { color: var(--gul); font-weight: 800; }
-#intro .slogan { font-size: 32px; color: var(--muted); margin-top: 20px; }
+#intro .slogan { font-size: calc(32px * 1.28); font-weight: 700; color: #fff; margin-top: 20px; }
+#intro .url { font: 600 calc(32px * 1.1)/1.2 var(--sans); color: #FFD633; margin-top: .7em; }
 #scrim { position: absolute; inset: 0; opacity: 0; }
+#end .motto { font: 700 calc(var(--fs-body) * 1.1)/1.2 var(--sans); color: #0F2240; white-space: nowrap; }
+@media (min-aspect-ratio: 1/1) { .up { display: none; } }
+@media (max-aspect-ratio: 1/1) { #end .motto { font-size: calc(var(--fs-body) * 1.3); } }
 </style>
 </head>
 <body>
 <svg id="s" xmlns="http://www.w3.org/2000/svg"></svg>
 <div id="scrim"></div>
 <div id="cover"></div>
-<div id="intro"><img src="../brand/hegwaldr-lockup-color-dark.svg" alt="Hegwaldr"><div class="by"><b>rmink</b> – av Hegwaldr</div><div class="slogan">Gjort för hand. Kvar i generationer.</div></div>
+<div id="intro"><img src="../brand/hegwaldr-lockup-color-dark.svg" alt="Hegwaldr"><div class="by"><b>rmink</b> – av Hegwaldr</div><div class="slogan">Analogt och digitalt i samma hantverk.</div><div class="url">rmink.hegwaldr.eu</div></div>
 <div id="capBack"></div>
 <img id="corner" src="../brand/hegwaldr-lockup-color-dark.svg" alt="Hegwaldr">
 <div id="cap"></div>
 <div id="tag"><span class="name"></span><span class="score"></span></div>
 <div id="rail"></div>
-<div id="end"><div class="big">Rita för hand.<span>Öppna i Open PDF Studio.</span></div><div class="url">rmink.hegwaldr.eu/bygg</div><div class="small">rmink är gratis och öppen källkod.<br>Open PDF Studio är fri programvara från OpenAEC.</div><div class="by">rmink – av</div><img src="../brand/hegwaldr-lockup-color.svg" alt="Hegwaldr"></div>
+<div id="end"><div class="big">Rita för hand.<span>Öppna i Open PDF Studio.</span></div><div class="url">rmink.hegwaldr.eu</div><div class="small">rmink är gratis och öppen källkod.<br>Open PDF Studio är fri programvara från OpenAEC.</div><div class="by">rmink – av</div><img src="../brand/hegwaldr-lockup-color.svg" alt="Hegwaldr"><div class="motto">Analogt och digitalt i samma hantverk.</div></div>
 <script src="../shapes.js"></script>
+<script src="../hander.js"></script>
 <script>
 const Q = new URLSearchParams(location.search);
 const W = +(Q.get("w") || 1920), H = +(Q.get("h") || 1080), LAND = W > H;
@@ -191,11 +196,11 @@ el("ellipse", { cx: L.stage[0], cy: L.stage[1], rx: W * .62, ry: H * .68, fill: 
 
 // ------------------------------------------------------------- hands
 // Each hand's origin is the point that touches: the pen tip or the fingertip.
-// The shapes are the website's (promo/shapes.js, written from promo/site/scenes.py).
-const shapes = RminkShapes(group);
+// The hands are pictures (promo/hander.js). The other shapes are the website's (promo/shapes.js, written from promo/site/scenes.py).
+const drawn = group, shapes = { ...RminkShapes(drawn), ...RminkHands(drawn) };
 const penHand = shapes.penHand;
 // A pointing hand has no cuff colour of its own in this film: a darker band of the sleeve.
-const fingerHand = (parent, sleeve, skin) => shapes.fingerHand(parent, sleeve, "rgb(0 0 0 / .28)", skin);
+const fingerHand = (parent, sleeve, skin) => shapes.fingerHand(parent, sleeve);
 
 // ------------------------------------------------------------- laptop
 const lap = group();
@@ -333,6 +338,7 @@ icon(670, ["M0 -10 L10 -5 L0 0 L-10 -5 Z", "M-10 0 L0 5 L10 0", "M-10 5 L0 10 L1
 const barMini = group(tab, { transform: "translate(23 30)", fill: PAPER, stroke: INK, "stroke-width": 2, "stroke-linecap": "round" });
 el("circle", { r: 12 }, barMini);
 el("path", { d: "M-5 -4 H5 M-5 0 H5 M-5 4 H5", fill: "none" }, barMini);
+const holdTab = shapes.holdTablet(tab, "#4f7a5a", [[T.sketch - 1.2, T.ask + .2, false], [T.ans, T.ark + .1]], LAND);
 const kimHand = penHand(tab, "#4f7a5a", "#e8e2d2", "#e7b48f");
 const snickHand = penHand(tab, "#e8792b", "#f6e6a6", "#d9a57f");
 const say = group(tab, { opacity: 0 });
@@ -528,6 +534,7 @@ function seek(t) {
   const pose = poseTablet(t);
   const shown = t >= T.sketch - 1.2 && t < T.ark + 3.3;
   set(tab, { transform: `translate(${pose.x} ${pose.y}) scale(${pose.s}) translate(-300 -400)`, display: shown ? "inline" : "none" });
+  holdTab(t, pose);
 
   const r6 = T.r02, r10 = T.r02 + 2.2;
   const page = t < T.r01 - .6 ? -1 : t < T.ans + .5 ? 0 : t < r6 ? 1 : t < r10 ? 2 : 3;
@@ -680,7 +687,7 @@ const inline = async (im) => {
 };
 const getInk = (url, parent, w) => fetch(url).then((r) => r.json()).then((paths) => inkSet(parent, paths, w));
 const brandInk = fetch(A + "brand-ink.json").then((r) => r.json()).then((b) => { for (const [g, list] of [[signG, b.sign], [miniG, b.mini]]) list.forEach((q) => el("path", { d: q.d, "stroke-width": q.w * 1.5 }, g)); });
-Promise.all([brandInk, getInk(A + "sketch-ink.json", sketchG, 5).then((o) => { SK = o; }), getInk(REAL + "r05-p02-ink.json", ansG, 4.5).then((o) => { ANS = o; }), ...['700 40px "Caveat"', '800 40px "Barlow Semi Condensed"', '700 40px "Barlow Semi Condensed"', '500 20px "Inter"', '600 20px "Inter"', '700 20px "Inter"'].map((f) => document.fonts.load(f)), ...[...document.querySelectorAll("image")].map(inline)]).then(() => document.fonts.ready).then(() => { seek(0); window.ready = true; });
+Promise.all([brandInk, getInk(A + "sketch-ink.json", sketchG, 5).then((o) => { SK = o; }), getInk(REAL + "r05-p02-ink.json", ansG, 4.5).then((o) => { ANS = o; }), ...['700 40px "Caveat"', '800 40px "Barlow Semi Condensed"', '700 40px "Barlow Semi Condensed"', '500 20px "Inter"', '600 20px "Inter"', '700 20px "Inter"'].map((f) => document.fonts.load(f)), ...[...document.querySelectorAll("image")].map(inline)]).then(() => document.fonts.ready).then(RminkHands.ready).then(() => { seek(0); window.ready = true; });
 </script>
 </body>
 </html>

@@ -99,21 +99,26 @@ body.tall .chip { font-size: calc(var(--fs-chip) * .9); }
 #intro img { width: var(--intro-logo); margin-bottom: calc(var(--gap-m) * 1.1); }
 #intro .by { font: 800 calc(var(--fs-title) * .72)/1 var(--display); letter-spacing: .06em; text-transform: uppercase; color: var(--text); }
 #intro .by b { color: var(--warm); font-weight: 800; }
-#intro .slogan { font-size: var(--fs-body); color: var(--muted); margin-top: var(--gap-m); }
+#intro .slogan { font-size: calc(var(--fs-body) * 1.28); font-weight: 700; color: #fff; margin-top: var(--gap-m); }
+#intro .url { font: 600 calc(var(--fs-body) * 1.1)/1.2 var(--sans); color: #FFD633; margin-top: .7em; }
 
 /* Step rail */
 #rail { position: absolute; z-index: 5; display: flex; gap: 6px; justify-content: center; left: 50%; transform: translateX(-50%); padding: 6px 10px; border-radius: 999px; background: rgb(11 31 58 / .92); border: 1px solid var(--line); }
 #rail div { font: 700 var(--fs-rail) var(--display); letter-spacing: .06em; text-transform: uppercase; color: rgb(232 238 246 / .45); padding: .32em .7em; border-radius: 999px; border: 2px solid transparent; white-space: nowrap; }
 #rail div.done { color: rgb(255 255 255 / .82); }
 #rail div.on { color: var(--on-gul); background: var(--warm); }
+.end .motto { font: 700 calc(var(--fs-body) * 1.1)/1.2 var(--sans); color: #0F2240; white-space: nowrap; }
+@media (min-aspect-ratio: 1/1) { .up { display: none; } }
+@media (max-aspect-ratio: 1/1) { .end .motto { font-size: calc(var(--fs-body) * 1.3); } }
 </style>
 </head>
 <body>
 <svg id="bg" xmlns="http://www.w3.org/2000/svg"></svg>
 <div id="rail"></div>
 <img id="corner" src="../brand/hegwaldr-lockup-color-dark.svg" alt="Hegwaldr">
-<div id="intro"><img src="../brand/hegwaldr-lockup-color-dark.svg" alt="Hegwaldr"><div class="by"></div><div class="slogan"></div></div>
+<div id="intro"><img src="../brand/hegwaldr-lockup-color-dark.svg" alt="Hegwaldr"><div class="by"></div><div class="slogan"></div><div class="url">rmink.hegwaldr.eu</div></div>
 <script src="../shapes.js"></script>
+<script src="../hander.js"></script>
 <script>
 const Q = new URLSearchParams(location.search);
 const LANG = "sv";
@@ -172,8 +177,8 @@ const TX = {
     st_t: "Var står vi?", st_built: "Finns i dag", st_next: "Nästa steg",
     b1: "Läsa sidor från plattan och molnet", b2: "Gruppering och digital ritning", b3: "Granskningsrundor och revisioner", b4: "Färg och gråskala", b5: "SVG, PDF och mobilfoto", b6: "Provat på en riktig rm2",
     n1: "Fler riktiga ritningar från dig", n2: "Detaljsidor i egen skala",
-    end_t: "Rita du.\nVi ritar digitalt.", end_s: "rmink är gratis och öppen källkod",
-    concept: "koncept", by: "av", slogan: "Gjort för hand. Kvar i generationer.",
+    end_t: 'Rita, skriv <br class="up">och tala.\nrmink gör <br class="up">det digitalt.', end_s: "rmink är gratis och öppen källkod",
+    concept: "koncept", by: "av", slogan: "Analogt och digitalt i samma hantverk.",
   },
 };
 const T = TX[LANG];
@@ -283,8 +288,8 @@ const ICONS = [
   [762, ["M-8 0 h.1 M0 0 h.1 M8 0 h.1"]],
 ];
 // The hand's origin is the pen tip.
-// The shape is the website's (promo/shapes.js, written from promo/site/scenes.py).
-const shapes = RminkShapes((parent) => el("g", {}, parent));
+// The hands are pictures (promo/hander.js). The other shapes are the website's (promo/shapes.js, written from promo/site/scenes.py).
+const drawn = (parent) => el("g", {}, parent), shapes = { ...RminkShapes(drawn), ...RminkHands(drawn) };
 function penHand(parent) {
   const g = shapes.penHand(parent, "#1F4E8C", "#3A6DB5", "#e7b48f");
   g.setAttribute("display", "none");
@@ -322,10 +327,11 @@ function tablet(stage, width, bar, label, viewBox = "40 120 1360 1780") {
   const tb = { d, out, svg, bar: [a, b], hand, lbl: d.querySelector(".lbl"),
     // Put the pen at `tip` (page px and how far the writing has come), or take it away.
     pen(tip) {
+      d.style.zIndex = tip ? 2 : "";       // the arm lies over the tablet beside it
       if (!tip) { hand.setAttribute("display", "none"); return; }
       const away = ease(Math.max(1 - tip[2] / .06, (tip[2] - .94) / .06, 0));
       hand.setAttribute("display", "inline");
-      hand.setAttribute("transform", `translate(${tip[0] + away * 900} ${tip[1] + away * 700}) scale(1.55)`);
+      hand.setAttribute("transform", `translate(${tip[0] + away * 900} ${tip[1] + away * 700}) scale(1.95)`);
     },
     // Come close: grow by `k` around the page point (x, y), which stays where it is.
     zoom(z, kMax, x, y) {
@@ -633,7 +639,7 @@ function build() {
   // End card.
   t = scene(t, 7, -1, s => {
     s.stage.remove(); s.cap.remove();
-    const e = h(`<div class="end"><div class="big">${T.end_t.split("\n")[0]}<br><span>${T.end_t.split("\n")[1]}</span></div><div class="url">rmink.hegwaldr.eu</div><div class="url" style="color:var(--muted)">github.com/thagvall/rmink</div><div class="small">${T.end_s}</div><div class="by">rmink – ${T.by}</div><img src="../brand/hegwaldr-lockup-color.svg" alt="Hegwaldr"></div>`);
+    const e = h(`<div class="end"><div class="big">${T.end_t.split("\n")[0]}<br><span>${T.end_t.split("\n")[1]}</span></div><div class="url">rmink.hegwaldr.eu</div><div class="small">${T.end_s}</div><div class="by">rmink – ${T.by}</div><img src="../brand/hegwaldr-lockup-color.svg" alt="Hegwaldr"><div class="motto">Analogt och digitalt i samma hantverk.</div></div>`);
     s.root.appendChild(e);
     return () => {};
   });
@@ -760,7 +766,7 @@ window.seek = function (t) {
   buildRail();
   build();
   window.seek(0);
-  window.ready = true;
+  await RminkHands.ready(); window.ready = true;
 })();
 </script>
 </body>

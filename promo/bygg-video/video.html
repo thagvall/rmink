@@ -30,7 +30,8 @@ body { position: relative; background: var(--paper); color: var(--ink);
 #intro img { display: block; margin: 0 auto; }
 #intro .by { font: 800 1em/1 var(--display); letter-spacing: .06em; text-transform: uppercase; margin-top: .55em; }
 #intro .by b { color: var(--accent); font-weight: 800; }
-#intro .slogan { font-size: .62em; color: var(--muted); margin-top: .6em; }
+#intro .slogan { font-size: calc(.62em * 1.28); font-weight: 700; color: #fff; margin-top: .6em; }
+#intro .url { font: 600 calc(.62em * 1.1)/1.2 var(--sans); color: #FFD633; margin-top: .7em; }
 .stage { position: absolute; }
 .dev { position: absolute; }
 /* reMarkable 2, as in promo/laxa-video: light grey frame, thin bezels, a darker
@@ -76,13 +77,16 @@ body { position: relative; background: var(--paper); color: var(--ink);
 #rail div.on { color: var(--on-accent); border-color: var(--accent); background: var(--accent); }
 #rail div.done { color: var(--ink); }
 #bg { position: absolute; inset: 0; }
+.end .motto { font: 700 calc(var(--fs-body) * 1.1)/1.2 var(--sans); color: #0F2240; white-space: nowrap; }
+@media (min-aspect-ratio: 1/1) { .up { display: none; } }
+@media (max-aspect-ratio: 1/1) { .end .motto { font-size: calc(var(--fs-body) * 1.3); } }
 </style>
 </head>
 <body>
 <svg id="bg"></svg>
 <div id="rail"></div>
 <img id="corner" src="../brand/hegwaldr-lockup-color-dark.svg" alt="Hegwaldr">
-<div id="intro"><img src="../brand/hegwaldr-lockup-color-dark.svg" alt="Hegwaldr"><div class="by"><b>rmink</b> – av Hegwaldr</div><div class="slogan">Gjort för hand. Kvar i generationer.</div></div>
+<div id="intro"><img src="../brand/hegwaldr-lockup-color-dark.svg" alt="Hegwaldr"><div class="by"><b>rmink</b> – av Hegwaldr</div><div class="slogan">Analogt och digitalt i samma hantverk.</div><div class="url">rmink.hegwaldr.eu</div></div>
 <script>
 const Q = new URLSearchParams(location.search);
 const W = +(Q.get("w") || 1920), H = +(Q.get("h") || 1080), LAND = W > H;
@@ -115,7 +119,7 @@ const T = {
   laps_t: "Varv för varv", laps_b: "Varje varv blir en ny revision. De äldre ligger kvar i Tidigare.",
   new_t: "Nya frågor,\nnya svar", new_b: "Nockhöjd, avstånd och exponeringsklass, besvarat för hand på sida 2 i r07.",
   r08_t: "r08", r08_b: "Svaren är inritade: nockhöjd 4,5 m och 5 m till tomtgränsen. Loggen visar varje steg.",
-  end_t: "Rita du.\nrmink ritar digitalt.", end_s: "Gratis och öppen källkod",
+  end_t: 'Rita, skriv <br class="up">och tala.\nrmink gör <br class="up">det digitalt.', end_s: "Gratis och öppen källkod",
 };
 const NS = "http://www.w3.org/2000/svg";
 function h(html) { const t = document.createElement("template"); t.innerHTML = html.trim(); return t.content.firstElementChild; }
@@ -303,10 +307,10 @@ function build() {
       ringAt(b, 20, 1523, 1360, 120, win(lt, 3.4, 6.5, 0.3));
     };
   })(t);
-  t = scene(t, 4, -2, s => {
+  t = scene(t, 6, -2, s => {
     s.cap.remove(); s.stage.remove();
     const [e1, e2] = T.end_t.split("\n");
-    const e = h(`<div class="end"><div class="big">${e1}<br><span>${e2}</span></div><div class="url">rmink.hegwaldr.eu/bygg</div><div class="small">${T.end_s}</div><div class="by">rmink – av</div><img src="../brand/hegwaldr-lockup-color.svg" alt="Hegwaldr"></div>`);
+    const e = h(`<div class="end"><div class="big">${e1}<br><span>${e2}</span></div><div class="url">rmink.hegwaldr.eu</div><div class="small">${T.end_s}</div><div class="by">rmink – av</div><img src="../brand/hegwaldr-lockup-color.svg" alt="Hegwaldr"><div class="motto">Analogt och digitalt i samma hantverk.</div></div>`);
     s.root.appendChild(e);
     const parts = [...e.children];
     return lt => parts.forEach((p, i) => { const q = out3(prog(lt, 0.15 + i * 0.25, 0.9 + i * 0.25)); p.style.opacity = q; p.style.transform = `translateY(${(1 - q) * 30}px)`; });

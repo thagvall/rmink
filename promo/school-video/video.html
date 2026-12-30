@@ -155,14 +155,18 @@ body {
 #intro img { width: var(--intro-logo); display: block; margin-bottom: 34px; }
 #intro .by { font: 800 var(--intro-by)/1 var(--display); letter-spacing: .06em; text-transform: uppercase; color: var(--text); }
 #intro .by b { color: var(--gul); font-weight: 800; }
-#intro .slogan { font: 500 calc(var(--intro-by) * .62) var(--sans); color: var(--text-muted); margin-top: 22px; }
+#intro .slogan { font: 700 calc(var(--intro-by) * .79) var(--sans); color: #fff; margin-top: 22px; }
+#intro .url { font: 600 calc(var(--intro-by) * .68)/1.2 var(--sans); color: #FFD633; margin-top: .7em; }
+.end .motto { font: 700 calc(var(--fs-body) * 1.1)/1.2 var(--sans); color: #0F2240; white-space: nowrap; }
+@media (min-aspect-ratio: 1/1) { .up { display: none; } }
+@media (max-aspect-ratio: 1/1) { .end .motto { font-size: calc(var(--fs-body) * 1.3); } }
 </style>
 </head>
 <body>
 <svg id="bg"></svg>
 <div id="rail"></div>
 <img id="corner" src="../brand/hegwaldr-lockup-color-dark.svg" alt="Hegwaldr">
-<div id="intro"><img src="../brand/hegwaldr-lockup-color-dark.svg" alt="Hegwaldr"><div class="by"></div><div class="slogan"></div></div>
+<div id="intro"><img src="../brand/hegwaldr-lockup-color-dark.svg" alt="Hegwaldr"><div class="by"></div><div class="slogan"></div><div class="url">rmink.hegwaldr.eu</div></div>
 <script>
 const Q = new URLSearchParams(location.search);
 const LANG = "sv";
@@ -209,8 +213,8 @@ const TX = {
     wrong_t: "När svaret\när fel", wrong_b: "rmink rättar inte stavningen åt eleven. Svaret markeras Fel, och på resultatsidan förklarar en kort kommentar.",
     res_t: "Resultatet\nsamlat", res_b: "En resultatsida sist i provet: poäng totalt och per fråga. Varje rad länkar till frågan.",
     facit_t: "Tänd facit", facit_b: "Facit ligger i ett dolt lager: en ring runt rätt ruta och svaret under raderna.",
-    end_t: "Skriv för hand.\nrmink rättar.", end_s: "Gratis och öppen källkod",
-    by: "av", slogan: "Gjort för hand. Kvar i generationer.",
+    end_t: 'Rita, skriv <br class="up">och tala.\nrmink gör <br class="up">det digitalt.', end_s: "Gratis och öppen källkod",
+    by: "av", slogan: "Analogt och digitalt i samma hantverk.",
     // workbook content
     wb: "Stavning åk 3", sec1: "1 · Dubbla bokstäver", sec1_t: "Kort vokal: två konsonanter (katt). Lång vokal: en (tak).",
     x1: "Det är varmt ute och glassbilen tutar.", x2: "Mormors nya husdjur spinner i soffan.", x3: "Det öser ner, men inne är det torrt.", x4: "I juni stod hela klassen på scenen.",
@@ -758,11 +762,11 @@ function build() {
   });
 
   // End card.
-  t = scene(t, 4, -2, s => {
+  t = scene(t, 6, -2, s => {
     s.cap.remove(); s.stage.remove();
     const e = h(`<div class="end"><div class="subjects">${T.math} · ${T.sv} · ${T.en}</div>
-      <div class="big">${T.end_t.split("\n")[0]}<br><span>${T.end_t.split("\n")[1]}</span></div><div class="url">rmink.hegwaldr.eu/skola</div><div class="small">${T.end_s}</div>
-      <div class="by">rmink – ${T.by}</div><img class="logo" src="../brand/hegwaldr-lockup-color.svg" alt="Hegwaldr"></div>`);
+      <div class="big">${T.end_t.split("\n")[0]}<br><span>${T.end_t.split("\n")[1]}</span></div><div class="url">rmink.hegwaldr.eu</div><div class="small">${T.end_s}</div>
+      <div class="by">rmink – ${T.by}</div><img class="logo" src="../brand/hegwaldr-lockup-color.svg" alt="Hegwaldr"><div class="motto">Analogt och digitalt i samma hantverk.</div></div>`);
     s.root.appendChild(e);
     const parts = [...e.children];
     return lt => parts.forEach((p, i) => { const q = out3(prog(lt, 0.15 + i * 0.25, 0.9 + i * 0.25)); p.style.opacity = q; p.style.transform = `translateY(${(1 - q) * 30}px)`; });
